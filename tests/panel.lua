@@ -28,9 +28,9 @@ check(drawn("text", "Filter by name..."), "its filter box, empty")
 -- The game's own names begin some with a capital and most without ("Water", "oil"), and a few
 -- have one on a later word too: every one is listed with a capital on each word (also after a
 -- hyphen), and no other letter changed. A name two materials share is followed by what the
--- material's id has that the name hasn't, in brackets (tests/names.lua).
-local names = { "Bone Dust", "Chilly Water", "Exceedingly Unstable..", "Greed-Cursed Liquid", "Gunpowder", "Gunpowder (Explosive)", "Oil", "Sand",
-  "Teleportatium", "Water", "Water (Temp)", "Whiskey" }
+-- material's id has that the name hasn't (tests/names.lua).
+local names = { "Bone Dust", "Chilly Water", "Exceedingly Unstable..", "Greed-Cursed Liquid", "Gunpowder", "Gunpowder - Explosive", "Oil", "Sand",
+  "Teleportatium", "Water", "Water - Temp", "Whiskey" }
 local last_y, in_order = -1, true
 for _, name in ipairs(names) do
   local w = drawn("text", name)
@@ -50,7 +50,7 @@ PC.focus_search(PLAYER)
 check(comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "the filter box given the keyboard: the player's controls off")
 for _, code in ipairs({ 26, 4 }) do keys_down[code] = true; step(); keys_down[code] = nil; step() end   -- w, a
 check(PC.filter_text == "wa", "typed into: " .. PC.filter_text)
-check(drawn("text", "Water") and drawn("text", "Water (Temp)") and drawn("text", "Chilly Water") and not drawn("text", "Oil") and not drawn("text", "Whiskey"),
+check(drawn("text", "Water") and drawn("text", "Water - Temp") and drawn("text", "Chilly Water") and not drawn("text", "Oil") and not drawn("text", "Whiskey"),
   "only the substances with that in their name are listed, in any case")
 keys_down[41] = true; step(); keys_down[41] = nil   -- Escape
 check(comps[CONTROLS].f.enabled == true and globals["potion_cellar_controls_off"] == "", "Escape: the controls back on")
@@ -69,7 +69,7 @@ local function tips()
   return t
 end
 check(#tips() == 0, "the mouse nowhere near: no tooltip")
-local at = drawn("text", "Water (Temp)")
+local at = drawn("text", "Water - Temp")
 mouse_at_ui(at[3] + 20, at[4] + 5); mouse_point = { at[3] + 20, at[4] + 5 }; step(2)
 check(#tips() == 1 and tips()[1] == "Material id: water_temp", "the mouse on a line: a tooltip with its material's id: " .. tostring(tips()[1]))
 at = drawn("text", "Exceedingly Unstable..")

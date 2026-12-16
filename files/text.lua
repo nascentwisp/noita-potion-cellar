@@ -24,21 +24,27 @@ T.substance = {
 	-- the tooltip of a line, with the mouse on it: the material's id in the game's files
 	id = "Material id: {id}",
 
-	-- How a line reads for a material that shares its name with others: {name} is the game's
-	-- name, {variant} what tells this material apart (below).
-	line = "{name} ({variant})",
-	-- The same for a material that behaves exactly as another of that name does and only
-	-- looks different (the mod works that out from the game's material files),
-	line_color = "{name} - {variant} (Color)",
-	-- and for one that also looks the same as that other.
-	line_same = "{name} - {variant} (Copy)",
-
 	-- Several of the game's materials can have one name (Water is water, water_temp and
-	-- water_fading). Each such line is told apart by brackets after the name, which the mod
-	-- makes from the material's id: its words, without the ones the name has and without the
-	-- ones every material of that name begins with, each with a capital. So "Water" for
-	-- water, "Water (Temp)" for water_temp, and "Magical Liquid (Bright)" for
-	-- plasma_fading_bright. The two lists below are for where that doesn't read well.
+	-- water_fading). Their lines are told apart in two ways, which say what the mod worked out
+	-- from the game's material files:
+	--   * after a dash, a material that is not the same stuff as the name's plain one;
+	--   * in brackets, a material that behaves exactly as another does and only looks
+	--     different (or not even that): a colour of it.
+	-- {name} is the game's name, {variant} and {color} what tells this material apart (below).
+	form = {
+		-- another material than the plain one: "Molten Metal - Steel"
+		variant = "{name} - {variant}",
+		-- a colour of the plain one: "Sand (Surface)"
+		color = "{name} ({color})",
+		-- a colour of another material than the plain one: "Magical Liquid - Green (Pink)"
+		variant_color = "{name} - {variant} ({color})",
+	},
+
+	-- What tells a material apart is made from its id: the id's words, without the ones the
+	-- name has and without the ones every material of that name begins with, each with a
+	-- capital. So "Temp" for water_temp, and "Bright" for plasma_fading_bright. A material
+	-- left with no word is the plain one: "Water" for water. The two lists below are for where
+	-- that doesn't read well.
 
 	-- A word of an id that is written in its own way (otherwise it gets a capital first
 	-- letter): the word as the id has it, then as it is shown.
@@ -46,9 +52,9 @@ T.substance = {
 		tnt = "TNT",
 	},
 
-	-- What the brackets hold for one material, in place of what the mod would make: the
-	-- material's id, then the text; "" for a line with no brackets (the name alone).
-	variant = {
+	-- What tells one material apart, in place of what the mod would make: the material's id,
+	-- then the text; "" for the plain one (the name alone).
+	label = {
 		-- Fungal Soil
 		fungisoil = "",
 		fungus_powder = "Powder",

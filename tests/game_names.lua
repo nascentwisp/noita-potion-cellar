@@ -29,18 +29,18 @@ for _, s in ipairs(list) do
 end
 check(#list == 80 and twice == nil, "each has a line, and no two lines read the same" .. (twice and (": " .. twice) or ""))
 local unknown = {}
-for id in pairs(PC.text.substance.variant) do if not is_id[id] then unknown[#unknown + 1] = id end end
-check(#unknown == 0, "every material the text gives its brackets is one of these" .. (#unknown > 0 and (": not " .. table.concat(unknown, ", ")) or ""))
-for id, inside in pairs(PC.text.substance.variant) do
+for id in pairs(PC.text.substance.label) do if not is_id[id] then unknown[#unknown + 1] = id end end
+check(#unknown == 0, "every material the text gives a label is one of these" .. (#unknown > 0 and (": not " .. table.concat(unknown, ", ")) or ""))
+for id, inside in pairs(PC.text.substance.label) do
   local s
   for _, other in ipairs(list) do if other.id == id then s = other end end
-  local want = inside == "" and s.material or (s.material .. " (" .. inside .. ")")
+  local want = inside == "" and s.material or (s.material .. " - " .. inside)
   check(s.name == want, id .. " reads as the text says: " .. want)
 end
-check(name_of["gunpowder_tnt"] == "Gunpowder (TNT)", "TNT is written in capitals")
-check(name_of["plasma_fading"] == "Magical Liquid" and name_of["plasma_fading_bright"] == "Magical Liquid (Bright)",
+check(name_of["gunpowder_tnt"] == "Gunpowder - TNT", "TNT is written in capitals")
+check(name_of["plasma_fading"] == "Magical Liquid" and name_of["plasma_fading_bright"] == "Magical Liquid - Bright",
   "the magical liquids without the two words all four begin with")
-check(name_of["mushroom"] == "Fungal Spore" and name_of["mushroom_giant_blue"] == "Fungal Spore (Giant Blue)", "the fungal spores without the word all four begin with")
+check(name_of["mushroom"] == "Fungal Spore" and name_of["mushroom_giant_blue"] == "Fungal Spore - Giant Blue", "the fungal spores without the word all four begin with")
 -- (the panel's usual width has room for about 22 letters: a longer line is cut)
 check(#longest <= 28, "no line is much longer than the panel's usual width shows: the longest is " .. longest .. ", " .. #longest .. " letters")
 io.write("\nall checks passed\n")

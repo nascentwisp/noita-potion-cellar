@@ -1,6 +1,6 @@
 -- Potion Cellar: what the game's material files say of each material, read to tell which
 -- materials of one name behave exactly alike and only look different (asked for in play: the
--- list marks those). The game gives a mod no way to ask for a material's properties, but it
+-- list writes those as colours of one material). The game gives a mod no way to ask for a material's properties, but it
 -- gives the files' text (ModMaterialFilesGet, ModTextFileGetContent: data/materials.xml and
 -- the files other mods add). What is here: PC.material_facts(id).
 --
@@ -50,16 +50,16 @@ local function elements(text)
 	end
 end
 
-local function sorted_pairs_text(t, skip, only)
+local function sorted_pairs_text(t, skip)
 	local parts = {}
 	for key, value in pairs(t) do
-		if not (skip and skip[key]) and (only == nil or only[key]) then parts[#parts + 1] = key .. "=" .. value end
+		if not skip[key] then parts[#parts + 1] = key .. "=" .. value end
 	end
 	table.sort(parts)
 	return table.concat(parts, "\n")
 end
 
-local facts = nil   -- by material id: { behaviour, looks }: two texts, the same for materials that are alike in it
+local facts = nil   -- by material id: { behaviour }: a text, the same for materials that behave alike
 
 local function read()
 	local materials, reactions, files = {}, {}, 0
@@ -146,7 +146,6 @@ local function read()
 		for key in pairs(NO_MATTER) do skip[key] = true end
 		found[id] = {
 			behaviour = sorted_pairs_text(r.attrs, skip) .. "\n--\n" .. sorted_pairs_text(r.inside, LOOKS_INSIDE) .. "\n--\n" .. reactions_text(id),
-			looks = sorted_pairs_text(r.attrs, nil, LOOKS) .. "\n--\n" .. sorted_pairs_text(r.inside, nil, LOOKS_INSIDE),
 		}
 		count = count + 1
 	end
@@ -154,9 +153,9 @@ local function read()
 	return found
 end
 
--- What the files say of a material: { behaviour, looks }, two texts: the same text for two
--- materials that are alike in that. Nil for a material the files don't have. Read once, the
--- first time it is asked for.
+-- What the files say of a material: { behaviour }, a text: the same text for two materials
+-- that behave alike. Nil for a material the files don't have. Read once, the first time it is
+-- asked for.
 function PC.material_facts(id)
 	if not facts then facts = read() end
 	return facts[id]

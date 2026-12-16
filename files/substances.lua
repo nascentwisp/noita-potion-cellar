@@ -14,25 +14,26 @@ local function capitals(name)
 end
 
 -- Several materials can share a name (Water is three: water, water_temp, water_fading). Each
--- of those is told apart by its id, in brackets after the name (asked for in play, with the
--- rules):
+-- of those is told apart by a label made from its id (asked for in play, with the rules):
 --   * the id's words (it has "_" between them), without the ones the name has, wherever they
---     are: "Water (Temp)" for water_temp, "Molten Plastic (Grey)" for plastic_grey_molten;
---   * without the words every material of that name begins with: "Magical Liquid (Bright)"
---     for plasma_fading_bright, as all four are plasma_fading...;
+--     are: "Temp" for water_temp, "Grey" for plastic_grey_molten;
+--   * without the words every material of that name begins with: "Bright" for
+--     plasma_fading_bright, as all four are plasma_fading...;
 --   * each word with a capital, or as the text's list of words has it ("TNT");
---   * a material left with no word has no brackets: "Water" for water;
---   * where that doesn't read well, the text says what the brackets hold, by the material's
---     id (PC.text.substance.variant: "Molten Steel (Moss Static)" for steelmoss_static_molten);
---   * two that would still read the same each get their whole id in the brackets;
---   * one that behaves exactly as another of that name does, by the game's material files
---     (materials.lua), is written another way, so that it is seen to be the same stuff:
---     "Molten Aluminium - Oxide (Copy)" beside "Molten Aluminium" when it looks the same too,
---     "... (Color)" when it looks different. The one with no brackets is the one the others
---     are held against. Where none of those alike is without brackets they are written
---     that way only if they are all of that name's materials ("Molten Steel - Rust (Color)",
---     and so each of the five): with others of the name beside them, the line wouldn't say
---     which they are like. How each form reads is the text's (PC.text.substance.line...).
+--   * a material left with no word is the name's plain one: "Water" for water;
+--   * where that doesn't read well, the text gives the label, by the material's id
+--     (PC.text.substance.label: "Moss Static" for steelmoss_static_molten).
+-- How a line is written says whether the materials are the same stuff (asked for in play:
+-- "Material - Variant (Color)"). By the game's material files (materials.lua) the name's
+-- materials fall into sets that behave exactly alike:
+--   * the plain one's set are colours of it, in brackets: "Sand", "Sand (Surface)". Where no
+--     material of the name is plain, the largest set of two or more is taken for it: "Molten
+--     Steel (Rust)", "Molten Steel (Static)", all five;
+--   * any other set is another material, after a dash, and the rest of the set its colours:
+--     "Magical Liquid - Green", "Magical Liquid - Green (Pink)".
+-- A material the files don't have is a set by itself. How each form reads is the text's
+-- (PC.text.substance.form). Two materials of a name whose labels would be the same each get
+-- their whole id for one.
 local function words_shown(words)
 	local shown = {}
 	for i, word in ipairs(words) do shown[i] = PC.text.substance.word[string.lower(word)] or capitals(word) end
@@ -64,14 +65,19 @@ local function shared_start(lists)
 		n = n + 1
 	end
 end
--- What a substance's line reads: its name, and what tells it apart (s.variant) in the form
--- the text has for it (s.form).
+-- What a substance's line reads: its name alone for the plain one (s.form nil), or the text's
+-- form of it with what tells it apart.
 local function line(s)
-	if s.variant == "" then return s.material end
-	return PC.fill(PC.text.substance[s.form], { name = s.material, variant = s.variant })
+	if not s.form then return s.material end
+	return PC.fill(PC.text.substance.form[s.form], { name = s.material, variant = s.variant, color = s.color })
 end
--- Gives each of the materials that share a name (group: substances) what tells it apart, and
--- the form of its line.
+local function by_label(a, b)
+	if (a.label == "") ~= (b.label == "") then return a.label == "" end
+	if a.label ~= b.label then return a.label < b.label end
+	return a.id < b.id
+end
+-- Gives each of the materials that share a name (group: substances) its label and the form
+-- of its line.
 local function tell_apart(group)
 	local lists = {}
 	for i, s in ipairs(group) do lists[i] = words_left(s.material, s.id) end
@@ -79,23 +85,45 @@ local function tell_apart(group)
 	for i, s in ipairs(group) do
 		local words = {}
 		for k = start + 1, #lists[i] do words[#words + 1] = lists[i][k] end
-		s.variant = PC.text.substance.variant[s.id] or words_shown(words)
+		s.label = PC.text.substance.label[s.id] or words_shown(words)
 	end
-	-- the ones that behave alike, by the game's files
-	local alike = {}
+	-- (two with the same label, or both with none: each has its whole id for one)
+	local times = {}
+	for _, s in ipairs(group) do times[s.label] = (times[s.label] or 0) + 1 end
+	for _, s in ipairs(group) do
+		if times[s.label] > 1 then s.label = words_shown(id_words(s.id)) end
+	end
+	-- the sets that behave alike, the plain one first in its set, the sets in the order of
+	-- their first labels
+	local sets, by_behaviour = {}, {}
 	for _, s in ipairs(group) do
 		local facts = PC.material_facts(s.id)
-		if facts then
-			alike[facts.behaviour] = alike[facts.behaviour] or {}
-			table.insert(alike[facts.behaviour], { s = s, looks = facts.looks })
+		local key = facts and facts.behaviour or ("not in the files: " .. s.id)
+		if not by_behaviour[key] then
+			by_behaviour[key] = {}
+			sets[#sets + 1] = by_behaviour[key]
+		end
+		table.insert(by_behaviour[key], s)
+	end
+	for _, set in ipairs(sets) do table.sort(set, by_label) end
+	table.sort(sets, function(a, b) return by_label(a[1], b[1]) end)
+	-- the set whose materials are written as colours of the name itself
+	local plain = nil
+	if sets[1][1].label == "" then
+		plain = sets[1]
+	else
+		for _, set in ipairs(sets) do
+			if #set > 1 and (plain == nil or #set > #plain) then plain = set end
 		end
 	end
-	for _, set in pairs(alike) do
-		local base = nil
-		for _, m in ipairs(set) do if m.s.variant == "" then base = m end end
-		for _, m in ipairs(set) do
-			if #set > 1 and m ~= base and (base or #set == #group) then
-				m.s.form = (base and m.looks == base.looks) and "line_same" or "line_color"
+	for _, set in ipairs(sets) do
+		for i, s in ipairs(set) do
+			if set == plain then
+				if s.label ~= "" then s.form, s.color = "color", s.label end
+			elseif i == 1 then
+				s.form, s.variant = "variant", s.label
+			else
+				s.form, s.variant, s.color = "variant_color", set[1].label, s.label
 			end
 		end
 	end
@@ -109,7 +137,7 @@ local function read()
 			local name = GameTextGetTranslatedOrNot(CellFactory_GetUIName(CellFactory_GetType(id)))
 			if name == nil or name == "" then name = id end
 			name = capitals(name)
-			local s = { id = id, kind = kind, name = name, material = name, variant = "", form = "line" }
+			local s = { id = id, kind = kind, name = name, material = name, label = "" }
 			found[#found + 1] = s
 			by_name[name] = by_name[name] or {}
 			table.insert(by_name[name], s)
@@ -126,7 +154,7 @@ local function read()
 	end
 	for _, s in ipairs(found) do
 		if by_line[s.name] > 1 then
-			s.variant = words_shown(id_words(s.id))
+			s.form, s.variant = "variant", words_shown(id_words(s.id))
 			s.name = line(s)
 		end
 		s.lower = string.lower(s.name)
@@ -140,9 +168,9 @@ local function read()
 end
 
 -- Every substance, in the order the panel lists them: { id, kind ("liquid" or "powder"), name
--- (what its line reads), material (the game's name alone), variant (what tells it apart from
--- the others of that name, "" for nothing), form (the text's form of its line: "line", or
--- "line_color" or "line_same" for one that behaves as another of that name does) }.
+-- (what its line reads), material (the game's name alone), label (what tells it apart from the
+-- others of that name, "" for the plain one), and for a line that isn't the name alone: form
+-- (the text's form of it) with variant and color (what the form is filled with) }.
 -- Read from the game once, the first time it is asked for.
 function PC.substances()
 	if not list then

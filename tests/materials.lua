@@ -1,5 +1,5 @@
 -- Which materials of one name behave exactly alike, worked out from the game's material files,
--- and how the list writes those. The files here are this test's own, written as the game's
+-- and how the list writes those: in brackets as colours of one material, the others after a dash. The files here are this test's own, written as the game's
 -- are: a CellData is a material by itself (a _parent on it is not read), a CellDataChild takes
 -- its parent's properties and, with _inherit_reactions="1", its reactions.
 dofile("tests/support/stubs.lua")
@@ -39,6 +39,11 @@ MATERIAL_FILES["data/materials.xml"] = [[
   <CellData name="boom" density="1" > <ExplosionConfig damage="5" /> </CellData>
   <CellDataChild _parent="boom" name="boom_big" > <ExplosionConfig damage="50" /> </CellDataChild>
 
+  <CellData name="ash" density="2" />
+  <CellDataChild _parent="ash" name="ash_grey" > <Graphics color="ff000001" /> </CellDataChild>
+  <CellDataChild _parent="ash" name="ash_white" > <Graphics color="ff000002" /> </CellDataChild>
+  <CellDataChild _parent="ash" name="ash_hot" on_fire="1" > <Graphics color="ff000003" /> </CellDataChild>
+
   <CellData name="water" density="4" />
   <CellData name="water_temp" density="4" />
   <CellData name="water_cold" density="4" />
@@ -64,6 +69,7 @@ local NAMES = {
   { "plasma_fading", "magical liquid" }, { "plasma_fading_bright", "magical liquid" }, { "plasma_fading_green", "magical liquid" }, { "plasma_fading_pink", "magical liquid" },
   { "boom", "boom" }, { "boom_big", "boom" }, { "boom_small", "boom" },
   { "water", "water" }, { "water_temp", "water" }, { "water_cold", "water" },
+  { "ash_grey", "cinder" }, { "ash_white", "cinder" }, { "ash_hot", "cinder" },
   { "ghost", "ghost" }, { "ghost_pale", "ghost" },
 }
 function CellFactory_GetAllLiquids() local o = {}; for i, m in ipairs(NAMES) do o[i] = m[1] end; return o end
@@ -74,8 +80,8 @@ function GameTextGetTranslatedOrNot(s) return s end
 dofile(MOD_ROOT .. "init.lua")
 print = function() end
 PC.text.substance.word = {}
-PC.text.substance.variant = { plastic_red = "" }
-PC.text.substance.line, PC.text.substance.line_color, PC.text.substance.line_same = "{name} ({variant})", "{name} - {variant} (Color)", "{name} - {variant} (Copy)"
+PC.text.substance.label = { plastic_red = "" }
+PC.text.substance.form = { variant = "{name} - {variant}", color = "{name} ({color})", variant_color = "{name} - {variant} ({color})" }
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 
 check(PC.material_facts("in_a_comment") == nil and PC.material_facts("metal_molten") ~= nil, "what is in a comment is not a material")
@@ -83,32 +89,35 @@ local name_of = {}
 for _, s in ipairs(PC.substances()) do name_of[s.id] = s.name end
 local function named(id, name, why) check(name_of[id] == name, id .. " is " .. name .. ": " .. why .. (name_of[id] ~= name and (" (not " .. tostring(name_of[id]) .. ")") or "")) end
 
-named("metal_molten", "Molten Metal", "the one with no brackets: the others are held against it")
-named("metal_rust_molten", "Molten Metal - Rust (Copy)", "a child that gives nothing of its own, drawn the same: behaves and looks as its parent")
-named("metal_prop_molten", "Molten Metal - Prop (Color)", "a child that only looks different (its picture, its colour, its glow)")
-named("steel_molten", "Molten Metal (Steel)", "a child with a property of its own is another material: the usual brackets")
-named("plastic_red", "Plastic", "(the text gives it no brackets)")
-named("plastic_grey", "Plastic (Grey)", "a _parent on a CellData is not read: what it doesn't give is the game's own value, not the other's, so it is not known to be alike")
+named("metal_molten", "Molten Metal", "the plain one: the name alone")
+named("metal_rust_molten", "Molten Metal (Rust)", "a child that gives nothing of its own: a colour of the plain one, in brackets (also when it is drawn the same)")
+named("metal_prop_molten", "Molten Metal (Prop)", "a child that only looks different (its picture, its colour, its glow): the same")
+named("steel_molten", "Molten Metal - Steel", "a child with a property of its own is another material: after a dash")
+named("plastic_red", "Plastic", "(the text makes it the plain one)")
+named("plastic_grey", "Plastic - Grey", "a _parent on a CellData is not read: what it doesn't give is the game's own value, not the other's, so it is not known to be alike")
 named("sand", "Sand", "the name itself")
-named("sand_surface", "Sand - Surface (Color)", "a child with its parent's reactions that only looks different")
-named("sand_quiet", "Sand (Quiet)", "a child without its parent's reactions is another material")
-named("sand_petrify", "Sand (Petrify)", "and so is one with a property of its own")
-named("steel_rust_molten", "Molten Steel - Rust (Color)", "all of a name's materials alike, none without brackets: each is written so")
-named("steel_static_molten", "Molten Steel - Static (Color)", "the same (children of one parent that don't say whether they have its reactions are alike)")
-named("steel_moss_molten", "Molten Steel - Moss (Color)", "the same")
-named("plasma_fading", "Magical Liquid", "the name's own")
-named("plasma_fading_bright", "Magical Liquid - Bright (Color)", "alike with the one without brackets")
-named("plasma_fading_green", "Magical Liquid (Green)", "alike with another that has brackets, beside others of the name: not marked, as the line couldn't say which it is like")
-named("plasma_fading_pink", "Magical Liquid (Pink)", "the same")
-named("boom", "Boom", "the name's own")
-named("boom_big", "Boom (Big)", "what is inside it, other than its looks, is compared too")
-named("boom_small", "Boom - Small (Color)", "a material from a file another mod added: the same inside but for its particles")
-named("water", "Water", "the name's own")
-named("water_temp", "Water - Temp (Copy)", "the same properties, and named by the same reactions as something that goes in")
-named("water_cold", "Water (Cold)", "one the reactions that name the other don't name is another material; coming out of a reaction doesn't count")
-named("ghost", "Ghost", "a material the files don't have: the usual lines")
-named("ghost_pale", "Ghost (Pale)", "the same")
+named("sand_surface", "Sand (Surface)", "a child with its parent's reactions that only looks different: a colour")
+named("sand_quiet", "Sand - Quiet", "a child without its parent's reactions is another material")
+named("sand_petrify", "Sand - Petrify", "and so is one with a property of its own")
+named("steel_rust_molten", "Molten Steel (Rust)", "all of a name's materials alike and none plain: each is a colour of the name")
+named("steel_static_molten", "Molten Steel (Static)", "the same (children of one parent that don't say whether they have its reactions are alike)")
+named("steel_moss_molten", "Molten Steel (Moss)", "the same")
+named("plasma_fading", "Magical Liquid", "the plain one")
+named("plasma_fading_bright", "Magical Liquid (Bright)", "a colour of it")
+named("plasma_fading_green", "Magical Liquid - Green", "another material, with one alike: the first of the two by its label is written as the material")
+named("plasma_fading_pink", "Magical Liquid - Green (Pink)", "and the other as a colour of that one")
+named("boom", "Boom", "the plain one")
+named("boom_big", "Boom - Big", "what is inside it, other than its looks, is compared too")
+named("boom_small", "Boom (Small)", "a material from a file another mod added: the same inside but for its particles")
+named("water", "Water", "the plain one")
+named("water_temp", "Water (Temp)", "the same properties, and named by the same reactions as something that goes in")
+named("water_cold", "Water - Cold", "one the reactions that name the other don't name is another material; coming out of a reaction doesn't count")
+named("ash_grey", "Cinder (Grey)", "no plain one: the largest set that is alike is written as colours of the name")
+named("ash_white", "Cinder (White)", "the same")
+named("ash_hot", "Cinder - Hot", "and the one beside them as another material")
+named("ghost", "Ghost", "a material the files don't have: the plain one by its id")
+named("ghost_pale", "Ghost - Pale", "and another that is not known to be alike")
 PC.flush_log()
 local log = globals["potion_cellar_debug_log"] or ""
-check(log:find("the game's material files read: 2 files, 24 materials, 5 reactions", 1, true), "the log says what was read")
+check(log:find("the game's material files read: 2 files, 28 materials, 5 reactions", 1, true), "the log says what was read")
 io.write("\nall checks passed\n")
