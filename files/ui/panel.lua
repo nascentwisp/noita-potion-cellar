@@ -1,9 +1,10 @@
 -- Potion Cellar: what its panel holds. The panel itself is the panel kit's
 -- (files/kit/panel.lua: its place and size, resizing, the title bar with its two buttons, the
 -- background, and the drawing of the search box and the boxes); this file tells it the
--- cellar's part: the filter box, the boxes "Show potions", "Show powders", "Merge functional
--- variants" and "Merge color variants" (asked for in play, in this order; which substances
--- are listed first, then how), and the list of substances (list.lua).
+-- cellar's part: the Store all buttons and the count of empty flasks and pouches under the
+-- title bar (store.lua), the filter box, the boxes "Show unowned", "Show potions", "Show
+-- powders", "Merge functional variants" and "Merge color variants" (asked for in play; which
+-- substances are listed first, then how), and the list of substances (list.lua).
 
 local W = PC.widgets
 
@@ -25,7 +26,7 @@ local PANEL_LINES = 10     -- its usual height: room for this many lines of the 
 W.Z_PANEL_USUAL = -1100
 
 -- The boxes' widget IDs (the kit's are below 800; the list's are from 3000).
-W.ID.SHOW_POTIONS, W.ID.SHOW_POWDERS, W.ID.MERGE_COLORS, W.ID.MERGE_VARIANTS = 2100, 2101, 2102, 2103
+W.ID.SHOW_POTIONS, W.ID.SHOW_POWDERS, W.ID.MERGE_COLORS, W.ID.MERGE_VARIANTS, W.ID.SHOW_UNOWNED = 2100, 2101, 2102, 2103, 2104
 -- disabled_by: the box whose tick leaves this one nothing to say; while that one is ticked
 -- this one can't be changed, and is drawn faint, ticked or not as it is kept.
 local function a_box(id, setting, disabled_by)
@@ -40,7 +41,9 @@ PC.set_panel({
 		text = function() return PC.filter_text end,
 		set = function(player, text) PC.set_filter(text) end,
 	},
+	top = PC.store_part,
 	boxes = {
+		a_box(W.ID.SHOW_UNOWNED, "show_unowned"),
 		a_box(W.ID.SHOW_POTIONS, "show_potions"),
 		a_box(W.ID.SHOW_POWDERS, "show_powders"),
 		a_box(W.ID.MERGE_VARIANTS, "merge_variants"),

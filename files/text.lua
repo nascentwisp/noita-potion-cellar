@@ -9,6 +9,8 @@ POTION_CELLAR_TEXT = T
 -- Names used in several places: a piece can have one in braces. These are the panel's boxes
 -- (the mod settings of the same names are in settings.lua).
 T.name = {
+	-- lists the substances you have none of too, faded
+	show_unowned = "Show unowned",
 	-- lists the liquids and the gases: what has a flask for its picture
 	show_potions = "Show potions",
 	-- lists the powders: what has a pouch
@@ -27,8 +29,34 @@ T.panel = {
 	filter_empty = "Filter by name...",
 	-- in place of the list, when the filter box's text leaves nothing
 	list_empty = "Nothing by that name",
-	-- in place of the list, with both "Show potions" and "Show powders" unticked
+	-- in place of the list, when the boxes leave nothing (both "Show potions" and "Show
+	-- powders" unticked, or "Show unowned" unticked with nothing stored)
 	list_hidden = "All substances hidden",
+	-- under the title bar: "Store all:" on a line of its own, then the two buttons with
+	-- {between} between them: "Held substance / All substances"
+	store_all = "Store all:",
+	held = "Held substance",
+	between = "/",
+	all = "All substances",
+	-- under the buttons: how many empty flasks and pouches the cellar has
+	empties = "Empty flasks: {flasks}, pouches: {pouches}",
+	-- at the right end of a substance's line: how full it is, of one flask (or one pouch)
+	percent = "{percent}%",
+}
+
+-- Why a Store all button is grey: its tooltip, and nothing else (no full stop at the end; a
+-- second sentence would go on a line of its own).
+T.store = {
+	-- Held substance: the item in your hand isn't a flask or a pouch
+	no_held = "You have no held flask or pouch. Equip one first",
+	-- All substances: you carry no flask and no pouch
+	none = "You have no flasks or pouches",
+	-- Held substance: the held one holds a material the list has no line for
+	unlisted_held = "Your held item holds a material that is not in the list",
+	-- All substances: every one you carry does
+	unlisted_all = "Your flasks and pouches hold materials that are not in the list",
+	-- Held substance: another mod is still doing something with it ({mod}: that mod's name)
+	other_mod_held = "{mod} has not finished with your held item",
 }
 
 -- The list of substances.
@@ -124,4 +152,8 @@ T.message = {
 	-- a click on one of the panel's boxes, {box} its name: "Show powders unticked"
 	ticked = "{box} ticked",
 	unticked = "{box} unticked",
+	-- a Store all button: one flask, one pouch, or several of them ({n}: how many)
+	stored_flask = "flask stored",
+	stored_pouch = "pouch stored",
+	stored_many = "{n} flasks and pouches stored",
 }

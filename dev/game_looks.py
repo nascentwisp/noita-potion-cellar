@@ -9,6 +9,11 @@
 #                              a line one pixel wide around the game's flask
 #                              (data/ui_gfx/items/potion.png) and around the pouch, in white,
 #                              for a dark picture to be seen by on the panel's black
+#   files/gfx/fill/            the flask and the pouch cut in two at each height a fill level
+#                              can have: flask_07_top.png has the rows above row 7 and
+#                              flask_07_fill.png the rows from 7 down (the game draws a carried
+#                              flask's picture in its substance's colour from the fill level
+#                              down, and a mod can't draw part of a picture)
 # Usage (from the mod's folder; it needs Pillow):  python dev/game_looks.py [the game's folder]
 # The game's folder is two above this mod's unless given. The files are kept in the
 # repository: run this again only for a new version of the game.
@@ -79,4 +84,17 @@ def outline(im, name):
     out.save(os.path.join(mod, 'files', 'gfx', name))
 outline(picture('data/ui_gfx/items/potion.png'), 'flask_outline.png')
 outline(pouch, 'pouch_outline.png')
-print('files/texture_colors.lua: %d pictures; files/gfx/pouch.png: %d x %d, and the two outlines' % (len(lines), pouch.width, pouch.height))
+# The two cut in two at each row the fill level can start at (files/ui/list.lua has the game's
+# rule: rows 3 to 13 of the 16).
+os.makedirs(os.path.join(mod, 'files', 'gfx', 'fill'), exist_ok=True)
+def cut(im, name):
+    for row in range(3, 14):
+        top, fill = im.copy(), im.copy()
+        for y in range(im.height):
+            for x in range(im.width):
+                (fill if y < row else top).putpixel((x, y), (0, 0, 0, 0))
+        top.save(os.path.join(mod, 'files', 'gfx', 'fill', '%s_%02d_top.png' % (name, row)))
+        fill.save(os.path.join(mod, 'files', 'gfx', 'fill', '%s_%02d_fill.png' % (name, row)))
+cut(picture('data/ui_gfx/items/potion.png'), 'flask')
+cut(pouch, 'pouch')
+print('files/texture_colors.lua: %d pictures; files/gfx/pouch.png: %d x %d, the two outlines, and files/gfx/fill: 44 pictures' % (len(lines), pouch.width, pouch.height))

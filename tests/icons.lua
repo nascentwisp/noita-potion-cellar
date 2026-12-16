@@ -63,12 +63,12 @@ check(count(FLASK) == 9 and count(POUCH) == 0, "Show powders unticked: one flask
 -- where: the pictures in one column at the list's left, the names beside them
 -- (the picture is 16 x 16, its outline at its edge; then 4, then the name)
 check(text[3] == w[3] + 16 + 4, "the name begins the padding after the picture: picture " .. w[3] .. ", name " .. text[3])
--- (the stand-in's panel is as wide as its widest box makes it: it begins at 222)
-check(w[3] == 222 + 3, "the picture begins at the list's left: " .. w[3])
+-- (the stand-in's panel is as wide as the Store all buttons' line makes it: it begins at 212)
+check(w[3] == 212 + 3, "the picture begins at the list's left: " .. w[3])
 check(icon("Healium")[3] == w[3], "every picture in the same column")
 local a, b = icon("Water"), icon("Water (Temp)")
 check(b[4] - a[4] == 16 + 4, "from one line to the next: a picture, 16, and the padding")
-check(w[5] == 1 and w.sx == 1 and w.sy == 1, "at its own size, not see-through")
+check(w[5] == 0.3 and w.sx == 1 and w.sy == 1, "at its own size, and faded: there is none of it")
 
 -- the line around it, so that a dark picture is seen on the panel's black
 local line, before
@@ -95,7 +95,7 @@ check(hex(icon("Chilly Water").color) == "80c0ff", "a child that gives one: its 
 check(icon("Greed Cursed Liquid").color == nil, "a material the files say nothing of: its picture with no tint")
 check(icon("Teleportatium").color == nil, "a colour that isn't one: no tint")
 -- a name too wide for what is left beside the picture is cut there
-check(drawn("text", "Exceedingly Unstable Te..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")
+check(drawn("text", "Exceedingly Unstable Tele..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")
 
 -- the powders
 PC.set_box("show_powders", true); PC.set_box("show_potions", false); step(2)

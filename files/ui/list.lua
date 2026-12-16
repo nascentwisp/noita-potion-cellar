@@ -1,6 +1,7 @@
 -- Potion Cellar: the list in the panel: the substances the filter box's text and the panel's
 -- boxes leave, each with its picture (a flask or a pouch of it: asked for in play), then its
--- name in grey (nothing is stored yet, so every one is as a thing you have none of). They are
+-- name, and at the right how full it is. One there is none of is faded, its name grey, with
+-- no number (asked for in play: as a spell you have none of is in the sister mod). They are
 -- in as many columns as the panel's width has room for (asked for in play), read across and
 -- then down. A substance has no tooltip: one with the material's id covered the names under
 -- it (taken out in play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
@@ -36,8 +37,36 @@ local ICON_SEEN = 16
 local TEXT_DOWN = 5
 local BUTTONS_W = 14             -- the title bar's two buttons, 7 wide each
 
--- A line's pictures: two IDs for each substance, by its place among all of them: its
--- outline's, then its picture's.
+-- How full a substance's picture is (asked for in play: as the game shows it). The game draws
+-- a carried flask's picture with a shader of its own (data/shaders/imgui_potion_icon.frag):
+-- every pixel at 0.85 of its brightness, and in the substance's colour only from the fill
+-- level down, the rest in the picture's own greys. A pixel is in the colour when, with v its
+-- height in the picture from 0 at the top to 1 at the bottom, and a how full the flask is
+-- (0.1 at the least, so a flask with a drop in it still shows its colour):
+--     v >= 0.18 + (1 - a) * 0.67
+-- so a full flask's rim stays grey, and the level goes down the 16 rows from row 3 (full) to
+-- row 13 (a tenth or less). The game draws the level to the screen's pixel; here it is at
+-- one of the picture's rows, the first whose middle is in the colour. The pouch is drawn by
+-- the same rule (the game draws every pouch alike, with no level to see).
+-- A mod can't draw part of a picture, so each of the two is here cut in two at every such
+-- row (files/gfx/fill/, made by dev/game_looks.py): the rows above it, and the rows from it
+-- down.
+local DIMMED = 0.85
+local GLASS = { DIMMED, DIMMED, DIMMED }
+local FULL_ROW, LEAST_ROW = 3, 13
+local function fill_row(full)
+	local a = math.max(0.1, math.min(full, 1))
+	local row = math.ceil(16 * (0.18 + (1 - a) * 0.67) - 0.5)
+	return math.max(FULL_ROW, math.min(row, LEAST_ROW))
+end
+local function cut(icon, row, part) return PC.kit.gfx .. string.format("fill/%s_%02d_%s.png", icon, row, part) end
+
+-- One there is none of: its picture and its outline faded, as the sister mod draws the icon
+-- of a spell you have none of.
+local UNOWNED_ALPHA = 0.3
+
+-- A line's pictures: three IDs for each substance, by its place among all of them: its
+-- outline's, then its picture's (one there is none of), or its picture's two parts'.
 W.ID.LINE_ICON = 3000
 
 -- What depends on the panel's padding, PAD (a mod setting; the panel gives it here each frame).
@@ -57,9 +86,17 @@ function List.begin() end
 -- A name as it is drawn in a list w wide: whole when it fits, otherwise its beginning and
 -- ".." (the game doesn't cut text off at the panel's edge). Kept for each name until the
 -- width changes.
-local fitted, fitted_w = {}, nil
+local fitted_at = {}   -- by width, then by name
 local function fit(gui, name, w)
-	if fitted_w ~= w then fitted, fitted_w = {}, w end
+	local fitted = fitted_at[w]
+	if not fitted then
+		-- (the widths change only as the panel is resized or a number gets longer: not kept for ever)
+		local n = 0
+		for _ in pairs(fitted_at) do n = n + 1 end
+		if n > 40 then fitted_at = {} end
+		fitted = {}
+		fitted_at[w] = fitted
+	end
 	local s = fitted[name]
 	if s == nil then
 		s = name
@@ -78,7 +115,9 @@ end
 -- The lines to draw in a list this wide: the substances the boxes and the filter leave, in
 -- their order, as many to a line as there are columns (rows.cols, each rows.col_w wide). A
 -- line is { key (its first substance's material), height, cells }, and a cell { name, n (the
--- substance's place among all of them), icon and tint (its picture: PC.substances) }.
+-- substance's place among all of them), icon and tint (its picture: PC.substances), percent
+-- (how full it is: PC.percent; 0 for one there is none of) }. rows.none_by_name: there are
+-- no lines only because of the filter box's text.
 function List.rows(gui, width)
 	local cols = math.max(1, math.floor((width + PAD) / (ICON_W + List.COLUMN_TEXT_W + PAD)))
 	local rows = { cols = cols, col_w = math.floor((width - (cols - 1) * PAD) / cols) }
@@ -89,9 +128,12 @@ function List.rows(gui, width)
 				row = { key = s.id, height = LINE_H, cells = {} }
 				rows[#rows + 1] = row
 			end
-			row.cells[#row.cells + 1] = { name = s.name, n = s.n, icon = s.icon, tint = s.tint }
+			row.cells[#row.cells + 1] = { name = s.name, n = s.n, icon = s.icon, tint = s.tint, percent = PC.percent(s) }
+		elseif PC.boxes_list(s) then
+			rows.none_by_name = true
 		end
 	end
+	rows.none_by_name = rows.none_by_name and #rows == 0
 	return rows
 end
 
@@ -113,12 +155,15 @@ function List.height_of_lines(n) return n * LINE_H + PAD end
 
 function List.gutter() return View.gutter() end
 
+-- The panel's padding, for what else the mod draws in the panel (files/ui/store.lua).
+function List.padding() return PAD end
+
 -- Draws the list: its lines and, when they don't all fit, its scroll bar (area: as the kit's
 -- View.set takes it). No line is selected, so the list never scrolls by itself.
 -- A line's picture and its name are each drawn once all that is seen of them is above the
 -- list's bottom edge (the kit's rule: nothing is under the list to hide the rest).
--- With no line, the list says why: both of "Show potions" and "Show powders" unticked, or
--- the filter box's text.
+-- With no line, the list says why: the filter box's text (the boxes alone would leave some),
+-- or the boxes.
 -- When the panel is made wider or narrower and the number of columns changes, the list stays
 -- at the substance that was at its top left: the line that one is in now is the top one (the
 -- kit keeps how far the list is scrolled in PC.ui.list_goal and PC.ui.list_scroll).
@@ -133,8 +178,7 @@ function List.draw(gui, player, rows, area, focus)
 	end
 	PC.ui.list_cols = rows.cols
 	if #rows == 0 then
-		local hidden = not PC.box("show_potions") and not PC.box("show_powders")
-		W.text(gui, x, area.y + PAD - TEXT_TOP, hidden and PC.text.panel.list_hidden or PC.text.panel.list_empty, W.DIM, area.z)
+		W.text(gui, x, area.y + PAD - TEXT_TOP, rows.none_by_name and PC.text.panel.list_empty or PC.text.panel.list_hidden, W.DIM, area.z)
 	end
 	local scroll = View.scroll(gui, rows, List.height(rows), focus, nil)
 	local y = area.y + PAD - scroll   -- the top of what is seen of the first line's picture
@@ -142,13 +186,31 @@ function List.draw(gui, player, rows, area, focus)
 		local icons, names = View.shown(y, ICON_SEEN), View.shown(y + TEXT_DOWN, TEXT_SEEN)
 		for i, cell in ipairs(row.cells) do
 			local cx = x + (i - 1) * (rows.col_w + PAD)
+			local owned = cell.percent > 0
 			if icons then
-				-- (the outline's pixels are all outside the picture's, so the two are on one layer)
-				W.image(gui, W.ID.LINE_ICON + 2 * cell.n, cx, y, OUTLINE[cell.icon], 1, area.z, OUTLINE_TINT)
-				W.image(gui, W.ID.LINE_ICON + 2 * cell.n + 1, cx, y, ICON[cell.icon], 1, area.z, cell.tint)
+				-- (the outline's pixels are all outside the picture's, and the picture's two parts
+				-- are different rows of it, so all are on one layer)
+				local id = W.ID.LINE_ICON + 3 * cell.n
+				W.image(gui, id, cx, y, OUTLINE[cell.icon], owned and 1 or UNOWNED_ALPHA, area.z, OUTLINE_TINT)
+				if owned then
+					local at = fill_row(cell.percent / 100)
+					local t = cell.tint or W.WHITE
+					W.image(gui, id + 1, cx, y, cut(cell.icon, at, "top"), 1, area.z, GLASS)
+					W.image(gui, id + 2, cx, y, cut(cell.icon, at, "fill"), 1, area.z, { t[1] * DIMMED, t[2] * DIMMED, t[3] * DIMMED })
+				else
+					W.image(gui, id + 1, cx, y, ICON[cell.icon], UNOWNED_ALPHA, area.z, cell.tint)
+				end
 			end
 			if names then
-				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, fit(gui, cell.name, rows.col_w - ICON_W), W.DIM, area.z)
+				local name_w = rows.col_w - ICON_W
+				if owned then
+					-- how full it is, at the column's right end; the name has what is left of it
+					local percent = PC.fill(PC.text.panel.percent, { percent = cell.percent })
+					local percent_w = W.text_width(gui, percent)
+					W.text(gui, cx + rows.col_w - percent_w, y + TEXT_DOWN - TEXT_TOP, percent, W.LABEL, area.z)
+					name_w = name_w - percent_w - PAD
+				end
+				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, fit(gui, cell.name, name_w), owned and W.WHITE or W.DIM, area.z)
 			end
 		end
 		y = y + row.height

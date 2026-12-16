@@ -13,6 +13,7 @@ local function with_player()
 	if not ready then
 		-- (a run saved while the search box had the keyboard gets its controls back)
 		PC.restore_controls(player)
+		PC.load_cellar()
 		ready = true
 	end
 	local open = GameIsInventoryOpen()

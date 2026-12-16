@@ -20,6 +20,10 @@ local T = {
 		name = "Show panel options",
 		tip = "Show the options section of the POTION CELLAR panel",
 	},
+	show_unowned = {
+		name = "Show unowned",
+		tip = "Also list the substances you have none of, faded.",
+	},
 	show_potions = {
 		name = "Show potions",
 		tip = "List the liquids and gases: what a flask can hold.",
@@ -67,7 +71,14 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		-- the panel's four boxes (files/core.lua: PC.box): a click on a box changes its setting too
+		-- the panel's five boxes (files/core.lua: PC.box): a click on a box changes its setting too
+		id = "show_unowned",
+		ui_name = T.show_unowned.name,
+		ui_description = T.show_unowned.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
 		id = "show_potions",
 		ui_name = T.show_potions.name,
 		ui_description = T.show_potions.tip,

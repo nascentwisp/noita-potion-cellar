@@ -103,13 +103,27 @@ function EntityGetAllChildren(e) if not ents[e] or #ents[e].children == 0 then r
 function EntityGetName(e) return ents[e].name end
 function EntityGetTransform(e) return ents[e].x, ents[e].y end
 function EntityGetFirstComponentIncludingDisabled(e, t) for _, c in ipairs(ents[e].comps) do if comps[c].type == t then return c end end end
-function ComponentGetValue2(c, k) local v = comps[c].f[k]; if type(v) == "table" then return v[1], v[2] end; return v end
+-- (a field that is a list comes as a table, as the game gives a flask's amounts; one of two numbers as two values)
+function ComponentGetValue2(c, k) local v = comps[c].f[k]; if k == "count_per_material_type" then return v end; if type(v) == "table" then return v[1], v[2] end; return v end
 function ComponentSetValue2(c, k, a, b) saveable("a component's " .. k, a); saveable("a component's " .. k, b); if b ~= nil then comps[c].f[k] = { a, b } else comps[c].f[k] = a end end
 function EntityRemoveFromParent(e) local p = ents[e].parent; if p then for i,c in ipairs(ents[p].children) do if c == e then table.remove(ents[p].children, i) break end end end; ents[e].parent = nil end
 -- as in the game, a killed entity is only removed at the end of the frame: until then
 -- EntityGetWithTag still lists it (seen in play: the cards killed while loading were found again)
 killed_this_frame = {}
-function EntityKill(e) ents[e].dead = true; ents[e].listed = true; killed_this_frame[#killed_this_frame + 1] = e; EntityRemoveFromParent(e) end
+-- What a flask or pouch does as it dies, as the game's have it: it spills what it holds
+-- (on_death_spill), throws glass shards (a LuaComponent with a script_death) and can burst
+-- (ExplodeOnDamageComponent). Counted here, for a test to see that none of it happened.
+world_spills, world_shards, world_bursts = 0, 0, 0
+function EntityKill(e)
+  for _, c in ipairs(ents[e].comps) do
+    local comp = comps[c]
+    if comp.type == "MaterialInventoryComponent" and comp.f.on_death_spill then
+      for _, n in ipairs(comp.f.count_per_material_type or {}) do if n > 0 then world_spills = world_spills + 1 break end end
+    elseif comp.type == "LuaComponent" and (comp.f.script_death or "") ~= "" then world_shards = world_shards + 1
+    elseif comp.type == "ExplodeOnDamageComponent" then world_bursts = world_bursts + 1 end
+  end
+  ents[e].dead = true; ents[e].listed = true; killed_this_frame[#killed_this_frame + 1] = e; EntityRemoveFromParent(e)
+end
 -- The game keeps its own record of where each card in the spell row is: a script setting the
 -- slot of a card already there is undone (seen in play: a card moved within the row and put back
 -- by setting its slot went back to where it was dropped, every two frames). A new card takes the
@@ -319,6 +333,31 @@ local UI_NAMES = { water = "Water", water_temp = "Water", water_ice = "chilly wa
 local material_types = {}
 for _, kind in ipairs({ "liquids", "sands", "gases" }) do
   for _, id in ipairs(MATERIALS[kind]) do material_types[#material_types + 1] = id end
+end
+-- (a material the game has and none of its three lists gives)
+material_types[#material_types + 1] = "fire"
+-- A material's id by its type, as the game counts them: from 0.
+function CellFactory_GetName(t) return material_types[t + 1] end
+
+-- A flask or a pouch the player carries, as the game's are: kind "flask" or "pouch";
+-- contents: by material id, how much. opts.sprite: another picture in the inventory.
+function make_container(kind, contents, opts)
+  local e = new_entity(kind, INV_QUICK)
+  add_tag(e, kind == "flask" and "potion" or "powder_stash")
+  add_comp(e, "ItemComponent", { ui_sprite = opts and opts.sprite or (kind == "flask" and "data/ui_gfx/items/potion.png" or "data/ui_gfx/items/material_pouch.png") })
+  local counts = {}
+  for i, id in ipairs(material_types) do counts[i] = contents[id] or 0 end
+  for id in pairs(contents) do local known = false; for _, other in ipairs(material_types) do known = known or other == id end; assert(known, "no such material: " .. id) end
+  add_comp(e, "MaterialInventoryComponent", { count_per_material_type = counts, on_death_spill = true })
+  add_comp(e, "MaterialSuckerComponent", { barrel_size = kind == "flask" and 1000 or 1500 })
+  add_comp(e, "LuaComponent", { script_item_picked_up = "data/scripts/items/potion_effect.lua" })
+  add_comp(e, "LuaComponent", { script_death = "data/scripts/items/potion_glass_break.lua" })
+  add_comp(e, "ExplodeOnDamageComponent", {})
+  return e
+end
+function RemoveMaterialInventoryMaterial(e)
+  local c = EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")
+  for i in ipairs(comps[c].f.count_per_material_type) do comps[c].f.count_per_material_type[i] = 0 end
 end
 function CellFactory_GetAllLiquids(statics, fx) local o = {}; for i, id in ipairs(MATERIALS.liquids) do o[i] = id end; return o end
 function CellFactory_GetAllSands(statics, fx) local o = {}; for i, id in ipairs(MATERIALS.sands) do o[i] = id end; return o end

@@ -294,11 +294,19 @@ function PC.substances_shown()
 	return list
 end
 
--- Whether a line is in the list: its box is ticked ("Show potions" for one with a flask: a
--- liquid, a gas, and the flask's line of a powder the game fills flasks with; "Show powders"
--- for one with a pouch: a powder), and its name holds the filter box's text, in any case.
-function PC.listed(s)
+-- Whether the boxes leave a line in the list: its own box is ticked ("Show potions" for one
+-- with a flask: a liquid, a gas, and the flask's line of a powder the game fills flasks with;
+-- "Show powders" for one with a pouch: a powder), and there is some of it or "Show unowned" is
+-- ticked.
+function PC.boxes_list(s)
 	if not PC.box(s.icon == "flask" and "show_potions" or "show_powders") then return false end
+	return PC.box("show_unowned") or PC.amount(s) > 0
+end
+
+-- Whether a line is in the list: the boxes leave it, and its name holds the filter box's
+-- text, in any case.
+function PC.listed(s)
+	if not PC.boxes_list(s) then return false end
 	if PC.filter_text == "" then return true end
 	return string.find(s.lower, string.lower(PC.filter_text), 1, true) ~= nil
 end
