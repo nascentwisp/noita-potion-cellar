@@ -25,9 +25,10 @@ check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 257
 check(drawn("text", "POTION CELLAR"), "its title")
 check(drawn("text", "Filter by name..."), "its filter box, empty")
 -- (the names have 110: 22 of the stand-in's letters. A longer one is cut, and ends "..")
--- The game's own names begin some with a capital and most without ("Water", "oil"): every one
--- is listed with a capital first letter, and no other letter changed.
-local names = { "Bone dust", "Chilly water", "Gunpowder (gunpowder)", "Gunpowder (gunpowder..", "Oil", "Sand",
+-- The game's own names begin some with a capital and most without ("Water", "oil"), and a few
+-- have one on a later word too: every one is listed with a capital on each word (also after a
+-- hyphen), and no other letter changed.
+local names = { "Bone Dust", "Chilly Water", "Greed-Cursed Liquid", "Gunpowder (gunpowder)", "Gunpowder (gunpowder..", "Oil", "Sand",
   "Teleportatium", "Water (water)", "Water (water_temp)", "Whiskey" }
 local last_y, in_order = -1, true
 for _, name in ipairs(names) do
@@ -37,7 +38,7 @@ for _, name in ipairs(names) do
   last_y = w[4]
 end
 check(in_order, "the lines in the order of their names, whatever their case; a name two materials share has the material's id after it")
-check(not drawn("text", "oil") and not drawn("text", "bone dust"), "no name is listed as the game has it, without a capital")
+check(not drawn("text", "oil") and not drawn("text", "bone dust") and not drawn("text", "Bone dust"), "no name is listed as the game has it, with a word without a capital")
 check(not drawn("text", "Gunpowder (gunpowder_explosive)"), "a name wider than the list is cut to what fits: it doesn't run past the panel's edge")
 local shown_names = 0
 for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." then shown_names = shown_names + 1 end end
@@ -48,7 +49,7 @@ PC.focus_search(PLAYER)
 check(comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "the filter box given the keyboard: the player's controls off")
 for _, code in ipairs({ 26, 4 }) do keys_down[code] = true; step(); keys_down[code] = nil; step() end   -- w, a
 check(PC.filter_text == "wa", "typed into: " .. PC.filter_text)
-check(drawn("text", "Water (water)") and drawn("text", "Chilly water") and not drawn("text", "Oil") and not drawn("text", "Whiskey"),
+check(drawn("text", "Water (water)") and drawn("text", "Chilly Water") and not drawn("text", "Oil") and not drawn("text", "Whiskey"),
   "only the substances with that in their name are listed, in any case")
 keys_down[41] = true; step(); keys_down[41] = nil   -- Escape
 check(comps[CONTROLS].f.enabled == true and globals["potion_cellar_controls_off"] == "", "Escape: the controls back on")
@@ -75,7 +76,7 @@ check(panel() == nil, "the inventory closed again: not drawn")
 
 -- what it keeps
 local log = globals["potion_cellar_debug_log"] or ""
-check(log:find("---- game started: Potion Cellar " .. POTION_CELLAR_VERSION, 1, true) and log:find("the game has 10 substances", 1, true),
+check(log:find("---- game started: Potion Cellar " .. POTION_CELLAR_VERSION, 1, true) and log:find("the game has 11 substances", 1, true),
   "the log begins with the mod's name and version, and says how many substances the game has")
 local others = {}
 for key in pairs(globals) do if key:sub(1, 14) ~= "potion_cellar_" then others[#others + 1] = key end end

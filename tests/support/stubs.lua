@@ -310,11 +310,11 @@ end
 -- The game's substances: its liquids and its powders by material id, each with a number (its
 -- type) and a name to translate. As in the game, several share a name (Water is three).
 local MATERIALS = {
-  liquids = { "water", "water_temp", "water_ice", "oil", "alcohol", "magic_liquid_teleportation" },
+  liquids = { "water", "water_temp", "water_ice", "oil", "alcohol", "magic_liquid_teleportation", "cursed_liquid" },
   sands = { "sand", "bone", "gunpowder", "gunpowder_explosive" },
 }
 local UI_NAMES = { water = "Water", water_temp = "Water", water_ice = "chilly water", oil = "oil", alcohol = "whiskey",
-  magic_liquid_teleportation = "teleportatium", sand = "sand", bone = "bone dust", gunpowder = "gunpowder", gunpowder_explosive = "gunpowder" }
+  magic_liquid_teleportation = "teleportatium", cursed_liquid = "greed-cursed liquid", sand = "sand", bone = "bone dust", gunpowder = "gunpowder", gunpowder_explosive = "gunpowder" }
 local material_types = {}
 for _, kind in ipairs({ "liquids", "sands" }) do
   for _, id in ipairs(MATERIALS[kind]) do material_types[#material_types + 1] = id end

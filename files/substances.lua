@@ -6,8 +6,13 @@
 -- effects), each material by its id. A material's name is its ui_name translated ("$mat_water"
 -- -> "Water"); several materials can share one (Water is three), so a name more than one
 -- material has is followed by the material's id in brackets. The game's names begin some with
--- a capital and most without ("Water", "oil"): here every one begins with a capital, its other
--- letters as the game has them (seen in play: the list read as inconsistent).
+-- a capital and most without ("Water", "oil"), and a few have one on a later word too
+-- ("Hearty Porridge"): here every word begins with a capital, also after a hyphen, the other
+-- letters as the game has them (chosen in play: the list read as inconsistent).
+local function capitals(name)
+	local s = string.gsub(" " .. name, "([ %-])(%l)", function(before, letter) return before .. string.upper(letter) end)
+	return string.sub(s, 2)
+end
 local list = nil
 local function read()
 	local found, by_name = {}, {}
@@ -15,7 +20,7 @@ local function read()
 		for _, id in ipairs(ids or {}) do
 			local name = GameTextGetTranslatedOrNot(CellFactory_GetUIName(CellFactory_GetType(id)))
 			if name == nil or name == "" then name = id end
-			name = string.gsub(name, "^%l", string.upper)
+			name = capitals(name)
 			found[#found + 1] = { id = id, kind = kind, name = name }
 			by_name[name] = (by_name[name] or 0) + 1
 		end
