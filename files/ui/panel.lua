@@ -14,7 +14,7 @@ local W = PC.widgets
 -- usual padding, which puts its border's end at 381.
 local PANEL_RIGHT = 375    -- the right end of its border, in its usual place, without the scroll bar's gutter
 local PANEL_TOP = 50       -- its top, in its usual place
-local PANEL_TEXT_W = 110   -- how wide its usual width leaves the names
+local PANEL_TEXT_W = PC.list.COLUMN_TEXT_W   -- how wide its usual width leaves the names: one column of the list
 local PANEL_LINES = 10     -- its usual height: room for this many lines of the list
 
 -- Its usual layer: in front of the game's own tooltips, the one of a wand in the inventory

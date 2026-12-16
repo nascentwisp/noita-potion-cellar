@@ -1,8 +1,9 @@
--- Potion Cellar: the list in the panel: one line for each substance the filter box's text
--- and the panel's boxes leave: its picture (a flask or a pouch of it: asked for in play), then
--- its name in grey (nothing is stored yet, so every one is as a thing you have none of). A
--- line has no tooltip: one with the material's id covered the names under it (taken out in
--- play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
+-- Potion Cellar: the list in the panel: the substances the filter box's text and the panel's
+-- boxes leave, each with its picture (a flask or a pouch of it: asked for in play), then its
+-- name in grey (nothing is stored yet, so every one is as a thing you have none of). They are
+-- in as many columns as the panel's width has room for (asked for in play), read across and
+-- then down. A substance has no tooltip: one with the material's id covered the names under
+-- it (taken out in play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
 -- draws what is around it; what it uses from here is PC.list, which files/ui/panel.lua hands
 -- to it. The list's scrolling and its scroll bar are the kit's too (files/kit/list_view.lua).
 
@@ -15,6 +16,11 @@ local List = PC.list
 local TEXT_TOP, TEXT_INK = W.TEXT_TOP, W.TEXT_INK
 local TEXT_SEEN = TEXT_INK + 2   -- what is seen of a line, from its letters' top: the letters and the tails of g and p
 local USUAL_TEXT_W = 56          -- the least width for the names
+-- A column: the list has as many as its width has room for with the names this wide in each
+-- (the panel's usual width is one such column: files/ui/panel.lua), PAD between one column's
+-- names and the next one's pictures. The columns share the list's width alike, so the names
+-- have this much or more, but in a list narrower than one such column.
+List.COLUMN_TEXT_W = 110
 
 -- A line's picture. The game's flask and the mod's pouch are both 16 x 16 with clear edges:
 -- the pouch is the middle 14 x 14, the flask less (10 x 12, in the middle too). Around each
@@ -69,14 +75,21 @@ local function fit(gui, name, w)
 	return s
 end
 
--- The lines to draw: the substances the boxes and the filter leave, each { key (its
--- material), height, name, n (its place among all the substances), icon and tint (its
--- picture: PC.substances) }.
+-- The lines to draw in a list this wide: the substances the boxes and the filter leave, in
+-- their order, as many to a line as there are columns (rows.cols, each rows.col_w wide). A
+-- line is { key (its first substance's material), height, cells }, and a cell { name, n (the
+-- substance's place among all of them), icon and tint (its picture: PC.substances) }.
 function List.rows(gui, width)
-	local rows = {}
+	local cols = math.max(1, math.floor((width + PAD) / (ICON_W + List.COLUMN_TEXT_W + PAD)))
+	local rows = { cols = cols, col_w = math.floor((width - (cols - 1) * PAD) / cols) }
+	local row
 	for _, s in ipairs(PC.substances_shown()) do
 		if PC.listed(s) then
-			rows[#rows + 1] = { key = s.id, height = LINE_H, name = s.name, n = s.n, icon = s.icon, tint = s.tint }
+			if not row or #row.cells == cols then
+				row = { key = s.id, height = LINE_H, cells = {} }
+				rows[#rows + 1] = row
+			end
+			row.cells[#row.cells + 1] = { name = s.name, n = s.n, icon = s.icon, tint = s.tint }
 		end
 	end
 	return rows
@@ -106,9 +119,19 @@ function List.gutter() return View.gutter() end
 -- list's bottom edge (the kit's rule: nothing is under the list to hide the rest).
 -- With no line, the list says why: both of "Show potions" and "Show powders" unticked, or
 -- the filter box's text.
+-- When the panel is made wider or narrower and the number of columns changes, the list stays
+-- at the substance that was at its top left: the line that one is in now is the top one (the
+-- kit keeps how far the list is scrolled in PC.ui.list_goal and PC.ui.list_scroll).
 function List.draw(gui, player, rows, area, focus)
 	View.set(area)
-	local x, w = area.x + area.inset, area.w - 2 * area.inset
+	local x = area.x + area.inset
+	local was = PC.ui.list_cols
+	if was and was ~= rows.cols and PC.ui.list_goal then
+		local first = math.floor(PC.ui.list_goal / LINE_H + 0.5) * was   -- how many substances are above the top line
+		local to = math.floor(first / rows.cols) * LINE_H
+		PC.ui.list_goal, PC.ui.list_scroll = to, to
+	end
+	PC.ui.list_cols = rows.cols
 	if #rows == 0 then
 		local hidden = not PC.box("show_potions") and not PC.box("show_powders")
 		W.text(gui, x, area.y + PAD - TEXT_TOP, hidden and PC.text.panel.list_hidden or PC.text.panel.list_empty, W.DIM, area.z)
@@ -116,13 +139,17 @@ function List.draw(gui, player, rows, area, focus)
 	local scroll = View.scroll(gui, rows, List.height(rows), focus, nil)
 	local y = area.y + PAD - scroll   -- the top of what is seen of the first line's picture
 	for _, row in ipairs(rows) do
-		if View.shown(y, ICON_SEEN) then
-			-- (the outline's pixels are all outside the picture's, so the two are on one layer)
-			W.image(gui, W.ID.LINE_ICON + 2 * row.n, x, y, OUTLINE[row.icon], 1, area.z, OUTLINE_TINT)
-			W.image(gui, W.ID.LINE_ICON + 2 * row.n + 1, x, y, ICON[row.icon], 1, area.z, row.tint)
-		end
-		if View.shown(y + TEXT_DOWN, TEXT_SEEN) then
-			W.text(gui, x + ICON_W, y + TEXT_DOWN - TEXT_TOP, fit(gui, row.name, w - ICON_W), W.DIM, area.z)
+		local icons, names = View.shown(y, ICON_SEEN), View.shown(y + TEXT_DOWN, TEXT_SEEN)
+		for i, cell in ipairs(row.cells) do
+			local cx = x + (i - 1) * (rows.col_w + PAD)
+			if icons then
+				-- (the outline's pixels are all outside the picture's, so the two are on one layer)
+				W.image(gui, W.ID.LINE_ICON + 2 * cell.n, cx, y, OUTLINE[cell.icon], 1, area.z, OUTLINE_TINT)
+				W.image(gui, W.ID.LINE_ICON + 2 * cell.n + 1, cx, y, ICON[cell.icon], 1, area.z, cell.tint)
+			end
+			if names then
+				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, fit(gui, cell.name, rows.col_w - ICON_W), W.DIM, area.z)
+			end
 		end
 		y = y + row.height
 	end

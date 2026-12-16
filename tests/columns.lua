@@ -1,0 +1,95 @@
+-- The list in columns: as many as the panel's width has room for, each with the names as wide
+-- as the panel's usual width leaves them (110) or wider. The substances are read across and
+-- then down; a name is cut to its column; and when the number of columns changes, the list
+-- stays at the substance that was at its top left.
+dofile("tests/support/stubs.lua")
+-- (sixty liquids, m01 to m60, each with its own name; the second one's is long)
+function CellFactory_GetAllLiquids() local o = {}; for i = 1, 60 do o[i] = string.format("m%02d", i) end; return o end
+function CellFactory_GetAllSands() return {} end
+function CellFactory_GetAllGases() return {} end
+function CellFactory_GetType(id) return tonumber(id:sub(2)) end
+function CellFactory_GetUIName(n) return string.format("Liquid %02d", n) .. (n == 2 and " with a very long name" or "") end
+function GameTextGetTranslatedOrNot(s) return s end
+dofile(MOD_ROOT .. "init.lua")
+print = function() end
+local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
+local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
+local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
+local function panel() for _, w in ipairs(gui_log) do if w[1] == "panel" then return w end end end
+local function liquid(n) return drawn("text", string.format("Liquid %02d", n)) end
+-- the second one, whose name may be cut
+local function second() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Liquid 02") then return w end end end
+-- (the panel's usual place is said by its right end, so its left end, and the first column's
+-- names with it, x1, move as it is made wider)
+local x1
+local function left() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Liquid %d") then x1 = math.min(x1 or w[3], w[3]) end end end
+local function wide(w) settings["potion_cellar.panel_width"] = tostring(w); step(2); x1 = nil; left() end
+local FLASK = "data/ui_gfx/items/potion.png"
+local function flasks() local n = 0; for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == FLASK then n = n + 1 end end; return n end
+
+inventory_open = true
+step(2)
+local p = panel()
+left()
+local y1 = liquid(1)[4]
+check(liquid(1)[3] == x1, "the first substance is at the list's left")
+check(second()[3] == x1 and second()[4] == y1 + 20 and liquid(3)[4] == y1 + 40 and flasks() == 10,
+  "the usual width: one column, ten lines of it in view")
+
+-- One column takes a picture's column (16 and 4) and names 110 wide: 130. Two of them, and 4
+-- between them, are 264; the panel has 3 more at each side: 270.
+wide(269)
+check(second()[3] == x1 and second()[4] == y1 + 20 and flasks() == 10, "a panel one short of two columns' room: one column still")
+-- (the names' room there is 263 less the picture's column, 20: 243, the long name 155)
+check(second()[2] == "Liquid 02 With A Very Long Name", "in which the long name fits whole")
+wide(270)
+p = panel()
+check(second()[4] == y1 and second()[3] == x1 + 134, "room for two columns: the second substance is beside the first, a column and the padding further right")
+check(liquid(3)[3] == x1 and liquid(3)[4] == y1 + 20 and liquid(4)[3] == x1 + 134 and liquid(4)[4] == y1 + 20, "the third and fourth are the next line: read across, then down")
+check(liquid(20) and not liquid(21) and flasks() == 20, "ten lines of two in view")
+check(p[4] == 276, "thirty lines don't fit: the panel is wider by the scroll bar's gutter: " .. p[4])
+-- (the name's room in a column 130 wide is 110: 22 of the stand-in's letters, two of them the dots)
+check(second()[2] == "Liquid 02 With A Ver..", "a name too long for its column is cut to it: " .. second()[2])
+local icon2
+for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == FLASK and w[4] == y1 + 2 - 5 and w[3] > x1 then icon2 = w end end
+check(icon2 and icon2[3] == x1 - 20 + 134, "each column has its pictures left of its names")
+
+-- wider than two columns need: they share the width alike
+wide(300)
+check(liquid(4)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Very L..", "a wider panel, not yet three columns' room: two wider columns, with more of the long name")
+wide(404)
+check(liquid(3)[4] == y1 and liquid(3)[3] == x1 + 268 and liquid(4)[3] == x1 and liquid(4)[4] == y1 + 20 and flasks() == 30,
+  "room for three columns: three to a line")
+
+-- a last line that isn't full, and a list that fits
+wide(270)
+PC.set_filter("liquid 0"); step(2)
+check(flasks() == 9 and liquid(9)[3] == x1 and liquid(9)[4] == y1 + 80 and not liquid(10), "nine left by the filter box, in two columns: five lines, the last with one")
+check(panel()[4] == 270, "they all fit: no scroll bar's gutter")
+PC.set_filter(""); step(2)
+
+-- The number of columns changing while the list is scrolled: it stays at the substance that
+-- was at its top left.
+wide(151)
+local mx, my = panel()[2] + 30, panel()[3] + 100
+mouse_at_ui(mx, my); mouse_point = { mx, my }; step()
+mouse_down = true; step(); mouse_down = false; step()
+check(PC.ui.panel_focus == true, "a press on the panel: it has focus")
+local inv2 = EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")
+comps[inv2].f.mActiveItem = WAND
+step()
+for _ = 1, 20 do wheel = 1; step(); wheel = 0; step() end
+step(20)
+check(liquid(21)[4] == y1 and not liquid(20), "one column, scrolled twenty lines: the twenty-first substance is at the top")
+wide(270)
+check(liquid(21)[4] == y1 and liquid(21)[3] == x1 and liquid(22)[4] == y1 and not liquid(20) and liquid(40) and not liquid(41),
+  "made two columns wide: the twenty-first is still at the top left, at once")
+wide(151)
+check(liquid(21)[4] == y1 and not liquid(20), "and one column again: still there")
+wide(270)
+wheel = 1; step(); wheel = 0; step(12)
+check(liquid(23)[4] == y1 and liquid(23)[3] == x1, "two columns, a notch of the wheel: a line of two further")
+wide(404)
+check(liquid(22)[4] == y1 and liquid(22)[3] == x1 and liquid(23)[4] == y1 and liquid(24)[4] == y1 and not liquid(21),
+  "made three columns wide: the line the twenty-third is in now is the top one")
+io.write("\nall checks passed\n")
