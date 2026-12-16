@@ -144,12 +144,17 @@ end
 --     where that is known (files/texture_colors.lua), otherwise its colour in a flask. The
 --     colour in a flask isn't used first: in the game's files a good many powders have one
 --     copied from another (gunpowder and silver have sand's).
+--   * A powder the game itself fills flasks with (files/flask_fills.lua: unstable gunpowder,
+--     gold and a few more) has the flask, tinted as the game tints a flask of it (asked for
+--     in play: there is a gold potion in the game). It is still a powder: the box "Show
+--     powders" lists it, and so does "Show potions", as it has a flask.
 -- A material the game's files say nothing of has its picture as it is, with no tint.
 local function picture(s)
 	local facts = PC.material_facts(s.id)
-	s.icon = s.kind == "powder" and "pouch" or "flask"
+	local pouch = s.kind == "powder" and not PC.flask_fill(s.id)
+	s.icon = pouch and "pouch" or "flask"
 	s.tint = facts and facts.color or nil
-	local known = s.kind == "powder" and facts and facts.texture and PC.texture_colors[facts.texture]
+	local known = pouch and facts and facts.texture and PC.texture_colors[facts.texture]
 	if known then
 		local n = tonumber(known, 16)
 		s.tint = { math.floor(n / 0x10000) / 255, math.floor(n / 0x100) % 0x100 / 255, n % 0x100 / 255 }
@@ -167,7 +172,7 @@ local function base_line(s)
 end
 
 -- The list with several materials as one line. base(s) is the line a substance is listed
--- under: the ones with the same line and the same picture (a flask or a pouch) are one, which
+-- under: the ones with the same line that are all powders, or all not, are one, which
 -- is the first of them in the list's order (the material whose own line it is, where that
 -- one is among them: its line is the start of the others'), reading as that line, with that
 -- one's picture; ids has all of their materials.
@@ -179,7 +184,7 @@ local function merge(found, base_of)
 	local merged, by_base = {}, {}
 	for _, s in ipairs(found) do
 		local base = base_of(s)
-		local key = s.icon .. " " .. base
+		local key = (s.kind == "powder" and "powder " or "flask ") .. base
 		local m = by_base[key]
 		if not m then
 			m = {}
@@ -264,11 +269,12 @@ function PC.substances_shown()
 	return list
 end
 
--- Whether a substance is in the list: its box is ticked ("Show powders" for a powder, "Show
--- potions" for a liquid or a gas, which have a flask), and its name holds the filter box's
--- text, in any case.
+-- Whether a substance is in the list: a box of its is ticked ("Show potions" for what has a
+-- flask: a liquid, a gas, and a powder the game fills flasks with; "Show powders" for a
+-- powder, that one too), and its name holds the filter box's text, in any case.
 function PC.listed(s)
-	if not PC.box(s.kind == "powder" and "show_powders" or "show_potions") then return false end
+	local shown = (s.icon == "flask" and PC.box("show_potions")) or (s.kind == "powder" and PC.box("show_powders"))
+	if not shown then return false end
 	if PC.filter_text == "" then return true end
 	return string.find(s.lower, string.lower(PC.filter_text), 1, true) ~= nil
 end

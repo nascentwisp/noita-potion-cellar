@@ -341,4 +341,6 @@ function ModMaterialFilesGet()
   table.sort(paths)
   return paths
 end
-function ModTextFileGetContent(path) return MATERIAL_FILES[path] end
+-- The game's other files a mod reads the text of: GAME_FILES = { [path] = the file's text }.
+GAME_FILES = {}
+function ModTextFileGetContent(path) return MATERIAL_FILES[path] or GAME_FILES[path] end
