@@ -264,7 +264,7 @@ end
 -- ("flask" or "pouch": its picture) and tint (the picture's colour, { red, green, blue }, or
 -- nil for none), n (its place in this list) and ids (its material, in a list) }.
 -- A powder the game itself fills flasks with is in the list twice: as itself, and with
--- potion = true, the flask and a line of its own ("Gold", "Gold - Potion"). The two are one
+-- potion = true, the flask and a line of its own ("Gold", "Gold Potion"). The two are one
 -- material, with the one id: whatever is kept of a substance (how much of it there is) is
 -- kept by its material's id, so the two lines can't come to differ (asked for in play).
 -- Read from the game once, the first time it is asked for.

@@ -48,9 +48,10 @@ T.substance = {
 		-- a colour of another material than the plain one: "Magical Liquid - Green (Pink)"
 		variant_color = "{name} - {variant} ({color})",
 		-- a powder the game itself fills flasks with has a second line, with a flask: the
-		-- same stuff as its own line with the pouch. {line} is that line: "Gold - Potion",
-		-- "Gunpowder - Unstable - Potion"
-		potion = "{line} - Potion",
+		-- same stuff as its own line with the pouch. {line} is that line: "Gold Potion",
+		-- "Gunpowder - Unstable Potion" (no dash before Potion: asked for in play, so that
+		-- with the materials of a name as one line no line has a dash)
+		potion = "{line} Potion",
 	},
 
 	-- What tells a material apart is made from its id: the id's words, without the ones the
