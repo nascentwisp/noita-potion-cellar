@@ -14,7 +14,7 @@ KIT_HOST = PC
 for _, file in ipairs({
 	"version", "text",                       -- the version; every text players read
 	"kit/base", "kit/player",                -- the kit: settings, the run's values, the log, messages, mouse buttons; the player
-	"core", "substances", "game",            -- the mod's text and the filter's; the game's liquids and powders; each frame's order
+	"core", "materials", "substances", "game",   -- the mod's text and the filter's; what the game's files say of each material; the game's liquids and powders; each frame's order
 	"kit/widgets", "kit/mouse", "kit/search", "kit/list_view", "kit/panel",   -- the kit: drawing helpers, the mouse, the panel with its search box and its list's view
 	"ui/list", "ui/panel",                   -- the list in the panel; what the panel holds
 }) do

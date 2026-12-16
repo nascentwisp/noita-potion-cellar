@@ -329,3 +329,14 @@ function GameTextGetTranslatedOrNot(s)
   if id then return UI_NAMES[id] or "" end
   return translate(s)
 end
+
+-- The game's material files: MATERIAL_FILES = { [path] = the file's text }; the files are
+-- listed in the order of their paths.
+MATERIAL_FILES = {}
+function ModMaterialFilesGet()
+  local paths = {}
+  for path in pairs(MATERIAL_FILES) do paths[#paths + 1] = path end
+  table.sort(paths)
+  return paths
+end
+function ModTextFileGetContent(path) return MATERIAL_FILES[path] end

@@ -24,7 +24,15 @@ end
 --   * a material left with no word has no brackets: "Water" for water;
 --   * where that doesn't read well, the text says what the brackets hold, by the material's
 --     id (PC.text.substance.variant: "Molten Steel (Moss Static)" for steelmoss_static_molten);
---   * two that would still read the same each get their whole id in the brackets.
+--   * two that would still read the same each get their whole id in the brackets;
+--   * one that behaves exactly as another of that name does, by the game's material files
+--     (materials.lua), is written another way, so that it is seen to be the same stuff:
+--     "Molten Aluminium - Oxide (Copy)" beside "Molten Aluminium" when it looks the same too,
+--     "... (Color)" when it looks different. The one with no brackets is the one the others
+--     are held against. Where none of those alike is without brackets they are written
+--     that way only if they are all of that name's materials ("Molten Steel - Rust (Color)",
+--     and so each of the five): with others of the name beside them, the line wouldn't say
+--     which they are like. How each form reads is the text's (PC.text.substance.line...).
 local function words_shown(words)
 	local shown = {}
 	for i, word in ipairs(words) do shown[i] = PC.text.substance.word[string.lower(word)] or capitals(word) end
@@ -56,11 +64,14 @@ local function shared_start(lists)
 		n = n + 1
 	end
 end
-local function with_brackets(name, inside)
-	if inside == "" then return name end
-	return name .. " (" .. inside .. ")"
+-- What a substance's line reads: its name, and what tells it apart (s.variant) in the form
+-- the text has for it (s.form).
+local function line(s)
+	if s.variant == "" then return s.material end
+	return PC.fill(PC.text.substance[s.form], { name = s.material, variant = s.variant })
 end
--- Gives each of the materials that share a name (group: substances) what its line reads.
+-- Gives each of the materials that share a name (group: substances) what tells it apart, and
+-- the form of its line.
 local function tell_apart(group)
 	local lists = {}
 	for i, s in ipairs(group) do lists[i] = words_left(s.material, s.id) end
@@ -68,7 +79,25 @@ local function tell_apart(group)
 	for i, s in ipairs(group) do
 		local words = {}
 		for k = start + 1, #lists[i] do words[#words + 1] = lists[i][k] end
-		s.name = with_brackets(s.material, PC.text.substance.variant[s.id] or words_shown(words))
+		s.variant = PC.text.substance.variant[s.id] or words_shown(words)
+	end
+	-- the ones that behave alike, by the game's files
+	local alike = {}
+	for _, s in ipairs(group) do
+		local facts = PC.material_facts(s.id)
+		if facts then
+			alike[facts.behaviour] = alike[facts.behaviour] or {}
+			table.insert(alike[facts.behaviour], { s = s, looks = facts.looks })
+		end
+	end
+	for _, set in pairs(alike) do
+		local base = nil
+		for _, m in ipairs(set) do if m.s.variant == "" then base = m end end
+		for _, m in ipairs(set) do
+			if #set > 1 and m ~= base and (base or #set == #group) then
+				m.s.form = (base and m.looks == base.looks) and "line_same" or "line_color"
+			end
+		end
 	end
 end
 
@@ -80,7 +109,7 @@ local function read()
 			local name = GameTextGetTranslatedOrNot(CellFactory_GetUIName(CellFactory_GetType(id)))
 			if name == nil or name == "" then name = id end
 			name = capitals(name)
-			local s = { id = id, kind = kind, name = name, material = name }
+			local s = { id = id, kind = kind, name = name, material = name, variant = "", form = "line" }
 			found[#found + 1] = s
 			by_name[name] = by_name[name] or {}
 			table.insert(by_name[name], s)
@@ -91,9 +120,15 @@ local function read()
 	for _, group in pairs(by_name) do
 		if #group > 1 then tell_apart(group) end
 	end
-	for _, s in ipairs(found) do by_line[s.name] = (by_line[s.name] or 0) + 1 end
 	for _, s in ipairs(found) do
-		if by_line[s.name] > 1 then s.name = with_brackets(s.material, words_shown(id_words(s.id))) end
+		s.name = line(s)
+		by_line[s.name] = (by_line[s.name] or 0) + 1
+	end
+	for _, s in ipairs(found) do
+		if by_line[s.name] > 1 then
+			s.variant = words_shown(id_words(s.id))
+			s.name = line(s)
+		end
 		s.lower = string.lower(s.name)
 	end
 	-- (by what is read, whatever its case; the id settles two that are the same)
@@ -105,7 +140,9 @@ local function read()
 end
 
 -- Every substance, in the order the panel lists them: { id, kind ("liquid" or "powder"), name
--- (what its line reads), material (the game's name alone) }.
+-- (what its line reads), material (the game's name alone), variant (what tells it apart from
+-- the others of that name, "" for nothing), form (the text's form of its line: "line", or
+-- "line_color" or "line_same" for one that behaves as another of that name does) }.
 -- Read from the game once, the first time it is asked for.
 function PC.substances()
 	if not list then

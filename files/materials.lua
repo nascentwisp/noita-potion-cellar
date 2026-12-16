@@ -1,0 +1,163 @@
+-- Potion Cellar: what the game's material files say of each material, read to tell which
+-- materials of one name behave exactly alike and only look different (asked for in play: the
+-- list marks those). The game gives a mod no way to ask for a material's properties, but it
+-- gives the files' text (ModMaterialFilesGet, ModTextFileGetContent: data/materials.xml and
+-- the files other mods add). What is here: PC.material_facts(id).
+--
+-- The files, as the game reads them (read in the game's program):
+--   * <CellData name=...> is a material with the game's own value for every property it
+--     doesn't give. A _parent written on a CellData is not read (a few have one).
+--   * <CellDataChild name=... _parent=...> starts as a copy of its parent and takes the
+--     properties it gives; _inherit_reactions="1" gives it the parent's reactions too.
+--   * <Reaction> and <ReqReaction> name what goes in and comes out, a material by its name or
+--     any material with a [tag].
+-- Two materials behave alike here when every property is written the same for both (after a
+-- child has taken its parent's), apart from how they look, and the same reactions name them.
+-- This errs to "not alike": a property one of them gives and the other leaves to the game's
+-- own value counts as different, as the game's own values aren't in the files.
+
+-- How a material looks, and what says nothing of what it does: not compared.
+local LOOKS = { color = true, gfx_glow = true, gfx_glow_color = true }
+local LOOKS_INSIDE = { Graphics = true, ParticleEffect = true }
+local NO_MATTER = { name = true, ui_name = true, wang_color = true, show_in_creative_mode = true, _parent = true, _inherit_reactions = true }
+
+local function squeezed(text) return (string.gsub(string.gsub(text, "%s+", " "), "^ ?(.-) ?$", "%1")) end
+
+-- The element that begins at or after pos: its start, tag, attributes, what is inside it, and
+-- where the text goes on after it. Nil when there is none.
+local function element(text, pos)
+	local from, name_end, tag = string.find(text, "<([%a_][%w_]*)", pos)
+	if not from then return nil end
+	local open_end = string.find(text, ">", name_end + 1, true)
+	if not open_end then return nil end
+	local open = string.sub(text, name_end + 1, open_end - 1)
+	local attrs = {}
+	for key, value in string.gmatch(open, '([%w_]+)%s*=%s*"([^"]*)"') do attrs[key] = value end
+	if string.sub(open, -1) == "/" then return from, tag, attrs, "", open_end + 1 end
+	local close_from, close_end = string.find(text, "</" .. tag .. ">", open_end + 1, true)
+	if not close_from then return from, tag, attrs, "", open_end + 1 end
+	return from, tag, attrs, string.sub(text, open_end + 1, close_from - 1), close_end + 1
+end
+
+-- The elements directly inside a text: { tag, attrs, inside, text (all of it, spaces squeezed) }.
+local function elements(text)
+	local found, pos = {}, 1
+	while true do
+		local from, tag, attrs, inside, after = element(text, pos)
+		if not from then return found end
+		found[#found + 1] = { tag = tag, attrs = attrs, inside = inside, text = squeezed(string.sub(text, from, after - 1)) }
+		pos = after
+	end
+end
+
+local function sorted_pairs_text(t, skip, only)
+	local parts = {}
+	for key, value in pairs(t) do
+		if not (skip and skip[key]) and (only == nil or only[key]) then parts[#parts + 1] = key .. "=" .. value end
+	end
+	table.sort(parts)
+	return table.concat(parts, "\n")
+end
+
+local facts = nil   -- by material id: { behaviour, looks }: two texts, the same for materials that are alike in it
+
+local function read()
+	local materials, reactions, files = {}, {}, 0
+	for _, file in ipairs(ModMaterialFilesGet and ModMaterialFilesGet() or {}) do
+		local text = ModTextFileGetContent(file)
+		if text and text ~= "" then
+			files = files + 1
+			text = string.gsub(text, "<!%-%-.-%-%->", "")
+			local _, tag, _, inside = element(text, 1)
+			for _, e in ipairs(elements(tag == "Materials" and inside or text)) do
+				if (e.tag == "CellData" or e.tag == "CellDataChild") and e.attrs.name then
+					-- (a material written again, by a later file, is the later one)
+					materials[e.attrs.name] = { child = e.tag == "CellDataChild", attrs = e.attrs, inside = elements(e.inside) }
+				elseif e.tag == "Reaction" or e.tag == "ReqReaction" then
+					reactions[#reactions + 1] = e
+				end
+			end
+		end
+	end
+
+	-- A material's properties and the elements inside it, a child's on top of its parent's.
+	local resolved = {}
+	local function resolve(id, depth)
+		if resolved[id] then return resolved[id] end
+		local m = materials[id]
+		local r = { attrs = {}, inside = {} }
+		local parent = m.child and m.attrs._parent
+		if parent and materials[parent] and depth < 20 then
+			local from = resolve(parent, depth + 1)
+			for key, value in pairs(from.attrs) do r.attrs[key] = value end
+			for tag, text in pairs(from.inside) do r.inside[tag] = text end
+		end
+		for key, value in pairs(m.attrs) do r.attrs[key] = value end
+		for _, e in ipairs(m.inside) do r.inside[e.tag] = e.text end
+		if depth == 0 then resolved[id] = r end
+		return r
+	end
+
+	-- The reactions that name a material as something that goes in, the material written "@".
+	local named = {}
+	for _, e in ipairs(reactions) do
+		local ins = {}
+		for key, value in pairs(e.attrs) do
+			if string.find(key, "^input_cell") and string.sub(value, 1, 1) ~= "[" then ins[value] = true end
+		end
+		for id in pairs(ins) do
+			local parts = {}
+			for key, value in pairs(e.attrs) do parts[#parts + 1] = key .. "=" .. (value == id and "@" or value) end
+			table.sort(parts)
+			named[id] = named[id] or {}
+			table.insert(named[id], e.tag .. " " .. table.concat(parts, " ") .. " " .. squeezed(e.inside))
+		end
+	end
+	-- (a list of them: its own, and its parent's where it has those)
+	local function reactions_of(id, depth)
+		local all = {}
+		for i, text in ipairs(named[id] or {}) do all[i] = text end
+		local m = materials[id]
+		local parent = m and m.child and m.attrs._parent
+		if parent and materials[parent] and depth < 20 then
+			local from = reactions_of(parent, depth + 1)
+			if m.attrs._inherit_reactions == "1" then
+				for _, text in ipairs(from) do all[#all + 1] = text end
+			elseif m.attrs._inherit_reactions == nil and #from > 0 then
+				-- (not said: whether it has its parent's isn't known, so it is alike only with
+				-- another child of that parent that doesn't say either)
+				all[#all + 1] = "?" .. parent
+			end
+		end
+		return all
+	end
+
+	local function reactions_text(id)
+		local all = reactions_of(id, 0)
+		table.sort(all)
+		return table.concat(all, "\n")
+	end
+
+	local found, count = {}, 0
+	for id in pairs(materials) do
+		local r = resolve(id, 0)
+		local skip = {}
+		for key in pairs(LOOKS) do skip[key] = true end
+		for key in pairs(NO_MATTER) do skip[key] = true end
+		found[id] = {
+			behaviour = sorted_pairs_text(r.attrs, skip) .. "\n--\n" .. sorted_pairs_text(r.inside, LOOKS_INSIDE) .. "\n--\n" .. reactions_text(id),
+			looks = sorted_pairs_text(r.attrs, nil, LOOKS) .. "\n--\n" .. sorted_pairs_text(r.inside, nil, LOOKS_INSIDE),
+		}
+		count = count + 1
+	end
+	PC.log("the game's material files read: " .. files .. " files, " .. count .. " materials, " .. #reactions .. " reactions")
+	return found
+end
+
+-- What the files say of a material: { behaviour, looks }, two texts: the same text for two
+-- materials that are alike in that. Nil for a material the files don't have. Read once, the
+-- first time it is asked for.
+function PC.material_facts(id)
+	if not facts then facts = read() end
+	return facts[id]
+end

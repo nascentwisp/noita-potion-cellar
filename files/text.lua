@@ -24,6 +24,15 @@ T.substance = {
 	-- the tooltip of a line, with the mouse on it: the material's id in the game's files
 	id = "Material id: {id}",
 
+	-- How a line reads for a material that shares its name with others: {name} is the game's
+	-- name, {variant} what tells this material apart (below).
+	line = "{name} ({variant})",
+	-- The same for a material that behaves exactly as another of that name does and only
+	-- looks different (the mod works that out from the game's material files),
+	line_color = "{name} - {variant} (Color)",
+	-- and for one that also looks the same as that other.
+	line_same = "{name} - {variant} (Copy)",
+
 	-- Several of the game's materials can have one name (Water is water, water_temp and
 	-- water_fading). Each such line is told apart by brackets after the name, which the mod
 	-- makes from the material's id: its words, without the ones the name has and without the
@@ -51,7 +60,7 @@ T.substance = {
 		steelmoss_static_molten = "Moss Static",
 		steelsmoke_static_molten = "Smoke Static",
 		-- Plastic
-		plastic_grey = "",
+		plastic_red = "",
 		-- Seed
 		spore = "",
 		ceiling_plant_material = "Ceiling",
