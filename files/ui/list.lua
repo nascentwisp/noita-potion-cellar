@@ -274,10 +274,7 @@ function List.draw(gui, player, rows, area, focus)
 					-- how full it is, the padding after the name, with how much is picked before it
 					-- if any is; the name is cut to leave it room
 					if picked > 0 then
-						-- (the numbers picked for one flask add up to its Make button's)
-						local shown, by_id = 0, PC.picked_shown(cell.icon)
-						for _, id in ipairs(cell.s.ids) do shown = shown + (by_id[id] or 0) end
-						percent = PC.fill(PC.text.panel.percent_picked, { picked = shown, percent = cell.percent })
+						percent = PC.fill(PC.text.panel.percent_picked, { picked = PC.percent_of(picked, cell.icon), percent = cell.percent })
 					else
 						percent = PC.fill(PC.text.panel.percent, { percent = cell.percent })
 					end
