@@ -16,11 +16,14 @@ check(POTION_CELLAR_VERSION:match("^%d+%.%d+%.%d+$") and settings_text:find('loc
 
 step(3)
 check(panel() == nil and #gui_log == 0, "the inventory closed: nothing is drawn")
+-- (a panel made taller than its usual ten lines, as a player drags it: all thirteen of the
+-- stand-in's substances fit, so the list doesn't scroll here; tests/scroll.lua has the usual height)
+settings["potion_cellar.panel_height"] = "300"
 inventory_open = true
 step(2)
 local p = panel()
--- (its usual width: the names 110 wide and 3 at each side, 116; its border ends at 375, 2 outside its area)
-check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 257 and p[3] == 50 and p[4] == 116,
+-- (its usual width: a picture's column 14 wide and 4 after it, the names 110 wide, and 3 at each side: 134; its border ends at 375, 2 outside its area)
+check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 239 and p[3] == 50 and p[4] == 134,
   "the inventory open: the panel in its usual place, with the mod's own picture: " .. tostring(p and (p[2] .. "," .. p[3] .. " " .. p[4] .. " wide")))
 check(drawn("text", "POTION CELLAR"), "its title")
 check(drawn("text", "Filter by name..."), "its filter box, empty")

@@ -3,6 +3,7 @@
 -- list writes those as colours of one material). The game gives a mod no way to ask for a material's properties, but it
 -- gives the files' text (ModMaterialFilesGet, ModTextFileGetContent: data/materials.xml and
 -- the files other mods add). What is here: PC.material_facts(id).
+-- The same files say how a material looks, which the list's pictures are tinted with.
 --
 -- The files, as the game reads them (read in the game's program):
 --   * <CellData name=...> is a material with the game's own value for every property it
@@ -18,6 +19,12 @@
 -- the few properties whose own value isn't known, giving it and leaving it out count as
 -- different: this errs to "not alike". Numbers are compared as numbers ("1.0" is "1"), and
 -- the tags whatever their order.
+--
+-- A material's colour in a flask (read in the game's program: what the game tints a flask's
+-- picture with, and what GameGetPotionColorUint goes by): the color of its Graphics where
+-- that is given and isn't 0, otherwise its wang_color; a child that gives no such color has
+-- its parent's colour, whatever its own wang_color. Written "aarrggbb"; the flask's colour
+-- has none of the first two.
 
 -- How a material looks, and what says nothing of what it does: not compared.
 local LOOKS = { color = true, gfx_glow = true, gfx_glow_color = true }
@@ -66,6 +73,15 @@ local function value_text(key, value)
 	return value
 end
 
+-- A colour written "aarrggbb" as { red, green, blue }, each 0 to 1. Nil for text that isn't
+-- such a number, and for 0.
+local function colour(text)
+	local n = text and string.match(text, "^%x+$") and tonumber(text, 16)
+	if not n or n == 0 then return nil end
+	n = n % 0x1000000
+	return { math.floor(n / 0x10000) / 255, math.floor(n / 0x100) % 0x100 / 255, n % 0x100 / 255 }
+end
+
 local function sorted_pairs_text(t, skip)
 	local parts = {}
 	for key, value in pairs(t) do
@@ -75,7 +91,7 @@ local function sorted_pairs_text(t, skip)
 	return table.concat(parts, "\n")
 end
 
-local facts = nil   -- by material id: { behaviour }: a text, the same for materials that behave alike
+local facts = nil   -- by material id: { behaviour, color, texture }
 
 local function read()
 	local materials, reactions, files = {}, {}, 0
@@ -112,6 +128,26 @@ local function read()
 		for _, e in ipairs(m.inside) do r.inside[e.tag] = e.text end
 		if depth == 0 then resolved[id] = r end
 		return r
+	end
+
+	-- How a material looks: { color (in a flask), texture (the picture it is drawn with in the
+	-- world, by its file) }, a child's from its parent's where it gives none.
+	local function look(id, depth)
+		local m = materials[id]
+		local graphics = {}
+		for _, e in ipairs(m.inside) do
+			if e.tag == "Graphics" then graphics = e.attrs end
+		end
+		local parent = m.child and m.attrs._parent
+		local from = nil
+		if parent and materials[parent] and depth < 20 then from = look(parent, depth + 1) end
+		local found = { color = colour(graphics.color), texture = graphics.texture_file }
+		if from then
+			found.color = found.color or from.color
+			found.texture = found.texture or from.texture
+		end
+		found.color = found.color or colour(m.attrs.wang_color)
+		return found
 	end
 
 	-- The reactions that name a material as something that goes in, the material written "@".
@@ -164,8 +200,10 @@ local function read()
 		local skip = {}
 		for key in pairs(LOOKS) do skip[key] = true end
 		for key in pairs(NO_MATTER) do skip[key] = true end
+		local looks = look(id, 0)
 		found[id] = {
 			behaviour = sorted_pairs_text(attrs, skip) .. "\n--\n" .. sorted_pairs_text(r.inside, LOOKS_INSIDE) .. "\n--\n" .. reactions_text(id),
+			color = looks.color, texture = looks.texture,
 		}
 		count = count + 1
 	end
@@ -173,8 +211,10 @@ local function read()
 	return found
 end
 
--- What the files say of a material: { behaviour }, a text: the same text for two materials
--- that behave alike. Nil for a material the files don't have. Read once, the first time it is
+-- What the files say of a material: { behaviour (a text: the same text for two materials that
+-- behave alike), color (its colour in a flask, { red, green, blue }, each 0 to 1; nil when
+-- the files give none), texture (the file of the picture it is drawn with in the world, or
+-- nil) }. Nil for a material the files don't have. Read once, the first time it is
 -- asked for.
 function PC.material_facts(id)
 	if not facts then facts = read() end

@@ -11,7 +11,7 @@
 local PANEL_RIGHT = 375    -- the right end of its border, in its usual place, without the scroll bar's gutter
 local PANEL_TOP = 50       -- its top, in its usual place
 local PANEL_TEXT_W = 110   -- how wide its usual width leaves the names
-local PANEL_LINES = 16     -- its usual height: room for this many lines of the list
+local PANEL_LINES = 10     -- its usual height: room for this many lines of the list
 
 PC.set_panel({
 	usual = { right = PANEL_RIGHT, top = PANEL_TOP, text_w = PANEL_TEXT_W, lines = PANEL_LINES },

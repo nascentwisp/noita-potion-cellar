@@ -130,6 +130,29 @@ local function tell_apart(group)
 	end
 end
 
+-- A substance's picture in the list: what holds it in the game, tinted with its colour.
+--   * A liquid has the game's flask, tinted as the game tints a flask of it (the material's
+--     colour in a flask: files/materials.lua).
+--   * A gas has the flask too: nothing in the game takes a gas up from the world, but a flask
+--     can hold one (its own definition says what a gas in it does when it is poured).
+--   * A powder has a pouch. The game draws every pouch alike, whatever is in it, so the
+--     pouch here is a grey one of the mod's own (made from the game's), tinted with what the
+--     powder looks like in the world: the average colour of the picture it is drawn with
+--     where that is known (files/texture_colors.lua), otherwise its colour in a flask. The
+--     colour in a flask isn't used first: in the game's files a good many powders have one
+--     copied from another (gunpowder and silver have sand's).
+-- A material the game's files say nothing of has its picture as it is, with no tint.
+local function picture(s)
+	local facts = PC.material_facts(s.id)
+	s.icon = s.kind == "powder" and "pouch" or "flask"
+	s.tint = facts and facts.color or nil
+	local known = s.kind == "powder" and facts and facts.texture and PC.texture_colors[facts.texture]
+	if known then
+		local n = tonumber(known, 16)
+		s.tint = { math.floor(n / 0x10000) / 255, math.floor(n / 0x100) % 0x100 / 255, n % 0x100 / 255 }
+	end
+end
+
 local list = nil
 local function read()
 	local found, by_name, by_line = {}, {}, {}
@@ -160,6 +183,7 @@ local function read()
 			s.name = line(s)
 		end
 		s.lower = string.lower(s.name)
+		picture(s)
 	end
 	-- (by what is read, whatever its case; the id settles two that are the same)
 	table.sort(found, function(a, b)
@@ -172,7 +196,9 @@ end
 -- Every substance, in the order the panel lists them: { id, kind ("liquid", "powder" or "gas"), name
 -- (what its line reads), material (the game's name alone), label (what tells it apart from the
 -- others of that name, "" for the plain one), and for a line that isn't the name alone: form
--- (the text's form of it) with variant and color (what the form is filled with) }.
+-- (the text's form of it) with variant and color (what the form is filled with), icon
+-- ("flask" or "pouch": its picture) and tint (the picture's colour, { red, green, blue }, or
+-- nil for none) }.
 -- Read from the game once, the first time it is asked for.
 function PC.substances()
 	if not list then

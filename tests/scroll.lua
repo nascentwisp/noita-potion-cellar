@@ -19,11 +19,11 @@ local function panel() for _, w in ipairs(gui_log) do if w[1] == "panel" then re
 inventory_open = true
 step(2)
 local p = panel()
--- (16 lines of 10 and 4 above them: the list is 164 tall; the scroll bar makes the panel 6 wider)
-check(p[2] == 257 and p[4] == 122 and p[2] + p[4] + 2 == 381,
+-- (ten lines of 18 and 4 above them: the list is 184 tall; the scroll bar makes the panel 6 wider)
+check(p[2] == 239 and p[4] == 140 and p[2] + p[4] + 2 == 381,
   "more lines than fit: the panel is wider by the scroll bar's gutter, its border ending at 381, left of the sister mod's panel: " .. p[4])
-check(drawn("text", "Liquid 01") and drawn("text", "Liquid 16") and not drawn("text", "Liquid 17") and not drawn("text", "Liquid 60"),
-  "its usual height has room for sixteen lines: the first sixteen are drawn")
+check(drawn("text", "Liquid 01") and drawn("text", "Liquid 10") and not drawn("text", "Liquid 11") and not drawn("text", "Liquid 60"),
+  "its usual height has room for ten lines: the first ten are drawn")
 local first_y = drawn("text", "Liquid 01")[4]
 
 -- the wheel does nothing to the list without focus
@@ -40,13 +40,13 @@ comps[inv2].f.mActiveItem = WAND
 step()
 local other = new_entity("flask", INV_QUICK)
 wheel = 1; comps[inv2].f.mActiveItem = other; step(); wheel = 0; step(12)
-check(drawn("text", "Liquid 02")[4] == first_y and drawn("text", "Liquid 17") and not drawn("text", "Liquid 18"),
-  "a notch of the wheel: the list is a line further (the second line where the first was, the seventeenth in view)")
+check(drawn("text", "Liquid 02")[4] == first_y and drawn("text", "Liquid 11") and not drawn("text", "Liquid 12"),
+  "a notch of the wheel: the list is a line further (the second line where the first was, the eleventh in view)")
 check(comps[inv2].f.mActiveItem == WAND, "and the item held before the wheel turned is held again")
 for _ = 1, 70 do wheel = 1; step(); wheel = 0; step() end
 step(20)
-check(drawn("text", "Liquid 60") and drawn("text", "Liquid 45")[4] == first_y and not drawn("text", "Liquid 43"),
-  "scrolled to its end, and no further: the last sixteen lines")
+check(drawn("text", "Liquid 60") and drawn("text", "Liquid 51")[4] == first_y and not drawn("text", "Liquid 50"),
+  "scrolled to its end, and no further: the last ten lines")
 
 -- a press elsewhere takes the focus away
 mouse_at_ui(20, 300); mouse_point = { 20, 300 }; step()
