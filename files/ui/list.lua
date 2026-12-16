@@ -144,8 +144,7 @@ end
 -- their order, as many to a line as there are columns (rows.cols, each rows.col_w wide). A
 -- line is { key (its first substance's material), height, cells }, and a cell { name, n (the
 -- substance's place among all of them), icon and tint (its picture: PC.substances), percent
--- (how full it is: PC.percent; 0 for one there is none of), s (the substance itself) }. rows.none_by_name: there are
--- no lines only because of the filter box's text.
+-- (how full it is: PC.percent; 0 for one there is none of), s (the substance itself) }.
 function List.rows(gui, width)
 	local cols = math.max(1, math.floor((width + PAD) / (ICON_W + List.COLUMN_TEXT_W + PAD)))
 	local rows = { cols = cols, col_w = math.floor((width - (cols - 1) * PAD) / cols) }
@@ -157,11 +156,8 @@ function List.rows(gui, width)
 				rows[#rows + 1] = row
 			end
 			row.cells[#row.cells + 1] = { name = s.name, n = s.n, icon = s.icon, tint = s.tint, percent = PC.percent(s), s = s }
-		elseif PC.boxes_list(s) then
-			rows.none_by_name = true
 		end
 	end
-	rows.none_by_name = rows.none_by_name and #rows == 0
 	return rows
 end
 
@@ -216,7 +212,7 @@ function List.draw(gui, player, rows, area, focus)
 	end
 	PC.ui.list_cols = rows.cols
 	if #rows == 0 then
-		W.text(gui, x, area.y + PAD - TEXT_TOP, rows.none_by_name and PC.text.panel.list_empty or PC.text.panel.list_hidden, W.DIM, area.z)
+		W.text(gui, x, area.y + PAD - TEXT_TOP, PC.text.panel.list_hidden, W.DIM, area.z)
 	end
 	local scroll = View.scroll(gui, rows, List.height(rows), focus, nil)
 	local y = area.y + PAD - scroll   -- the top of what is seen of the first line's picture

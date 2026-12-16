@@ -29,10 +29,9 @@ T.panel = {
 	title = "POTION CELLAR",
 	-- the filter box while it is empty
 	filter_empty = "Filter by name...",
-	-- in place of the list, when the filter box's text leaves nothing
-	list_empty = "Nothing by that name",
-	-- in place of the list, when the boxes leave nothing ("Show potions", "Show gases" and
-	-- "Show powders" all unticked, or "Show unowned" unticked with nothing stored)
+	-- in place of the list, when nothing is left to list: the boxes leave nothing ("Show
+	-- potions", "Show gases" and "Show powders" all unticked, or "Show unowned" unticked with
+	-- nothing stored), or the filter box's text does
 	list_hidden = "All substances hidden",
 	-- under the title bar: "Store all:" on a line of its own, then the two buttons with
 	-- {between} between them: "Held substance / All substances"

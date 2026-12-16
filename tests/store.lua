@@ -148,7 +148,7 @@ for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 1
 check(settings["potion_cellar.show_unowned"] == false and table.concat(names, ", ") == "Bone Dust, Oil, Sand, Water" and not drawn("text", "Whiskey"),
   "unticked: only what the cellar has some of: " .. table.concat(names, ", "))
 PC.set_filter("zzz"); step()
-check(drawn("text", "Nothing by that name"), "the filter box's text leaving none of them: the list says so")
+check(drawn("text", "All substances hidden"), "the filter box's text leaving none of them: the list says all are hidden")
 PC.set_filter(""); step()
 PC.amounts = {}; step()
 check(drawn("text", "All substances hidden"), "unticked with nothing stored: the list says all are hidden")

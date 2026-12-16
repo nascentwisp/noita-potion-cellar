@@ -126,7 +126,7 @@ check(drawn("text", "Water") and drawn("text", "Water - Temp") and drawn("text",
 keys_down[41] = true; step(); keys_down[41] = nil   -- Escape
 check(comps[CONTROLS].f.enabled == true and globals["potion_cellar_controls_off"] == "", "Escape: the controls back on")
 PC.set_filter("zzz"); step()
-check(drawn("text", "Nothing by that name"), "text that names nothing: the list says so")
+check(drawn("text", "All substances hidden"), "text that names nothing: the list says all are hidden, as it does when the boxes leave none")
 PC.set_filter(""); step()
 check(drawn("text", "Oil"), "emptied: all of them again")
 
