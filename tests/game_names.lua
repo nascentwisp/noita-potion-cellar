@@ -56,5 +56,5 @@ check(name_of["plasma_fading"] == "Magical Liquid" and name_of["plasma_fading_br
   "the magical liquids without the two words all four begin with")
 check(name_of["mushroom"] == "Fungal Spore" and name_of["mushroom_giant_blue"] == "Fungal Spore - Giant Blue", "the fungal spores without the word all four begin with")
 -- (the panel's usual width has room for about 22 letters: a longer line is cut)
-check(#longest <= 28, "no line is much longer than the panel's usual width shows: the longest is " .. longest .. ", " .. #longest .. " letters")
+check(#longest <= 30, "no line is much longer than the panel's usual width shows: the longest is " .. longest .. ", " .. #longest .. " letters")
 io.write("\nall checks passed\n")

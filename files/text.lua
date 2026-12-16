@@ -73,6 +73,9 @@ T.substance = {
 		fungus_powder_bad = "Bad Powder",
 		-- Fungus
 		fungi_green = "",
+		-- Gunpowder (gunpowder_unstable_big is gunpowder_unstable with a larger explosion: three
+		-- times the damage, two and a half times as far)
+		gunpowder_unstable_big = "Unstable Big Blast",
 		-- Molten Metal
 		metal_nohit_molten = "No Hit",
 		metal_sand_molten = "Dust",
@@ -91,6 +94,9 @@ T.substance = {
 		-- Slimy Meat
 		meat_slime_sand = "",
 		gunpowder_unstable_boss_limbs = "Boss Limbs",
+		-- Swamp (water_swamp is what swamp and water make together: it runs, freezes and boils
+		-- as water does; the game calls both "swamp")
+		water_swamp = "Watery",
 	},
 }
 
