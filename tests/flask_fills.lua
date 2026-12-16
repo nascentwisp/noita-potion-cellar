@@ -47,6 +47,8 @@ potions = { { material="bone", cost=300, }, }
 ]]
 dofile(MOD_ROOT .. "init.lua")
 print = function() end
+-- (the second lines are switched off for now: this test switches them on. Off: tests/flask_fills_off.lua)
+PC.POTION_LINES = true
 PC.text.substance.word, PC.text.substance.label = {}, {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end

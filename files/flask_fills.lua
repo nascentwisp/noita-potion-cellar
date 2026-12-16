@@ -18,6 +18,11 @@
 -- powders. And the flasks with one fixed material (beer, milk and such) are all liquids.
 -- A pouch's script (powder_stash.lua) names powders only, so there is no pouch of a liquid.
 
+-- Switched off for now (in play: the second lines' names are long). While it is off the
+-- list has each powder once, with its pouch, and the scripts aren't read. The code and its
+-- test (tests/flask_fills.lua, which switches it on) are kept.
+PC.POTION_LINES = false
+
 local SCRIPTS = {
 	"data/scripts/items/potion.lua",
 	"data/scripts/items/potion_starting.lua",

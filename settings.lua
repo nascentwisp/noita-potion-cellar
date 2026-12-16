@@ -22,7 +22,7 @@ local T = {
 	},
 	show_potions = {
 		name = "Show potions",
-		tip = "List the liquids and gases: what a flask can hold.\nAnd the powders the game itself fills flasks with.",
+		tip = "List the liquids and gases: what a flask can hold.",
 	},
 	show_powders = {
 		name = "Show powders",

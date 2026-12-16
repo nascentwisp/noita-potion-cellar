@@ -237,9 +237,10 @@ local function read()
 		picture(s)
 	end
 	-- a powder the game fills flasks with: a second line for the same material, with a flask
+	-- (switched off for now: PC.POTION_LINES, files/flask_fills.lua)
 	for i = 1, #found do
 		local s = found[i]
-		if s.kind == "powder" and PC.flask_fill(s.id) then
+		if PC.POTION_LINES and s.kind == "powder" and PC.flask_fill(s.id) then
 			local p = {}
 			for k, v in pairs(s) do p[k] = v end
 			p.potion, p.name = true, potion_line(s.name)
@@ -276,7 +277,7 @@ function PC.substances()
 		local function materials(t) local n = 0; for _, s in ipairs(t) do if not s.potion then n = n + 1 end end; return n end
 		PC.log("the game has " .. materials(list) .. " substances (liquids, powders and gases), " .. materials(colors_merged) .. " without the colours of one material, "
 			.. materials(variants_merged) .. " with the materials of one name as one")
-		PC.log((#list - materials(list)) .. " powders the game fills flasks with have a line with a flask too")
+		if PC.POTION_LINES then PC.log((#list - materials(list)) .. " powders the game fills flasks with have a line with a flask too") end
 	end
 	return list
 end
