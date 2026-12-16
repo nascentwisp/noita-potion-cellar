@@ -39,8 +39,8 @@ local function names_listed()
 end
 -- (the names have 110: 22 of the stand-in's letters. A longer one is cut, and ends "..")
 -- The game's own names begin some with a capital and most without ("Water", "oil"), and a few
--- have one on a later word too: every one is listed with a capital on each word (also after a
--- hyphen), and no other letter changed. A name two materials share is followed by what the
+-- have one on a later word too: every one is listed with a capital on each word and no other
+-- letter changed, a hyphen in a name as a space. A name two materials share is followed by what the
 -- material's id has that the name hasn't (tests/names.lua).
 local function listed_are(names, what)
   local shown, last_y, in_order = names_listed(), -1, #names_listed() == #names
@@ -55,7 +55,7 @@ printed = {}
 PC.set_box("show_powders", false); step()
 check(settings["potion_cellar.show_powders"] == false and printed[#printed] == "Potion Cellar: Show powders unticked" and drawn("button", "[ ] Show powders"),
   "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
-listed_are({ "Chilly Water", "Exceedingly Unstable..", "Greed-Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+listed_are({ "Chilly Water", "Exceedingly Unstable..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
   "Show powders unticked: the liquids and the gas, in the order of their names, whatever their case")
 check(panel()[4] == 136, "they all fit: no scroll bar, the panel its usual width")
 PC.set_box("show_powders", true); PC.set_box("show_potions", false); step()

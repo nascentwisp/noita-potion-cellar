@@ -88,7 +88,7 @@ check(hex(icon("Whiskey").color) == "ffffff", "no Graphics: the wang_color")
 check(hex(icon("Healium").color) == "a1f18c", "a gas the same way")
 check(hex(icon("Water (Temp)").color) == "376259", "a child that gives no Graphics colour: its parent's, whatever its own wang_color")
 check(hex(icon("Chilly Water").color) == "80c0ff", "a child that gives one: its own")
-check(icon("Greed-Cursed Liquid").color == nil, "a material the files say nothing of: its picture with no tint")
+check(icon("Greed Cursed Liquid").color == nil, "a material the files say nothing of: its picture with no tint")
 check(icon("Teleportatium").color == nil, "a colour that isn't one: no tint")
 -- a name too wide for what is left beside the picture is cut there
 check(drawn("text", "Exceedingly Unstable..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")

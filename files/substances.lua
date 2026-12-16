@@ -7,10 +7,12 @@
 -- effects), each material by its id. A material's name is its ui_name translated ("$mat_water"
 -- -> "Water"). The game's names begin some with a capital and most without ("Water", "oil"),
 -- and a few have one on a later word too ("Hearty Porridge"): here every word begins with a
--- capital, also after a hyphen, the other letters as the game has them (chosen in play: the
--- list read as inconsistent).
+-- capital, the other letters as the game has them (chosen in play: the list read as
+-- inconsistent). A hyphen in a name is written as a space, its parts as words ("Greed Cursed
+-- Liquid", "Gate Opener"): in the list a dash is only what comes before a variant (asked for in
+-- play).
 local function capitals(name)
-	local s = string.gsub(" " .. name, "([ %-])(%l)", function(before, letter) return before .. string.upper(letter) end)
+	local s = string.gsub(" " .. string.gsub(name, "%s*%-%s*", " "), "( )(%l)", function(before, letter) return before .. string.upper(letter) end)
 	return string.sub(s, 2)
 end
 
