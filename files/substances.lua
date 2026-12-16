@@ -14,24 +14,62 @@ local function capitals(name)
 end
 
 -- Several materials can share a name (Water is three: water, water_temp, water_fading). Each
--- of those is told apart by its id, in brackets after the name: the id's words (it has "_"
--- between them) that the name doesn't have already, each with a capital. So "Water" for
--- water, "Water (Temp)" for water_temp, "Molten Plastic (Grey)" for plastic_grey_molten and
--- "Toxic Sludge (Radioactive Liquid)" for radioactive_liquid (asked for in play, for an id
--- that begins with the name; the same is done wherever the name's words are in the id).
-local function told_apart(name, id)
-	local has = {}
-	for word in string.gmatch(string.lower(name), "[^ %-]+") do has[word] = true end
-	local kept = {}
-	for word in string.gmatch(id, "[^_]+") do
-		if not has[string.lower(word)] then kept[#kept + 1] = word end
-	end
-	if #kept == 0 then return name end
-	return name .. " (" .. capitals(table.concat(kept, " ")) .. ")"
+-- of those is told apart by its id, in brackets after the name (asked for in play, with the
+-- rules):
+--   * the id's words (it has "_" between them), without the ones the name has, wherever they
+--     are: "Water (Temp)" for water_temp, "Molten Plastic (Grey)" for plastic_grey_molten;
+--   * without the words every material of that name begins with: "Magical Liquid (Bright)"
+--     for plasma_fading_bright, as all four are plasma_fading...;
+--   * each word with a capital, or as the text's list of words has it ("TNT");
+--   * a material left with no word has no brackets: "Water" for water;
+--   * where that doesn't read well, the text says what the brackets hold, by the material's
+--     id (PC.text.substance.variant: "Molten Steel (Moss Static)" for steelmoss_static_molten);
+--   * two that would still read the same each get their whole id in the brackets.
+local function words_shown(words)
+	local shown = {}
+	for i, word in ipairs(words) do shown[i] = PC.text.substance.word[string.lower(word)] or capitals(word) end
+	return table.concat(shown, " ")
 end
--- (the whole id in the brackets: for two that would still read the same)
-local function with_whole_id(name, id)
-	return name .. " (" .. capitals((string.gsub(id, "_", " "))) .. ")"
+local function id_words(id)
+	local words = {}
+	for word in string.gmatch(id, "[^_]+") do words[#words + 1] = word end
+	return words
+end
+-- The id's words that the name hasn't.
+local function words_left(name, id)
+	local has, left = {}, {}
+	for word in string.gmatch(string.lower(name), "[^ %-]+") do has[word] = true end
+	for _, word in ipairs(id_words(id)) do
+		if not has[string.lower(word)] then left[#left + 1] = word end
+	end
+	return left
+end
+-- How many words all of these lists of words begin with.
+local function shared_start(lists)
+	local n = 0
+	while true do
+		local word = lists[1][n + 1]
+		if word == nil then return n end
+		for _, list in ipairs(lists) do
+			if list[n + 1] ~= word then return n end
+		end
+		n = n + 1
+	end
+end
+local function with_brackets(name, inside)
+	if inside == "" then return name end
+	return name .. " (" .. inside .. ")"
+end
+-- Gives each of the materials that share a name (group: substances) what its line reads.
+local function tell_apart(group)
+	local lists = {}
+	for i, s in ipairs(group) do lists[i] = words_left(s.material, s.id) end
+	local start = shared_start(lists)
+	for i, s in ipairs(group) do
+		local words = {}
+		for k = start + 1, #lists[i] do words[#words + 1] = lists[i][k] end
+		s.name = with_brackets(s.material, PC.text.substance.variant[s.id] or words_shown(words))
+	end
 end
 
 local list = nil
@@ -42,18 +80,20 @@ local function read()
 			local name = GameTextGetTranslatedOrNot(CellFactory_GetUIName(CellFactory_GetType(id)))
 			if name == nil or name == "" then name = id end
 			name = capitals(name)
-			found[#found + 1] = { id = id, kind = kind, name = name, material = name }
-			by_name[name] = (by_name[name] or 0) + 1
+			local s = { id = id, kind = kind, name = name, material = name }
+			found[#found + 1] = s
+			by_name[name] = by_name[name] or {}
+			table.insert(by_name[name], s)
 		end
 	end
 	add("liquid", CellFactory_GetAllLiquids(false, false))
 	add("powder", CellFactory_GetAllSands(false, false))
-	for _, s in ipairs(found) do
-		if by_name[s.material] > 1 then s.name = told_apart(s.material, s.id) end
-		by_line[s.name] = (by_line[s.name] or 0) + 1
+	for _, group in pairs(by_name) do
+		if #group > 1 then tell_apart(group) end
 	end
+	for _, s in ipairs(found) do by_line[s.name] = (by_line[s.name] or 0) + 1 end
 	for _, s in ipairs(found) do
-		if by_line[s.name] > 1 then s.name = with_whole_id(s.material, s.id) end
+		if by_line[s.name] > 1 then s.name = with_brackets(s.material, words_shown(id_words(s.id))) end
 		s.lower = string.lower(s.name)
 	end
 	-- (by what is read, whatever its case; the id settles two that are the same)

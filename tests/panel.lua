@@ -59,6 +59,27 @@ check(drawn("text", "Nothing by that name"), "text that names nothing: the list 
 PC.set_filter(""); step()
 check(drawn("text", "Oil"), "emptied: all of them again")
 
+-- the line under the mouse has a tooltip with its material's id; no other line has
+-- (the area that has it is made of squares, each with the tooltip: the different tooltips are counted)
+local function tips()
+  local t, seen = {}, {}
+  for _, w in ipairs(gui_log) do
+    if w[1] == "tooltip" and not seen[w[2]] then seen[w[2]] = true; t[#t + 1] = w[2] end
+  end
+  return t
+end
+check(#tips() == 0, "the mouse nowhere near: no tooltip")
+local at = drawn("text", "Water (Temp)")
+mouse_at_ui(at[3] + 20, at[4] + 5); mouse_point = { at[3] + 20, at[4] + 5 }; step(2)
+check(#tips() == 1 and tips()[1] == "Material id: water_temp", "the mouse on a line: a tooltip with its material's id: " .. tostring(tips()[1]))
+at = drawn("text", "Exceedingly Unstable..")
+mouse_at_ui(at[3] + 2, at[4] + 5); mouse_point = { at[3] + 2, at[4] + 5 }; step(2)
+check(#tips() == 1 and tips()[1] == "Material id: magic_liquid_unstable_teleportation", "on another line: that line's, also for a name that is cut")
+at = drawn("text", "POTION CELLAR")
+mouse_at_ui(at[3] + 2, at[4] + 5); mouse_point = { at[3] + 2, at[4] + 5 }; step(2)
+check(#tips() == 0, "on the title bar: none")
+mouse_at_ui(20, 300); mouse_point = nil; step(2)
+
 -- collapsed, and the options hidden
 printed = {}
 PC.set_panel_collapsed(PLAYER, true); step()

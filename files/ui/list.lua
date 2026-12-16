@@ -15,6 +15,10 @@ local TEXT_SEEN = TEXT_INK + 2   -- what is seen of a line, from its letters' to
 local USUAL_TEXT_W = 56          -- the least width for the names
 local BUTTONS_W = 14             -- the title bar's two buttons, 7 wide each
 
+-- The area that gives the line under the mouse its tooltip: squares of the kit's hit area, so
+-- one ID for each square a line as wide as the screen could take.
+W.ID.LINE_TIP = 2000   -- to 2099
+
 -- What depends on the panel's padding, PAD (a mod setting; the panel gives it here each frame).
 local PAD          -- the measure itself
 local LINE_H       -- from one line's letters to the next's: PAD between them
@@ -52,7 +56,7 @@ end
 function List.rows(gui, width)
 	local rows = {}
 	for _, s in ipairs(PC.substances()) do
-		if PC.listed(s) then rows[#rows + 1] = { key = s.id, height = LINE_H, name = s.name } end
+		if PC.listed(s) then rows[#rows + 1] = { key = s.id, height = LINE_H, name = s.name, id = s.id } end
 	end
 	return rows
 end
@@ -77,6 +81,11 @@ function List.gutter() return View.gutter() end
 
 -- Draws the list: its lines and, when they don't all fit, its scroll bar (area: as the kit's
 -- View.set takes it). No line is selected, so the list never scrolls by itself.
+-- The line the mouse is on has a tooltip with its material's id in the game's files: the
+-- names here are made for reading, and the id is what the material can be looked up by
+-- (asked for in play). Which line that is comes from the mouse's position, so it is one line
+-- only (the game has the mouse on both of two areas that touch), and only in the list's part
+-- of the panel: a line scrolled half behind the panel's top part has it on its part in view.
 function List.draw(gui, player, rows, area, focus)
 	View.set(area)
 	local x, w = area.x + area.inset, area.w - 2 * area.inset
@@ -85,6 +94,11 @@ function List.draw(gui, player, rows, area, focus)
 	local y = area.y + PAD - scroll   -- the first line's letters
 	for _, row in ipairs(rows) do
 		if View.shown(y, TEXT_SEEN) then W.text(gui, x, y - TEXT_TOP, fit(gui, row.name, w), W.DIM, area.z) end
+		-- (a line's rows: half the space between two lines' letters above its own, and the rest below)
+		local top = y - math.floor(PAD / 2)
+		if View.mouse_in() and W.mouse_in(area.x, top, area.w, row.height) then
+			W.hit_area(gui, W.ID.LINE_TIP, x, top, w, row.height, area.z, { PC.fill(PC.text.substance.id, { id = row.id }), "" })
+		end
 		y = y + row.height
 	end
 end

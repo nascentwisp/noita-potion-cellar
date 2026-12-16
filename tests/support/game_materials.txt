@@ -1,0 +1,83 @@
+# The game's liquids (L) and powders (P) whose name another one has too, as name=id=kind:
+# read from the game (the build of 2026-12-16, in English) with CellFactory_GetAllLiquids and
+# CellFactory_GetAllSands. For tests/game_names.lua.
+Water=water=L
+Water=water_fading=L
+Water=water_temp=L
+barren soil=soil_dark=P
+barren soil=soil_dead=P
+blood=blood=L
+blood=blood_fading=L
+blood=blood_fading_slow=L
+fungal soil=fungisoil=P
+fungal soil=fungus_powder=P
+fungal soil=fungus_powder_bad=P
+fungal soil=shock_powder=P
+fungal spore=mushroom=P
+fungal spore=mushroom_giant_blue=P
+fungal spore=mushroom_giant_red=P
+fungal spore=mushroom_seed=P
+fungus=fungi_creeping_secret=P
+fungus=fungi_green=P
+fungus=fungi_yellow=P
+grass=grass=P
+grass=grass_dark=P
+grass=grass_darker=P
+grass=grass_dry=P
+gunpowder=gunpowder=P
+gunpowder=gunpowder_explosive=P
+gunpowder=gunpowder_tnt=P
+gunpowder=gunpowder_unstable=P
+gunpowder=gunpowder_unstable_big=P
+ice=grass_ice=P
+ice=ice=P
+magical liquid=plasma_fading=L
+magical liquid=plasma_fading_bright=L
+magical liquid=plasma_fading_green=P
+magical liquid=plasma_fading_pink=P
+molten aluminium=aluminium_molten=L
+molten aluminium=aluminium_oxide_molten=L
+molten aluminium=aluminium_robot_molten=L
+molten glass=glass_broken_molten=L
+molten glass=glass_molten=L
+molten metal=metal_molten=L
+molten metal=metal_nohit_molten=L
+molten metal=metal_prop_molten=L
+molten metal=metal_rust_molten=L
+molten metal=steel_molten=L
+molten plastic=plastic_grey_molten=L
+molten plastic=plastic_molten=L
+molten plastic=plastic_prop_molten=L
+molten plastic=plastic_red_molten=L
+molten steel=steel_rust_molten=L
+molten steel=steel_static_molten=L
+molten steel=steelmoss_slanted_molten=L
+molten steel=steelmoss_static_molten=L
+molten steel=steelsmoke_static_molten=L
+plant material=plant_material=P
+plant material=plant_material_dark=P
+plastic=plastic_grey=P
+plastic=plastic_red=P
+sand=sand=P
+sand=sand_petrify=P
+sand=sand_surface=P
+sandstone=sandstone=P
+sandstone=sandstone_surface=P
+seed=ceiling_plant_material=P
+seed=plant_material_red=P
+seed=spore=P
+slime=slime=L
+slime=slime_green=L
+slime=slime_yellow=L
+slimy meat=gunpowder_unstable_boss_limbs=P
+slimy meat=meat_slime_sand=P
+snow=snow=P
+snow=snow_sticky=P
+soil=soil=P
+soil=soil_lush=P
+soil=soil_lush_dark=P
+swamp=swamp=L
+swamp=water_swamp=L
+toxic sludge=radioactive_liquid=L
+toxic sludge=radioactive_liquid_fading=L
+toxic sludge=radioactive_liquid_yellow=L
