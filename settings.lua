@@ -20,6 +20,18 @@ local T = {
 		name = "Show panel options",
 		tip = "Show the options section of the POTION CELLAR panel",
 	},
+	show_potions = {
+		name = "Show potions",
+		tip = "List the liquids and gases: what a flask can hold.",
+	},
+	show_powders = {
+		name = "Show powders",
+		tip = "List the powders: what a pouch can hold.",
+	},
+	merge_colors = {
+		name = "Merge color variants",
+		tip = "List a material and the ones that only look different as one line.",
+	},
 	panel_pad = {
 		name = "Panel padding",
 		tip = "The space around and between the things in the POTION CELLAR panel.",
@@ -47,6 +59,28 @@ mod_settings =
 		id = "show_options",
 		ui_name = T.show_options.name,
 		ui_description = T.show_options.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- the panel's three boxes (files/core.lua: PC.box): a click on a box changes its setting too
+		id = "show_potions",
+		ui_name = T.show_potions.name,
+		ui_description = T.show_potions.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "show_powders",
+		ui_name = T.show_powders.name,
+		ui_description = T.show_powders.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "merge_colors",
+		ui_name = T.merge_colors.name,
+		ui_description = T.merge_colors.tip,
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},

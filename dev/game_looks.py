@@ -1,12 +1,16 @@
-# Makes, from the game's own files, the two things the list's pictures need that the mod
-# can't read while the game runs:
+# Makes, from the game's own files, what the list's pictures need that the mod can't read
+# while the game runs:
 #   files/texture_colors.lua   the average colour of each picture the game's materials are
 #                              drawn with (the pictures named by texture_file in
 #                              data/materials.xml), for a powder's pouch
 #   files/gfx/pouch.png        the game's pouch (data/ui_gfx/items/material_pouch.png) in
 #                              greys, so that it can be tinted as the game tints its flask
+#   files/gfx/flask_outline.png, files/gfx/pouch_outline.png
+#                              a line one pixel wide around the game's flask
+#                              (data/ui_gfx/items/potion.png) and around the pouch, in white,
+#                              for a dark picture to be seen by on the panel's black
 # Usage (from the mod's folder; it needs Pillow):  python dev/game_looks.py [the game's folder]
-# The game's folder is two above this mod's unless given. Both files are kept in the
+# The game's folder is two above this mod's unless given. The files are kept in the
 # repository: run this again only for a new version of the game.
 import io, os, re, struct, sys
 from PIL import Image
@@ -59,4 +63,20 @@ for y in range(pouch.height):
         light = min(255, int(round((0.299 * r + 0.587 * g + 0.114 * b) * 1.5)))
         pouch.putpixel((x, y), (light, light, light, a) if a else (0, 0, 0, 0))
 pouch.save(os.path.join(mod, 'files', 'gfx', 'pouch.png'))
-print('files/texture_colors.lua: %d pictures; files/gfx/pouch.png: %d x %d' % (len(lines), pouch.width, pouch.height))
+
+# The outlines: the clear pixels beside (not cornerwise to) a pixel of the picture.
+def outline(im, name):
+    out = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    def solid(x, y):
+        return 0 <= x < im.width and 0 <= y < im.height and im.getpixel((x, y))[3] > 0
+    for y in range(im.height):
+        for x in range(im.width):
+            if not solid(x, y) and (solid(x - 1, y) or solid(x + 1, y) or solid(x, y - 1) or solid(x, y + 1)):
+                out.putpixel((x, y), (255, 255, 255, 255))
+    # (a picture that reached its own edge would have no room for the line there)
+    box = im.getbbox()
+    assert box[0] > 0 and box[1] > 0 and box[2] < im.width and box[3] < im.height, name
+    out.save(os.path.join(mod, 'files', 'gfx', name))
+outline(picture('data/ui_gfx/items/potion.png'), 'flask_outline.png')
+outline(pouch, 'pouch_outline.png')
+print('files/texture_colors.lua: %d pictures; files/gfx/pouch.png: %d x %d, and the two outlines' % (len(lines), pouch.width, pouch.height))

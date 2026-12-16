@@ -16,37 +16,62 @@ check(POTION_CELLAR_VERSION:match("^%d+%.%d+%.%d+$") and settings_text:find('loc
 
 step(3)
 check(panel() == nil and #gui_log == 0, "the inventory closed: nothing is drawn")
--- (a panel made taller than its usual ten lines, as a player drags it: all thirteen of the
--- stand-in's substances fit, so the list doesn't scroll here; tests/scroll.lua has the usual height)
-settings["potion_cellar.panel_height"] = "300"
 inventory_open = true
 step(2)
 local p = panel()
--- (its usual width: a picture's column 14 wide and 4 after it, the names 110 wide, and 3 at each side: 134; its border ends at 375, 2 outside its area)
-check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 239 and p[3] == 50 and p[4] == 134,
+-- (its usual width: a picture's column 16 wide and 4 after it, the names 110 wide, and 3 at each
+-- side: 136, and 6 more for the scroll bar, as the stand-in's thirteen substances are more than
+-- its ten lines; its border ends at 375 without the scroll bar, 2 outside its area)
+check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 237 and p[3] == 50 and p[4] == 142,
   "the inventory open: the panel in its usual place, with the mod's own picture: " .. tostring(p and (p[2] .. "," .. p[3] .. " " .. p[4] .. " wide")))
+check(p.z == -1100 + 30, "its layer is in front of the game's own tooltips, a wand's among them (those are behind -1000): its background at " .. tostring(p.z))
 check(drawn("text", "POTION CELLAR"), "its title")
 check(drawn("text", "Filter by name..."), "its filter box, empty")
+
+-- The boxes, all ticked to begin with: "Show potions" lists the liquids and the gases (what
+-- has a flask), "Show powders" the powders. With one unticked the other's lines all fit here.
+check(drawn("button", "[x] Show potions") and drawn("button", "[x] Show powders") and drawn("button", "[x] Merge color variants"),
+  "the three boxes, ticked")
+local function names_listed()
+  local t = {}
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." then t[#t + 1] = w end end
+  return t
+end
 -- (the names have 110: 22 of the stand-in's letters. A longer one is cut, and ends "..")
 -- The game's own names begin some with a capital and most without ("Water", "oil"), and a few
 -- have one on a later word too: every one is listed with a capital on each word (also after a
 -- hyphen), and no other letter changed. A name two materials share is followed by what the
 -- material's id has that the name hasn't (tests/names.lua).
-local names = { "Bone Dust", "Chilly Water", "Exceedingly Unstable..", "Greed-Cursed Liquid", "Gunpowder", "Gunpowder - Explosive", "Healium", "Oil", "Sand",
-  "Teleportatium", "Water", "Water - Temp", "Whiskey" }
-local last_y, in_order = -1, true
-for _, name in ipairs(names) do
-  local w = drawn("text", name)
-  check(w ~= nil, "a line for " .. name)
-  if w[4] <= last_y then in_order = false end
-  last_y = w[4]
+local function listed_are(names, what)
+  local shown, last_y, in_order = names_listed(), -1, #names_listed() == #names
+  for i, name in ipairs(names) do
+    if not (shown[i] and shown[i][2] == name and shown[i][4] > last_y) then in_order = false else last_y = shown[i][4] end
+  end
+  local got = {}
+  for i, w in ipairs(shown) do got[i] = w[2] end
+  check(in_order, what .. ": " .. table.concat(got, ", "))
 end
-check(in_order, "the lines in the order of their names, whatever their case")
+printed = {}
+PC.set_box("show_powders", false); step()
+check(settings["potion_cellar.show_powders"] == false and printed[#printed] == "Potion Cellar: Show powders unticked" and drawn("button", "[ ] Show powders"),
+  "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
+listed_are({ "Chilly Water", "Exceedingly Unstable..", "Greed-Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+  "Show powders unticked: the liquids and the gas, in the order of their names, whatever their case")
+check(panel()[4] == 136, "they all fit: no scroll bar, the panel its usual width")
+PC.set_box("show_powders", true); PC.set_box("show_potions", false); step()
+check(printed[#printed] == "Potion Cellar: Show potions unticked", "the other box unticked: " .. tostring(printed[#printed]))
+listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Sand" }, "Show potions unticked: the powders")
+PC.set_box("show_powders", false); step()
+check(#names_listed() == 1 and drawn("text", "All substances hidden"), "both unticked: the list says all are hidden")
+PC.set_box("show_powders", true); PC.set_box("show_potions", true); step()
+check(printed[#printed] == "Potion Cellar: Show potions ticked", "ticked again: " .. tostring(printed[#printed]))
+-- a click on a box does the same
+click = { match = "[x] Show powders" }; step(2)
+check(settings["potion_cellar.show_powders"] == false, "a click on a box unticks it")
+PC.set_box("show_powders", true); step()
 check(not drawn("text", "oil") and not drawn("text", "bone dust") and not drawn("text", "Bone dust"), "no name is listed as the game has it, with a word without a capital")
 check(not drawn("text", "Exceedingly Unstable Teleportatium"), "a name wider than the list is cut to what fits: it doesn't run past the panel's edge")
-local shown_names = 0
-for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." then shown_names = shown_names + 1 end end
-check(shown_names == #names, "one line for each of the game's liquids, powders and gases: " .. shown_names)
+PC.set_box("show_powders", false); step()   -- (so that the liquids all fit, for what follows)
 
 -- the filter box
 PC.focus_search(PLAYER)
@@ -62,25 +87,12 @@ check(drawn("text", "Nothing by that name"), "text that names nothing: the list 
 PC.set_filter(""); step()
 check(drawn("text", "Oil"), "emptied: all of them again")
 
--- the line under the mouse has a tooltip with its material's id; no other line has
--- (the area that has it is made of squares, each with the tooltip: the different tooltips are counted)
-local function tips()
-  local t, seen = {}, {}
-  for _, w in ipairs(gui_log) do
-    if w[1] == "tooltip" and not seen[w[2]] then seen[w[2]] = true; t[#t + 1] = w[2] end
-  end
-  return t
-end
-check(#tips() == 0, "the mouse nowhere near: no tooltip")
+-- no line has a tooltip (one with the material's id covered the names under it: taken out in play)
 local at = drawn("text", "Water - Temp")
-mouse_at_ui(at[3] + 20, at[4] + 5); mouse_point = { at[3] + 20, at[4] + 5 }; step(2)
-check(#tips() == 1 and tips()[1] == "Material id: water_temp", "the mouse on a line: a tooltip with its material's id: " .. tostring(tips()[1]))
-at = drawn("text", "Exceedingly Unstable..")
-mouse_at_ui(at[3] + 2, at[4] + 5); mouse_point = { at[3] + 2, at[4] + 5 }; step(2)
-check(#tips() == 1 and tips()[1] == "Material id: magic_liquid_unstable_teleportation", "on another line: that line's, also for a name that is cut")
-at = drawn("text", "POTION CELLAR")
-mouse_at_ui(at[3] + 2, at[4] + 5); mouse_point = { at[3] + 2, at[4] + 5 }; step(2)
-check(#tips() == 0, "on the title bar: none")
+mouse_at_ui(at[3] + 20, at[4] + 3); mouse_point = { at[3] + 20, at[4] + 3 }; step(2)
+local tips = 0
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" then tips = tips + 1 end end
+check(tips == 0, "the mouse on a line: no tooltip")
 mouse_at_ui(20, 300); mouse_point = nil; step(2)
 
 -- collapsed, and the options hidden
@@ -91,7 +103,7 @@ check(settings["potion_cellar.panel_collapsed"] == true and printed[#printed] ==
 check(drawn("text", "POTION CELLAR") and not drawn("text", "Oil"), "only the title bar is drawn")
 PC.set_panel_collapsed(PLAYER, false)
 PC.set_show_options(PLAYER, false); step()
-check(not drawn("text", "Filter by name...") and drawn("text", "Oil"), "the options hidden: no filter box, the list still there")
+check(not drawn("text", "Filter by name...") and not drawn("button", "[x] Show potions") and drawn("text", "Oil"), "the options hidden: no filter box and no boxes, the list still there")
 PC.set_show_options(PLAYER, true); step()
 
 -- closed again

@@ -16,3 +16,15 @@ PC.filter_text = PC.filter_text or ""
 function PC.set_filter(text)
 	PC.filter_text = text or ""
 end
+
+-- The panel's boxes, each a mod setting of the same name (settings.lua), all ticked unless
+-- unticked: "Show potions" (the liquids and the gases are listed: what has a flask for its
+-- picture), "Show powders" (the powders: what has a pouch) and "Merge color variants" (a
+-- material and its colours are one line). A click on a box says so in a message.
+PC.BOXES = { "show_potions", "show_powders", "merge_colors" }
+function PC.box(id) return PC.setting(id) ~= false end
+function PC.set_box(id, on)
+	PC.set_setting(id, on)
+	PC.log(PC.text.name[id] .. (on and " ticked" or " unticked"))
+	PC.message(PC.fill(on and PC.text.message.ticked or PC.text.message.unticked, { box = PC.text.name[id] }))
+end

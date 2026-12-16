@@ -6,8 +6,16 @@
 local T = {}
 POTION_CELLAR_TEXT = T
 
--- Names used in several places (none yet): a piece can have one in braces.
-T.name = {}
+-- Names used in several places: a piece can have one in braces. These are the panel's boxes
+-- (the mod settings of the same names are in settings.lua).
+T.name = {
+	-- lists the liquids and the gases: what has a flask for its picture
+	show_potions = "Show potions",
+	-- lists the powders: what has a pouch
+	show_powders = "Show powders",
+	-- one line for a material and its colours ("Sand" for Sand and Sand (Surface))
+	merge_colors = "Merge color variants",
+}
 
 -- The panel.
 T.panel = {
@@ -17,13 +25,12 @@ T.panel = {
 	filter_empty = "Filter by name...",
 	-- in place of the list, when the filter box's text leaves nothing
 	list_empty = "Nothing by that name",
+	-- in place of the list, with both "Show potions" and "Show powders" unticked
+	list_hidden = "All substances hidden",
 }
 
 -- The list of substances.
 T.substance = {
-	-- the tooltip of a line, with the mouse on it: the material's id in the game's files
-	id = "Material id: {id}",
-
 	-- Several of the game's materials can have one name (Water is water, water_temp and
 	-- water_fading). Their lines are told apart in two ways, which say what the mod worked out
 	-- from the game's material files:
@@ -56,13 +63,16 @@ T.substance = {
 	-- then the text; "" for the plain one (the name alone).
 	-- A name has a plain one wherever one of its materials is plainly the usual one: its id
 	-- only says the name again (fungisoil, spore), or it is the form of the thing the game
-	-- calls by the name alone (molten "steel", "slimy meat" as a powder). Two names have none,
-	-- as none of theirs is: Barren Soil (Dark, Dead) and Fungus (Green, Yellow, Creeping Secret).
+	-- calls by the name alone (molten "steel", "slimy meat" as a powder), or it was chosen in
+	-- play (Plastic, Fungus). One name has none, as neither of its two is: Barren Soil (Dark,
+	-- Dead).
 	label = {
 		-- Fungal Soil
 		fungisoil = "",
 		fungus_powder = "Powder",
 		fungus_powder_bad = "Bad Powder",
+		-- Fungus
+		fungi_green = "",
 		-- Molten Metal
 		metal_nohit_molten = "No Hit",
 		metal_sand_molten = "Dust",
@@ -93,4 +103,7 @@ T.message = {
 	expanded = "panel expanded",
 	options_shown = "panel options shown",
 	options_hidden = "panel options hidden",
+	-- a click on one of the panel's boxes, {box} its name: "Show powders unticked"
+	ticked = "{box} ticked",
+	unticked = "{box} unticked",
 }

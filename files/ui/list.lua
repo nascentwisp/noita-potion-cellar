@@ -1,6 +1,8 @@
 -- Potion Cellar: the list in the panel: one line for each substance the filter box's text
--- leaves: its picture (a flask or a pouch of it: asked for in play), then its name in grey
--- (nothing is stored yet, so every one is as a thing you have none of). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
+-- and the panel's boxes leave: its picture (a flask or a pouch of it: asked for in play), then
+-- its name in grey (nothing is stored yet, so every one is as a thing you have none of). A
+-- line has no tooltip: one with the material's id covered the names under it (taken out in
+-- play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
 -- draws what is around it; what it uses from here is PC.list, which files/ui/panel.lua hands
 -- to it. The list's scrolling and its scroll bar are the kit's too (files/kit/list_view.lua).
 
@@ -15,19 +17,21 @@ local TEXT_SEEN = TEXT_INK + 2   -- what is seen of a line, from its letters' to
 local USUAL_TEXT_W = 56          -- the least width for the names
 
 -- A line's picture. The game's flask and the mod's pouch are both 16 x 16 with clear edges:
--- what is seen of the pouch is the middle 14 x 14, of the flask less (10 x 12, in the middle
--- too). So a line is 14 tall and its picture's column 14 wide, the clear edge outside them,
--- and the name's letters, 6 tall, are in the middle of the 14.
+-- the pouch is the middle 14 x 14, the flask less (10 x 12, in the middle too). Around each
+-- is a line one pixel wide, in the tan of the panel's border, so that a dark one is seen on
+-- the panel's black (asked for in play: a flask of Instant Deathium is black); it is a
+-- picture of its own, of the same size, and with it the pouch fills the 16 x 16. So a line is
+-- 16 tall and its picture's column 16 wide, and the name's letters, 6 tall, are in the
+-- middle of the 16.
 local ICON = { flask = "data/ui_gfx/items/potion.png", pouch = PC.kit.gfx .. "pouch.png" }
-local ICON_SEEN = 14
-local ICON_EDGE = 1
-local TEXT_DOWN = 4
+local OUTLINE = { flask = PC.kit.gfx .. "flask_outline.png", pouch = PC.kit.gfx .. "pouch_outline.png" }
+local OUTLINE_TINT = W.PANEL_EDGE
+local ICON_SEEN = 16
+local TEXT_DOWN = 5
 local BUTTONS_W = 14             -- the title bar's two buttons, 7 wide each
 
--- The area that gives the line under the mouse its tooltip: squares of the kit's hit area, so
--- one ID for each square a line as wide as the screen could take.
-W.ID.LINE_TIP = 2000   -- to 2099
--- A line's picture: one ID for each substance, by its place among all of them.
+-- A line's pictures: two IDs for each substance, by its place among all of them: its
+-- outline's, then its picture's.
 W.ID.LINE_ICON = 3000
 
 -- What depends on the panel's padding, PAD (a mod setting; the panel gives it here each frame).
@@ -65,13 +69,14 @@ local function fit(gui, name, w)
 	return s
 end
 
--- The lines to draw: the substances the filter leaves, each { key (its material), height,
--- name, id, n (its place among all the substances), icon and tint (its picture: PC.substances) }.
+-- The lines to draw: the substances the boxes and the filter leave, each { key (its
+-- material), height, name, n (its place among all the substances), icon and tint (its
+-- picture: PC.substances) }.
 function List.rows(gui, width)
 	local rows = {}
-	for n, s in ipairs(PC.substances()) do
+	for _, s in ipairs(PC.substances_shown()) do
 		if PC.listed(s) then
-			rows[#rows + 1] = { key = s.id, height = LINE_H, name = s.name, id = s.id, n = n, icon = s.icon, tint = s.tint }
+			rows[#rows + 1] = { key = s.id, height = LINE_H, name = s.name, n = s.n, icon = s.icon, tint = s.tint }
 		end
 	end
 	return rows
@@ -99,28 +104,25 @@ function List.gutter() return View.gutter() end
 -- View.set takes it). No line is selected, so the list never scrolls by itself.
 -- A line's picture and its name are each drawn once all that is seen of them is above the
 -- list's bottom edge (the kit's rule: nothing is under the list to hide the rest).
--- The line the mouse is on has a tooltip with its material's id in the game's files: the
--- names here are made for reading, and the id is what the material can be looked up by
--- (asked for in play). Which line that is comes from the mouse's position, so it is one line
--- only (the game has the mouse on both of two areas that touch), and only in the list's part
--- of the panel: a line scrolled half behind the panel's top part has it on its part in view.
+-- With no line, the list says why: both of "Show potions" and "Show powders" unticked, or
+-- the filter box's text.
 function List.draw(gui, player, rows, area, focus)
 	View.set(area)
 	local x, w = area.x + area.inset, area.w - 2 * area.inset
-	if #rows == 0 then W.text(gui, x, area.y + PAD - TEXT_TOP, PC.text.panel.list_empty, W.DIM, area.z) end
+	if #rows == 0 then
+		local hidden = not PC.box("show_potions") and not PC.box("show_powders")
+		W.text(gui, x, area.y + PAD - TEXT_TOP, hidden and PC.text.panel.list_hidden or PC.text.panel.list_empty, W.DIM, area.z)
+	end
 	local scroll = View.scroll(gui, rows, List.height(rows), focus, nil)
 	local y = area.y + PAD - scroll   -- the top of what is seen of the first line's picture
 	for _, row in ipairs(rows) do
 		if View.shown(y, ICON_SEEN) then
-			W.image(gui, W.ID.LINE_ICON + row.n, x - ICON_EDGE, y - ICON_EDGE, ICON[row.icon], 1, area.z, row.tint)
+			-- (the outline's pixels are all outside the picture's, so the two are on one layer)
+			W.image(gui, W.ID.LINE_ICON + 2 * row.n, x, y, OUTLINE[row.icon], 1, area.z, OUTLINE_TINT)
+			W.image(gui, W.ID.LINE_ICON + 2 * row.n + 1, x, y, ICON[row.icon], 1, area.z, row.tint)
 		end
 		if View.shown(y + TEXT_DOWN, TEXT_SEEN) then
 			W.text(gui, x + ICON_W, y + TEXT_DOWN - TEXT_TOP, fit(gui, row.name, w - ICON_W), W.DIM, area.z)
-		end
-		-- (a line's rows: half the space between two lines' pictures above its own, and the rest below)
-		local top = y - math.floor(PAD / 2)
-		if View.mouse_in() and W.mouse_in(area.x, top, area.w, row.height) then
-			W.hit_area(gui, W.ID.LINE_TIP, x, top, w, row.height, area.z, { PC.fill(PC.text.substance.id, { id = row.id }), "" })
 		end
 		y = y + row.height
 	end

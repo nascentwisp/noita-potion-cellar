@@ -1,7 +1,11 @@
 -- Potion Cellar: what its panel holds. The panel itself is the panel kit's
 -- (files/kit/panel.lua: its place and size, resizing, the title bar with its two buttons, the
 -- background, and the drawing of the search box and the boxes); this file tells it the
--- cellar's part: the filter box, no boxes yet, and the list of substances (list.lua).
+-- cellar's part: the filter box, the boxes "Show potions", "Show powders" and "Merge color
+-- variants" (asked for in play; which substances are listed first, then how), and the list
+-- of substances (list.lua).
+
+local W = PC.widgets
 
 -- Its usual place and size, until they are chosen in play: its top level with the sister
 -- mod's panel, and left of where that one's border begins in its usual place (x 385), so the
@@ -13,12 +17,30 @@ local PANEL_TOP = 50       -- its top, in its usual place
 local PANEL_TEXT_W = 110   -- how wide its usual width leaves the names
 local PANEL_LINES = 10     -- its usual height: room for this many lines of the list
 
+-- Its usual layer: in front of the game's own tooltips, the one of a wand in the inventory
+-- among them (asked for in play: under the mouse on a wand, that tooltip covered the panel).
+-- The game's tooltips are in front of layers down to -500 and behind -1000 (the kit's
+-- widgets.lua), and the kit draws the panel's parts from 30 behind its layer to 60 in front.
+-- The kit reads the usual layer each frame, so it is set here, for this mod.
+W.Z_PANEL_USUAL = -1100
+
+-- The boxes' widget IDs (the kit's are below 800; the list's are from 3000).
+W.ID.SHOW_POTIONS, W.ID.SHOW_POWDERS, W.ID.MERGE_COLORS = 2100, 2101, 2102
+local function a_box(id, setting)
+	return { id = id, name = PC.text.name[setting], on = function() return PC.box(setting) end,
+		set = function(player, on) PC.set_box(setting, on) end }
+end
+
 PC.set_panel({
 	usual = { right = PANEL_RIGHT, top = PANEL_TOP, text_w = PANEL_TEXT_W, lines = PANEL_LINES },
 	filter = {
 		text = function() return PC.filter_text end,
 		set = function(player, text) PC.set_filter(text) end,
 	},
-	boxes = {},
+	boxes = {
+		a_box(W.ID.SHOW_POTIONS, "show_potions"),
+		a_box(W.ID.SHOW_POWDERS, "show_powders"),
+		a_box(W.ID.MERGE_COLORS, "merge_colors"),
+	},
 	list = PC.list,
 })

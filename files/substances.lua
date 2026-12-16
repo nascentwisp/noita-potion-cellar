@@ -134,7 +134,8 @@ end
 --   * A liquid has the game's flask, tinted as the game tints a flask of it (the material's
 --     colour in a flask: files/materials.lua).
 --   * A gas has the flask too: nothing in the game takes a gas up from the world, but a flask
---     can hold one (its own definition says what a gas in it does when it is poured).
+--     can hold one (its own definition says what a gas in it does when it is poured). So the
+--     box "Show potions" is for the gases as for the liquids.
 --   * A powder has a pouch. The game draws every pouch alike, whatever is in it, so the
 --     pouch here is a grey one of the mod's own (made from the game's), tinted with what the
 --     powder looks like in the world: the average colour of the picture it is drawn with
@@ -153,7 +154,38 @@ local function picture(s)
 	end
 end
 
-local list = nil
+-- A line without its colour: the line of the material it is a colour of ("Sand" for Sand
+-- (Surface), "Magical Liquid - Green" for Magical Liquid - Green (Pink)).
+local function base_line(s)
+	if s.form == "color" then return s.material end
+	if s.form == "variant_color" then
+		return PC.fill(PC.text.substance.form.variant, { name = s.material, variant = s.variant })
+	end
+	return s.name
+end
+
+-- The list with a material and its colours as one line: the line of the first of them in the
+-- list's order (the material itself where it is listed: its line is the start of its
+-- colours'), read without a colour, with that one's picture; ids has all of their materials.
+local function merge(found)
+	local merged, by_base = {}, {}
+	for _, s in ipairs(found) do
+		local base = base_line(s)
+		local key = s.kind .. " " .. base
+		local m = by_base[key]
+		if not m then
+			m = {}
+			for k, v in pairs(s) do m[k] = v end
+			m.name, m.lower, m.ids = base, string.lower(base), {}
+			by_base[key] = m
+			merged[#merged + 1] = m
+		end
+		m.ids[#m.ids + 1] = s.id
+	end
+	return merged
+end
+
+local list, merged_list = nil, nil
 local function read()
 	local found, by_name, by_line = {}, {}, {}
 	local function add(kind, ids)
@@ -190,6 +222,7 @@ local function read()
 		if a.lower ~= b.lower then return a.lower < b.lower end
 		return a.id < b.id
 	end)
+	for n, s in ipairs(found) do s.n, s.ids = n, { s.id } end
 	return found
 end
 
@@ -198,19 +231,31 @@ end
 -- others of that name, "" for the plain one), and for a line that isn't the name alone: form
 -- (the text's form of it) with variant and color (what the form is filled with), icon
 -- ("flask" or "pouch": its picture) and tint (the picture's colour, { red, green, blue }, or
--- nil for none) }.
+-- nil for none), n (its place in this list) and ids (its material, in a list) }.
 -- Read from the game once, the first time it is asked for.
 function PC.substances()
 	if not list then
 		list = read()
-		PC.log("the game has " .. #list .. " substances (liquids, powders and gases)")
+		merged_list = merge(list)
+		PC.log("the game has " .. #list .. " substances (liquids, powders and gases), " .. #merged_list .. " without the colours of one material")
 	end
 	return list
 end
 
--- Whether the filter box's text leaves a substance in the list: its name holds the text, in
--- any case.
+-- The substances as the panel lists them: all of them, or with "Merge color variants"
+-- ticked a material and its colours as one (that one as PC.substances has the first of them,
+-- its name without a colour, and ids all of their materials).
+function PC.substances_shown()
+	PC.substances()
+	if PC.box("merge_colors") then return merged_list end
+	return list
+end
+
+-- Whether a substance is in the list: its box is ticked ("Show powders" for a powder, "Show
+-- potions" for a liquid or a gas, which have a flask), and its name holds the filter box's
+-- text, in any case.
 function PC.listed(s)
+	if not PC.box(s.kind == "powder" and "show_powders" or "show_potions") then return false end
 	if PC.filter_text == "" then return true end
 	return string.find(s.lower, string.lower(PC.filter_text), 1, true) ~= nil
 end

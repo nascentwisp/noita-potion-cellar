@@ -19,8 +19,8 @@ local function panel() for _, w in ipairs(gui_log) do if w[1] == "panel" then re
 inventory_open = true
 step(2)
 local p = panel()
--- (ten lines of 18 and 4 above them: the list is 184 tall; the scroll bar makes the panel 6 wider)
-check(p[2] == 239 and p[4] == 140 and p[2] + p[4] + 2 == 381,
+-- (ten lines of 20 and 4 above them: the list is 204 tall; the scroll bar makes the panel 6 wider)
+check(p[2] == 237 and p[4] == 142 and p[2] + p[4] + 2 == 381,
   "more lines than fit: the panel is wider by the scroll bar's gutter, its border ending at 381, left of the sister mod's panel: " .. p[4])
 check(drawn("text", "Liquid 01") and drawn("text", "Liquid 10") and not drawn("text", "Liquid 11") and not drawn("text", "Liquid 60"),
   "its usual height has room for ten lines: the first ten are drawn")
