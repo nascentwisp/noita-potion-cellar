@@ -55,10 +55,11 @@ check(PC.POTION_LINES == false, "the switch is off")
 settings["potion_cellar.merge_variants"] = false
 settings["potion_cellar.merge_colors"] = false
 settings["potion_cellar.show_potions"] = false
+settings["potion_cellar.show_gases"] = false
 inventory_open = true
 step(2)
 check(count(POUCH) == 4 and count(FLASK) == 0, "Show powders alone: the four powders, each with a pouch")
-PC.set_box("show_potions", true); PC.set_box("show_powders", false); step(2)
+PC.set_box("show_potions", true); PC.set_box("show_gases", true); PC.set_box("show_powders", false); step(2)
 check(count(FLASK) == 9 and count(POUCH) == 0, "Show potions alone: the eight liquids and the gas, and no powder's line with a flask: " .. count(FLASK))
 local potion_lines, n = 0, 0
 for _, s in ipairs(PC.substances()) do n = n + 1; if s.potion then potion_lines = potion_lines + 1 end end

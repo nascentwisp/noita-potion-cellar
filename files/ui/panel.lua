@@ -2,7 +2,7 @@
 -- (files/kit/panel.lua: its place and size, resizing, the title bar with its two buttons, the
 -- background, and the drawing of the search box and the boxes); this file tells it the
 -- cellar's part: the Store all buttons and the count of empty flasks and pouches under the
--- title bar (store.lua), the filter box, the boxes "Show unowned", "Show potions", "Show
+-- title bar (store.lua), the filter box, the boxes "Show unowned", "Show potions", "Show gases", "Show
 -- powders", "Merge functional variants" and "Merge color variants" (asked for in play; which
 -- substances are listed first, then how), and the list of substances (list.lua).
 
@@ -27,6 +27,7 @@ W.Z_PANEL_USUAL = -1100
 
 -- The boxes' widget IDs (the kit's are below 800; the list's are from 3000).
 W.ID.SHOW_POTIONS, W.ID.SHOW_POWDERS, W.ID.MERGE_COLORS, W.ID.MERGE_VARIANTS, W.ID.SHOW_UNOWNED = 2100, 2101, 2102, 2103, 2104
+W.ID.SHOW_GASES = 2105
 -- disabled_by: the box whose tick leaves this one nothing to say; while that one is ticked
 -- this one can't be changed, and is drawn faint, ticked or not as it is kept.
 local function a_box(id, setting, disabled_by)
@@ -45,6 +46,7 @@ PC.set_panel({
 	boxes = {
 		a_box(W.ID.SHOW_UNOWNED, "show_unowned"),
 		a_box(W.ID.SHOW_POTIONS, "show_potions"),
+		a_box(W.ID.SHOW_GASES, "show_gases"),
 		a_box(W.ID.SHOW_POWDERS, "show_powders"),
 		a_box(W.ID.MERGE_VARIANTS, "merge_variants"),
 		-- (with all the materials of a name as one line, their colours are in it either way:

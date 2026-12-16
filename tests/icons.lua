@@ -98,7 +98,7 @@ check(icon("Teleportatium").color == nil, "a colour that isn't one: no tint")
 check(drawn("text", "Exceedingly Unstable Tele..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")
 
 -- the powders
-PC.set_box("show_powders", true); PC.set_box("show_potions", false); step(2)
+PC.set_box("show_powders", true); PC.set_box("show_potions", false); PC.set_box("show_gases", false); step(2)
 check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show potions unticked: a pouch of the mod's own for each powder, with its outline: " .. count(POUCH))
 check(icon("Sand")[3] == w[3], "in the same column as the flasks")
 check(hex(icon("Sand").color) == "bdab75", "a pouch: the colour of the picture the powder is drawn with, not its colour in a flask: " .. hex(icon("Sand").color))
@@ -112,11 +112,11 @@ check(icon("Sand") and hex(icon("Sand").color) == "bdab75" and count(POUCH) == 1
 PC.set_filter(""); step()
 
 -- with the colours merged, a material's line has the material's own picture
-PC.set_box("show_potions", true); PC.set_box("show_powders", false); PC.set_box("merge_colors", true); step(2)
+PC.set_box("show_potions", true); PC.set_box("show_gases", true); PC.set_box("show_powders", false); PC.set_box("merge_colors", true); step(2)
 check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water (Temp)") and count(FLASK) == 8, "Merge color variants ticked: one line and one flask for Water and its colour")
-PC.set_box("show_potions", false); PC.set_box("show_powders", true); PC.set_box("merge_variants", true); step(2)
+PC.set_box("show_potions", false); PC.set_box("show_gases", false); PC.set_box("show_powders", true); PC.set_box("merge_variants", true); step(2)
 check(count(POUCH) == 3 and hex(icon("Gunpowder").color) == "b89e57" and not drawn("text", "Gunpowder (Explosive)"), "Merge functional variants ticked: one line for a name, with the picture of its plain one")
-PC.set_box("show_potions", true); PC.set_box("merge_variants", false)
+PC.set_box("show_potions", true); PC.set_box("show_gases", true); PC.set_box("merge_variants", false)
 
 -- at the list's bottom edge a picture is drawn only once all of it is in view
 PC.set_box("show_powders", true); PC.set_box("merge_colors", false); step(2)

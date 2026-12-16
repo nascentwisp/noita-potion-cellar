@@ -11,8 +11,10 @@ POTION_CELLAR_TEXT = T
 T.name = {
 	-- lists the substances you have none of too, faded
 	show_unowned = "Show unowned",
-	-- lists the liquids and the gases: what has a flask for its picture
+	-- lists the liquids
 	show_potions = "Show potions",
+	-- lists the gases (they have a flask for their picture too)
+	show_gases = "Show gases",
 	-- lists the powders: what has a pouch
 	show_powders = "Show powders",
 	-- one line for all the materials of a name ("Gunpowder" for the five of them)
@@ -29,8 +31,8 @@ T.panel = {
 	filter_empty = "Filter by name...",
 	-- in place of the list, when the filter box's text leaves nothing
 	list_empty = "Nothing by that name",
-	-- in place of the list, when the boxes leave nothing (both "Show potions" and "Show
-	-- powders" unticked, or "Show unowned" unticked with nothing stored)
+	-- in place of the list, when the boxes leave nothing ("Show potions", "Show gases" and
+	-- "Show powders" all unticked, or "Show unowned" unticked with nothing stored)
 	list_hidden = "All substances hidden",
 	-- under the title bar: "Store all:" on a line of its own, then the two buttons with
 	-- {between} between them: "Held substance / All substances"

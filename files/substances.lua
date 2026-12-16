@@ -136,8 +136,8 @@ end
 --   * A liquid has the game's flask, tinted as the game tints a flask of it (the material's
 --     colour in a flask: files/materials.lua).
 --   * A gas has the flask too: nothing in the game takes a gas up from the world, but a flask
---     can hold one (its own definition says what a gas in it does when it is poured). So the
---     box "Show potions" is for the gases as for the liquids.
+--     can hold one (its own definition says what a gas in it does when it is poured). The
+--     gases have a box of their own all the same, "Show gases" (asked for in play).
 --   * A powder has a pouch. The game draws every pouch alike, whatever is in it, so the
 --     pouch here is a grey one of the mod's own (made from the game's), tinted with what the
 --     powder looks like in the world: the average colour of the picture it is drawn with
@@ -185,6 +185,14 @@ local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { 
 --   * "Merge functional variants": all the materials of a name, whatever they do: the name
 --     alone. A name with both liquids and powders has a line for each (Magical Liquid's blue
 --     ones are liquids, its green and pink ones powders).
+-- The box that lists a material: "Show powders" for a powder (its line with the pouch),
+-- "Show gases" for a gas, "Show potions" for a liquid and for the flask's line of a powder
+-- the game fills flasks with.
+local function show_box(s)
+	if s.kind == "powder" and not s.potion then return "show_powders" end
+	return s.kind == "gas" and "show_gases" or "show_potions"
+end
+
 local function merge(found, base_of)
 	local merged, by_base = {}, {}
 	for _, s in ipairs(found) do
@@ -195,11 +203,12 @@ local function merge(found, base_of)
 		if not m then
 			m = {}
 			for k, v in pairs(s) do m[k] = v end
-			m.name, m.lower, m.ids = base, string.lower(base), {}
+			m.name, m.lower, m.ids, m.shows = base, string.lower(base), {}, {}
 			by_base[key] = m
 			merged[#merged + 1] = m
 		end
 		m.ids[#m.ids + 1] = s.id
+		m.shows[show_box(s)] = true
 	end
 	return merged
 end
@@ -254,7 +263,7 @@ local function read()
 		if a.lower ~= b.lower then return a.lower < b.lower end
 		return a.id < b.id
 	end)
-	for n, s in ipairs(found) do s.n, s.ids = n, { s.id } end
+	for n, s in ipairs(found) do s.n, s.ids, s.shows = n, { s.id }, { [show_box(s)] = true } end
 	return found
 end
 
@@ -263,7 +272,8 @@ end
 -- others of that name, "" for the plain one), and for a line that isn't the name alone: form
 -- (the text's form of it) with variant and color (what the form is filled with), icon
 -- ("flask" or "pouch": its picture) and tint (the picture's colour, { red, green, blue }, or
--- nil for none), n (its place in this list) and ids (its material, in a list) }.
+-- nil for none), n (its place in this list), ids (its material, in a list) and shows (the
+-- box that lists it, as a set: show_potions, show_gases or show_powders) }.
 -- A powder the game itself fills flasks with is in the list twice: as itself, and with
 -- potion = true, the flask and a line of its own ("Gold", "Gold Potion"). The two are one
 -- material, with the one id: whatever is kept of a substance (how much of it there is) is
@@ -286,7 +296,7 @@ end
 -- material and its colours as one; with "Merge functional variants" ticked, all the
 -- materials of a name as one, its colours with them whatever the other box says. One that
 -- stands for several is as PC.substances has the first of them, with the line they share
--- for its name and all of their materials in ids.
+-- for its name, all of their materials in ids and all of their boxes in shows.
 function PC.substances_shown()
 	PC.substances()
 	if PC.box("merge_variants") then return variants_merged end
@@ -294,12 +304,15 @@ function PC.substances_shown()
 	return list
 end
 
--- Whether the boxes leave a line in the list: its own box is ticked ("Show potions" for one
--- with a flask: a liquid, a gas, and the flask's line of a powder the game fills flasks with;
--- "Show powders" for one with a pouch: a powder), and there is some of it or "Show unowned" is
--- ticked.
+-- Whether the boxes leave a line in the list: its own box is ticked ("Show potions" for a
+-- liquid and for the flask's line of a powder the game fills flasks with, "Show gases" for a
+-- gas, "Show powders" for a powder; a line that stands for materials of several of these,
+-- as "Smoke" does with its gases and its one liquid, while any of their boxes is), and
+-- there is some of it or "Show unowned" is ticked.
 function PC.boxes_list(s)
-	if not PC.box(s.icon == "flask" and "show_potions" or "show_powders") then return false end
+	local shown = false
+	for box in pairs(s.shows) do shown = shown or PC.box(box) end
+	if not shown then return false end
 	return PC.box("show_unowned") or PC.amount(s) > 0
 end
 

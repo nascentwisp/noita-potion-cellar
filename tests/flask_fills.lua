@@ -73,6 +73,7 @@ check(not PC.flask_fill("alcohol") and not PC.flask_fill("magic_gas_hp_regenerat
 settings["potion_cellar.merge_variants"] = false
 settings["potion_cellar.merge_colors"] = false
 settings["potion_cellar.show_potions"] = false
+settings["potion_cellar.show_gases"] = false
 -- (a panel wide enough for the longest line here, 30 of the stand-in's letters, and still one column)
 settings["potion_cellar.panel_width"] = "240"
 inventory_open = true
@@ -82,7 +83,7 @@ check(icon("Bone Dust")[2] == POUCH and icon("Gunpowder (Explosive)")[2] == POUC
 check(not drawn("text", "Bone Dust Potion") and not drawn("text", "Gunpowder (Explosive) Potion"), "their lines with a flask aren't there")
 
 -- "Show potions" alone: the liquids and the gases, and the two powders' lines with a flask
-PC.set_box("show_potions", true); PC.set_box("show_powders", false)
+PC.set_box("show_potions", true); PC.set_box("show_gases", true); PC.set_box("show_powders", false)
 PC.set_filter("gunpowder"); step(2)
 local w = icon("Gunpowder (Explosive) Potion")
 check(w and w[2] == FLASK and count(FLASK) == 1 and count(FLASK_LINE) == 1 and count(POUCH) == 0 and not drawn("text", "Gunpowder") and not drawn("text", "Gunpowder (Explosive)"),
@@ -105,11 +106,11 @@ for _, s in ipairs(PC.substances()) do
 end
 check(a and b and a.id == "gunpowder_explosive" and b.id == a.id and b.potion == true and not a.potion and a.n ~= b.n,
   "the two lines are one material, with the one id: what is kept by a material's id is kept once for both")
-PC.set_box("show_potions", false); PC.set_box("show_powders", false); PC.set_filter(""); step(2)
+PC.set_box("show_potions", false); PC.set_box("show_gases", false); PC.set_box("show_powders", false); PC.set_filter(""); step(2)
 check(count(FLASK) + count(POUCH) == 0 and drawn("text", "All substances hidden"), "both boxes unticked: nothing is listed")
 
 -- merged: the powders' lines are merged as before, and the flask's lines among themselves
-PC.set_box("show_powders", true); PC.set_box("show_potions", true); PC.set_box("merge_variants", true); PC.set_filter("gunpowder"); step(2)
+PC.set_box("show_powders", true); PC.set_box("show_potions", true); PC.set_box("show_gases", true); PC.set_box("merge_variants", true); PC.set_filter("gunpowder"); step(2)
 check(icon("Gunpowder")[2] == POUCH and icon("Gunpowder Potion")[2] == FLASK and count(POUCH) == 1 and count(FLASK) == 1 and not drawn("text", "Gunpowder (Explosive)"),
   "Merge functional variants ticked: Gunpowder is one line with a pouch, and Gunpowder Potion one with a flask")
 local merged

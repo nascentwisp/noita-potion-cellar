@@ -38,12 +38,12 @@ check(drawn("text", "Filter by name..."), "its filter box, empty")
 -- the first two unticked the other's lines all fit here.
 -- While "Merge functional variants" is ticked "Merge color variants" makes no difference, so it
 -- can't be changed: it is faint text, ticked or not as it is kept (asked for in play).
-local boxes, last_y, in_order = { "Show unowned", "Show potions", "Show powders", "Merge functional variants", "Merge color variants" }, -1, true
+local boxes, last_y, in_order = { "Show unowned", "Show potions", "Show gases", "Show powders", "Merge functional variants", "Merge color variants" }, -1, true
 for i, name in ipairs(boxes) do
-  local w = drawn(i < 5 and "button" or "text", "[x] " .. name)
+  local w = drawn(i < 6 and "button" or "text", "[x] " .. name)
   if not w or w[4] <= last_y then in_order = false else last_y = w[4] end
 end
-check(in_order, "the five boxes, ticked, in their order")
+check(in_order, "the six boxes, ticked, in their order")
 local faint = drawn("text", "[x] Merge color variants")
 check(not drawn("button", "[x] Merge color variants") and faint.color[1] < 0.6, "Merge color variants is disabled while the box above it is ticked: faint text, not a button")
 click = { match = "[x] Merge color variants" }; step(2); click = nil
@@ -88,13 +88,22 @@ listed_are({ "Chilly Water", "Exceedingly Unstable Tele..", "Greed Cursed Liquid
   "a line for each material: the two Waters apart")
 PC.set_box("show_powders", true); PC.set_box("show_potions", false); step()
 check(printed[#printed] == "Potion Cellar: Show potions unticked", "the other box unticked: " .. tostring(printed[#printed]))
-listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Sand" }, "Show potions unticked: the powders")
+listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Healium", "Sand" }, "Show potions unticked: the powders, and the gas: it has a box of its own")
+PC.set_box("show_gases", false); step()
+check(printed[#printed] == "Potion Cellar: Show gases unticked" and settings["potion_cellar.show_gases"] == false, "Show gases unticked: " .. tostring(printed[#printed]))
+listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Sand" }, "Show gases unticked too: the powders")
+PC.set_box("show_potions", true); PC.set_box("show_powders", false); step()
+listed_are({ "Chilly Water", "Exceedingly Unstable Tele..", "Greed Cursed Liquid", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+  "Show potions alone: the liquids, without the gas")
+PC.set_box("show_potions", false); PC.set_box("show_gases", true); step()
+listed_are({ "Healium" }, "Show gases alone: the gas")
+PC.set_box("show_gases", false); PC.set_box("show_powders", true); step()
 PC.set_box("merge_variants", true); step()
 listed_are({ "Bone Dust", "Gunpowder", "Sand" }, "Merge functional variants ticked again: one Gunpowder")
 PC.set_box("merge_variants", false)
 PC.set_box("show_powders", false); step()
-check(#names_listed() == 1 and drawn("text", "All substances hidden"), "both unticked: the list says all are hidden")
-PC.set_box("show_powders", true); PC.set_box("show_potions", true); step()
+check(#names_listed() == 1 and drawn("text", "All substances hidden"), "all three unticked: the list says all are hidden")
+PC.set_box("show_powders", true); PC.set_box("show_gases", true); PC.set_box("show_potions", true); step()
 check(printed[#printed] == "Potion Cellar: Show potions ticked", "ticked again: " .. tostring(printed[#printed]))
 -- a click on a box does the same
 click = { match = "[x] Show powders" }; step(2)

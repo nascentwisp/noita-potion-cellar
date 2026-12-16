@@ -26,7 +26,11 @@ local T = {
 	},
 	show_potions = {
 		name = "Show potions",
-		tip = "List the liquids and gases: what a flask can hold.",
+		tip = "List the liquids.",
+	},
+	show_gases = {
+		name = "Show gases",
+		tip = "List the gases. A flask holds a gas as it holds a liquid.",
 	},
 	show_powders = {
 		name = "Show powders",
@@ -71,7 +75,7 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		-- the panel's five boxes (files/core.lua: PC.box): a click on a box changes its setting too
+		-- the panel's six boxes (files/core.lua: PC.box): a click on a box changes its setting too
 		id = "show_unowned",
 		ui_name = T.show_unowned.name,
 		ui_description = T.show_unowned.tip,
@@ -82,6 +86,13 @@ mod_settings =
 		id = "show_potions",
 		ui_name = T.show_potions.name,
 		ui_description = T.show_potions.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "show_gases",
+		ui_name = T.show_gases.name,
+		ui_description = T.show_gases.tip,
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
