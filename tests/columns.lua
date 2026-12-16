@@ -33,20 +33,20 @@ local p = panel()
 left()
 local y1 = liquid(1)[4]
 check(liquid(1)[3] == x1, "the first substance is at the list's left")
-check(second()[3] == x1 and second()[4] == y1 + 20 and liquid(3)[4] == y1 + 40 and flasks() == 10,
-  "the usual width: one column, ten lines of it in view")
+check(second()[3] == x1 and second()[4] == y1 + 20 and liquid(3)[4] == y1 + 40 and flasks() == 7,
+  "the usual width: one column, seven lines of it in view")
 
 -- One column takes a picture's column (16 and 4) and names 110 wide: 130. Two of them, and 4
 -- between them, are 264; the panel has 3 more at each side: 270.
 wide(269)
-check(second()[3] == x1 and second()[4] == y1 + 20 and flasks() == 10, "a panel one short of two columns' room: one column still")
+check(second()[3] == x1 and second()[4] == y1 + 20 and flasks() == 7, "a panel one short of two columns' room: one column still")
 -- (the names' room there is 263 less the picture's column, 20: 243, the long name 155)
 check(second()[2] == "Liquid 02 With A Very Long Name", "in which the long name fits whole")
 wide(270)
 p = panel()
 check(second()[4] == y1 and second()[3] == x1 + 134, "room for two columns: the second substance is beside the first, a column and the padding further right")
 check(liquid(3)[3] == x1 and liquid(3)[4] == y1 + 20 and liquid(4)[3] == x1 + 134 and liquid(4)[4] == y1 + 20, "the third and fourth are the next line: read across, then down")
-check(liquid(20) and not liquid(21) and flasks() == 20, "ten lines of two in view")
+check(liquid(14) and not liquid(15) and flasks() == 14, "seven lines of two in view")
 check(p[4] == 276, "thirty lines don't fit: the panel is wider by the scroll bar's gutter: " .. p[4])
 -- (the name's room in a column 130 wide is 110: 22 of the stand-in's letters, two of them the dots)
 check(second()[2] == "Liquid 02 With A Ver..", "a name too long for its column is cut to it: " .. second()[2])
@@ -58,7 +58,7 @@ check(icon2 and icon2[3] == x1 - 20 + 134, "each column has its pictures left of
 wide(300)
 check(liquid(4)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Very L..", "a wider panel, not yet three columns' room: two wider columns, with more of the long name")
 wide(404)
-check(liquid(3)[4] == y1 and liquid(3)[3] == x1 + 268 and liquid(4)[3] == x1 and liquid(4)[4] == y1 + 20 and flasks() == 30,
+check(liquid(3)[4] == y1 and liquid(3)[3] == x1 + 268 and liquid(4)[3] == x1 and liquid(4)[4] == y1 + 20 and flasks() == 21,
   "room for three columns: three to a line")
 
 -- a last line that isn't full, and a list that fits
@@ -71,7 +71,7 @@ PC.set_filter(""); step(2)
 -- The number of columns changing while the list is scrolled: it stays at the substance that
 -- was at its top left.
 wide(151)
-local mx, my = panel()[2] + 30, panel()[3] + 100
+local mx, my = panel()[2] + 30, y1 + 30
 mouse_at_ui(mx, my); mouse_point = { mx, my }; step()
 mouse_down = true; step(); mouse_down = false; step()
 check(PC.ui.panel_focus == true, "a press on the panel: it has focus")
@@ -82,7 +82,7 @@ for _ = 1, 20 do wheel = 1; step(); wheel = 0; step() end
 step(20)
 check(liquid(21)[4] == y1 and not liquid(20), "one column, scrolled twenty lines: the twenty-first substance is at the top")
 wide(270)
-check(liquid(21)[4] == y1 and liquid(21)[3] == x1 and liquid(22)[4] == y1 and not liquid(20) and liquid(40) and not liquid(41),
+check(liquid(21)[4] == y1 and liquid(21)[3] == x1 and liquid(22)[4] == y1 and not liquid(20) and liquid(34) and not liquid(35),
   "made two columns wide: the twenty-first is still at the top left, at once")
 wide(151)
 check(liquid(21)[4] == y1 and not liquid(20), "and one column again: still there")

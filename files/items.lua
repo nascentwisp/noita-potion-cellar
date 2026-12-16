@@ -1,6 +1,7 @@
--- Potion Cellar: the player's flasks and pouches: reading what they hold, and taking them
--- into the cellar (the buttons "Store all: Held substance / All substances"). This is the
--- one file that reads or changes the game's items.
+-- Potion Cellar: the player's flasks and pouches: reading what they hold, taking them into
+-- the cellar (the buttons "Store all: Held substance / All substances"), and making new ones
+-- from it ("Make: Potion / Pouch"). This is the one file that reads or changes the game's
+-- items.
 --
 -- What the code relies on about the game (read in its files, and asked of the running game):
 --   * A carried item is a child of the player's "inventory_quick". The game's flask has the
@@ -14,6 +15,13 @@
 --     that is taken is emptied and has those three taken off it before it is killed:
 --     nothing of it is to reach the world.
 --   * The game's own scripts kill a carried item this way (a potion mimic picked up).
+--   * A new flask is the game's own empty one (potion_empty.xml: its flask with the script
+--     that fills it switched off); a new pouch is the mod's files/entities/pouch_empty.xml,
+--     made from the game's pouch in the same way (the game has no empty pouch). What goes
+--     into one is added as the game's scripts add it (AddMaterialInventoryMaterial), and it
+--     is given to the player as they give an item (GamePickUpInventoryItem).
+--   * The player's inventory has four slots for items beside its four for wands; a wand has
+--     the tag "wand".
 -- Left where they are: anything that isn't the game's plain flask or pouch by its tag and
 -- its picture (a jar, the flask an alchemist throws, a potion mimic), one another mod still
 -- manages (its tag), and one that holds a material the list hasn't (the cellar would have no
@@ -169,4 +177,87 @@ function PC.store(player, which)
 	else
 		PC.message(PC.fill(M.stored_many, { n = flasks + pouches }))
 	end
+end
+
+-- Making ----------------------------------------------------------------------------------------
+
+local EMPTY = {
+	flask = "data/entities/items/pickup/potion_empty.xml",
+	pouch = "mods/" .. PC.kit.mod .. "/files/entities/pouch_empty.xml",
+}
+local ITEM_SLOTS = 4
+-- The scripts that fill a flask or a pouch as it is made: a new one must not run its own.
+local FILLS = { ["data/scripts/items/potion.lua"] = true, ["data/scripts/items/powder_stash.lua"] = true }
+
+-- How many of the inventory's slots for items are free.
+function PC.free_item_slots(player)
+	local quick = quick_inventory(player)
+	if not quick then return 0 end
+	local items = 0
+	for _, item in ipairs(EntityGetAllChildren(quick) or {}) do
+		if EntityGetIsAlive(item) and not EntityHasTag(item, "wand") then items = items + 1 end
+	end
+	return math.max(0, ITEM_SLOTS - items)
+end
+
+-- Whether a new flask or pouch (kind) can be made now: the cellar has an empty one, and the
+-- inventory a free slot for it. Otherwise nil and why (for the button's tooltip).
+function PC.can_make(player, kind)
+	local S = PC.text.make
+	if PC.empties[kind] < 1 then return nil, S["no_empty_" .. kind] end
+	if PC.free_item_slots(player) < 1 then return nil, S.no_slot end
+	return true
+end
+
+-- Make: Potion / Pouch: one of the cellar's empty flasks (or pouches) is given to the player,
+-- holding what is picked for it, which the cellar then has less of. With nothing picked it
+-- is given empty. What is picked stays picked, as far as there is still that much.
+function PC.make(player, kind)
+	local ok, why = PC.can_make(player, kind)
+	if not ok then PC.message(why) return end
+	-- what goes in: what is picked, no more of a material than there is, no more in all than one holds
+	local contents, room = {}, PC.HOLDS[kind]
+	local ids = {}
+	for id in pairs(PC.picked[kind]) do ids[#ids + 1] = id end
+	table.sort(ids)
+	for _, id in ipairs(ids) do
+		local n = math.min(PC.picked[kind][id], PC.amounts[id] or 0, room)
+		if n > 0 then
+			contents[#contents + 1] = { id, n }
+			room = room - n
+		end
+	end
+	local x, y = EntityGetTransform(player)
+	local e = EntityLoad(EMPTY[kind], x, y)
+	if not e or e == 0 then
+		PC.log("NOT made: the game gave no entity for " .. EMPTY[kind])
+		return
+	end
+	-- (it is to be empty, and to stay so: should it have come with a script that fills it
+	-- still switched on, or with something in it, that is undone and logged)
+	for _, lc in ipairs(EntityGetComponentIncludingDisabled(e, "LuaComponent") or {}) do
+		if FILLS[ComponentGetValue2(lc, "script_source_file") or ""] and ComponentGetIsEnabled(lc) then
+			EntitySetComponentIsEnabled(e, lc, false)
+			PC.log("the new " .. kind .. " " .. e .. " had its filling script switched on: switched off")
+		end
+	end
+	local mi = EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")
+	local came_with = 0
+	for _, n in ipairs(mi and ComponentGetValue2(mi, "count_per_material_type") or {}) do came_with = came_with + n end
+	if came_with > 0 then
+		RemoveMaterialInventoryMaterial(e)
+		PC.log("the new " .. kind .. " " .. e .. " came holding " .. came_with .. ": emptied")
+	end
+	local parts = {}
+	for _, c in ipairs(contents) do
+		AddMaterialInventoryMaterial(e, c[1], c[2])
+		PC.take_amount(c[1], c[2])
+		parts[#parts + 1] = c[1] .. " " .. tostring(c[2])
+	end
+	PC.take_empty(kind)
+	GamePickUpInventoryItem(player, e, false)
+	PC.settle_picked()
+	PC.save_cellar()
+	PC.log("made: " .. kind .. " " .. e .. " (" .. (#parts > 0 and table.concat(parts, ", ") or "empty") .. ")")
+	PC.message(PC.text.message["made_" .. kind])
 end

@@ -1,0 +1,12 @@
+<Entity>
+	<!-- An empty pouch: the game's pouch without the script that fills it as it is made (the
+	     second of its two LuaComponents; the first is left as it is). The game's own empty
+	     flask, data/entities/items/pickup/potion_empty.xml, is made from its flask this way. -->
+	<Base file="data/entities/items/pickup/powder_stash.xml">
+		<LuaComponent
+		></LuaComponent>
+		<LuaComponent
+			_enabled="0"
+		></LuaComponent>
+	</Base>
+</Entity>

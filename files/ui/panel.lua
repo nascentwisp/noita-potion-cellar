@@ -16,7 +16,11 @@ local W = PC.widgets
 local PANEL_RIGHT = 375    -- the right end of its border, in its usual place, without the scroll bar's gutter
 local PANEL_TOP = 50       -- its top, in its usual place
 local PANEL_TEXT_W = PC.list.COLUMN_TEXT_W   -- how wide its usual width leaves the names: one column of the list
-local PANEL_LINES = 10     -- its usual height: room for this many lines of the list
+-- Its usual height: room for this many lines of the list. With its options shown, the part
+-- above the list is about 160 tall at the usual padding (the title bar, the five lines of
+-- store.lua, the filter box, six boxes), and a line 20: seven lines end the panel at 358 of
+-- the game's 360 from its usual top (tests/scroll.lua checks it is on the screen).
+local PANEL_LINES = 7
 
 -- Its usual layer: in front of the game's own tooltips, the one of a wand in the inventory
 -- among them (asked for in play: under the mouse on a wand, that tooltip covered the panel).

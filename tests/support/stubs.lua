@@ -170,7 +170,17 @@ function CreateItemActionEntity(id, x, y)
   cards_made = cards_made + 1
   return c
 end
+-- (a flask or a pouch goes into one of the inventory's four slots for items; with none free
+-- it stays where it is, and that is counted)
+pickups_refused = 0
 function GamePickUpInventoryItem(who, item, fx)
+  if EntityHasTag(item, "potion") or EntityHasTag(item, "powder_stash") then
+    local items = 0
+    for _, other in ipairs(ents[INV_QUICK].children) do if not EntityHasTag(other, "wand") then items = items + 1 end end
+    if items >= 4 then pickups_refused = pickups_refused + 1 return end
+    ents[item].parent = INV_QUICK; table.insert(ents[INV_QUICK].children, item)
+    return
+  end
   ents[item].parent = INV_FULL; table.insert(ents[INV_FULL].children, item)
 end
 -- pick up from the world into the first free slot of the spell row
@@ -208,9 +218,12 @@ local guis, gui_started = 0, {}
 function GuiCreate() guis = guis + 1; return guis end
 function GuiDestroy(g) gui_started[g] = nil end
 function GuiStartFrame(g) if g then gui_started[g] = true end; gui_log = {} end
+-- (the interface's size, as the game has it; a test that wants more of a list in view than
+-- the game's screen has room for makes it taller)
+screen_ui = { 640, 360 }
 function GuiGetScreenDimensions(g)
   if g and not gui_started[g] then return screen_units[1], screen_units[2] end
-  return 640, 360
+  return screen_ui[1], screen_ui[2]
 end
 function GuiGetTextDimensions(g, s) return #s * 5, 9 end
 -- a colour set for the next widget is recorded on it as .color = { r, g, b }
@@ -340,9 +353,11 @@ material_types[#material_types + 1] = "fire"
 function CellFactory_GetName(t) return material_types[t + 1] end
 
 -- A flask or a pouch the player carries, as the game's are: kind "flask" or "pouch";
--- contents: by material id, how much. opts.sprite: another picture in the inventory.
+-- contents: by material id, how much. opts.sprite: another picture in the inventory;
+-- opts.loose: lying in the world, not carried.
+add_tag(WAND, "wand")
 function make_container(kind, contents, opts)
-  local e = new_entity(kind, INV_QUICK)
+  local e = new_entity(kind, not (opts and opts.loose) and INV_QUICK or nil)
   add_tag(e, kind == "flask" and "potion" or "powder_stash")
   add_comp(e, "ItemComponent", { ui_sprite = opts and opts.sprite or (kind == "flask" and "data/ui_gfx/items/potion.png" or "data/ui_gfx/items/material_pouch.png") })
   local counts = {}
@@ -353,6 +368,53 @@ function make_container(kind, contents, opts)
   add_comp(e, "LuaComponent", { script_item_picked_up = "data/scripts/items/potion_effect.lua" })
   add_comp(e, "LuaComponent", { script_death = "data/scripts/items/potion_glass_break.lua" })
   add_comp(e, "ExplodeOnDamageComponent", {})
+  return e
+end
+function AddMaterialInventoryMaterial(e, id, n)
+  local c = EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")
+  for i, other in ipairs(material_types) do
+    if other == id then comps[c].f.count_per_material_type[i] = comps[c].f.count_per_material_type[i] + n return end
+  end
+  error("AddMaterialInventoryMaterial: no such material: " .. tostring(id))
+end
+function ComponentGetIsEnabled(c) return comps[c].enabled ~= false end
+function EntitySetComponentIsEnabled(e, c, on) comps[c].enabled = on end
+-- An entity made from a file, as the game makes a flask or a pouch: the game's flask and
+-- pouch each have a script that fills them as they are made (the flask's first LuaComponent,
+-- the pouch's second). A file made from one of them (<Base file=...>) changes the base's
+-- components in their order: the game's own empty flask switches the flask's first
+-- LuaComponent off. A file of the mod's is read from the mod's folder, so this is what its
+-- own entity file comes to. Each file loaded is in `entities_loaded`.
+entities_loaded = {}
+local GAME_ENTITIES = {
+  ["data/entities/items/pickup/potion.xml"] = { kind = "flask", fill_at = 1, fill = "water", amount = 1000, script = "data/scripts/items/potion.lua" },
+  ["data/entities/items/pickup/powder_stash.xml"] = { kind = "pouch", fill_at = 2, fill = "sand", amount = 300, script = "data/scripts/items/powder_stash.lua" },
+}
+local GAME_FILES_XML = {
+  ["data/entities/items/pickup/potion_empty.xml"] = '<Entity><Base file="data/entities/items/pickup/potion.xml"><LuaComponent _enabled="0"></LuaComponent></Base></Entity>',
+}
+function EntityLoad(file, x, y)
+  entities_loaded[#entities_loaded + 1] = file
+  local base, switched_off = GAME_ENTITIES[file], {}
+  if not base then
+    local text = GAME_FILES_XML[file]
+    if not text and file:sub(1, #"mods/potion_cellar/") == "mods/potion_cellar/" then
+      local f = io.open(MOD_ROOT .. file:sub(#"mods/potion_cellar/" + 1), "r")
+      if f then text = f:read("*a"); f:close() end
+    end
+    assert(text, "EntityLoad: no such file: " .. tostring(file))
+    text = text:gsub("<!%-%-.-%-%->", "")
+    base = assert(GAME_ENTITIES[text:match('<Base%s+file="([^"]+)"')], "EntityLoad: " .. file .. " is made from no entity known here")
+    local n = 0
+    for attributes in text:gmatch("<LuaComponent(.-)>") do
+      n = n + 1
+      if attributes:find('_enabled="0"', 1, true) then switched_off[n] = true end
+    end
+  end
+  local e = make_container(base.kind, {}, { loose = true })
+  ents[e].x, ents[e].y = x, y
+  local script = add_comp(e, "LuaComponent", { script_source_file = base.script, execute_on_added = true })
+  if switched_off[base.fill_at] then comps[script].enabled = false else AddMaterialInventoryMaterial(e, base.fill, base.amount) end
   return e
 end
 function RemoveMaterialInventoryMaterial(e)

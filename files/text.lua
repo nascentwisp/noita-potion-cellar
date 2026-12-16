@@ -44,8 +44,21 @@ T.panel = {
 	-- flask's picture with its number and a pouch's with its number
 	empties = "Empty:",
 	empty_count = "{n}",
-	-- at the right end of a substance's line: how full it is, of one flask (or one pouch)
+	-- under those: the two buttons that make a new flask or pouch of what is picked in the
+	-- list, with {between} between them: "Make: Potion 50% / Pouch 0%" ({percent}: how full
+	-- the new one will be)
+	make = "Make:",
+	make_flask = "Potion {percent}%",
+	make_pouch = "Pouch {percent}%",
+	-- under those: the two buttons that un-pick everything: "Reset: Potion / Pouch"
+	reset = "Reset:",
+	reset_flask = "Potion",
+	reset_pouch = "Pouch",
+	-- after a substance's name in the list: how full it is, of one flask (or one pouch)
 	percent = "{percent}%",
+	-- the same while some of it is picked for a new flask or pouch ({picked}: how much, in
+	-- the same measure): "50/66%"
+	percent_picked = "{picked}/{percent}%",
 }
 
 -- Why a Store all button is grey: its tooltip, and nothing else (no full stop at the end; a
@@ -61,6 +74,15 @@ T.store = {
 	unlisted_all = "Your flasks and pouches hold materials that are not in the list",
 	-- Held substance: another mod is still doing something with it ({mod}: that mod's name)
 	other_mod_held = "{mod} has not finished with your held item",
+}
+
+-- Why a Make button is grey: its tooltip, and nothing else.
+T.make = {
+	-- the cellar has no empty flask (or pouch) to fill
+	no_empty_flask = "The cellar has no empty flask",
+	no_empty_pouch = "The cellar has no empty pouch",
+	-- every one of the inventory's slots for items is taken
+	no_slot = "Your inventory has no free item slot",
 }
 
 -- The list of substances.
@@ -160,4 +182,7 @@ T.message = {
 	stored_flask = "flask stored",
 	stored_pouch = "pouch stored",
 	stored_many = "{n} flasks and pouches stored",
+	-- a Make button
+	made_flask = "potion made",
+	made_pouch = "pouch made",
 }

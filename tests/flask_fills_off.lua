@@ -56,6 +56,9 @@ settings["potion_cellar.merge_variants"] = false
 settings["potion_cellar.merge_colors"] = false
 settings["potion_cellar.show_potions"] = false
 settings["potion_cellar.show_gases"] = false
+-- (a taller screen and panel than the game's, so that every line of this test's list is in view)
+screen_ui = { 640, 480 }
+settings["potion_cellar.panel_height"] = "440"
 inventory_open = true
 step(2)
 check(count(POUCH) == 4 and count(FLASK) == 0, "Show powders alone: the four powders, each with a pouch")

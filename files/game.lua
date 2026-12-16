@@ -19,6 +19,11 @@ local function with_player()
 	local open = GameIsInventoryOpen()
 	PC.keep_held_item(player, open)
 	if open then
+		-- (a drag on a substance's line ends when the button is let go, whatever is drawn then)
+		if PC.widgets.grabbed("pick") and not PC.buttons.left then
+			PC.widgets.let_go()
+			PC.save_cellar()
+		end
 		PC.start_ui_frame()
 		PC.read_mouse(gui)
 		PC.widgets.read_panel_z()

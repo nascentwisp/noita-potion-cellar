@@ -23,7 +23,7 @@ local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPo
 local function names()
   local t = {}
   for _, w in ipairs(gui_log) do
-    if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held substance" and w[2] ~= "All substances" then t[#t + 1] = w[2] end
+    if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held substance" and w[2] ~= "All substances" and not w[2]:match("^Po[tu][ic][oh]n?") then t[#t + 1] = w[2] end
   end
   return table.concat(t, ", ")
 end

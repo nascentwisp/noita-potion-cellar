@@ -51,6 +51,9 @@ check(PC.texture_colors["data/materials_gfx/sand.png"] == "bdab75", "the colour 
 settings["potion_cellar.merge_variants"] = false
 settings["potion_cellar.merge_colors"] = false
 settings["potion_cellar.show_powders"] = false
+-- (a taller screen and panel than the game's, so that every line of this test's list is in view)
+screen_ui = { 640, 480 }
+settings["potion_cellar.panel_height"] = "440"
 inventory_open = true
 step(2)
 
@@ -119,6 +122,9 @@ check(count(POUCH) == 3 and hex(icon("Gunpowder").color) == "b89e57" and not dra
 PC.set_box("show_potions", true); PC.set_box("show_gases", true); PC.set_box("merge_variants", false)
 
 -- at the list's bottom edge a picture is drawn only once all of it is in view
+-- (the game's screen and the panel's usual height again)
+screen_ui = { 640, 360 }
+settings["potion_cellar.panel_height"] = nil
 PC.set_box("show_powders", true); PC.set_box("merge_colors", false); step(2)
 local p; for _, g in ipairs(gui_log) do if g[1] == "panel" then p = g end end
 local bottom = p[3] + p[5]
@@ -126,5 +132,5 @@ local lowest = 0
 for _, g in ipairs(gui_log) do
   if g[1] == "image" and (g[2] == FLASK or g[2] == POUCH or g[2] == FLASK_LINE or g[2] == POUCH_LINE) then lowest = math.max(lowest, g[4] + 16) end
 end
-check(count(FLASK) + count(POUCH) < 13 and lowest <= bottom and lowest > bottom - 20, "more lines than fit: no picture runs past the list's bottom edge (the lowest ends at " .. lowest .. ", the edge is at " .. bottom .. ")")
+check(count(FLASK) + count(POUCH) < 13 and count(FLASK) + count(POUCH) >= 7 and lowest <= bottom and lowest > bottom - 20, "more lines than fit: no picture runs past the list's bottom edge (the lowest ends at " .. lowest .. ", the edge is at " .. bottom .. ")")
 io.write("\nall checks passed\n")

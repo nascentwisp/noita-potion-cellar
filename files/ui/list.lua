@@ -2,7 +2,8 @@
 -- boxes leave, each with its picture (a flask or a pouch of it: asked for in play), then its
 -- name, and right after the name how full it is (it was at the column's right end, nearer
 -- the next column's picture than its own name: moved in play). One there is none of is faded, its name grey, with
--- no number (asked for in play: as a spell you have none of is in the sister mod). They are
+-- no number (asked for in play: as a spell you have none of is in the sister mod). A line
+-- there is some of is a slider (asked for in play: see Picking, below). They are
 -- in as many columns as the panel's width has room for (asked for in play), read across and
 -- then down. A substance has no tooltip: one with the material's id covered the names under
 -- it (taken out in play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
@@ -66,9 +67,35 @@ local function cut(icon, row, part) return PC.kit.gfx .. string.format("fill/%s_
 -- of a spell you have none of.
 local UNOWNED_ALPHA = 0.3
 
--- A line's pictures: three IDs for each substance, by its place among all of them: its
--- outline's, then its picture's (one there is none of), or its picture's two parts'.
+-- Picking (asked for in play: a slider for each substance). A line there is some of is a
+-- slider for how much of it goes into a new flask (or pouch: as its picture is), dragged
+-- sideways. Its track is the line beside the picture, from the name's left to the column's
+-- right end, and stands for one flask's worth: behind the name a faint bar reaches as far as
+-- there is of the substance, and an amber one as far as is picked. The mouse's place on the
+-- track is the amount, in whole hundredths of a flask, and no more than PC.pick_max allows
+-- (what there is, and what the other lines leave of the one flask); at that most it is all
+-- of it. The number after the name then reads "50/66%".
+-- A press alone changes nothing: only once the mouse has moved sideways by DRAG_START does
+-- the amount follow it (a click on the list gives the panel focus, and isn't to pick). The
+-- mouse is held meanwhile, as by the panel's other dragged controls ("pick": n, the line's
+-- substance; x, where it was pressed; moved); files/game.lua lets it go.
+local BAR_TOP, BAR_H = 2, 12      -- the bars, within the picture's 16 rows
+local BAR_HAS, BAR_PICKED = { 1, 1, 1 }, { 1, 0.7, 0.2 }
+local BAR_HAS_ALPHA, BAR_PICKED_ALPHA = 0.12, 0.5
+local DRAG_START = 2
+
+-- The amount for the mouse at mx on a track from x, w wide, for a line's substance.
+local function amount_at(s, mx, x, w)
+	local hundredths = math.floor(math.max(0, math.min((mx - x) / w, 1)) * 100 + 0.5)
+	local amount, most = hundredths * PC.HOLDS[s.icon] / 100, PC.pick_max(s)
+	return amount >= most and most or amount
+end
+
+-- A line's pictures: five IDs for each substance, by its place among all of them: its
+-- outline's, then its picture's (one there is none of) or its picture's two parts', then its
+-- two bars' (what there is, what is picked).
 W.ID.LINE_ICON = 3000
+local IDS = 5
 
 -- What depends on the panel's padding, PAD (a mod setting; the panel gives it here each frame).
 local PAD          -- the measure itself
@@ -117,7 +144,7 @@ end
 -- their order, as many to a line as there are columns (rows.cols, each rows.col_w wide). A
 -- line is { key (its first substance's material), height, cells }, and a cell { name, n (the
 -- substance's place among all of them), icon and tint (its picture: PC.substances), percent
--- (how full it is: PC.percent; 0 for one there is none of) }. rows.none_by_name: there are
+-- (how full it is: PC.percent; 0 for one there is none of), s (the substance itself) }. rows.none_by_name: there are
 -- no lines only because of the filter box's text.
 function List.rows(gui, width)
 	local cols = math.max(1, math.floor((width + PAD) / (ICON_W + List.COLUMN_TEXT_W + PAD)))
@@ -129,7 +156,7 @@ function List.rows(gui, width)
 				row = { key = s.id, height = LINE_H, cells = {} }
 				rows[#rows + 1] = row
 			end
-			row.cells[#row.cells + 1] = { name = s.name, n = s.n, icon = s.icon, tint = s.tint, percent = PC.percent(s) }
+			row.cells[#row.cells + 1] = { name = s.name, n = s.n, icon = s.icon, tint = s.tint, percent = PC.percent(s), s = s }
 		elseif PC.boxes_list(s) then
 			rows.none_by_name = true
 		end
@@ -193,15 +220,43 @@ function List.draw(gui, player, rows, area, focus)
 	end
 	local scroll = View.scroll(gui, rows, List.height(rows), focus, nil)
 	local y = area.y + PAD - scroll   -- the top of what is seen of the first line's picture
+	local track_w = rows.col_w - ICON_W
+	local pick, m = W.grabbed("pick"), PC.mouse
 	for _, row in ipairs(rows) do
 		local icons, names = View.shown(y, ICON_SEEN), View.shown(y + TEXT_DOWN, TEXT_SEEN)
+		local bars = View.shown(y + BAR_TOP, BAR_H)
 		for i, cell in ipairs(row.cells) do
 			local cx = x + (i - 1) * (rows.col_w + PAD)
 			local owned = cell.percent > 0
+			local track_x = cx + ICON_W
+			if owned and m then
+				-- the slider: a press on the line's track holds the mouse; once it has moved, the
+				-- amount follows it
+				if not pick and PC.buttons.pressed and View.mouse_in() and W.mouse_in(track_x, y, track_w, ICON_SEEN) then
+					pick = { n = cell.n, x = m[1], moved = false }
+					W.grab("pick", pick)
+				end
+				if pick and pick.n == cell.n and PC.buttons.left then
+					pick.moved = pick.moved or math.abs(m[1] - pick.x) >= DRAG_START
+					if pick.moved then PC.set_picked(cell.s, amount_at(cell.s, m[1], track_x, track_w)) end
+				end
+			end
+			local picked = owned and PC.picked_of(cell.s) or 0
+			if owned and bars then
+				-- (each bar on a layer of its own, behind the name)
+				local holds = PC.HOLDS[cell.icon]
+				local id = W.ID.LINE_ICON + IDS * cell.n
+				local has_w = math.max(1, math.floor(track_w * math.min(PC.amount(cell.s) / holds, 1) + 0.5))
+				W.rect(gui, id + 3, track_x, y + BAR_TOP, has_w, BAR_H, BAR_HAS_ALPHA, area.z + 3, BAR_HAS)
+				if picked > 0 then
+					local picked_w = math.max(1, math.floor(track_w * math.min(picked / holds, 1) + 0.5))
+					W.rect(gui, id + 4, track_x, y + BAR_TOP, picked_w, BAR_H, BAR_PICKED_ALPHA, area.z + 2, BAR_PICKED)
+				end
+			end
 			if icons then
 				-- (the outline's pixels are all outside the picture's, and the picture's two parts
 				-- are different rows of it, so all are on one layer)
-				local id = W.ID.LINE_ICON + 3 * cell.n
+				local id = W.ID.LINE_ICON + IDS * cell.n
 				W.image(gui, id, cx, y, OUTLINE[cell.icon], owned and 1 or UNOWNED_ALPHA, area.z, OUTLINE_TINT)
 				if owned then
 					local at = fill_row(cell.percent / 100)
@@ -216,8 +271,13 @@ function List.draw(gui, player, rows, area, focus)
 				local name_w = rows.col_w - ICON_W
 				local percent, percent_w
 				if owned then
-					-- how full it is, the padding after the name; the name is cut to leave it room
-					percent = PC.fill(PC.text.panel.percent, { percent = cell.percent })
+					-- how full it is, the padding after the name, with how much is picked before it
+					-- if any is; the name is cut to leave it room
+					if picked > 0 then
+						percent = PC.fill(PC.text.panel.percent_picked, { picked = PC.percent_of(picked, cell.icon), percent = cell.percent })
+					else
+						percent = PC.fill(PC.text.panel.percent, { percent = cell.percent })
+					end
 					percent_w = W.text_width(gui, percent)
 					name_w = name_w - percent_w - PAD
 				end

@@ -58,7 +58,7 @@ check(drawn("text", "[ ] Merge color variants") and not drawn("button", "[ ] Mer
 PC.set_box("merge_colors", true); step()
 local function names_listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held substance" and w[2] ~= "All substances" then t[#t + 1] = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held substance" and w[2] ~= "All substances" and not w[2]:match("^Po[tu][ic][oh]n?") then t[#t + 1] = w end end
   return t
 end
 -- (the names have 135 here: 27 of the stand-in's letters. A longer one is cut, and ends "..")
@@ -75,6 +75,9 @@ local function listed_are(names, what)
   for i, w in ipairs(shown) do got[i] = w[2] end
   check(in_order, what .. ": " .. table.concat(got, ", "))
 end
+-- (from here a taller screen and panel than the game's, so that every line of the list is in view)
+screen_ui = { 640, 480 }
+PC.set_setting("panel_height", "440")
 printed = {}
 PC.set_box("show_powders", false); step()
 check(settings["potion_cellar.show_powders"] == false and printed[#printed] == "Potion Cellar: Show powders unticked" and drawn("button", "[ ] Show powders"),
@@ -130,9 +133,9 @@ check(drawn("text", "Oil"), "emptied: all of them again")
 -- no line has a tooltip (one with the material's id covered the names under it: taken out in play)
 local at = drawn("text", "Water - Temp")
 mouse_at_ui(at[3] + 20, at[4] + 3); mouse_point = { at[3] + 20, at[4] + 3 }; step(2)
--- (the two grey Store all buttons above the list each have theirs, saying why they are grey: tests/store.lua)
+-- (the grey Store all and Make buttons above the list each have theirs, saying why they are grey: tests/store.lua, tests/make.lua)
 local tips = 0
-for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") then tips = tips + 1 end end
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") and not w[2]:find("^The cellar has no ") then tips = tips + 1 end end
 check(tips == 0, "the mouse on a line: no tooltip")
 mouse_at_ui(20, 300); mouse_point = nil; step(2)
 
