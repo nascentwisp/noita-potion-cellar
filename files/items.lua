@@ -21,7 +21,14 @@
 --     into one is added as the game's scripts add it (AddMaterialInventoryMaterial), and it
 --     is given to the player as they give an item (GamePickUpInventoryItem).
 --   * The player's inventory has four slots for items beside its four for wands; a wand has
---     the tag "wand".
+--     the tag "wand". An item's slot is its ItemComponent's inventory_slot (x from 0, y 0),
+--     the wands' and the items' each counted from 0.
+--   * The game's pick-up chooses a free slot only for a spell card (read in the game's
+--     program). Another item keeps the slot it comes with, a new entity's being the first,
+--     and the game's own code writes the slot into the item before it picks it up. Seen in
+--     play: a pouch made with potions in the first two slots was put in the second, onto
+--     the potion there. So a new flask or pouch is given the first slot nothing is in before
+--     it is handed over.
 -- Left where they are: anything that isn't the game's plain flask or pouch by its tag and
 -- its picture (a jar, the flask an alchemist throws, a potion mimic), one another mod still
 -- manages (its tag), and one that holds a material the list hasn't (the cellar would have no
@@ -200,6 +207,20 @@ function PC.free_item_slots(player)
 	return math.max(0, ITEM_SLOTS - items)
 end
 
+-- The first of the slots for items that no carried item is in (counted from 0), or nil.
+local function free_item_slot(player)
+	local taken = {}
+	for _, item in ipairs(EntityGetAllChildren(quick_inventory(player)) or {}) do
+		local ic = EntityGetFirstComponentIncludingDisabled(item, "ItemComponent")
+		if ic and EntityGetIsAlive(item) and not EntityHasTag(item, "wand") then
+			taken[(ComponentGetValue2(ic, "inventory_slot"))] = true
+		end
+	end
+	for slot = 0, ITEM_SLOTS - 1 do
+		if not taken[slot] then return slot end
+	end
+end
+
 -- Whether a new flask or pouch (kind) can be made now: the cellar has an empty one, and the
 -- inventory a free slot for it. Otherwise nil and why (for the button's tooltip).
 function PC.can_make(player, kind)
@@ -255,9 +276,13 @@ function PC.make(player, kind)
 		parts[#parts + 1] = c[1] .. " " .. tostring(c[2])
 	end
 	PC.take_empty(kind)
+	-- (its slot: the game chooses none for it)
+	local slot = free_item_slot(player)
+	local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
+	if slot and ic then ComponentSetValue2(ic, "inventory_slot", slot, 0) end
 	GamePickUpInventoryItem(player, e, false)
 	PC.settle_picked()
 	PC.save_cellar()
-	PC.log("made: " .. kind .. " " .. e .. " (" .. (#parts > 0 and table.concat(parts, ", ") or "empty") .. ")")
+	PC.log("made: " .. kind .. " " .. e .. " (" .. (#parts > 0 and table.concat(parts, ", ") or "empty") .. "), item slot " .. tostring(slot))
 	PC.message(PC.text.message["made_" .. kind])
 end

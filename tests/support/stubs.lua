@@ -171,14 +171,35 @@ function CreateItemActionEntity(id, x, y)
   return c
 end
 -- (a flask or a pouch goes into one of the inventory's four slots for items; with none free
--- it stays where it is, and that is counted)
+-- it stays where it is, and that is counted. The game chooses no slot for it (read in the
+-- game's program: its pick-up only chooses one for a spell card, and the game's own code
+-- writes the slot into an item before it calls it): it keeps the slot it comes with, a new
+-- entity's being the first. Seen in play, with items in the first, second and fourth slots:
+-- one that came with the first slot was put in the second, onto the item there. So here an
+-- item that comes with a taken slot is moved one along, whatever is there, and the items are
+-- kept in the order of their slots, as the game was seen to keep them.)
 pickups_refused = 0
+function item_slot(e) return comps[EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")].f.inventory_slot end
 function GamePickUpInventoryItem(who, item, fx)
   if EntityHasTag(item, "potion") or EntityHasTag(item, "powder_stash") then
-    local items = 0
-    for _, other in ipairs(ents[INV_QUICK].children) do if not EntityHasTag(other, "wand") then items = items + 1 end end
+    local items, taken = 0, {}
+    for _, other in ipairs(ents[INV_QUICK].children) do
+      if not EntityHasTag(other, "wand") then items = items + 1; taken[item_slot(other)[1]] = true end
+    end
     if items >= 4 then pickups_refused = pickups_refused + 1 return end
     ents[item].parent = INV_QUICK; table.insert(ents[INV_QUICK].children, item)
+    local came_with = item_slot(item)[1]
+    local order = {}
+    for i, other in ipairs(ents[INV_QUICK].children) do
+      order[i] = { e = other, wand = EntityHasTag(other, "wand"), x = EntityHasTag(other, "wand") and 0 or item_slot(other)[1], i = i }
+    end
+    table.sort(order, function(a, b)
+      if a.wand ~= b.wand then return a.wand end
+      if a.x ~= b.x then return a.x < b.x end
+      return a.i < b.i
+    end)
+    for i, o in ipairs(order) do ents[INV_QUICK].children[i] = o.e end
+    if taken[came_with] then item_slot(item)[1] = came_with + 1 end
     return
   end
   ents[item].parent = INV_FULL; table.insert(ents[INV_FULL].children, item)
@@ -354,12 +375,21 @@ function CellFactory_GetName(t) return material_types[t + 1] end
 
 -- A flask or a pouch the player carries, as the game's are: kind "flask" or "pouch";
 -- contents: by material id, how much. opts.sprite: another picture in the inventory;
--- opts.loose: lying in the world, not carried.
+-- opts.loose: lying in the world, not carried. A carried one is in the first slot for items
+-- that none is in (opts.slot: in that one, counted from 0).
 add_tag(WAND, "wand")
 function make_container(kind, contents, opts)
   local e = new_entity(kind, not (opts and opts.loose) and INV_QUICK or nil)
   add_tag(e, kind == "flask" and "potion" or "powder_stash")
-  add_comp(e, "ItemComponent", { ui_sprite = opts and opts.sprite or (kind == "flask" and "data/ui_gfx/items/potion.png" or "data/ui_gfx/items/material_pouch.png") })
+  local slot = opts and opts.slot or 0
+  if not (opts and (opts.loose or opts.slot)) then
+    local taken = {}
+    for _, other in ipairs(ents[INV_QUICK].children) do
+      if other ~= e and not EntityHasTag(other, "wand") then taken[item_slot(other)[1]] = true end
+    end
+    while taken[slot] do slot = slot + 1 end
+  end
+  add_comp(e, "ItemComponent", { inventory_slot = { slot, 0 }, ui_sprite = opts and opts.sprite or (kind == "flask" and "data/ui_gfx/items/potion.png" or "data/ui_gfx/items/material_pouch.png") })
   local counts = {}
   for i, id in ipairs(material_types) do counts[i] = contents[id] or 0 end
   for id in pairs(contents) do local known = false; for _, other in ipairs(material_types) do known = known or other == id end; assert(known, "no such material: " .. id) end
