@@ -40,8 +40,10 @@ T.panel = {
 	held = "Held substance",
 	between = "/",
 	all = "All substances",
-	-- under the buttons: how many empty flasks and pouches the cellar has
-	empties = "Empty flasks: {flasks}, pouches: {pouches}",
+	-- under the buttons: how many empty flasks and pouches the cellar has: this label, then a
+	-- flask's picture with its number and a pouch's with its number
+	empties = "Empty:",
+	empty_count = "{n}",
 	-- at the right end of a substance's line: how full it is, of one flask (or one pouch)
 	percent = "{percent}%",
 }

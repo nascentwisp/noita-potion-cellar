@@ -25,7 +25,7 @@ local x1
 local function left() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Liquid %d") then x1 = math.min(x1 or w[3], w[3]) end end end
 local function wide(w) settings["potion_cellar.panel_width"] = tostring(w); step(2); x1 = nil; left() end
 local FLASK = "data/ui_gfx/items/potion.png"
-local function flasks() local n = 0; for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == FLASK then n = n + 1 end end; return n end
+local function flasks() local n = 0; for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == FLASK and w[6] >= 3000 then n = n + 1 end end; return n end
 
 inventory_open = true
 step(2)

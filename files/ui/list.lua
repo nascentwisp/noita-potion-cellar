@@ -1,6 +1,7 @@
 -- Potion Cellar: the list in the panel: the substances the filter box's text and the panel's
 -- boxes leave, each with its picture (a flask or a pouch of it: asked for in play), then its
--- name, and at the right how full it is. One there is none of is faded, its name grey, with
+-- name, and right after the name how full it is (it was at the column's right end, nearer
+-- the next column's picture than its own name: moved in play). One there is none of is faded, its name grey, with
 -- no number (asked for in play: as a spell you have none of is in the sister mod). They are
 -- in as many columns as the panel's width has room for (asked for in play), read across and
 -- then down. A substance has no tooltip: one with the material's id covered the names under
@@ -158,6 +159,16 @@ function List.gutter() return View.gutter() end
 -- The panel's padding, for what else the mod draws in the panel (files/ui/store.lua).
 function List.padding() return PAD end
 
+-- An empty flask's or pouch's picture, as the list has a line's (its outline, and the
+-- picture in its own greys, as the game shows an empty flask), for the count of empty ones
+-- under the title bar. kind: "flask" or "pouch"; id: the first of its two widget IDs. Text
+-- beside it is List.PICTURE_TEXT_DOWN under its top, as a line's name is.
+List.PICTURE_SIZE, List.PICTURE_TEXT_DOWN = ICON_SEEN, TEXT_DOWN
+function List.draw_empty(gui, id, x, y, kind, z)
+	W.image(gui, id, x, y, OUTLINE[kind], 1, z, OUTLINE_TINT)
+	W.image(gui, id + 1, x, y, ICON[kind], 1, z, GLASS)
+end
+
 -- Draws the list: its lines and, when they don't all fit, its scroll bar (area: as the kit's
 -- View.set takes it). No line is selected, so the list never scrolls by itself.
 -- A line's picture and its name are each drawn once all that is seen of them is above the
@@ -203,14 +214,18 @@ function List.draw(gui, player, rows, area, focus)
 			end
 			if names then
 				local name_w = rows.col_w - ICON_W
+				local percent, percent_w
 				if owned then
-					-- how full it is, at the column's right end; the name has what is left of it
-					local percent = PC.fill(PC.text.panel.percent, { percent = cell.percent })
-					local percent_w = W.text_width(gui, percent)
-					W.text(gui, cx + rows.col_w - percent_w, y + TEXT_DOWN - TEXT_TOP, percent, W.LABEL, area.z)
+					-- how full it is, the padding after the name; the name is cut to leave it room
+					percent = PC.fill(PC.text.panel.percent, { percent = cell.percent })
+					percent_w = W.text_width(gui, percent)
 					name_w = name_w - percent_w - PAD
 				end
-				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, fit(gui, cell.name, name_w), owned and W.WHITE or W.DIM, area.z)
+				local name = fit(gui, cell.name, name_w)
+				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, owned and W.WHITE or W.DIM, area.z)
+				if owned then
+					W.text(gui, cx + ICON_W + W.text_width(gui, name) + PAD, y + TEXT_DOWN - TEXT_TOP, percent, W.LABEL, area.z)
+				end
 			end
 		end
 		y = y + row.height

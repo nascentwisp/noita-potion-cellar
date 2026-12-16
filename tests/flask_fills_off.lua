@@ -49,7 +49,7 @@ PC.text.substance.word, PC.text.substance.label = {}, {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local FLASK, POUCH = "data/ui_gfx/items/potion.png", "mods/potion_cellar/files/gfx/pouch.png"
-local function count(picture) local n = 0; for _, g in ipairs(gui_log) do if g[1] == "image" and g[2] == picture then n = n + 1 end end; return n end
+local function count(picture) local n = 0; for _, g in ipairs(gui_log) do if g[1] == "image" and g[2] == picture and g[6] >= 3000 then n = n + 1 end end; return n end
 
 check(PC.POTION_LINES == false, "the switch is off")
 settings["potion_cellar.merge_variants"] = false

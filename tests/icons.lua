@@ -37,7 +37,7 @@ local function icon(name)
     if w[1] == "image" and (w[2] == FLASK or w[2] == POUCH) and w[4] == text[4] + 2 - 5 then return w, text end
   end
 end
-local function count(picture) local n = 0; for _, g in ipairs(gui_log) do if g[1] == "image" and g[2] == picture then n = n + 1 end end; return n end
+local function count(picture) local n = 0; for _, g in ipairs(gui_log) do if g[1] == "image" and g[2] == picture and g[6] >= 3000 then n = n + 1 end end; return n end
 local function hex(c) return c and string.format("%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) or "none" end
 
 for _, name in ipairs({ "pouch", "flask_outline", "pouch_outline" }) do

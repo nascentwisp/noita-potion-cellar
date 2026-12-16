@@ -57,10 +57,22 @@ step(2)
 
 -- Under the title bar -------------------------------------------------------------------------
 local title, label, held, all = drawn("text", "POTION CELLAR"), drawn("text", "Store all:"), drawn("text", "Held substance"), drawn("text", "All substances")
-local slash, empties, filter = drawn("text", " / "), drawn("text", "Empty flasks: 0, pouches: 0"), drawn("text", "Filter by name...")
+local slash, empties, filter = drawn("text", " / "), drawn("text", "Empty:"), drawn("text", "Filter by name...")
 check(label and held and all and slash and empties, "under the title bar: Store all:, the two buttons with a slash between them, and the empty flasks and pouches")
-check(label[4] > title[4] and held[4] == label[4] + 10 and all[4] == held[4] and empties[4] == held[4] + 10 and filter[4] > empties[4],
+-- (the third line has the pictures, 16 tall, its text 5 under their top as a line of the list has its name)
+check(label[4] > title[4] and held[4] == label[4] + 10 and all[4] == held[4] and empties[4] == held[4] + 10 + 5 and filter[4] > empties[4] + 16 - 5,
   "on three lines, the letters the padding apart, above the filter box")
+-- the empty ones: "Empty:", a flask's picture and its number, a pouch's and its number
+local function empties_drawn()
+  local found, y = {}, drawn("text", "Empty:")[4] + 2 - 5
+  for _, w in ipairs(gui_log) do
+    if w[4] == y and w[1] == "image" then found[#found + 1] = w[2]:match("([%w_]+)%.png$") .. "@" .. w[3] - empties[3]
+    elseif w[4] == y - 2 + 5 and w[1] == "text" and w[2] ~= "Empty:" then found[#found + 1] = w[2] .. "@" .. w[3] - empties[3] end
+  end
+  return table.concat(found, " ")
+end
+-- ("Empty:" is 30 wide here, then 4; a picture 16, then 4, its number; then 8 to the next picture)
+check(empties_drawn() == "flask_outline@34 potion@34 0@54 pouch_outline@67 pouch@67 0@87", "Empty:, a flask with its number, a pouch with its number: " .. empties_drawn())
 check(held[3] == label[3] and slash[3] == held[3] + 70 and all[3] == slash[3] + 15, "the buttons one after the other, from the left")
 check(hex(held.color) == "999999" and hex(all.color) == "999999" and not drawn("button", "Held substance") and not drawn("button", "All substances"),
   "with no flask and no pouch: both are grey text, not buttons")
@@ -85,7 +97,7 @@ check(PC.amounts.water == 658 and PC.empties.flask == 1 and PC.empties.pouch == 
 check(globals["potion_cellar_amounts"] == "water=658" and globals["potion_cellar_empties"] == "1,0", "saved with the run")
 check(printed[#printed] == "Potion Cellar: flask stored" and comps[inv2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again")
 step()
-check(drawn("text", "Empty flasks: 1, pouches: 0"), "the panel counts the empty flask")
+check(empties_drawn() == "flask_outline@34 potion@34 1@54 pouch_outline@67 pouch@67 0@87", "the panel counts the empty flask: " .. empties_drawn())
 check(not drawn("button", "Held substance") and tip_of("text", "Held substance") == nil, "the button is grey again, with no tooltip while the mouse hasn't left it")
 
 -- How full ------------------------------------------------------------------------------------
@@ -99,7 +111,8 @@ for _, w in ipairs(gui_log) do if w[1] == "image" and w[2]:find("_outline", 1, t
 local left, right
 for x in pairs(xs) do left, right = math.min(left or x, x), math.max(right or x, x) end
 local col_w = right - left - 4
-check(drawn("text", "66%")[3] + 15 == p.outline[3] + col_w, "the number ends at its column's right end")
+-- (the name begins 20 after the picture's left; "Water" is 25 wide here, then the padding)
+check(col_w > 0 and drawn("text", "66%")[3] == p.outline[3] + 20 + 25 + 4, "the number is right after its name, the padding between them")
 check(p.top and p.fill and not p.whole and p.top[2] == GFX .. "fill/flask_07_top.png" and p.fill[2] == GFX .. "fill/flask_07_fill.png",
   "its picture in two parts, cut at the fill level's row: " .. tostring(p.top and p.top[2]))
 check(hex(p.top.color) == "d9d9d9" and hex(p.fill.color) == "2f534c" and p.top[5] == 1 and p.fill[5] == 1 and p.outline[5] == 1,
@@ -115,7 +128,7 @@ check(PC.empties.flask == 2 and PC.empties.pouch == 1 and globals["potion_cellar
   "the flask and the pouch are counted, and all of it saved: " .. tostring(globals["potion_cellar_amounts"]))
 check(printed[#printed] == "Potion Cellar: 2 flasks and pouches stored", "with a message that says how many")
 step()
-check(drawn("text", "Empty flasks: 2, pouches: 1"), "the panel counts them")
+check(empties_drawn() == "flask_outline@34 potion@34 2@54 pouch_outline@67 pouch@67 1@87", "the panel counts them: " .. empties_drawn())
 check(drawn("text", "100%") and pictures("Oil").fill[2] == GFX .. "fill/flask_03_fill.png" and pictures("Oil").top[2] == GFX .. "fill/flask_03_top.png",
   "a full flask's worth: 100%, the colour from row 3, the rim above it grey")
 -- (1307 of a pouch's 1500 is 87.2 in a hundred: 88; 30 is 2)
@@ -131,7 +144,7 @@ check(drawn("button", "[x] Show unowned") and drawn("button", "[x] Show unowned"
 check(drawn("text", "Whiskey") and drawn("text", "Whiskey").color[1] == 0.6, "ticked: the substances there is none of are listed, faded")
 click = { match = "[x] Show unowned" }; step(2)
 local names = {}
-for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 1 and w[2] ~= "POTION CELLAR" then names[#names + 1] = w[2] end end
+for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 1 and w[2] ~= "POTION CELLAR" and not w[2]:match("^%d+$") then names[#names + 1] = w[2] end end
 check(settings["potion_cellar.show_unowned"] == false and table.concat(names, ", ") == "Bone Dust, Oil, Sand, Water" and not drawn("text", "Whiskey"),
   "unticked: only what the cellar has some of: " .. table.concat(names, ", "))
 PC.set_filter("zzz"); step()
@@ -176,7 +189,7 @@ check(world_spills + world_shards + world_bursts == 0, "still nothing reached th
 
 -- The options hidden: the buttons stay ---------------------------------------------------------
 PC.set_show_options(PLAYER, false); step(2)
-check(drawn("text", "Store all:") and drawn("text", "Held substance") and drawn("text", "Empty flasks: 4, pouches: 1") and not drawn("text", "Filter by name..."),
+check(drawn("text", "Store all:") and drawn("text", "Held substance") and empties_drawn() == "flask_outline@34 potion@34 4@54 pouch_outline@67 pouch@67 1@87" and not drawn("text", "Filter by name..."),
   "the panel's options hidden: the Store all part is still there")
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(log:find("stored (held): flask", 1, true) and log:find("(water 658)", 1, true) and log:find("stored (all):", 1, true), "the log has what was stored")
