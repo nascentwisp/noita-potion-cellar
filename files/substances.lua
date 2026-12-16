@@ -5,7 +5,9 @@
 -- The game's own lists (without the static materials and the ones only used for particle
 -- effects), each material by its id. A material's name is its ui_name translated ("$mat_water"
 -- -> "Water"); several materials can share one (Water is three), so a name more than one
--- material has is followed by the material's id in brackets.
+-- material has is followed by the material's id in brackets. The game's names begin some with
+-- a capital and most without ("Water", "oil"): here every one begins with a capital, its other
+-- letters as the game has them (seen in play: the list read as inconsistent).
 local list = nil
 local function read()
 	local found, by_name = {}, {}
@@ -13,6 +15,7 @@ local function read()
 		for _, id in ipairs(ids or {}) do
 			local name = GameTextGetTranslatedOrNot(CellFactory_GetUIName(CellFactory_GetType(id)))
 			if name == nil or name == "" then name = id end
+			name = string.gsub(name, "^%l", string.upper)
 			found[#found + 1] = { id = id, kind = kind, name = name }
 			by_name[name] = (by_name[name] or 0) + 1
 		end

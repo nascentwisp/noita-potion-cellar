@@ -25,8 +25,10 @@ check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 257
 check(drawn("text", "POTION CELLAR"), "its title")
 check(drawn("text", "Filter by name..."), "its filter box, empty")
 -- (the names have 110: 22 of the stand-in's letters. A longer one is cut, and ends "..")
-local names = { "bone dust", "chilly water", "gunpowder (gunpowder)", "gunpowder (gunpowder..", "oil", "sand",
-  "teleportatium", "Water (water)", "Water (water_temp)", "whiskey" }
+-- The game's own names begin some with a capital and most without ("Water", "oil"): every one
+-- is listed with a capital first letter, and no other letter changed.
+local names = { "Bone dust", "Chilly water", "Gunpowder (gunpowder)", "Gunpowder (gunpowder..", "Oil", "Sand",
+  "Teleportatium", "Water (water)", "Water (water_temp)", "Whiskey" }
 local last_y, in_order = -1, true
 for _, name in ipairs(names) do
   local w = drawn("text", name)
@@ -35,7 +37,8 @@ for _, name in ipairs(names) do
   last_y = w[4]
 end
 check(in_order, "the lines in the order of their names, whatever their case; a name two materials share has the material's id after it")
-check(not drawn("text", "gunpowder (gunpowder_explosive)"), "a name wider than the list is cut to what fits: it doesn't run past the panel's edge")
+check(not drawn("text", "oil") and not drawn("text", "bone dust"), "no name is listed as the game has it, without a capital")
+check(not drawn("text", "Gunpowder (gunpowder_explosive)"), "a name wider than the list is cut to what fits: it doesn't run past the panel's edge")
 local shown_names = 0
 for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." then shown_names = shown_names + 1 end end
 check(shown_names == #names, "one line for each of the game's liquids and powders: " .. shown_names)
@@ -45,24 +48,24 @@ PC.focus_search(PLAYER)
 check(comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "the filter box given the keyboard: the player's controls off")
 for _, code in ipairs({ 26, 4 }) do keys_down[code] = true; step(); keys_down[code] = nil; step() end   -- w, a
 check(PC.filter_text == "wa", "typed into: " .. PC.filter_text)
-check(drawn("text", "Water (water)") and drawn("text", "chilly water") and not drawn("text", "oil") and not drawn("text", "whiskey"),
+check(drawn("text", "Water (water)") and drawn("text", "Chilly water") and not drawn("text", "Oil") and not drawn("text", "Whiskey"),
   "only the substances with that in their name are listed, in any case")
 keys_down[41] = true; step(); keys_down[41] = nil   -- Escape
 check(comps[CONTROLS].f.enabled == true and globals["potion_cellar_controls_off"] == "", "Escape: the controls back on")
 PC.set_filter("zzz"); step()
 check(drawn("text", "Nothing by that name"), "text that names nothing: the list says so")
 PC.set_filter(""); step()
-check(drawn("text", "oil"), "emptied: all of them again")
+check(drawn("text", "Oil"), "emptied: all of them again")
 
 -- collapsed, and the options hidden
 printed = {}
 PC.set_panel_collapsed(PLAYER, true); step()
 check(settings["potion_cellar.panel_collapsed"] == true and printed[#printed] == "Potion Cellar: panel collapsed",
   "collapsed: kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
-check(drawn("text", "POTION CELLAR") and not drawn("text", "oil"), "only the title bar is drawn")
+check(drawn("text", "POTION CELLAR") and not drawn("text", "Oil"), "only the title bar is drawn")
 PC.set_panel_collapsed(PLAYER, false)
 PC.set_show_options(PLAYER, false); step()
-check(not drawn("text", "Filter by name...") and drawn("text", "oil"), "the options hidden: no filter box, the list still there")
+check(not drawn("text", "Filter by name...") and drawn("text", "Oil"), "the options hidden: no filter box, the list still there")
 PC.set_show_options(PLAYER, true); step()
 
 -- closed again
