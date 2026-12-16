@@ -145,13 +145,14 @@ end
 --     colour in a flask isn't used first: in the game's files a good many powders have one
 --     copied from another (gunpowder and silver have sand's).
 --   * A powder the game itself fills flasks with (files/flask_fills.lua: unstable gunpowder,
---     gold and a few more) has the flask, tinted as the game tints a flask of it (asked for
---     in play: there is a gold potion in the game). It is still a powder: the box "Show
---     powders" lists it, and so does "Show potions", as it has a flask.
+--     gold and a few more) has two lines: its own, with the pouch, and a second one (s.potion)
+--     with the flask, tinted as the game tints a flask of it (asked for in play: there is a
+--     gold potion in the game, and one put away has to come out as a potion again, with no
+--     pouch at hand).
 -- A material the game's files say nothing of has its picture as it is, with no tint.
 local function picture(s)
 	local facts = PC.material_facts(s.id)
-	local pouch = s.kind == "powder" and not PC.flask_fill(s.id)
+	local pouch = s.kind == "powder" and not s.potion
 	s.icon = pouch and "pouch" or "flask"
 	s.tint = facts and facts.color or nil
 	local known = pouch and facts and facts.texture and PC.texture_colors[facts.texture]
@@ -171,8 +172,12 @@ local function base_line(s)
 	return s.name
 end
 
+-- A powder's second line, the one with a flask: its own line as the text's form has it.
+local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { line = own }) end
+
 -- The list with several materials as one line. base(s) is the line a substance is listed
--- under: the ones with the same line that are all powders, or all not, are one, which
+-- under (a powder's line with a flask: that line's flask line): the ones with the same line
+-- and the same picture (a flask or a pouch) are one, which
 -- is the first of them in the list's order (the material whose own line it is, where that
 -- one is among them: its line is the start of the others'), reading as that line, with that
 -- one's picture; ids has all of their materials.
@@ -184,7 +189,8 @@ local function merge(found, base_of)
 	local merged, by_base = {}, {}
 	for _, s in ipairs(found) do
 		local base = base_of(s)
-		local key = (s.kind == "powder" and "powder " or "flask ") .. base
+		if s.potion then base = potion_line(base) end
+		local key = s.icon .. " " .. base
 		local m = by_base[key]
 		if not m then
 			m = {}
@@ -230,6 +236,18 @@ local function read()
 		s.lower = string.lower(s.name)
 		picture(s)
 	end
+	-- a powder the game fills flasks with: a second line for the same material, with a flask
+	for i = 1, #found do
+		local s = found[i]
+		if s.kind == "powder" and PC.flask_fill(s.id) then
+			local p = {}
+			for k, v in pairs(s) do p[k] = v end
+			p.potion, p.name = true, potion_line(s.name)
+			p.lower = string.lower(p.name)
+			picture(p)
+			found[#found + 1] = p
+		end
+	end
 	-- (by what is read, whatever its case; the id settles two that are the same)
 	table.sort(found, function(a, b)
 		if a.lower ~= b.lower then return a.lower < b.lower end
@@ -245,14 +263,20 @@ end
 -- (the text's form of it) with variant and color (what the form is filled with), icon
 -- ("flask" or "pouch": its picture) and tint (the picture's colour, { red, green, blue }, or
 -- nil for none), n (its place in this list) and ids (its material, in a list) }.
+-- A powder the game itself fills flasks with is in the list twice: as itself, and with
+-- potion = true, the flask and a line of its own ("Gold", "Gold - Potion"). The two are one
+-- material, with the one id: whatever is kept of a substance (how much of it there is) is
+-- kept by its material's id, so the two lines can't come to differ (asked for in play).
 -- Read from the game once, the first time it is asked for.
 function PC.substances()
 	if not list then
 		list = read()
 		colors_merged = merge(list, base_line)
 		variants_merged = merge(list, function(s) return s.material end)
-		PC.log("the game has " .. #list .. " substances (liquids, powders and gases), " .. #colors_merged .. " without the colours of one material, "
-			.. #variants_merged .. " with the materials of one name as one")
+		local function materials(t) local n = 0; for _, s in ipairs(t) do if not s.potion then n = n + 1 end end; return n end
+		PC.log("the game has " .. materials(list) .. " substances (liquids, powders and gases), " .. materials(colors_merged) .. " without the colours of one material, "
+			.. materials(variants_merged) .. " with the materials of one name as one")
+		PC.log((#list - materials(list)) .. " powders the game fills flasks with have a line with a flask too")
 	end
 	return list
 end
@@ -269,12 +293,11 @@ function PC.substances_shown()
 	return list
 end
 
--- Whether a substance is in the list: a box of its is ticked ("Show potions" for what has a
--- flask: a liquid, a gas, and a powder the game fills flasks with; "Show powders" for a
--- powder, that one too), and its name holds the filter box's text, in any case.
+-- Whether a line is in the list: its box is ticked ("Show potions" for one with a flask: a
+-- liquid, a gas, and the flask's line of a powder the game fills flasks with; "Show powders"
+-- for one with a pouch: a powder), and its name holds the filter box's text, in any case.
 function PC.listed(s)
-	local shown = (s.icon == "flask" and PC.box("show_potions")) or (s.kind == "powder" and PC.box("show_powders"))
-	if not shown then return false end
+	if not PC.box(s.icon == "flask" and "show_potions" or "show_powders") then return false end
 	if PC.filter_text == "" then return true end
 	return string.find(s.lower, string.lower(PC.filter_text), 1, true) ~= nil
 end

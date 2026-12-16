@@ -19,8 +19,8 @@ end
 
 -- The panel's boxes, each a mod setting of the same name (settings.lua), all ticked unless
 -- unticked: "Show potions" (what has a flask for its picture is listed: the liquids, the
--- gases and the powders the game fills flasks with), "Show powders" (the powders, with a
--- pouch or with a flask), "Merge functional variants" (the
+-- gases and the flask's line of each powder the game fills flasks with), "Show powders"
+-- (the powders: what has a pouch), "Merge functional variants" (the
 -- materials of one name are one line) and "Merge color variants" (a material and its colours
 -- are one line). A click on a box says so in a message.
 PC.BOXES = { "show_potions", "show_powders", "merge_variants", "merge_colors" }

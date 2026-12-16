@@ -1,8 +1,8 @@
 -- Potion Cellar: which materials the game itself fills a flask with. A flask in the world
 -- takes up liquids only, but the game's own flasks come filled by its scripts, and those
 -- name a few powders too (unstable gunpowder is one of the usual ones; gold, snow and salt
--- are among the rare). The list draws such a powder with a flask (asked for in play). What
--- is here: PC.flask_fill(id).
+-- are among the rare). The list has a second line for such a powder, with a flask (asked for
+-- in play). What is here: PC.flask_fill(id).
 --
 -- The game gives a mod the text of its files (ModTextFileGetContent), so the scripts are read
 -- in the game: a material is one a flask is filled with when one of them has its name in
