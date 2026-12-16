@@ -19,25 +19,33 @@ check(panel() == nil and #gui_log == 0, "the inventory closed: nothing is drawn"
 inventory_open = true
 step(2)
 local p = panel()
--- (its usual width: a picture's column 16 wide and 4 after it, the names 110 wide, and 3 at each
--- side: 136, and 6 more for the scroll bar, as the stand-in's thirteen substances are more than
--- its ten lines; its border ends at 375 without the scroll bar, 2 outside its area)
-check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 237 and p[3] == 50 and p[4] == 142,
+-- (its usual width in the game: a picture's column 16 wide and 4 after it, the names 110 wide,
+-- and 3 at each side: 136, which is more than its widest box needs there, 113. The stand-in's
+-- letters are all 5 wide, so here that box, 145 and 3 at each side, makes it 151; and 6 more
+-- for the scroll bar, as there are more lines than its ten. Its border ends at 375 without
+-- the scroll bar, 2 outside its area)
+check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 222 and p[3] == 50 and p[4] == 157,
   "the inventory open: the panel in its usual place, with the mod's own picture: " .. tostring(p and (p[2] .. "," .. p[3] .. " " .. p[4] .. " wide")))
 check(p.z == -1100 + 30, "its layer is in front of the game's own tooltips, a wand's among them (those are behind -1000): its background at " .. tostring(p.z))
 check(drawn("text", "POTION CELLAR"), "its title")
 check(drawn("text", "Filter by name..."), "its filter box, empty")
 
 -- The boxes, all ticked to begin with: "Show potions" lists the liquids and the gases (what
--- has a flask), "Show powders" the powders. With one unticked the other's lines all fit here.
-check(drawn("button", "[x] Show potions") and drawn("button", "[x] Show powders") and drawn("button", "[x] Merge color variants"),
-  "the three boxes, ticked")
+-- has a flask), "Show powders" the powders; "Merge functional variants" makes one line of
+-- the materials of a name, "Merge color variants" of a material and its colours. With one of
+-- the first two unticked the other's lines all fit here.
+local boxes, last_y, in_order = { "Show potions", "Show powders", "Merge functional variants", "Merge color variants" }, -1, true
+for _, name in ipairs(boxes) do
+  local w = drawn("button", "[x] " .. name)
+  if not w or w[4] <= last_y then in_order = false else last_y = w[4] end
+end
+check(in_order, "the four boxes, ticked, in their order")
 local function names_listed()
   local t = {}
   for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." then t[#t + 1] = w end end
   return t
 end
--- (the names have 110: 22 of the stand-in's letters. A longer one is cut, and ends "..")
+-- (the names have 125 here: 25 of the stand-in's letters. A longer one is cut, and ends "..")
 -- The game's own names begin some with a capital and most without ("Water", "oil"), and a few
 -- have one on a later word too: every one is listed with a capital on each word and no other
 -- letter changed, a hyphen in a name as a space. A name two materials share is followed by what the
@@ -55,12 +63,19 @@ printed = {}
 PC.set_box("show_powders", false); step()
 check(settings["potion_cellar.show_powders"] == false and printed[#printed] == "Potion Cellar: Show powders unticked" and drawn("button", "[ ] Show powders"),
   "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
-listed_are({ "Chilly Water", "Exceedingly Unstable..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
-  "Show powders unticked: the liquids and the gas, in the order of their names, whatever their case")
-check(panel()[4] == 136, "they all fit: no scroll bar, the panel its usual width")
+listed_are({ "Chilly Water", "Exceedingly Unstable Te..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Whiskey" },
+  "Show powders unticked: the liquids and the gas, a line for each name, in the order of the names, whatever their case")
+check(panel()[4] == 151, "they all fit: no scroll bar")
+PC.set_box("merge_variants", false); step()
+check(printed[#printed] == "Potion Cellar: Merge functional variants unticked", "Merge functional variants unticked: " .. tostring(printed[#printed]))
+listed_are({ "Chilly Water", "Exceedingly Unstable Te..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+  "a line for each material: the two Waters apart")
 PC.set_box("show_powders", true); PC.set_box("show_potions", false); step()
 check(printed[#printed] == "Potion Cellar: Show potions unticked", "the other box unticked: " .. tostring(printed[#printed]))
 listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Sand" }, "Show potions unticked: the powders")
+PC.set_box("merge_variants", true); step()
+listed_are({ "Bone Dust", "Gunpowder", "Sand" }, "Merge functional variants ticked again: one Gunpowder")
+PC.set_box("merge_variants", false)
 PC.set_box("show_powders", false); step()
 check(#names_listed() == 1 and drawn("text", "All substances hidden"), "both unticked: the list says all are hidden")
 PC.set_box("show_powders", true); PC.set_box("show_potions", true); step()
@@ -71,7 +86,7 @@ check(settings["potion_cellar.show_powders"] == false, "a click on a box unticks
 PC.set_box("show_powders", true); step()
 check(not drawn("text", "oil") and not drawn("text", "bone dust") and not drawn("text", "Bone dust"), "no name is listed as the game has it, with a word without a capital")
 check(not drawn("text", "Exceedingly Unstable Teleportatium"), "a name wider than the list is cut to what fits: it doesn't run past the panel's edge")
-PC.set_box("show_powders", false); step()   -- (so that the liquids all fit, for what follows)
+PC.set_box("show_powders", false); step()   -- (so that the liquids all fit, for what follows, with a line for each material)
 
 -- the filter box
 PC.focus_search(PLAYER)
@@ -113,7 +128,7 @@ check(panel() == nil, "the inventory closed again: not drawn")
 
 -- what it keeps
 local log = globals["potion_cellar_debug_log"] or ""
-check(log:find("---- game started: Potion Cellar " .. POTION_CELLAR_VERSION, 1, true) and log:find("the game has 13 substances (liquids, powders and gases)", 1, true),
+check(log:find("---- game started: Potion Cellar " .. POTION_CELLAR_VERSION, 1, true) and log:find("the game has 13 substances (liquids, powders and gases), 13 without the colours of one material, 11 with the materials of one name as one", 1, true),
   "the log begins with the mod's name and version, and says how many substances the game has")
 local others = {}
 for key in pairs(globals) do if key:sub(1, 14) ~= "potion_cellar_" then others[#others + 1] = key end end

@@ -129,12 +129,25 @@ named("wax_loud", "Wax - Loud", "a property whose own value isn't known: giving 
 named("ghost", "Ghost", "a material the files don't have: the plain one by its id")
 named("ghost_pale", "Ghost - Pale", "and another that is not known to be alike")
 
--- "Merge color variants" (ticked unless unticked): a material and its colours are one line,
--- the material's own, with all of their materials.
+-- "Merge functional variants" (ticked unless unticked): all the materials of a name are one
+-- line, the name alone, whatever the other box says.
+local all = {}
+for _, s in ipairs(PC.substances_shown()) do all[s.name] = table.concat(s.ids, " ") end
+check(#PC.substances_shown() == 10, "both boxes ticked: 10 lines, one for each name: " .. #PC.substances_shown())
+check(all["Molten Metal"] == "metal_molten metal_prop_molten metal_rust_molten steel_molten", "a name's plain one stands for its colours and its other materials: " .. tostring(all["Molten Metal"]))
+check(all["Cinder"] == "ash_grey ash_white ash_hot" and all["Cinder - Hot"] == nil, "a name with no plain one: the name alone, for all of them: " .. tostring(all["Cinder"]))
+check(all["Magical Liquid"] == "plasma_fading plasma_fading_bright plasma_fading_green plasma_fading_pink", "two sets of colours of one name: one line")
+PC.set_box("merge_colors", false)
+check(#PC.substances_shown() == 10, "Merge color variants unticked makes no difference to it: the colours are among a name's materials")
+PC.set_box("merge_colors", true)
+PC.set_box("merge_variants", false)
+
+-- "Merge color variants" (ticked unless unticked), with the other box unticked: a material
+-- and its colours are one line, the material's own, with all of their materials.
 local shown = {}
 for _, s in ipairs(PC.substances_shown()) do shown[s.name] = table.concat(s.ids, " ") end
 local function merged(name, ids, why) check(shown[name] == ids, name .. " is " .. ids .. ": " .. why .. (shown[name] ~= ids and (" (not " .. tostring(shown[name]) .. ")") or "")) end
-check(#PC.substances_shown() == 21 and #PC.substances() == 32, "ticked: 21 lines for the 32 materials: " .. #PC.substances_shown())
+check(#PC.substances_shown() == 21 and #PC.substances() == 32, "Merge color variants alone: 21 lines for the 32 materials: " .. #PC.substances_shown())
 merged("Molten Metal", "metal_molten metal_prop_molten metal_rust_molten", "the plain one with its colours")
 check(shown["Molten Metal (Rust)"] == nil and shown["Molten Metal (Prop)"] == nil, "and no line for a colour")
 merged("Molten Metal - Steel", "steel_molten", "another material keeps its line")
@@ -163,5 +176,6 @@ PC.set_filter("")
 PC.flush_log()
 local log = globals["potion_cellar_debug_log"] or ""
 check(log:find("the game's material files read: 2 files, 32 materials, 5 reactions", 1, true), "the log says what was read")
-check(log:find("the game has 32 substances (liquids, powders and gases), 21 without the colours of one material", 1, true), "and how many lines there are with the colours merged")
+check(log:find("the game has 32 substances (liquids, powders and gases), 21 without the colours of one material, 10 with the materials of one name as one", 1, true),
+  "and how many lines there are with the colours merged, and with the names merged")
 io.write("\nall checks passed\n")

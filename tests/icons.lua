@@ -46,6 +46,7 @@ check(PC.texture_colors["data/materials_gfx/sand.png"] == "bdab75", "the colour 
 
 -- (every material has its own line here, and the potions and the powders are looked at in
 -- turn, so that all of either fit in the panel's usual height)
+settings["potion_cellar.merge_variants"] = false
 settings["potion_cellar.merge_colors"] = false
 settings["potion_cellar.show_powders"] = false
 inventory_open = true
@@ -60,7 +61,8 @@ check(count(FLASK) == 9 and count(POUCH) == 0, "Show powders unticked: one flask
 -- where: the pictures in one column at the list's left, the names beside them
 -- (the picture is 16 x 16, its outline at its edge; then 4, then the name)
 check(text[3] == w[3] + 16 + 4, "the name begins the padding after the picture: picture " .. w[3] .. ", name " .. text[3])
-check(w[3] == 237 + 3, "the picture begins at the list's left: " .. w[3])
+-- (the stand-in's panel is as wide as its widest box makes it: it begins at 222)
+check(w[3] == 222 + 3, "the picture begins at the list's left: " .. w[3])
 check(icon("Healium")[3] == w[3], "every picture in the same column")
 local a, b = icon("Water"), icon("Water (Temp)")
 check(b[4] - a[4] == 16 + 4, "from one line to the next: a picture, 16, and the padding")
@@ -91,7 +93,7 @@ check(hex(icon("Chilly Water").color) == "80c0ff", "a child that gives one: its 
 check(icon("Greed Cursed Liquid").color == nil, "a material the files say nothing of: its picture with no tint")
 check(icon("Teleportatium").color == nil, "a colour that isn't one: no tint")
 -- a name too wide for what is left beside the picture is cut there
-check(drawn("text", "Exceedingly Unstable..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")
+check(drawn("text", "Exceedingly Unstable Te..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")
 
 -- the powders
 PC.set_box("show_powders", true); PC.set_box("show_potions", false); step(2)
@@ -110,6 +112,9 @@ PC.set_filter(""); step()
 -- with the colours merged, a material's line has the material's own picture
 PC.set_box("show_potions", true); PC.set_box("show_powders", false); PC.set_box("merge_colors", true); step(2)
 check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water (Temp)") and count(FLASK) == 8, "Merge color variants ticked: one line and one flask for Water and its colour")
+PC.set_box("show_potions", false); PC.set_box("show_powders", true); PC.set_box("merge_variants", true); step(2)
+check(count(POUCH) == 3 and hex(icon("Gunpowder").color) == "b89e57" and not drawn("text", "Gunpowder (Explosive)"), "Merge functional variants ticked: one line for a name, with the picture of its plain one")
+PC.set_box("show_potions", true); PC.set_box("merge_variants", false)
 
 -- at the list's bottom edge a picture is drawn only once all of it is in view
 PC.set_box("show_powders", true); PC.set_box("merge_colors", false); step(2)

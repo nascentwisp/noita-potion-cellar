@@ -166,14 +166,20 @@ local function base_line(s)
 	return s.name
 end
 
--- The list with a material and its colours as one line: the line of the first of them in the
--- list's order (the material itself where it is listed: its line is the start of its
--- colours'), read without a colour, with that one's picture; ids has all of their materials.
-local function merge(found)
+-- The list with several materials as one line. base(s) is the line a substance is listed
+-- under: the ones with the same line and the same picture (a flask or a pouch) are one, which
+-- is the first of them in the list's order (the material whose own line it is, where that
+-- one is among them: its line is the start of the others'), reading as that line, with that
+-- one's picture; ids has all of their materials.
+--   * "Merge color variants": a material and its colours (base_line).
+--   * "Merge functional variants": all the materials of a name, whatever they do: the name
+--     alone. A name with both liquids and powders has a line for each (Magical Liquid's blue
+--     ones are liquids, its green and pink ones powders).
+local function merge(found, base_of)
 	local merged, by_base = {}, {}
 	for _, s in ipairs(found) do
-		local base = base_line(s)
-		local key = s.kind .. " " .. base
+		local base = base_of(s)
+		local key = s.icon .. " " .. base
 		local m = by_base[key]
 		if not m then
 			m = {}
@@ -187,7 +193,7 @@ local function merge(found)
 	return merged
 end
 
-local list, merged_list = nil, nil
+local list, colors_merged, variants_merged = nil, nil, nil
 local function read()
 	local found, by_name, by_line = {}, {}, {}
 	local function add(kind, ids)
@@ -238,18 +244,23 @@ end
 function PC.substances()
 	if not list then
 		list = read()
-		merged_list = merge(list)
-		PC.log("the game has " .. #list .. " substances (liquids, powders and gases), " .. #merged_list .. " without the colours of one material")
+		colors_merged = merge(list, base_line)
+		variants_merged = merge(list, function(s) return s.material end)
+		PC.log("the game has " .. #list .. " substances (liquids, powders and gases), " .. #colors_merged .. " without the colours of one material, "
+			.. #variants_merged .. " with the materials of one name as one")
 	end
 	return list
 end
 
--- The substances as the panel lists them: all of them, or with "Merge color variants"
--- ticked a material and its colours as one (that one as PC.substances has the first of them,
--- its name without a colour, and ids all of their materials).
+-- The substances as the panel lists them: all of them; with "Merge color variants" ticked, a
+-- material and its colours as one; with "Merge functional variants" ticked, all the
+-- materials of a name as one, its colours with them whatever the other box says. One that
+-- stands for several is as PC.substances has the first of them, with the line they share
+-- for its name and all of their materials in ids.
 function PC.substances_shown()
 	PC.substances()
-	if PC.box("merge_colors") then return merged_list end
+	if PC.box("merge_variants") then return variants_merged end
+	if PC.box("merge_colors") then return colors_merged end
 	return list
 end
 

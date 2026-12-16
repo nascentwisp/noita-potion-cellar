@@ -1,9 +1,9 @@
 -- Potion Cellar: what its panel holds. The panel itself is the panel kit's
 -- (files/kit/panel.lua: its place and size, resizing, the title bar with its two buttons, the
 -- background, and the drawing of the search box and the boxes); this file tells it the
--- cellar's part: the filter box, the boxes "Show potions", "Show powders" and "Merge color
--- variants" (asked for in play; which substances are listed first, then how), and the list
--- of substances (list.lua).
+-- cellar's part: the filter box, the boxes "Show potions", "Show powders", "Merge functional
+-- variants" and "Merge color variants" (asked for in play, in this order; which substances
+-- are listed first, then how), and the list of substances (list.lua).
 
 local W = PC.widgets
 
@@ -25,7 +25,7 @@ local PANEL_LINES = 10     -- its usual height: room for this many lines of the 
 W.Z_PANEL_USUAL = -1100
 
 -- The boxes' widget IDs (the kit's are below 800; the list's are from 3000).
-W.ID.SHOW_POTIONS, W.ID.SHOW_POWDERS, W.ID.MERGE_COLORS = 2100, 2101, 2102
+W.ID.SHOW_POTIONS, W.ID.SHOW_POWDERS, W.ID.MERGE_COLORS, W.ID.MERGE_VARIANTS = 2100, 2101, 2102, 2103
 local function a_box(id, setting)
 	return { id = id, name = PC.text.name[setting], on = function() return PC.box(setting) end,
 		set = function(player, on) PC.set_box(setting, on) end }
@@ -40,6 +40,7 @@ PC.set_panel({
 	boxes = {
 		a_box(W.ID.SHOW_POTIONS, "show_potions"),
 		a_box(W.ID.SHOW_POWDERS, "show_powders"),
+		a_box(W.ID.MERGE_VARIANTS, "merge_variants"),
 		a_box(W.ID.MERGE_COLORS, "merge_colors"),
 	},
 	list = PC.list,

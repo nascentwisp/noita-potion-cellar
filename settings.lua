@@ -28,6 +28,10 @@ local T = {
 		name = "Show powders",
 		tip = "List the powders: what a pouch can hold.",
 	},
+	merge_variants = {
+		name = "Merge functional variants",
+		tip = "List the materials that share a name as one line, however they behave.",
+	},
 	merge_colors = {
 		name = "Merge color variants",
 		tip = "List a material and the ones that only look different as one line.",
@@ -63,7 +67,7 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		-- the panel's three boxes (files/core.lua: PC.box): a click on a box changes its setting too
+		-- the panel's four boxes (files/core.lua: PC.box): a click on a box changes its setting too
 		id = "show_potions",
 		ui_name = T.show_potions.name,
 		ui_description = T.show_potions.tip,
@@ -74,6 +78,13 @@ mod_settings =
 		id = "show_powders",
 		ui_name = T.show_powders.name,
 		ui_description = T.show_powders.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "merge_variants",
+		ui_name = T.merge_variants.name,
+		ui_description = T.merge_variants.tip,
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},

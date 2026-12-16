@@ -13,6 +13,8 @@ T.name = {
 	show_potions = "Show potions",
 	-- lists the powders: what has a pouch
 	show_powders = "Show powders",
+	-- one line for all the materials of a name ("Gunpowder" for the five of them)
+	merge_variants = "Merge functional variants",
 	-- one line for a material and its colours ("Sand" for Sand and Sand (Surface))
 	merge_colors = "Merge color variants",
 }
