@@ -90,6 +90,35 @@ end
 
 -- The most that can be picked of a line's substance: what there is of it, and no more than
 -- what the other lines leave of one flask (or pouch): all that is picked goes into one.
+-- The hundredths to show for what is picked for a new one of a kind, by material id. They
+-- add up to the number on its Make button (PC.percent_of of all that is picked: how full the
+-- game will say the new one is), which each rounded up on its own would not: every material's
+-- is rounded down, and the hundredths then missing go one each to materials that have a part
+-- of a hundredth over, first those all of which is picked (so such a one reads as its line's
+-- own number where that can be), then those with the largest part.
+function PC.picked_shown(kind)
+	local picked, holds = PC.picked[kind], PC.HOLDS[kind]
+	local shown, over, total = {}, {}, 0
+	for id, n in pairs(picked) do
+		shown[id] = math.floor(n * 100 / holds)
+		if n * 100 % holds > 0 then over[#over + 1] = id end
+		total = total + n
+	end
+	table.sort(over, function(a, b)
+		local all_a, all_b = picked[a] >= (PC.amounts[a] or 0), picked[b] >= (PC.amounts[b] or 0)
+		if all_a ~= all_b then return all_a end
+		local part_a, part_b = picked[a] * 100 % holds, picked[b] * 100 % holds
+		if part_a ~= part_b then return part_a > part_b end
+		return a < b
+	end)
+	local missing = PC.percent_of(total, kind)
+	for _, n in pairs(shown) do missing = missing - n end
+	for i = 1, missing do
+		if over[i] then shown[over[i]] = shown[over[i]] + 1 end
+	end
+	return shown
+end
+
 function PC.pick_max(s)
 	local others = PC.picked_total(s.icon) - PC.picked_of(s)
 	return math.max(0, math.min(PC.amount(s), PC.HOLDS[s.icon] - others))
