@@ -54,6 +54,10 @@ T.substance = {
 
 	-- What tells one material apart, in place of what the mod would make: the material's id,
 	-- then the text; "" for the plain one (the name alone).
+	-- A name has a plain one wherever one of its materials is plainly the usual one: its id
+	-- only says the name again (fungisoil, spore), or it is the form of the thing the game
+	-- calls by the name alone (molten "steel", "slimy meat" as a powder). Two names have none,
+	-- as none of theirs is: Barren Soil (Dark, Dead) and Fungus (Green, Yellow, Creeping Secret).
 	label = {
 		-- Fungal Soil
 		fungisoil = "",
@@ -62,7 +66,9 @@ T.substance = {
 		-- Molten Metal
 		metal_nohit_molten = "No Hit",
 		metal_sand_molten = "Dust",
-		-- Molten Steel
+		-- Molten Steel (steel_static is the game's "steel"; the others melt from its rusted,
+		-- mossy and smoking steels)
+		steel_static_molten = "",
 		steelmoss_slanted_molten = "Moss Slanted",
 		steelmoss_static_molten = "Moss Static",
 		steelsmoke_static_molten = "Smoke Static",

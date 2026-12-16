@@ -39,6 +39,18 @@ for id, inside in pairs(PC.text.substance.label) do
   check(s.name == want, id .. " reads as the text says: " .. want)
 end
 check(name_of["gunpowder_tnt"] == "Gunpowder - TNT", "TNT is written in capitals")
+-- A shared name has a plain line (the name alone) wherever one of its materials is plainly
+-- the usual one: all but two of the game's 28 (looked through by hand; the text's list has why).
+local has_plain, names = {}, 0
+for _, s in ipairs(list) do
+  if has_plain[s.material] == nil then has_plain[s.material] = false; names = names + 1 end
+  if s.name == s.material then has_plain[s.material] = true end
+end
+local none = {}
+for material, has in pairs(has_plain) do if not has then none[#none + 1] = material end end
+table.sort(none)
+check(names == 28 and table.concat(none, ", ") == "Barren Soil, Fungus", "of the 28 shared names, the ones with no plain line: " .. table.concat(none, ", "))
+check(name_of["steel_static_molten"] == "Molten Steel" and name_of["steel_rust_molten"] == "Molten Steel - Rust", "the molten form of the game's plain steel is the plain Molten Steel")
 check(name_of["plasma_fading"] == "Magical Liquid" and name_of["plasma_fading_bright"] == "Magical Liquid - Bright",
   "the magical liquids without the two words all four begin with")
 check(name_of["mushroom"] == "Fungal Spore" and name_of["mushroom_giant_blue"] == "Fungal Spore - Giant Blue", "the fungal spores without the word all four begin with")
