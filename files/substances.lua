@@ -1,6 +1,7 @@
--- Potion Cellar: the game's substances: every liquid and every powder a flask or a pouch could
--- hold, with the name the game shows for it. Nothing is stored yet: this is the list the
--- panel shows.
+-- Potion Cellar: the game's substances: every liquid, powder and gas, with the name the game
+-- shows for it. Nothing is stored yet: this is the list the panel shows. (Gases are here
+-- though no flask holds one: a liquid's gas is looked for beside it; asked for in play, when
+-- Healium wasn't in the list.)
 
 -- The game's own lists (without the static materials and the ones only used for particle
 -- effects), each material by its id. A material's name is its ui_name translated ("$mat_water"
@@ -145,6 +146,7 @@ local function read()
 	end
 	add("liquid", CellFactory_GetAllLiquids(false, false))
 	add("powder", CellFactory_GetAllSands(false, false))
+	add("gas", CellFactory_GetAllGases(false, false))
 	for _, group in pairs(by_name) do
 		if #group > 1 then tell_apart(group) end
 	end
@@ -167,7 +169,7 @@ local function read()
 	return found
 end
 
--- Every substance, in the order the panel lists them: { id, kind ("liquid" or "powder"), name
+-- Every substance, in the order the panel lists them: { id, kind ("liquid", "powder" or "gas"), name
 -- (what its line reads), material (the game's name alone), label (what tells it apart from the
 -- others of that name, "" for the plain one), and for a line that isn't the name alone: form
 -- (the text's form of it) with variant and color (what the form is filled with) }.
@@ -175,7 +177,7 @@ end
 function PC.substances()
 	if not list then
 		list = read()
-		PC.log("the game has " .. #list .. " substances (liquids and powders)")
+		PC.log("the game has " .. #list .. " substances (liquids, powders and gases)")
 	end
 	return list
 end

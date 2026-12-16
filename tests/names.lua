@@ -25,6 +25,7 @@ local MATERIALS = {
 }
 function CellFactory_GetAllLiquids() local o = {}; for i, m in ipairs(MATERIALS) do o[i] = m[1] end; return o end
 function CellFactory_GetAllSands() return {} end
+function CellFactory_GetAllGases() return {} end
 function CellFactory_GetType(id) for n, m in ipairs(MATERIALS) do if m[1] == id then return n end end end
 function CellFactory_GetUIName(n) return MATERIALS[n][2] end
 function GameTextGetTranslatedOrNot(s) return s end

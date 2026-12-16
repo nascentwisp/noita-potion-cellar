@@ -312,15 +312,17 @@ end
 local MATERIALS = {
   liquids = { "water", "water_temp", "water_ice", "oil", "alcohol", "magic_liquid_teleportation", "cursed_liquid", "magic_liquid_unstable_teleportation" },
   sands = { "sand", "bone", "gunpowder", "gunpowder_explosive" },
+  gases = { "magic_gas_hp_regeneration" },
 }
 local UI_NAMES = { water = "Water", water_temp = "Water", water_ice = "chilly water", oil = "oil", alcohol = "whiskey",
-  magic_liquid_teleportation = "teleportatium", cursed_liquid = "greed-cursed liquid", magic_liquid_unstable_teleportation = "exceedingly unstable teleportatium", sand = "sand", bone = "bone dust", gunpowder = "gunpowder", gunpowder_explosive = "gunpowder" }
+  magic_liquid_teleportation = "teleportatium", cursed_liquid = "greed-cursed liquid", magic_liquid_unstable_teleportation = "exceedingly unstable teleportatium", magic_gas_hp_regeneration = "Healium", sand = "sand", bone = "bone dust", gunpowder = "gunpowder", gunpowder_explosive = "gunpowder" }
 local material_types = {}
-for _, kind in ipairs({ "liquids", "sands" }) do
+for _, kind in ipairs({ "liquids", "sands", "gases" }) do
   for _, id in ipairs(MATERIALS[kind]) do material_types[#material_types + 1] = id end
 end
 function CellFactory_GetAllLiquids(statics, fx) local o = {}; for i, id in ipairs(MATERIALS.liquids) do o[i] = id end; return o end
 function CellFactory_GetAllSands(statics, fx) local o = {}; for i, id in ipairs(MATERIALS.sands) do o[i] = id end; return o end
+function CellFactory_GetAllGases(statics, fx) local o = {}; for i, id in ipairs(MATERIALS.gases) do o[i] = id end; return o end
 function CellFactory_GetType(id) for n, other in ipairs(material_types) do if other == id then return n end end return -1 end
 function CellFactory_GetUIName(n) return "$mat_" .. tostring(material_types[n]) end
 local translate = GameTextGetTranslatedOrNot

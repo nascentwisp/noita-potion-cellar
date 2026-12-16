@@ -1,6 +1,7 @@
-# The game's liquids (L) and powders (P) whose name another one has too (whatever its
-# capitals), as name=id=kind: read from the game (the build of 2025-02-27, in English) with
-# CellFactory_GetAllLiquids and CellFactory_GetAllSands. For tests/game_names.lua.
+# The game's liquids (L), powders (P) and gases (G) whose name another one has too (whatever
+# its capitals), as name=id=kind: read from the game (the build of 2025-02-27, in English) with
+# CellFactory_GetAllLiquids, CellFactory_GetAllSands and CellFactory_GetAllGases. For
+# tests/game_names.lua.
 Molten metal=metal_sand_molten=L
 Water=water=L
 Water=water_fading=L
@@ -72,11 +73,17 @@ slime=slime_green=L
 slime=slime_yellow=L
 slimy meat=gunpowder_unstable_boss_limbs=P
 slimy meat=meat_slime_sand=P
+smoke=rocket_particles=L
+smoke=smoke=G
+smoke=smoke_explosion=G
+smoke=smoke_magic=G
 snow=snow=P
 snow=snow_sticky=P
 soil=soil=P
 soil=soil_lush=P
 soil=soil_lush_dark=P
+steam=steam=G
+steam=steam_trailer=G
 swamp=swamp=L
 swamp=water_swamp=L
 toxic sludge=radioactive_liquid=L

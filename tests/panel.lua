@@ -29,7 +29,7 @@ check(drawn("text", "Filter by name..."), "its filter box, empty")
 -- have one on a later word too: every one is listed with a capital on each word (also after a
 -- hyphen), and no other letter changed. A name two materials share is followed by what the
 -- material's id has that the name hasn't (tests/names.lua).
-local names = { "Bone Dust", "Chilly Water", "Exceedingly Unstable..", "Greed-Cursed Liquid", "Gunpowder", "Gunpowder - Explosive", "Oil", "Sand",
+local names = { "Bone Dust", "Chilly Water", "Exceedingly Unstable..", "Greed-Cursed Liquid", "Gunpowder", "Gunpowder - Explosive", "Healium", "Oil", "Sand",
   "Teleportatium", "Water", "Water - Temp", "Whiskey" }
 local last_y, in_order = -1, true
 for _, name in ipairs(names) do
@@ -43,7 +43,7 @@ check(not drawn("text", "oil") and not drawn("text", "bone dust") and not drawn(
 check(not drawn("text", "Exceedingly Unstable Teleportatium"), "a name wider than the list is cut to what fits: it doesn't run past the panel's edge")
 local shown_names = 0
 for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." then shown_names = shown_names + 1 end end
-check(shown_names == #names, "one line for each of the game's liquids and powders: " .. shown_names)
+check(shown_names == #names, "one line for each of the game's liquids, powders and gases: " .. shown_names)
 
 -- the filter box
 PC.focus_search(PLAYER)
@@ -98,7 +98,7 @@ check(panel() == nil, "the inventory closed again: not drawn")
 
 -- what it keeps
 local log = globals["potion_cellar_debug_log"] or ""
-check(log:find("---- game started: Potion Cellar " .. POTION_CELLAR_VERSION, 1, true) and log:find("the game has 12 substances", 1, true),
+check(log:find("---- game started: Potion Cellar " .. POTION_CELLAR_VERSION, 1, true) and log:find("the game has 13 substances (liquids, powders and gases)", 1, true),
   "the log begins with the mod's name and version, and says how many substances the game has")
 local others = {}
 for key in pairs(globals) do if key:sub(1, 14) ~= "potion_cellar_" then others[#others + 1] = key end end

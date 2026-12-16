@@ -5,6 +5,7 @@ dofile("tests/support/stubs.lua")
 -- (sixty liquids, m01 to m60, each with its own name)
 function CellFactory_GetAllLiquids() local o = {}; for i = 1, 60 do o[i] = string.format("m%02d", i) end; return o end
 function CellFactory_GetAllSands() return {} end
+function CellFactory_GetAllGases() return {} end
 function CellFactory_GetType(id) return tonumber(id:sub(2)) end
 function CellFactory_GetUIName(n) return string.format("Liquid %02d", n) end
 function GameTextGetTranslatedOrNot(s) return s end

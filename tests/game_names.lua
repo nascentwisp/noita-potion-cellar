@@ -10,6 +10,7 @@ for line in io.lines("tests/support/game_materials.txt") do
 end
 function CellFactory_GetAllLiquids() local o = {}; for i, m in ipairs(MATERIALS) do o[i] = m[1] end; return o end
 function CellFactory_GetAllSands() return {} end
+function CellFactory_GetAllGases() return {} end
 function CellFactory_GetType(id) for n, m in ipairs(MATERIALS) do if m[1] == id then return n end end end
 function CellFactory_GetUIName(n) return MATERIALS[n][2] end
 function GameTextGetTranslatedOrNot(s) return s end
@@ -17,7 +18,7 @@ dofile(MOD_ROOT .. "init.lua")
 print = function() end
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 
-check(#MATERIALS == 81, "the game's materials with a shared name: " .. #MATERIALS)
+check(#MATERIALS == 87, "the game's materials with a shared name: " .. #MATERIALS)
 local list = PC.substances()
 local seen, twice, longest, name_of = {}, nil, "", {}
 for _, s in ipairs(list) do
@@ -27,7 +28,7 @@ for _, s in ipairs(list) do
   name_of[s.id] = s.name
   if #s.name > #longest then longest = s.name end
 end
-check(#list == 81 and twice == nil, "each has a line, and no two lines read the same" .. (twice and (": " .. twice) or ""))
+check(#list == 87 and twice == nil, "each has a line, and no two lines read the same" .. (twice and (": " .. twice) or ""))
 local unknown = {}
 for id in pairs(PC.text.substance.label) do if not is_id[id] then unknown[#unknown + 1] = id end end
 check(#unknown == 0, "every material the text gives a label is one of these" .. (#unknown > 0 and (": not " .. table.concat(unknown, ", ")) or ""))
