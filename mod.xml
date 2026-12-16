@@ -1,0 +1,6 @@
+<Mod
+	name="Potion Cellar Inventory"
+	description="Every potion and powder in one place.\nEarly work: so far only the panel, listing the game's substances."
+	request_no_api_restrictions="0"
+>
+</Mod>

@@ -1,0 +1,84 @@
+-- The panel as the mod opens it: drawn only with the inventory open, in its usual place, with
+-- the mod's title, the filter box and the game's substances by name; the filter box's text
+-- leaving the ones it names; collapsing; and what the mod keeps under its own name.
+dofile("tests/support/stubs.lua")
+dofile(MOD_ROOT .. "init.lua")
+print = function() end
+local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
+local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
+local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
+local function panel() for _, w in ipairs(gui_log) do if w[1] == "panel" then return w end end end
+
+check(SB == nil and type(PC) == "table", "the mod has its own table, and none of the sister mod's")
+local f = assert(io.open("settings.lua", "rb")); local settings_text = f:read("*a"); f:close()
+check(POTION_CELLAR_VERSION:match("^%d+%.%d+%.%d+$") and settings_text:find('local VERSION = "' .. POTION_CELLAR_VERSION .. '"', 1, true),
+  "the version is three numbers, the same in files/version.lua and settings.lua: " .. POTION_CELLAR_VERSION)
+
+step(3)
+check(panel() == nil and #gui_log == 0, "the inventory closed: nothing is drawn")
+inventory_open = true
+step(2)
+local p = panel()
+-- (its usual width: the names 110 wide and 3 at each side, 116; its border ends at 375, 2 outside its area)
+check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 257 and p[3] == 50 and p[4] == 116,
+  "the inventory open: the panel in its usual place, with the mod's own picture: " .. tostring(p and (p[2] .. "," .. p[3] .. " " .. p[4] .. " wide")))
+check(drawn("text", "POTION CELLAR"), "its title")
+check(drawn("text", "Filter by name..."), "its filter box, empty")
+-- (the names have 110: 22 of the stand-in's letters. A longer one is cut, and ends "..")
+local names = { "bone dust", "chilly water", "gunpowder (gunpowder)", "gunpowder (gunpowder..", "oil", "sand",
+  "teleportatium", "Water (water)", "Water (water_temp)", "whiskey" }
+local last_y, in_order = -1, true
+for _, name in ipairs(names) do
+  local w = drawn("text", name)
+  check(w ~= nil, "a line for " .. name)
+  if w[4] <= last_y then in_order = false end
+  last_y = w[4]
+end
+check(in_order, "the lines in the order of their names, whatever their case; a name two materials share has the material's id after it")
+check(not drawn("text", "gunpowder (gunpowder_explosive)"), "a name wider than the list is cut to what fits: it doesn't run past the panel's edge")
+local shown_names = 0
+for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." then shown_names = shown_names + 1 end end
+check(shown_names == #names, "one line for each of the game's liquids and powders: " .. shown_names)
+
+-- the filter box
+PC.focus_search(PLAYER)
+check(comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "the filter box given the keyboard: the player's controls off")
+for _, code in ipairs({ 26, 4 }) do keys_down[code] = true; step(); keys_down[code] = nil; step() end   -- w, a
+check(PC.filter_text == "wa", "typed into: " .. PC.filter_text)
+check(drawn("text", "Water (water)") and drawn("text", "chilly water") and not drawn("text", "oil") and not drawn("text", "whiskey"),
+  "only the substances with that in their name are listed, in any case")
+keys_down[41] = true; step(); keys_down[41] = nil   -- Escape
+check(comps[CONTROLS].f.enabled == true and globals["potion_cellar_controls_off"] == "", "Escape: the controls back on")
+PC.set_filter("zzz"); step()
+check(drawn("text", "Nothing by that name"), "text that names nothing: the list says so")
+PC.set_filter(""); step()
+check(drawn("text", "oil"), "emptied: all of them again")
+
+-- collapsed, and the options hidden
+printed = {}
+PC.set_panel_collapsed(PLAYER, true); step()
+check(settings["potion_cellar.panel_collapsed"] == true and printed[#printed] == "Potion Cellar: panel collapsed",
+  "collapsed: kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
+check(drawn("text", "POTION CELLAR") and not drawn("text", "oil"), "only the title bar is drawn")
+PC.set_panel_collapsed(PLAYER, false)
+PC.set_show_options(PLAYER, false); step()
+check(not drawn("text", "Filter by name...") and drawn("text", "oil"), "the options hidden: no filter box, the list still there")
+PC.set_show_options(PLAYER, true); step()
+
+-- closed again
+inventory_open = false
+step(2)
+check(panel() == nil, "the inventory closed again: not drawn")
+
+-- what it keeps
+local log = globals["potion_cellar_debug_log"] or ""
+check(log:find("---- game started: Potion Cellar " .. POTION_CELLAR_VERSION, 1, true) and log:find("the game has 10 substances", 1, true),
+  "the log begins with the mod's name and version, and says how many substances the game has")
+local others = {}
+for key in pairs(globals) do if key:sub(1, 14) ~= "potion_cellar_" then others[#others + 1] = key end end
+for key in pairs(settings) do if key:sub(1, 14) ~= "potion_cellar." then others[#others + 1] = key end end
+check(#others == 0, "every run value and setting written is the mod's own" .. (#others > 0 and (": not " .. table.concat(others, ", ")) or ""))
+-- a save and quit can't lose the run: no value holds a character the save file can't (the stand-in fails one that does)
+OnPausedChanged(true, false); OnPausePreUpdate(); OnPausedChanged(false, false)
+check(tostring(settings["potion_cellar.log_view"]):find("^Potion Cellar " .. POTION_CELLAR_VERSION:gsub("%.", "%%."), 1), "paused: the log's last lines handed to the settings")
+io.write("\nall checks passed\n")

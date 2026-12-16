@@ -1,0 +1,130 @@
+-- Potion Cellar's mod settings, in the game's mod_settings format. The mod reads them as
+-- "potion_cellar.<id>" (PC.setting, in files/kit/base.lua).
+-- This file has to stand on its own: the settings menu can't load the mod's own files for a
+-- Workshop subscriber. Only the game's own files can be loaded here. So the menu's text is
+-- written here, in T, and not in files/text.lua.
+dofile("data/scripts/lib/mod_settings.lua")
+
+-- The mod's version, the same as in files/version.lua (tests/panel.lua checks they agree).
+local VERSION = "0.1.0"
+
+local mod_id = "potion_cellar"
+
+-- The menu's text: each setting's name and its tooltip.
+local T = {
+	panel_collapsed = {
+		name = "Collapse panel",
+		tip = "Whether the POTION CELLAR panel is expanded or collapsed\nto just a title bar.",
+	},
+	show_options = {
+		name = "Show panel options",
+		tip = "Show the options section of the POTION CELLAR panel",
+	},
+	panel_pad = {
+		name = "Panel padding",
+		tip = "The space around and between the things in the POTION CELLAR panel.",
+	},
+	keep_log = {
+		name = "Keep a log",
+		tip = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
+	},
+	version = { name = "Version " .. VERSION, tip = "The version of Potion Cellar Inventory that is installed." },
+}
+
+mod_settings_version = 1
+mod_settings =
+{
+	{
+		-- whether the panel is collapsed to its title bar: the arrow on it changes it too
+		id = "panel_collapsed",
+		ui_name = T.panel_collapsed.name,
+		ui_description = T.panel_collapsed.tip,
+		value_default = false,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- whether the panel shows its options, the filter box: the button on its title bar changes it too
+		id = "show_options",
+		ui_name = T.show_options.name,
+		ui_description = T.show_options.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- the space around and between what the panel holds (files/kit/panel.lua: PAD). The
+		-- slider gives fractions; the panel takes the nearest whole number
+		id = "panel_pad",
+		ui_name = T.panel_pad.name,
+		ui_description = T.panel_pad.tip,
+		value_default = 4,
+		value_min = 2,
+		value_max = 8,
+		value_display_formatting = " $0",
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- (hidden: where the panel was dragged to, "x,y"; empty for its usual place)
+		id = "panel_pos",
+		value_default = "",
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- (hidden: how wide the panel was made by dragging its right edge; empty for its usual width)
+		id = "panel_width",
+		value_default = "",
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- (hidden: how tall the panel was made by dragging its bottom edge; empty for its usual height)
+		id = "panel_height",
+		value_default = "",
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- (hidden, with no line in the menu yet: the panel's layer; empty for the usual one)
+		id = "panel_z",
+		value_default = "",
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "keep_log",
+		ui_name = T.keep_log.name,
+		ui_description = T.keep_log.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- (hidden: the log's newest lines, handed over each time the game is paused; not shown yet)
+		id = "log_view",
+		value_default = "",
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "version",
+		ui_name = T.version.name,
+		ui_description = T.version.tip,
+		not_setting = true,
+		ui_fn = function(_, gui, _, _, setting)
+			GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
+			GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
+			GuiTooltip(gui, setting.ui_description, "")
+		end,
+	},
+}
+
+function ModSettingsUpdate( init_scope )
+	mod_settings_update( mod_id, mod_settings, init_scope )
+end
+
+function ModSettingsGuiCount()
+	return mod_settings_gui_count( mod_id, mod_settings )
+end
+
+function ModSettingsGui( gui, in_main_menu )
+	mod_settings_gui( mod_id, mod_settings, gui, in_main_menu )
+end

@@ -1,0 +1,26 @@
+-- Potion Cellar: entry point. Loads the mod's files (each one's first lines say what it holds)
+-- and hands the game's callbacks to them: files/game.lua has what runs each frame.
+
+-- The mod's one table. The panel kit's files (files/kit/: the same files as the sister mod
+-- Spellbook Inventory has, brought over by dev/sync_kit.sh and never edited here) add to the
+-- table they are given, and know the mod by this.
+PC = PC or {}
+PC.kit = {
+	mod = "potion_cellar", name = "Potion Cellar", run = "potion_cellar_",
+	log_settings = { "panel_collapsed", "show_options", "panel_pad" },
+}
+KIT_HOST = PC
+
+for _, file in ipairs({
+	"version", "text",                       -- the version; every text players read
+	"kit/base", "kit/player",                -- the kit: settings, the run's values, the log, messages, mouse buttons; the player
+	"core", "substances", "game",            -- the mod's text and the filter's; the game's liquids and powders; each frame's order
+	"kit/widgets", "kit/mouse", "kit/search", "kit/list_view", "kit/panel",   -- the kit: drawing helpers, the mouse, the panel with its search box and its list's view
+	"ui/list", "ui/panel",                   -- the list in the panel; what the panel holds
+}) do
+	dofile_once("mods/potion_cellar/files/" .. file .. ".lua")
+end
+
+function OnWorldPostUpdate() PC.run_frame() end
+function OnPausedChanged(is_paused, is_inventory_pause) PC.paused_changed(is_paused, is_inventory_pause) end
+function OnPausePreUpdate() PC.paused_frame() end
