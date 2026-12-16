@@ -26,9 +26,12 @@ W.Z_PANEL_USUAL = -1100
 
 -- The boxes' widget IDs (the kit's are below 800; the list's are from 3000).
 W.ID.SHOW_POTIONS, W.ID.SHOW_POWDERS, W.ID.MERGE_COLORS, W.ID.MERGE_VARIANTS = 2100, 2101, 2102, 2103
-local function a_box(id, setting)
+-- disabled_by: the box whose tick leaves this one nothing to say; while that one is ticked
+-- this one can't be changed, and is drawn faint, ticked or not as it is kept.
+local function a_box(id, setting, disabled_by)
 	return { id = id, name = PC.text.name[setting], on = function() return PC.box(setting) end,
-		set = function(player, on) PC.set_box(setting, on) end }
+		set = function(player, on) PC.set_box(setting, on) end,
+		disabled = disabled_by and function() return PC.box(disabled_by) end or nil }
 end
 
 PC.set_panel({
@@ -41,7 +44,9 @@ PC.set_panel({
 		a_box(W.ID.SHOW_POTIONS, "show_potions"),
 		a_box(W.ID.SHOW_POWDERS, "show_powders"),
 		a_box(W.ID.MERGE_VARIANTS, "merge_variants"),
-		a_box(W.ID.MERGE_COLORS, "merge_colors"),
+		-- (with all the materials of a name as one line, their colours are in it either way:
+		-- asked for in play, with its tick kept as it is)
+		a_box(W.ID.MERGE_COLORS, "merge_colors", "merge_variants"),
 	},
 	list = PC.list,
 })

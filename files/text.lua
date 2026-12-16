@@ -69,6 +69,8 @@ T.substance = {
 	-- play (Plastic, Fungus). One name has none, as neither of its two is: Barren Soil (Dark,
 	-- Dead).
 	label = {
+		-- Blood (blood_fading goes at once in air; blood_fading_slow lasts a few seconds)
+		blood_fading_slow = "Slow Fading",
 		-- Fungal Soil
 		fungisoil = "",
 		fungus_powder = "Powder",
@@ -96,6 +98,9 @@ T.substance = {
 		-- Slimy Meat
 		meat_slime_sand = "",
 		gunpowder_unstable_boss_limbs = "Boss Limbs",
+		-- Water (water_temp doesn't go away: it is water in all but a few details, and nothing
+		-- in the game's own files was found to make it)
+		water_temp = "Alternate",
 		-- Swamp (water_swamp is what swamp and water make together: it runs, freezes and boils
 		-- as water does; the game calls both "swamp")
 		water_swamp = "Watery",

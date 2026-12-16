@@ -34,7 +34,7 @@ local T = {
 	},
 	merge_colors = {
 		name = "Merge color variants",
-		tip = "List a material and the ones that only look different as one line.",
+		tip = "List a material and the ones that only look different as one line.\nIt makes no difference while Merge functional variants is ticked.",
 	},
 	panel_pad = {
 		name = "Panel padding",

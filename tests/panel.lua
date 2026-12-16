@@ -4,6 +4,8 @@
 dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
 print = function() end
+-- (the labels made from the ids, whatever the mod's text gives in their place: tests/game_names.lua has those)
+PC.text.substance.word, PC.text.substance.label = {}, {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
@@ -34,12 +36,26 @@ check(drawn("text", "Filter by name..."), "its filter box, empty")
 -- has a flask), "Show powders" the powders; "Merge functional variants" makes one line of
 -- the materials of a name, "Merge color variants" of a material and its colours. With one of
 -- the first two unticked the other's lines all fit here.
+-- While "Merge functional variants" is ticked "Merge color variants" makes no difference, so it
+-- can't be changed: it is faint text, ticked or not as it is kept (asked for in play).
 local boxes, last_y, in_order = { "Show potions", "Show powders", "Merge functional variants", "Merge color variants" }, -1, true
-for _, name in ipairs(boxes) do
-  local w = drawn("button", "[x] " .. name)
+for i, name in ipairs(boxes) do
+  local w = drawn(i < 4 and "button" or "text", "[x] " .. name)
   if not w or w[4] <= last_y then in_order = false else last_y = w[4] end
 end
 check(in_order, "the four boxes, ticked, in their order")
+local faint = drawn("text", "[x] Merge color variants")
+check(not drawn("button", "[x] Merge color variants") and faint.color[1] < 0.6, "Merge color variants is disabled while the box above it is ticked: faint text, not a button")
+click = { match = "[x] Merge color variants" }; step(2); click = nil
+check(settings["potion_cellar.merge_colors"] ~= false, "a click on it changes nothing")
+PC.set_box("merge_variants", false); step()
+check(drawn("button", "[x] Merge color variants"), "the box above unticked: a button again, still ticked")
+click = { match = "[x] Merge color variants" }; step(2)
+check(settings["potion_cellar.merge_colors"] == false and drawn("button", "[ ] Merge color variants"), "and a click unticks it")
+PC.set_box("merge_variants", true); step()
+check(drawn("text", "[ ] Merge color variants") and not drawn("button", "[ ] Merge color variants") and settings["potion_cellar.merge_colors"] == false,
+  "the box above ticked again: disabled, and unticked as it was left")
+PC.set_box("merge_colors", true); step()
 local function names_listed()
   local t = {}
   for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." then t[#t + 1] = w end end
