@@ -1,6 +1,7 @@
-# The game's liquids (L) and powders (P) whose name another one has too, as name=id=kind:
-# read from the game (the build of 2026-12-16, in English) with CellFactory_GetAllLiquids and
-# CellFactory_GetAllSands. For tests/game_names.lua.
+# The game's liquids (L) and powders (P) whose name another one has too (whatever its
+# capitals), as name=id=kind: read from the game (the build of 2025-02-27, in English) with
+# CellFactory_GetAllLiquids and CellFactory_GetAllSands. For tests/game_names.lua.
+Molten metal=metal_sand_molten=L
 Water=water=L
 Water=water_fading=L
 Water=water_temp=L

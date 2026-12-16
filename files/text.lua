@@ -61,6 +61,7 @@ T.substance = {
 		fungus_powder_bad = "Bad Powder",
 		-- Molten Metal
 		metal_nohit_molten = "No Hit",
+		metal_sand_molten = "Dust",
 		-- Molten Steel
 		steelmoss_slanted_molten = "Moss Slanted",
 		steelmoss_static_molten = "Moss Static",

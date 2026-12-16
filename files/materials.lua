@@ -11,10 +11,13 @@
 --     properties it gives; _inherit_reactions="1" gives it the parent's reactions too.
 --   * <Reaction> and <ReqReaction> name what goes in and comes out, a material by its name or
 --     any material with a [tag].
--- Two materials behave alike here when every property is written the same for both (after a
+-- Two materials behave alike here when every property has the same value for both (after a
 -- child has taken its parent's), apart from how they look, and the same reactions name them.
--- This errs to "not alike": a property one of them gives and the other leaves to the game's
--- own value counts as different, as the game's own values aren't in the files.
+-- A property a material doesn't give has the game's own value (material_defaults.lua), so one
+-- that gives exactly that value is alike with one that leaves it out (asked for in play). For
+-- the few properties whose own value isn't known, giving it and leaving it out count as
+-- different: this errs to "not alike". Numbers are compared as numbers ("1.0" is "1"), and
+-- the tags whatever their order.
 
 -- How a material looks, and what says nothing of what it does: not compared.
 local LOOKS = { color = true, gfx_glow = true, gfx_glow_color = true }
@@ -50,10 +53,23 @@ local function elements(text)
 	end
 end
 
+-- A property's value as it is compared.
+local function value_text(key, value)
+	local number = tonumber(value)
+	if number then return tostring(number) end
+	if key == "tags" then
+		local tags = {}
+		for tag in string.gmatch(value, "%[[^%]]*%]") do tags[#tags + 1] = tag end
+		table.sort(tags)
+		return table.concat(tags, ",")
+	end
+	return value
+end
+
 local function sorted_pairs_text(t, skip)
 	local parts = {}
 	for key, value in pairs(t) do
-		if not skip[key] then parts[#parts + 1] = key .. "=" .. value end
+		if not skip[key] then parts[#parts + 1] = key .. "=" .. value_text(key, value) end
 	end
 	table.sort(parts)
 	return table.concat(parts, "\n")
@@ -141,11 +157,15 @@ local function read()
 	local found, count = {}, 0
 	for id in pairs(materials) do
 		local r = resolve(id, 0)
+		-- (what it doesn't give has the game's own value)
+		local attrs = {}
+		for key, value in pairs(PC.material_defaults) do attrs[key] = value end
+		for key, value in pairs(r.attrs) do attrs[key] = value end
 		local skip = {}
 		for key in pairs(LOOKS) do skip[key] = true end
 		for key in pairs(NO_MATTER) do skip[key] = true end
 		found[id] = {
-			behaviour = sorted_pairs_text(r.attrs, skip) .. "\n--\n" .. sorted_pairs_text(r.inside, LOOKS_INSIDE) .. "\n--\n" .. reactions_text(id),
+			behaviour = sorted_pairs_text(attrs, skip) .. "\n--\n" .. sorted_pairs_text(r.inside, LOOKS_INSIDE) .. "\n--\n" .. reactions_text(id),
 		}
 		count = count + 1
 	end

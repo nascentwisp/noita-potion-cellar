@@ -44,6 +44,11 @@ MATERIAL_FILES["data/materials.xml"] = [[
   <CellDataChild _parent="ash" name="ash_white" > <Graphics color="ff000002" /> </CellDataChild>
   <CellDataChild _parent="ash" name="ash_hot" on_fire="1" > <Graphics color="ff000003" /> </CellDataChild>
 
+  <CellData name="wax" density="1" hp="100" liquid_gravity="0.50" tags="[a],[b]" />
+  <CellData name="wax_pale" tags="[b],[a]" />
+  <CellData name="wax_heavy" density="2" tags="[a],[b]" />
+  <CellData name="wax_loud" tags="[a],[b]" audio_physics_material_wall="wood" />
+
   <CellData name="water" density="4" />
   <CellData name="water_temp" density="4" />
   <CellData name="water_cold" density="4" />
@@ -70,6 +75,7 @@ local NAMES = {
   { "boom", "boom" }, { "boom_big", "boom" }, { "boom_small", "boom" },
   { "water", "water" }, { "water_temp", "water" }, { "water_cold", "water" },
   { "ash_grey", "cinder" }, { "ash_white", "cinder" }, { "ash_hot", "cinder" },
+  { "wax", "wax" }, { "wax_pale", "wax" }, { "wax_heavy", "wax" }, { "wax_loud", "wax" },
   { "ghost", "ghost" }, { "ghost_pale", "ghost" },
 }
 function CellFactory_GetAllLiquids() local o = {}; for i, m in ipairs(NAMES) do o[i] = m[1] end; return o end
@@ -94,7 +100,7 @@ named("metal_rust_molten", "Molten Metal (Rust)", "a child that gives nothing of
 named("metal_prop_molten", "Molten Metal (Prop)", "a child that only looks different (its picture, its colour, its glow): the same")
 named("steel_molten", "Molten Metal - Steel", "a child with a property of its own is another material: after a dash")
 named("plastic_red", "Plastic", "(the text makes it the plain one)")
-named("plastic_grey", "Plastic - Grey", "a _parent on a CellData is not read: what it doesn't give is the game's own value, not the other's, so it is not known to be alike")
+named("plastic_grey", "Plastic - Grey", "a _parent on a CellData is not read: what it doesn't give is the game's own value (a density of 1), not the other's (6)")
 named("sand", "Sand", "the name itself")
 named("sand_surface", "Sand (Surface)", "a child with its parent's reactions that only looks different: a colour")
 named("sand_quiet", "Sand - Quiet", "a child without its parent's reactions is another material")
@@ -115,9 +121,13 @@ named("water_cold", "Water - Cold", "one the reactions that name the other don't
 named("ash_grey", "Cinder (Grey)", "no plain one: the largest set that is alike is written as colours of the name")
 named("ash_white", "Cinder (White)", "the same")
 named("ash_hot", "Cinder - Hot", "and the one beside them as another material")
+named("wax", "Wax", "the plain one, which gives three properties the game's own values")
+named("wax_pale", "Wax (Pale)", "one that leaves them out is alike: the game's own values are known (1.0 is 1, 0.50 is 0.5), and the tags' order doesn't matter")
+named("wax_heavy", "Wax - Heavy", "one that gives another value than the game's own is another material")
+named("wax_loud", "Wax - Loud", "a property whose own value isn't known: giving it and leaving it out are different")
 named("ghost", "Ghost", "a material the files don't have: the plain one by its id")
 named("ghost_pale", "Ghost - Pale", "and another that is not known to be alike")
 PC.flush_log()
 local log = globals["potion_cellar_debug_log"] or ""
-check(log:find("the game's material files read: 2 files, 28 materials, 5 reactions", 1, true), "the log says what was read")
+check(log:find("the game's material files read: 2 files, 32 materials, 5 reactions", 1, true), "the log says what was read")
 io.write("\nall checks passed\n")
