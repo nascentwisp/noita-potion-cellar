@@ -160,7 +160,8 @@ end
 -- (PC.kept_items' lines) and, where what there is none of is listed, the game's items none
 -- is stored of (PC.known_items' lines: their count is 0). Where variants are merged, the
 -- items that are one item reading differently (a family: files/game_items.lua) are one line,
--- and the filter box's text is looked for in that line's name.
+-- and the filter box's text is looked for in that line's name; the items of a family that do
+-- different things are one line only where functional variants are merged.
 local function by_name(a, b)
 	if a.lower ~= b.lower then return a.lower < b.lower end
 	return a.key < b.key
@@ -178,7 +179,9 @@ local function items_listed()
 			if not has[g.key] then lines[#lines + 1] = g end
 		end
 	end
-	if view.merge_functional or view.merge_display then lines = PC.items_merged(lines) end
+	if view.merge_functional or view.merge_display then
+		lines = PC.items_merged(lines, { functional = view.merge_functional, display = true })
+	end
 	local filter = string.lower(PC.filter_text)
 	for _, g in ipairs(lines) do
 		if filter == "" or string.find(g.lower, filter, 1, true) then found[#found + 1] = g end

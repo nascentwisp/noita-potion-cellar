@@ -106,7 +106,13 @@ end
 -- family), with nothing in it yet.
 local function line_of(item)
 	local name, sprite = name_and_sprite(item)
-	return PC.item_line(name, sprite, function(tag) return EntityHasTag(item, tag) end)
+	return PC.item_line(name, sprite, function(what, value)
+		if what == "tag" then return EntityHasTag(item, value) end
+		for _, c in ipairs(EntityGetComponentIncludingDisabled(item, "LuaComponent") or {}) do
+			if ComponentGetValue2(c, "script_kick") == value then return true end
+		end
+		return false
+	end)
 end
 
 -- A carried item: { entity, kind, other_mod (the mod that still manages it, or nil), fixed

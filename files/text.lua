@@ -116,21 +116,28 @@ T.item = {
 	-- Some of the game's items are one item that only reads differently: the emerald tablets,
 	-- the stone tablets the anvil makes of them, the books (the Notes on Grand Alchemy are
 	-- books too). Each such set has one name here, and where display variants are merged it
-	-- is one line with that name.
+	-- is one line with that name. The runestones are one stone that does another thing each:
+	-- one line with their set's name where functional variants are merged.
 	family = {
 		tablet = "Emerald Tablet",
 		stone_tablet = "Stone Tablet",
 		book = "Book",
+		runestone = "Runestone",
 	},
-	-- One of them on a line of its own, as a substance that only looks different is:
-	-- "Emerald Tablet (Volume II)", "Stone Tablet (Volume II)", "Book (The Key)". {name} is
-	-- the set's name above, {variant} the item's own name in the game without the set's name
-	-- it begins with ("Emerald Tablet - volume II": "Volume II"), or its whole name when it
+	-- One of a set on a line of its own, as the substances of one name are. {name} is the
+	-- set's name above, {variant} the item's own name in the game without the set's name it
+	-- begins with ("Emerald Tablet - volume II": "Volume II"), or its whole name when it
 	-- doesn't begin so ("Tabula Smaragdina", "Research Notes").
-	form = "{name} ({variant})",
+	form = {
+		-- one that only reads or looks different: "Emerald Tablet (Volume II)", "Stone Tablet
+		-- (Volume II)", "Book (The Key)"
+		display = "{name} ({variant})",
+		-- one that does another thing: "Runestone - Edges"
+		functional = "{name} - {variant}",
+	},
 	-- The words left out where a {variant} would begin with one, with a space between them
 	-- when there are several: "Emerald Tablet of Thoth" is "Emerald Tablet (Thoth)", "Book of
-	-- the Key" is "Book (The Key)".
+	-- the Key" is "Book (The Key)", "Runestone of Edges" is "Runestone - Edges".
 	skip = "of",
 }
 

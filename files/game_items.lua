@@ -25,16 +25,25 @@
 -- look different are, the family's name with what tells the item apart in brackets:
 -- "Emerald Tablet (Volume II)", "Book (The Key)". Where display variants are merged
 -- (PC.items_merged) a family is one line with the family's name.
+--
+-- Functional variants (asked for in play). The game's seven runestones are one stone with
+-- another effect each: a family too, known by the script every one of them runs when it is
+-- kicked, and named as the materials of one name that aren't the same stuff are, after a
+-- dash: "Runestone - Edges". They are one line only where functional variants are merged.
 
 local MAX_BASES = 4   -- how many files deep an item is followed into what it is made from
 
--- The families, the first whose tag an item has being its own. `named`: the family whose
--- name its items' names begin with (the anvil's stone tablet keeps its emerald tablet's).
--- A book is made from the tablet's file and may have its tag too, so the book is asked first.
+-- The families, the first an item is of being its own. An item is of one by a tag of its
+-- entity (`tag`) or by the script one of its LuaComponents runs at a kick (`kick`). `kind`:
+-- what its items are to one another, "display" (they only read or look different) or
+-- "functional" (they do different things). `named`: the family whose name its items' names
+-- begin with (the anvil's stone tablet keeps its emerald tablet's). A book is made from the
+-- tablet's file and may have its tag too, so the book is asked first.
 local FAMILIES = {
-	{ key = "stone_tablet", tag = "forged_tablet", named = "tablet" },
-	{ key = "book", tag = "scroll", named = "book" },
-	{ key = "tablet", tag = "tablet", named = "tablet" },
+	{ key = "stone_tablet", kind = "display", tag = "forged_tablet", named = "tablet" },
+	{ key = "book", kind = "display", tag = "scroll", named = "book" },
+	{ key = "tablet", kind = "display", tag = "tablet", named = "tablet" },
+	{ key = "runestone", kind = "functional", kick = "data/scripts/items/runestones/runestone_activate.lua", named = "runestone" },
 }
 -- The anvil (data/scripts/buildings/forge_item_convert.lua) makes a stone tablet of this file
 -- from an emerald tablet and gives it that tablet's name. It goes by the tablet's name; in the
@@ -66,16 +75,17 @@ local function label_of(name, family)
 end
 
 -- A line of the list for an item: { key, name (as the list shows it), lower, game_name (as
--- the game has it), sprite, family (its family's key, or nil), count = 0, entities = {} }.
--- has_tag(tag) says whether the item has a tag.
-function PC.item_line(game_name, sprite, has_tag)
+-- the game has it), sprite, family (its family's key, or nil), kind (the family's), count = 0,
+-- entities = {} }. has(what, value) says whether the item has a tag (what "tag") or a
+-- LuaComponent that runs a script at a kick (what "kick").
+function PC.item_line(game_name, sprite, has)
 	local line = { key = PC.item_key(game_name, sprite), name = game_name, game_name = game_name, sprite = sprite, count = 0, entities = {} }
 	for _, family in ipairs(FAMILIES) do
-		if has_tag(family.tag) then
+		if (family.tag and has("tag", family.tag)) or (family.kick and has("kick", family.kick)) then
 			local I = PC.text.item
-			line.family = family.key
+			line.family, line.kind = family.key, family.kind
 			if string.lower(game_name) ~= string.lower(I.family[family.key]) then
-				line.name = PC.fill(I.form, { name = I.family[family.key], variant = label_of(game_name, family) })
+				line.name = PC.fill(I.form[family.kind], { name = I.family[family.key], variant = label_of(game_name, family) })
 			end
 			break
 		end
@@ -84,18 +94,19 @@ function PC.item_line(game_name, sprite, has_tag)
 	return line
 end
 
--- The lines with each family's as one: its name, the count of all its items, and the picture
--- most of its lines have (the first by path of several such).
-function PC.items_merged(lines)
+-- The lines with each family's as one, for the families of the kinds asked for (kinds:
+-- { display = true, functional = true }): its name, the count of all its items, and the
+-- picture most of its lines have (the first by path of several such).
+function PC.items_merged(lines, kinds)
 	local out, by_family = {}, {}
 	for _, l in ipairs(lines) do
-		if not l.family then
+		if not l.family or not kinds[l.kind] then
 			out[#out + 1] = l
 		else
 			local m = by_family[l.family]
 			if not m then
 				local name = PC.text.item.family[l.family]
-				m = { key = "family | " .. l.family, name = name, lower = string.lower(name), game_name = name, family = l.family, count = 0, entities = {}, pictures = {} }
+				m = { key = "family | " .. l.family, name = name, lower = string.lower(name), game_name = name, family = l.family, kind = l.kind, count = 0, entities = {}, pictures = {} }
 				by_family[l.family] = m
 				out[#out + 1] = m
 			end
@@ -121,13 +132,14 @@ local function attributes(text, tag, into)
 end
 
 -- What a file says of its item: { item (its ItemComponent's attributes), info (its
--- UIInfoComponent's), ability (its AbilityComponent's), tags (the entity's, and those of the
--- files it is made from: tag = true) }, or nil for a file that can't be read.
+-- UIInfoComponent's), ability (its AbilityComponent's), lua (its LuaComponents' attributes,
+-- one's written over another's), tags (the entity's, and those of the files it is made from:
+-- tag = true) }, or nil for a file that can't be read.
 local function facts(path, depth)
 	local text = ModTextFileGetContent and ModTextFileGetContent(path)
 	if not text or text == "" then return nil end
 	text = string.gsub(text, "<!%-%-.-%-%->", "")
-	local f = { item = {}, info = {}, ability = {}, tags = {} }
+	local f = { item = {}, info = {}, ability = {}, lua = {}, tags = {} }
 	if depth < MAX_BASES then
 		for base in string.gmatch(text, '<Base%s+file%s*=%s*"([^"]+)"') do
 			local made_from = facts(base, depth + 1)
@@ -139,6 +151,7 @@ local function facts(path, depth)
 	attributes(text, "ItemComponent", f.item)
 	attributes(text, "UIInfoComponent", f.info)
 	attributes(text, "AbilityComponent", f.ability)
+	attributes(text, "LuaComponent", f.lua)
 	-- (the file's own entity is its first: one inside it is another entity)
 	local root = string.match(text, "<Entity%f[^%w_]([^>]*)>")
 	local tags = root and string.match(root, '%f[%w_]tags%s*=%s*"([^"]*)"')
@@ -156,8 +169,11 @@ function PC.known_items()
 	if known then return known end
 	known = {}
 	local read, has = 0, {}
-	local function add(name, sprite, tags)
-		local line = PC.item_line(name, sprite, function(tag) return tags[tag] == true end)
+	local function add(name, sprite, f)
+		local line = PC.item_line(name, sprite, function(what, value)
+			if what == "tag" then return f.tags[value] == true end
+			return f.lua.script_kick == value
+		end)
 		if not has[line.key] then
 			has[line.key] = true
 			known[#known + 1] = line
@@ -174,10 +190,10 @@ function PC.known_items()
 			if filled(name) and filled(sprite) then
 				local shown = GameTextGetTranslatedOrNot(name)
 				name = PC.capitals(filled(shown) and shown or name)
-				local line = add(name, sprite, f.tags)
+				local line = add(name, sprite, f)
 				if line.family == "tablet" and f.tags[FORGEABLE_TAG] then
 					if forged == nil then forged = facts(FORGED_FILE, 0) or false end
-					if forged and filled(forged.item.ui_sprite) then add(name, forged.item.ui_sprite, forged.tags) end
+					if forged and filled(forged.item.ui_sprite) then add(name, forged.item.ui_sprite, forged) end
 				end
 			end
 		end

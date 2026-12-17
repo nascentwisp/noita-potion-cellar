@@ -124,15 +124,15 @@ print('files/gfx/rows: the flask\'s rows %d to %d, the pouch\'s %d to %d' % (fla
 # pouches: every entity file under data/entities/items/ (not a base or a test file) that,
 # with the files it is made from (<Base file=...>), has an ItemComponent with a picture for
 # the inventory (ui_sprite), isn't picked up at a touch (auto_pickup), and has none of the
-# tags of a wand, a spell card, a flask, a pouch, a chest or an essence. And two more: the
-# jar, which is made from the flask and has a picture of its own (the cellar keeps a jar as
-# it is), and the crystal key, whose file is with the creature that drops it. Left out: the
+# tags of a wand, a spell card, a flask, a pouch, a chest or an essence. And one more: the
+# crystal key, whose file is with the creature that drops it. (The jar is the flask's file
+# with another picture and name, so the flask's tag leaves it out, as it does the other
+# flasks of another look: they are containers, not items of this list.) Left out: the
 # three such files that nothing else in the game's files names, by path or by file name, so
 # that the game never makes one (a tablet, and two eggs that no other egg is made from
 # either). The list was then checked against the wiki's (noita.wiki.gg/wiki/Items with its
 # pages for the tablets and the books, 2026-12-17): it has every item named there that isn't
-# a flask, a pouch, a wand or the Sampo, and beside them only the jar, which the wiki has
-# with the potions.
+# a flask, a pouch, a wand or the Sampo, and nothing beside them.
 def attributes(text, tag, into):
     for opened in re.findall(r'<' + tag + r'\b([^>]*)>', text):
         for key, value in re.findall(r'([\w.]+)\s*=\s*"([^"]*)"', opened):
@@ -154,7 +154,7 @@ def item_facts(path, depth=0):
     attributes(text, 'ItemComponent', facts['item'])
     return facts
 NOT_ITEMS = {'wand', 'card_action', 'potion', 'powder_stash', 'chest', 'essence', 'utility_box'}
-ALSO = ['data/entities/items/pickup/jar.xml', 'data/entities/animals/boss_alchemist/key.xml']
+ALSO = ['data/entities/animals/boss_alchemist/key.xml']
 NEVER_MADE = {'data/entities/items/books/book_all_spells.xml', 'data/entities/items/pickup/egg_red.xml',
               'data/entities/items/pickup/egg_spiders.xml'}
 item_files = []

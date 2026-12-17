@@ -48,7 +48,6 @@ PC.item_files = {
 	"data/entities/items/pickup/egg_worm.xml",
 	"data/entities/items/pickup/evil_eye.xml",
 	"data/entities/items/pickup/gourd.xml",
-	"data/entities/items/pickup/jar.xml",
 	"data/entities/items/pickup/moon.xml",
 	"data/entities/items/pickup/musicstone.xml",
 	"data/entities/items/pickup/physics_die.xml",
