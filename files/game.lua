@@ -8,7 +8,8 @@
 -- opens it only while the inventory is closed, and the inventory opening closes it. While it
 -- is open the game's world is darkened as it is with the inventory open, and, as with the
 -- inventory open, a left click fires no wand while the player can still walk, fly and kick
--- (asked for in play: at first the controls were all off): see The cover, below.
+-- (asked for in play: at first the controls were all off): see The cover, below, and after
+-- it what is done about a fire button already held as the cellar opens.
 
 local gui = nil
 local ready = false               -- the first frame with a player has been run
@@ -62,9 +63,66 @@ local function draw_cover(sw, sh)
 	GuiImage(cover_gui, 1, 0, 0, PC.widgets.HITBOX, 1, side / PC.widgets.HITBOX_SIZE, side / PC.widgets.HITBOX_SIZE)
 end
 
+-- A fire button held as the cellar opens. The cover takes only a click that begins on it, so
+-- a button already held went on firing the wand, or spraying the flask (seen in play; the
+-- inventory opening stops it). Read in the game's program: each frame the controls shift
+-- what the fire button is into mButtonDownDelayLineFire and give mButtonDownFire the bit of
+-- that line that is input_latency_frames old, and with the inventory open they take the
+-- mouse's two buttons as let go, by a flag of the inventory's that a mod can't set without
+-- opening it. So while the button held at the opening stays held, the mod keeps the input
+-- delay at 1 and the fire buttons' lines empty each frame: the game then gives the fire
+-- button the line's second bit, which is never set. The other buttons reach the game a
+-- frame later meanwhile, and the controls stay on. It ends when the button is let go (the
+-- line's first bit is what the game last read of the button) or the cellar closes, and the
+-- delay is 0 again. A delay that is not 0 at the opening is something else's and is left
+-- alone. The run has it written down while the delay is the mod's, so that a run saved
+-- meanwhile gets its 0 back when it is loaded.
+local FIRE_LINES = { "mButtonDownDelayLineFire", "mButtonDownDelayLineFire2" }
+local DELAY = "input_latency_frames"
+local HELD_KEY = PC.kit.run .. "fire_held"
+local held_back = nil     -- the player whose held fire button is kept from the game
+local held_frames = 0     -- for how many frames so far
+local function controls_of(player) return EntityGetFirstComponentIncludingDisabled(player, "ControlsComponent") end
+local function fire_held(cc)
+	for _, line in ipairs(FIRE_LINES) do
+		if (ComponentGetValue2(cc, line) or 0) % 2 == 1 then return true end
+	end
+	return false
+end
+local function give_fire_back(player, why)
+	local cc = controls_of(player)
+	if cc then ComponentSetValue2(cc, DELAY, 0) end
+	held_back = nil
+	PC.set_run_value(HELD_KEY, "")
+	PC.log("held fire button: " .. why .. ", the game has it again")
+end
+local function hold_fire_back(player)
+	local cc = controls_of(player)
+	if not cc or not fire_held(cc) or (ComponentGetValue2(cc, DELAY) or 0) ~= 0 then return end
+	held_back, held_frames = player, 0
+	PC.set_run_value(HELD_KEY, "1")
+	PC.log("held fire button: kept from the game until it is let go")
+end
+local function held_fire_frame(player, open)
+	if held_back == nil then return end
+	local cc = controls_of(player)
+	if not open then return give_fire_back(player, "the cellar closed") end
+	if player ~= held_back or not cc then return give_fire_back(player, "another player entity") end
+	if not fire_held(cc) then return give_fire_back(player, "let go") end
+	-- (for the log, once: what the game made of the first frame's writing)
+	held_frames = held_frames + 1
+	if held_frames == 2 then
+		PC.log("held fire button: the game's input delay reads " .. tostring(ComponentGetValue2(cc, DELAY))
+			.. ", its fire button " .. (ComponentGetValue2(cc, "mButtonDownFire") and "down" or "not down"))
+	end
+	ComponentSetValue2(cc, DELAY, 1)
+	for _, line in ipairs(FIRE_LINES) do ComponentSetValue2(cc, line, 0) end
+end
+
 local function open_cellar(player)
 	PC.cellar_open = true
 	PC.log("cellar opened")
+	hold_fire_back(player)
 end
 local function close_cellar(player)
 	PC.cellar_open = false
@@ -77,6 +135,8 @@ local function with_player()
 	if not ready then
 		-- (a run saved while the search box had the keyboard gets its controls back)
 		PC.restore_controls(player)
+		-- (and one saved while a held fire button was kept from the game, its input delay)
+		if GlobalsGetValue(HELD_KEY, "") == "1" then give_fire_back(player, "the run was saved meanwhile") end
 		PC.load_cellar()
 		ready = true
 	end
@@ -99,6 +159,7 @@ local function with_player()
 		close_cellar(player)
 	end
 	local open = PC.cellar_open
+	held_fire_frame(player, open)
 	PC.keep_held_item(player, open)
 	-- (an item that was in the player's hand when it was stored is moved once the game has
 	-- put it away, the cellar open or not)

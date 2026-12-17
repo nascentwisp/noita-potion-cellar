@@ -66,7 +66,7 @@ check(math.abs(dark() - (before + (0.5 - before) * 7 / 60)) < 1e-6, "and goes on
 step(60)
 check(math.abs(dark() - 0.5) < 0.001, "to the strength the inventory's has: " .. dark())
 check(controls() == true and (globals["potion_cellar_controls_off"] or "") == "", "the player's controls stay on: the player can go on walking, as with the inventory open")
-check(comps[CONTROLS].f.mButtonDownRight == true and comps[CONTROLS].f.mButtonDownFire == true, "and what was held down as it opened is left to the game")
+check(comps[CONTROLS].f.mButtonDownRight == true and comps[CONTROLS].f.mButtonDownFire == true, "and the mod writes nothing into what was held down as it opened (a held fire button: tests/held_fire.lua)")
 step(5)
 check(panel() ~= nil and covers(true) and math.abs(dark() - 0.5) < 0.001 and controls() == true, "the key let go: it stays open, and as dark, the square under the mouse each frame")
 keys_down[KEY_CELLAR] = true; step(); step(3)
