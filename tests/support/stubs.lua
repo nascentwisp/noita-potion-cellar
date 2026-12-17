@@ -199,7 +199,9 @@ end
 pickups_refused = 0
 function item_slot(e) return comps[EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")].f.inventory_slot end
 function GamePickUpInventoryItem(who, item, fx)
-  if EntityHasTag(item, "potion") or EntityHasTag(item, "powder_stash") then
+  -- (an item goes where its file says, preferred_inventory: the flasks and pouches of every
+  -- make to the slots for items; here they are the things that hold materials)
+  if EntityHasTag(item, "potion") or EntityHasTag(item, "powder_stash") or EntityGetFirstComponentIncludingDisabled(item, "MaterialInventoryComponent") then
     local items, taken = 0, {}
     for _, other in ipairs(ents[INV_QUICK].children) do
       if not EntityHasTag(other, "wand") then items = items + 1; taken[item_slot(other)[1]] = true end
@@ -409,12 +411,13 @@ function CellFactory_GetName(t) return material_types[t + 1] end
 
 -- A flask or a pouch the player carries, as the game's are: kind "flask" or "pouch";
 -- contents: by material id, how much. opts.sprite: another picture in the inventory;
+-- opts.name: another name; opts.no_tag: without the flask's (or the pouch's) tag;
 -- opts.loose: lying in the world, not carried. A carried one is in the first slot for items
 -- that none is in (opts.slot: in that one, counted from 0).
 add_tag(WAND, "wand")
 function make_container(kind, contents, opts)
   local e = new_entity(kind, not (opts and opts.loose) and INV_QUICK or nil)
-  add_tag(e, kind == "flask" and "potion" or "powder_stash")
+  if not (opts and opts.no_tag) then add_tag(e, kind == "flask" and "potion" or "powder_stash") end
   local slot = opts and opts.slot or 0
   if not (opts and (opts.loose or opts.slot)) then
     local taken = {}
@@ -423,7 +426,7 @@ function make_container(kind, contents, opts)
     end
     while taken[slot] do slot = slot + 1 end
   end
-  add_comp(e, "ItemComponent", { inventory_slot = { slot, 0 }, ui_sprite = opts and opts.sprite or (kind == "flask" and "data/ui_gfx/items/potion.png" or "data/ui_gfx/items/material_pouch.png") })
+  add_comp(e, "ItemComponent", { inventory_slot = { slot, 0 }, item_name = opts and opts.name or (kind == "flask" and "$item_potion" or "$item_powder_stash_3"), ui_sprite = opts and opts.sprite or (kind == "flask" and "data/ui_gfx/items/potion.png" or "data/ui_gfx/items/material_pouch.png") })
   local counts = {}
   for i, id in ipairs(material_types) do counts[i] = contents[id] or 0 end
   for id in pairs(contents) do local known = false; for _, other in ipairs(material_types) do known = known or other == id end; assert(known, "no such material: " .. id) end
@@ -487,6 +490,12 @@ local GAME_ENTITIES = {
   ["data/entities/items/pickup/powder_stash.xml"] = { kind = "pouch", fill_at = 2, fill = "sand", amount = 300, script = "data/scripts/items/powder_stash.lua" },
   -- (the game's jar: its flask with another glass and picture)
   ["data/entities/items/pickup/jar.xml"] = { kind = "flask", sprite = "data/ui_gfx/items/jar.png", fill_at = 1, fill = "water", amount = 1000, script = "data/scripts/items/potion.lua" },
+  -- (its other flasks: the beer bottle, with no tag of the flask's; the one an alchemist
+  -- throws, filled by a script of its own; the cocktail, which no script fills: it is made
+  -- holding oil, and has the flask's picture, a name of its own and no tag of the flask's)
+  ["data/entities/items/easter/beer_bottle.xml"] = { kind = "flask", no_tag = true, sprite = "data/items_gfx/beer_bottle.png", fill_at = 1, fill = "water", amount = 1000, script = "data/scripts/items/potion.lua" },
+  ["data/entities/items/pickup/potion_aggressive.xml"] = { kind = "flask", sprite = "data/ui_gfx/items/potion_alchemist.png", fill_at = 1, fill = "water", amount = 1000, script = "data/scripts/items/potion_aggressive.lua" },
+  ["data/entities/projectiles/cocktail.xml"] = { kind = "flask", no_tag = true, name = "$item_cocktail", fill = "oil", amount = 401 },
 }
 local GAME_FILES_XML = {
   ["data/entities/items/pickup/potion_empty.xml"] = '<Entity><Base file="data/entities/items/pickup/potion.xml"><LuaComponent _enabled="0"></LuaComponent></Base></Entity>',
@@ -509,7 +518,7 @@ function EntityLoad(file, x, y)
       if attributes:find('_enabled="0"', 1, true) then switched_off[n] = true end
     end
   end
-  local e = make_container(base.kind, {}, { loose = true, sprite = base.sprite })
+  local e = make_container(base.kind, {}, { loose = true, sprite = base.sprite, no_tag = base.no_tag, name = base.name })
   ents[e].x, ents[e].y = x, y
   local script = add_comp(e, "LuaComponent", { script_source_file = base.script, execute_on_added = true })
   if switched_off[base.fill_at] then comps[script].enabled = false else AddMaterialInventoryMaterial(e, base.fill, base.amount) end

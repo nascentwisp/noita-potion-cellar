@@ -38,10 +38,18 @@ List.COLUMN_TEXT_W = 110
 -- picture of its own, of the same size, and with it the pouch fills the 16 x 16. So a line is
 -- 16 tall and its picture's column 16 wide, and the name's letters, 6 tall, are in the
 -- middle of the 16.
--- (the jar's, the game's own picture in greys as its flask's is, is for the count of empty
--- ones and the Mix page's large picture: no line of the list has it)
-local ICON = { flask = "data/ui_gfx/items/potion.png", pouch = PC.kit.gfx .. "pouch.png", jar = "data/ui_gfx/items/jar.png" }
-local OUTLINE = { flask = PC.kit.gfx .. "flask_outline.png", pouch = PC.kit.gfx .. "pouch_outline.png", jar = PC.kit.gfx .. "jar_outline.png" }
+-- (the game's other flasks' are for the count of empty ones and the Mix page's large
+-- picture: no line of the list has them. The jar's and the alchemist's flask's are the
+-- game's own pictures, in greys as its flask's is; the beer bottle's the mod's grey copy;
+-- the cocktail has the flask's, as in the game.)
+local ICON = {
+	flask = "data/ui_gfx/items/potion.png", pouch = PC.kit.gfx .. "pouch.png", jar = "data/ui_gfx/items/jar.png",
+	bottle = PC.kit.gfx .. "bottle.png", alchemist = "data/ui_gfx/items/potion_alchemist.png", cocktail = "data/ui_gfx/items/potion.png",
+}
+local OUTLINE = {
+	flask = PC.kit.gfx .. "flask_outline.png", pouch = PC.kit.gfx .. "pouch_outline.png", jar = PC.kit.gfx .. "jar_outline.png",
+	bottle = PC.kit.gfx .. "bottle_outline.png", alchemist = PC.kit.gfx .. "alchemist_outline.png", cocktail = PC.kit.gfx .. "flask_outline.png",
+}
 local OUTLINE_TINT = W.PANEL_EDGE
 local ICON_SEEN = 16
 local TEXT_DOWN = 5
@@ -95,7 +103,7 @@ local DRAG_START = 2
 -- The amount for the mouse at mx on a track from x, w wide, for a line's substance.
 local function amount_at(s, mx, x, w)
 	local hundredths = math.floor(math.max(0, math.min((mx - x) / w, 1)) * 100 + 0.5)
-	local amount, most = hundredths * PC.HOLDS[s.icon] / 100, PC.pick_max(s)
+	local amount, most = hundredths * PC.holds(s.icon) / 100, PC.pick_max(s)
 	return amount >= most and most or amount
 end
 
@@ -335,7 +343,7 @@ function List.draw(gui, player, rows, area, focus)
 			local picked = picking and owned and PC.picked_of(cell.s) or 0
 			if picking and owned and bars then
 				-- (each bar on a layer of its own, behind the name)
-				local holds = PC.HOLDS[cell.icon]
+				local holds = PC.holds(cell.icon)
 				local id = W.ID.LINE_ICON + IDS * cell.n
 				local has_w = math.max(1, math.floor(track_w * math.min(PC.amount(cell.s) / holds, 1) + 0.5))
 				W.rect(gui, id + 3, track_x, y + BAR_TOP, has_w, BAR_H, BAR_HAS_ALPHA, area.z + 3, BAR_HAS)

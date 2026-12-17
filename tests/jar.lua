@@ -39,7 +39,7 @@ local function empties_drawn()
   local label = drawn("text", "Containers:")
   local found, y = {}, label[4] + 2 - 5
   for _, w in ipairs(gui_log) do
-    if w[4] == y and w[1] == "image" then found[#found + 1] = w[2]:match("([%w_]+)%.png$") .. "@" .. w[3] - label[3]
+    if w[4] == y and w[1] == "image" and not w[2]:find("hit_area", 1, true) then found[#found + 1] = w[2]:match("([%w_]+)%.png$") .. "@" .. w[3] - label[3]
     elseif w[4] == y - 2 + 5 and w[1] == "text" and w[2] ~= "Containers:" then found[#found + 1] = w[2] .. "@" .. w[3] - label[3] .. (hex(w.color) ~= "ffffff" and ("#" .. hex(w.color)) or "") end
   end
   return table.concat(found, " ")

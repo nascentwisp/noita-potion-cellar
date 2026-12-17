@@ -19,15 +19,21 @@ local AMOUNTS_KEY, EMPTIES_KEY, PICKED_KEY = PC.kit.run .. "amounts", PC.kit.run
 
 PC.HOLDS = { flask = 1000, pouch = 1500 }   -- what the game's flask and pouch hold
 PC.amounts = {}                             -- by material id; only the ones there is some of
-PC.empties = { flask = 0, pouch = 0, jar = 0 }
+PC.empties = { flask = 0, pouch = 0, jar = 0, bottle = 0, alchemist = 0, cocktail = 0 }
 -- The containers there are empty ones of, in the order they are saved and shown, and what
--- each is filled as: a jar is the game's flask with another glass and name (asked for in
--- play: it is kept with the empty flasks and pouches, shown only while there is one, and can
--- be chosen for a new potion in place of the flask).
-PC.CONTAINERS = { "flask", "pouch", "jar" }
-PC.FILLED_AS = { flask = "flask", pouch = "pouch", jar = "flask" }
+-- each is filled as. Beside the flask and the pouch, the game's other flasks (asked for in
+-- play: each is kept with the empty flasks and pouches, shown only while there is one, and
+-- can be chosen for a new potion in place of the flask):
+--   jar        the flask with another glass and name
+--   bottle     the beer bottle the game makes at midsummer
+--   alchemist  the flask an alchemist throws
+--   cocktail   the one a fire Hiisi throws
+PC.CONTAINERS = { "flask", "pouch", "jar", "bottle", "alchemist", "cocktail" }
+PC.FILLED_AS = { flask = "flask", pouch = "pouch", jar = "flask", bottle = "flask", alchemist = "flask", cocktail = "flask" }
 -- The ones the cellar says nothing of while it has none.
-PC.RARE = { jar = true }
+PC.RARE = { jar = true, bottle = true, alchemist = true, cocktail = true }
+-- What each holds (its MaterialSuckerComponent's barrel_size in the game's files).
+PC.CAPACITY = { flask = 1000, pouch = 1500, jar = 1000, bottle = 1000, alchemist = 500, cocktail = 401 }
 
 -- The containers to show the count of: of one kind of filling (kind: "flask" or "pouch") or
 -- of all (nil); a rare one only while there is one.
@@ -48,10 +54,11 @@ function PC.container_for(kind)
 	if c and c ~= kind and PC.FILLED_AS[c] == kind and PC.empties[c] > 0 then return c end
 	return kind
 end
-function PC.choose_container(kind, container)
-	if PC.FILLED_AS[container] ~= kind or PC.container_for(kind) == container then return end
-	PC.chosen_container[kind] = container
-	PC.log("a new " .. kind .. " is made in: " .. PC.container_for(kind))
+-- What one of a kind holds: on that kind's Mix page, what the container chosen there holds
+-- (so a full one is a full one of those); anywhere else what the kind's own does.
+function PC.holds(kind)
+	if PC.view().pick == kind then return PC.CAPACITY[PC.container_for(kind)] end
+	return PC.HOLDS[kind]
 end
 PC.picked = { flask = {}, pouch = {} }     -- for one new flask, and one new pouch: by material id, how much
 PC.pick_order = { flask = {}, pouch = {} } -- and those materials in the order they were added
@@ -76,7 +83,7 @@ local function settle_order(kind)
 end
 
 -- Reads what the run has saved ("water=658;oil=300" and "3,1": flasks, pouches; "3,1,2" with
--- two jars).
+-- two jars, and so on in PC.CONTAINERS' order up to the last there is one of).
 function PC.load_cellar()
 	PC.amounts = {}
 	for id, n in string.gmatch(GlobalsGetValue(AMOUNTS_KEY, ""), "([^=;]+)=([%d%.]+)") do
@@ -98,7 +105,9 @@ function PC.load_cellar()
 	end
 	local kinds = 0
 	for _ in pairs(PC.amounts) do kinds = kinds + 1 end
-	PC.log("the cellar holds " .. kinds .. " materials, " .. PC.empties.flask .. " empty flasks, " .. PC.empties.pouch .. " empty pouches and " .. PC.empties.jar .. " empty jars")
+	local others = 0
+	for c in pairs(PC.RARE) do others = others + PC.empties[c] end
+	PC.log("the cellar holds " .. kinds .. " materials, " .. PC.empties.flask .. " empty flasks, " .. PC.empties.pouch .. " empty pouches and " .. others .. " other empty containers")
 end
 
 function PC.save_cellar()
@@ -137,7 +146,7 @@ end
 -- How full that is, as the game says it of a flask: of what one flask holds (one pouch, for a
 -- line with a pouch), in hundredths rounded up (so 1 for the least there can be; over 100
 -- for more than one flask's worth).
-function PC.percent_of(amount, kind) return math.ceil(amount * 100 / PC.HOLDS[kind]) end
+function PC.percent_of(amount, kind) return math.ceil(amount * 100 / PC.holds(kind)) end
 function PC.percent(s) return PC.percent_of(PC.amount(s), s.icon) end
 
 -- Picking -------------------------------------------------------------------------------------
@@ -166,7 +175,7 @@ end
 -- what the other lines leave of one flask (or pouch): all that is picked goes into one.
 function PC.pick_max(s)
 	local others = PC.picked_total(s.icon) - PC.picked_of(s)
-	return math.max(0, math.min(PC.amount(s), PC.HOLDS[s.icon] - others))
+	return math.max(0, math.min(PC.amount(s), PC.holds(s.icon) - others))
 end
 
 -- Picks that much of a line's substance (no more than PC.pick_max). A line that stands for
@@ -184,6 +193,21 @@ end
 
 -- Nothing is picked for a new one of that kind any more.
 function PC.reset_picked(kind) PC.picked[kind], PC.pick_order[kind] = {}, {} end
+
+-- A press on a container of a Mix page: a new one of the kind is made in it from now on.
+-- What is picked is cut to what it holds, the last added first.
+function PC.choose_container(kind, container)
+	if PC.FILLED_AS[container] ~= kind or PC.container_for(kind) == container then return end
+	PC.chosen_container[kind] = container
+	local room = PC.CAPACITY[PC.container_for(kind)]
+	for _, p in ipairs(PC.picked_list(kind)) do
+		local n = math.min(p.amount, room)
+		PC.picked[kind][p.id] = n > 0 and n or nil
+		room = room - n
+	end
+	settle_order(kind)
+	PC.log("a new " .. kind .. " is made in: " .. PC.container_for(kind))
+end
 
 -- After the amounts have changed (a flask was made): each material keeps what was picked of
 -- it, as far as there is still that much.

@@ -36,8 +36,9 @@
 -- Two ways of storing (the second asked for in play: the Store Items page is for all items):
 --   * The game's plain flask and pouch (by tag and inventory picture) are poured into the
 --     cellar: what one holds is added to the amounts by material, and it is one more empty
---     flask or pouch. The entity is removed. So is the game's jar (asked for in play: a
---     container too, the flask with another glass): one more empty jar.
+--     flask or pouch. The entity is removed. So are the game's other flasks (asked for in
+--     play: containers too): the jar, the beer bottle, the alchemist's flask and the
+--     cocktail, each one more empty one of its own.
 --   * Any other item (a stone, a book, a flask of another make, a flask or a jar holding a
 --     material the list hasn't) is kept as it is: the entity itself is moved from the
 --     inventory to a child of the player made for them ("potion_cellar_items"), so whatever
@@ -53,12 +54,17 @@
 -- are wands too, by their tag), an item another mod still manages (its tag), the Sampo, and a
 -- potion mimic that is carried (an enemy: its tag).
 
--- (the jar: the game's flask with another glass and name, known by its picture alone; its
--- file names fewer tags than the flask's, and whether it has the flask's isn't relied on)
+-- (the game's other flasks are known by their picture alone: the jar's file names fewer
+-- tags than the flask's, and whether it has the flask's isn't relied on; the beer bottle's
+-- has none of them. The cocktail has the flask's picture and not its tag: it is known by the
+-- name its ItemComponent has in the game's file.)
 local KINDS = {
 	{ kind = "flask", tag = "potion", sprite = "data/ui_gfx/items/potion.png" },
 	{ kind = "pouch", tag = "powder_stash", sprite = "data/ui_gfx/items/material_pouch.png" },
 	{ kind = "jar", sprite = "data/ui_gfx/items/jar.png" },
+	{ kind = "bottle", sprite = "data/items_gfx/beer_bottle.png" },
+	{ kind = "alchemist", sprite = "data/ui_gfx/items/potion_alchemist.png" },
+	{ kind = "cocktail", sprite = "data/ui_gfx/items/potion.png", name = "$item_cocktail" },
 }
 -- Tags by which another mod marks an entity it still manages, and the mod's name.
 local OTHER_MODS = { { "ew_des", "Entangled Worlds" } }
@@ -132,7 +138,7 @@ local function item_of(item)
 		if (not k.tag or EntityHasTag(item, k.tag)) and not EntityHasTag(item, MIMIC_TAG) then
 			local ic = EntityGetFirstComponentIncludingDisabled(item, "ItemComponent")
 			local mi = EntityGetFirstComponentIncludingDisabled(item, "MaterialInventoryComponent")
-			if ic and mi and ComponentGetValue2(ic, "ui_sprite") == k.sprite then
+			if ic and mi and ComponentGetValue2(ic, "ui_sprite") == k.sprite and (not k.name or ComponentGetValue2(ic, "item_name") == k.name) then
 				local contents, total, unlisted = {}, 0, false
 				local counts = ComponentGetValue2(mi, "count_per_material_type")
 				for i, n in ipairs(type(counts) == "table" and counts or {}) do
@@ -379,10 +385,15 @@ local EMPTY = {
 	flask = "data/entities/items/pickup/potion_empty.xml",
 	pouch = "mods/" .. PC.kit.mod .. "/files/entities/pouch_empty.xml",
 	jar = "mods/" .. PC.kit.mod .. "/files/entities/jar_empty.xml",
+	bottle = "mods/" .. PC.kit.mod .. "/files/entities/bottle_empty.xml",
+	alchemist = "mods/" .. PC.kit.mod .. "/files/entities/alchemist_empty.xml",
+	-- (the game's own: it has no script that fills it, it comes holding oil and fire, which
+	-- PC.make takes out of any new one that holds something)
+	cocktail = "data/entities/projectiles/cocktail.xml",
 }
 local ITEM_SLOTS = 4
 -- The scripts that fill a flask or a pouch as it is made: a new one must not run its own.
-local FILLS = { ["data/scripts/items/potion.lua"] = true, ["data/scripts/items/powder_stash.lua"] = true }
+local FILLS = { ["data/scripts/items/potion.lua"] = true, ["data/scripts/items/powder_stash.lua"] = true, ["data/scripts/items/potion_aggressive.lua"] = true }
 
 -- How many of the inventory's slots for items are free.
 function PC.free_item_slots(player)
@@ -428,7 +439,7 @@ function PC.make(player, kind)
 	local container = PC.container_for(kind)
 	-- what goes in: what is picked, in the order it was added, no more of a material than
 	-- there is, no more in all than one holds
-	local contents, room = {}, PC.HOLDS[kind]
+	local contents, room = {}, PC.CAPACITY[container]
 	for _, p in ipairs(PC.picked_list(kind)) do
 		local n = math.min(p.amount, PC.amounts[p.id] or 0, room)
 		if n > 0 then

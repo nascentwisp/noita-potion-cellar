@@ -23,7 +23,9 @@ local TEXT_TOP, TEXT_INK = W.TEXT_TOP, W.TEXT_INK
 
 W.ID.STORE_HELD, W.ID.STORE_ALL = 2110, 2111
 -- (each of the two pictures has two: its outline's, then its own)
-W.ID.EMPTY_FLASK, W.ID.EMPTY_POUCH, W.ID.EMPTY_JAR = 2112, 2114, 2116
+-- (each container's picture has two, its outline's, then its own; then four for its tooltip's
+-- area: six for each of PC.CONTAINERS, in their order)
+W.ID.EMPTY = 2140
 
 local BETWEEN = " " .. T.between .. " "
 
@@ -59,7 +61,15 @@ end
 -- container it is made in), pick(container) }. The chosen one's number is white and the
 -- others' grey; one of the others is lit while the mouse is on its picture or number, and a
 -- press there chooses it.
-local EMPTY_ID = { flask = W.ID.EMPTY_FLASK, pouch = W.ID.EMPTY_POUCH, jar = W.ID.EMPTY_JAR }
+-- A container the cellar says nothing of while it has none has a tooltip, its name (the
+-- cocktail's picture is the flask's), and how much it holds when that isn't what a flask does.
+local EMPTY_ID = {}
+for i, c in ipairs(PC.CONTAINERS) do EMPTY_ID[c] = W.ID.EMPTY + 6 * (i - 1) end
+local function container_tip(kind)
+	if not PC.RARE[kind] then return nil end
+	local same = PC.CAPACITY[kind] == PC.CAPACITY[PC.FILLED_AS[kind]]
+	return { T.container[kind], same and "" or PC.fill(T.container_holds, { percent = math.floor(PC.CAPACITY[kind] * 100 / PC.CAPACITY[PC.FILLED_AS[kind]] + 0.5) }) }
+end
 function Part.empties(gui, kinds, x, y, choose)
 	local pad, at = PC.list.padding(), 0
 	local text_y = y and y + PC.list.PICTURE_TEXT_DOWN - TEXT_TOP
@@ -80,6 +90,8 @@ function Part.empties(gui, kinds, x, y, choose)
 			end
 			PC.list.draw_empty(gui, EMPTY_ID[kind], x + at, y, kind)
 			W.text(gui, x + at + PC.list.PICTURE_SIZE + pad, text_y, n, color)
+			local tip = container_tip(kind)
+			if tip then W.hit_area(gui, EMPTY_ID[kind] + 2, x + at, y, width, PC.list.PICTURE_SIZE, W.z - 2, tip) end
 		end
 		at = at + width
 	end

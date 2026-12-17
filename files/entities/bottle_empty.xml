@@ -1,0 +1,11 @@
+<Entity>
+	<!-- An empty beer bottle: the game's bottle (data/entities/items/easter/beer_bottle.xml)
+	     without the script that fills it as it is made, the first of its LuaComponents, as the
+	     game's own empty flask, data/entities/items/pickup/potion_empty.xml, is made from its
+	     flask. -->
+	<Base file="data/entities/items/easter/beer_bottle.xml">
+		<LuaComponent
+			_enabled="0"
+		></LuaComponent>
+	</Base>
+</Entity>

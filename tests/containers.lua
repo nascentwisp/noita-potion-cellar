@@ -1,0 +1,173 @@
+-- The game's other flasks (asked for in play): the beer bottle it makes at midsummer, the flask
+-- an alchemist throws and the cocktail a fire Hiisi throws are containers as the jar is
+-- (tests/jar.lua): a stored one is poured into the cellar and is one more empty one of its
+-- own, the cellar says nothing of them while it has none, and on Mix Potions one can be
+-- chosen for the new potion. They don't all hold what a flask holds: an alchemist's flask
+-- holds half, a cocktail 401, and with one of them chosen a full one is what that one holds.
+dofile("tests/support/stubs.lua")
+MATERIAL_FILES["data/materials.xml"] = [[
+<Materials>
+  <CellData name="water" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
+  <CellData name="oil" wang_color="ff3B3B3C" > <Graphics color="00000000" /> </CellData>
+  <CellData name="sand" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
+</Materials>
+]]
+load_mod()
+print = function() end
+PC.text.substance.word, PC.text.substance.label = {}, {}
+local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
+local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
+local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
+local function hex(c) return c and string.format("%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) or "none" end
+local function contents(e)
+  local c = comps[EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")].f.count_per_material_type
+  local parts = {}
+  for i, n in ipairs(c) do if n > 0 then parts[#parts + 1] = CellFactory_GetName(i - 1) .. "=" .. n end end
+  table.sort(parts)
+  return table.concat(parts, ";")
+end
+local function carried(e) return EntityGetParent(e) == INV_QUICK end
+local function hold(e) comps[INV2].f.mActiveItem = e end
+local function item(e) return comps[EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")].f end
+local function press_at(x, y)
+  mouse_at_ui(x, y); step()
+  mouse_down = true; step(); mouse_down = false; step()
+  mouse_at_ui(20, 300); step()
+end
+-- the line "Containers:": each picture and number on it, and a number's colour when it
+-- isn't white; where each number is, by the picture before it
+local function empties_drawn()
+  local label = drawn("text", "Containers:")
+  local found, places, y, last = {}, {}, label[4] + 2 - 5, nil
+  for _, w in ipairs(gui_log) do
+    if w[4] == y and w[1] == "image" and not w[2]:find("hit_area", 1, true) then
+      last = w[2]:match("([%w_]+)%.png$")
+      if not last:find("_outline", 1, true) then found[#found + 1] = last end
+    elseif w[4] == y - 2 + 5 and w[1] == "text" and w[2] ~= "Containers:" then
+      found[#found] = found[#found] .. " " .. w[2] .. (hex(w.color) ~= "ffffff" and ("#" .. hex(w.color)) or "")
+      places[#found] = { w[3] - 10, w[4] + 1 }
+    end
+  end
+  return table.concat(found, ", "), places
+end
+-- the tooltips on that line: each one's two parts, once
+local function tips()
+  local found, has = {}, {}
+  for _, w in ipairs(gui_log) do
+    if w[1] == "tooltip" and not has[w[2]] and not w[2]:find("^New ") and not w[2]:find("^The cellar") and not w[2]:find("^You") then
+      has[w[2]] = true
+      found[#found + 1] = w[2] .. (w[3] ~= "" and (" / " .. w[3]) or "")
+    end
+  end
+  return table.concat(found, ", ")
+end
+local function large()
+  local outline, whose = nil, nil
+  for _, w in ipairs(gui_log) do
+    if w[1] == "image" and w.sy == 3 and w[2]:find("_outline", 1, true) then outline = w end
+    whose = w[1] == "image" and w[2]:match("rows/(%a+)_%d+%.png$") or whose
+  end
+  return outline, outline and outline[2]:match("([%w_]+)%.png$"), whose
+end
+local function mix_percent()
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^%d+%%$") and w.z and w.z <= -1100 then return w[2] end end
+end
+local GREY = hex(PC.widgets.DIM)
+
+settings["potion_cellar.panel_width"] = "360"
+globals["potion_cellar_amounts"] = "oil=1000;water=2000"
+globals["potion_cellar_empties"] = "2,1"
+tap(KEY_CELLAR)
+step(2)
+
+-- Stored -------------------------------------------------------------------------------------------
+-- (as the game makes them: the bottle with no tag of the flask's; the alchemist's flask
+-- holding twice what its size says; the cocktail with the flask's picture and a name of its own)
+local bottle = make_container("flask", { water = 500 }, { sprite = "data/items_gfx/beer_bottle.png", no_tag = true })
+local thrown = make_container("flask", { water = 1000 }, { sprite = "data/ui_gfx/items/potion_alchemist.png" })
+local cocktail = make_container("flask", { oil = 200 }, { name = "$item_cocktail", no_tag = true })
+check(empties_drawn() == "potion 2, pouch 1" and tips() == "", "none of them in the cellar: the flasks and the pouches alone, with no tooltip: " .. empties_drawn())
+step(2)
+printed = {}
+click = { match = "All items" }; step(3); click = nil
+check(not EntityGetIsAlive(bottle) and not EntityGetIsAlive(thrown) and not EntityGetIsAlive(cocktail), "All items: a beer bottle, an alchemist's flask and a cocktail are taken as the flask is")
+check(PC.amounts.water == 3500 and PC.amounts.oil == 1200, "what they held is added to the amounts")
+check(PC.empties.bottle == 1 and PC.empties.alchemist == 1 and PC.empties.cocktail == 1 and PC.empties.flask == 2 and PC.empties.jar == 0, "and each is one more empty one of its own")
+check(globals["potion_cellar_empties"] == "2,1,0,1,1,1", "saved with the run, in the containers' order: " .. tostring(globals["potion_cellar_empties"]))
+step(2)
+local line = empties_drawn()
+check(line == "potion 2, pouch 1, bottle 1, potion_alchemist 1, potion 1", "the count has them now, each with its picture (the cocktail's is the flask's, as in the game): " .. line)
+check(tips() == "Beer bottle, Alchemist's flask / Holds 50% of a potion, Cocktail / Holds 40% of a potion", "each has a tooltip, its name, and how much it holds when that isn't a flask's: " .. tips())
+local one = make_container("flask", {}, { name = "$item_cocktail", no_tag = true })
+hold(one); step(2)
+printed = {}
+click = { match = "Held item" }; step(3); click = nil
+check(PC.empties.cocktail == 2 and printed[#printed] == "Potion Cellar: cocktail stored", "Held item, a cocktail held: one more, with a message of its own: " .. tostring(printed[#printed]))
+-- a plain flask without the flask's tag and without the cocktail's name is neither
+local odd = make_container("flask", { water = 10 }, { no_tag = true })
+step(2); click = { match = "All items" }; step(3); click = nil
+check(EntityGetIsAlive(odd) and not carried(odd) and PC.empties.flask == 2 and PC.empties.cocktail == 2, "a thing with the flask's picture that is neither the flask nor the cocktail is kept whole")
+
+-- Mix Potions: the alchemist's flask holds half -------------------------------------------------------
+PC.set_page("mix_flask"); step(3)
+local places
+line, places = empties_drawn()
+check(line == "potion 2, bottle 1#" .. GREY .. ", potion_alchemist 1#" .. GREY .. ", potion 2#" .. GREY, "Mix Potions: the flask and the three, the flask chosen: " .. line)
+PC.set_picked(PC.substance_of("water"), 300)
+PC.set_picked(PC.substance_of("oil"), 700)
+step(2)
+check(mix_percent() == "100%", "(water 300 and oil 700 picked: a full flask)")
+press_at(places[3][1], places[3][2])
+line = empties_drawn()
+check(line == "potion 2#" .. GREY .. ", bottle 1#" .. GREY .. ", potion_alchemist 1, potion 2#" .. GREY, "a press on the alchemist's flask: it is chosen: " .. line)
+check(select(2, large()) == "alchemist_outline" and select(3, large()) == "alchemist", "the large picture is the alchemist's flask")
+check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 200, "what is picked is cut to the 500 it holds, the last added first: water " .. tostring(PC.picked.flask.water) .. ", oil " .. tostring(PC.picked.flask.oil))
+check(globals["potion_cellar_picked"] == "flask:water=300;flask:oil=200", "and saved so: " .. tostring(globals["potion_cellar_picked"]))
+check(mix_percent() == "100%", "that is a full one: the Mix button says 100%")
+check(drawn("text", "60/700%") and drawn("text", "40/240%"), "the list's numbers are of this container: water 60 of 700%, oil 40 of 240%")
+check(PC.pick_max(PC.substance_of("oil")) == 200, "no more can be picked than it holds")
+local outline = large()
+printed = {}
+press_at(outline[3] + 20, outline[4] + 20)
+local made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
+check(entities_loaded[#entities_loaded] == "mods/potion_cellar/files/entities/alchemist_empty.xml" and item(made).ui_sprite == "data/ui_gfx/items/potion_alchemist.png", "a press on the picture: the mod's empty alchemist's flask is made")
+check(contents(made) == "oil=200;water=300" and PC.empties.alchemist == 0 and printed[#printed] == "Potion Cellar: alchemist's flask made", "holding the 500 picked, with its message: " .. contents(made))
+step(2)
+check(select(2, large()) == "flask_outline" and mix_percent() == "50%", "none left: the flask again, and what is picked is half a flask now: " .. tostring(mix_percent()))
+check(PC.pick_max(PC.substance_of("oil")) == 700, "(and a flask's worth can be picked again)")
+EntityKill(made); step(2)
+
+-- The cocktail: made from the game's own file, which comes holding something --------------------------
+line, places = empties_drawn()
+check(line == "potion 2, bottle 1#" .. GREY .. ", potion 2#" .. GREY, "(the alchemist's flask is gone from the line: " .. line .. ")")
+press_at(places[3][1], places[3][2])
+check(select(2, large()) == "flask_outline" and select(3, large()) == "flask" and PC.container_for("flask") == "cocktail", "the cocktail chosen: the large picture is the flask's, as the game shows a cocktail")
+check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 101, "what is picked is cut to its 401")
+outline = large()
+printed = {}
+press_at(outline[3] + 20, outline[4] + 20)
+made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
+check(entities_loaded[#entities_loaded] == "data/entities/projectiles/cocktail.xml" and item(made).item_name == "$item_cocktail" and not EntityHasTag(made, "potion"), "a press: the game's cocktail is made")
+check(contents(made) == "oil=101;water=300", "what it came holding is taken out, and it holds what was picked: " .. contents(made))
+check(PC.empties.cocktail == 1 and printed[#printed] == "Potion Cellar: cocktail made" and GlobalsGetValue("potion_cellar_debug_log", ""):find("came holding 401: emptied", 1, true), "one fewer, with its message; the log says what was taken out")
+EntityKill(made); step(2)
+
+-- The beer bottle: a flask's worth, in its own picture -------------------------------------------------
+line, places = empties_drawn()
+press_at(places[2][1], places[2][2])
+check(select(2, large()) == "bottle_outline" and select(3, large()) == "bottle" and PC.container_for("flask") == "bottle", "the beer bottle chosen: the large picture is the bottle, in its rows")
+PC.set_picked(PC.substance_of("oil"), 700); step(2)
+check(PC.picked.flask.oil == 700 and mix_percent() == "100%", "it holds what a flask holds")
+outline = large()
+press_at(outline[3] + 20, outline[4] + 20)
+made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
+check(entities_loaded[#entities_loaded] == "mods/potion_cellar/files/entities/bottle_empty.xml" and item(made).ui_sprite == "data/items_gfx/beer_bottle.png" and contents(made) == "oil=700;water=300", "a press: the mod's empty beer bottle, holding what was picked: " .. contents(made))
+check(globals["potion_cellar_empties"] == "2,1,0,0,0,1", "saved: the cocktail left is the last of the run's numbers: " .. tostring(globals["potion_cellar_empties"]))
+
+-- Elsewhere a full one is still a flask ----------------------------------------------------------------
+PC.empties.alchemist = 1; PC.choose_container("flask", "alchemist"); step(2)
+PC.set_page("store"); step(3)
+check(PC.amounts.water == 2600 and PC.amounts.oil == 199 and drawn("text", "260%") and drawn("text", "20%") and not drawn("text", "520%"),
+  "the Store Items page with the alchemist's flask chosen on Mix Potions: the substances' numbers are of a flask (water 2600: 260%, oil 199: 20%)")
+check(PC.holds("flask") == 1000 and PC.holds("pouch") == 1500, "(what a flask and a pouch hold, off the Mix pages)")
+io.write("\nall checks passed\n")

@@ -2,9 +2,11 @@
 -- liquids and gases; Mix Powders: a new pouch of the powders), asked for in play:
 --   Containers: (flask) 2      how many empty flasks (or pouches) the cellar has; on the
 --                              Mix Potions page, while the cellar has an empty jar, the jars
---                              too: a press on the one or the other chooses what the new
---                              potion is made in (asked for in play), and the large picture
---                              is that one
+--                              too, and so the game's other flasks (the beer bottle, the
+--                              alchemist's flask, the cocktail): a press on one chooses
+--                              what the new potion is made in (asked for in play), the
+--                              large picture is that one, and a full one is what that one
+--                              holds (an alchemist's flask half a flask, a cocktail less)
 --   (the new flask, large)  [ Mix ]     the flask filling up, in layers, with what is picked
 --                           [ 61% ]     on the list's lines (files/ui/list.lua), and the
 --                           Reset       button that makes it; under that, the one that
@@ -32,7 +34,14 @@ local TEXT_TOP, TEXT_INK = W.TEXT_TOP, W.TEXT_INK
 local BIG = 3                               -- how many times the list's picture
 local SIZE = 16 * BIG
 -- The rows of each picture that have a pixel (files/gfx/rows/, made by dev/game_looks.py).
-local ROWS = { flask = { 2, 13 }, pouch = { 1, 14 }, jar = { 2, 13 } }
+local ROWS = { flask = { 2, 13 }, pouch = { 1, 14 }, jar = { 2, 13 }, alchemist = { 2, 13 }, bottle = { 4, 11 }, cocktail = { 2, 13 } }
+-- (the cocktail has the flask's picture)
+local ROW_FILES = { cocktail = "flask" }
+-- Where the fill level is in a picture's height, for a full one and for nothing: the game's
+-- rule for a carried flask's picture, and the beer bottle's own rows (the game doesn't colour
+-- a beer bottle by what it holds; here it fills up as the others do).
+local LEVELS = { bottle = { 0.25, 0.75 } }
+local GAME_LEVELS = { 0.18, 0.85 }
 local RESTING, LIT = 0.7, 1                 -- how bright the picture is, and with the mouse on it or the button
 local BOX_EDGE, BOX_LIT = W.PANEL_EDGE, W.VIEW
 local BOX_BACK = 0.1                        -- the button's inside: white, this strong
@@ -47,7 +56,7 @@ W.ID.MIX_BACK, W.ID.MIX_EDGE, W.ID.MIX_RESET = 2270, 2271, 2276
 PC.mix_lines = {}
 local Lines = PC.mix_lines
 
-local function row_file(kind, row) return PC.kit.gfx .. string.format("rows/%s_%02d.png", kind, row) end
+local function row_file(kind, row) return PC.kit.gfx .. string.format("rows/%s_%02d.png", ROW_FILES[kind] or kind, row) end
 
 -- What is picked for a new one of that kind, as the picture and the tooltip have it: the
 -- layers from the bottom, { name, tint, amount, percent, to (how full the new one is up to
@@ -58,19 +67,19 @@ function PC.mix_layers(kind)
 		local s = PC.substance_of(p.id)
 		total = total + p.amount
 		layers[#layers + 1] = { id = p.id, name = s and s.name or p.id, tint = s and s.tint or W.WHITE, amount = p.amount,
-			percent = PC.percent_of(p.amount, kind), to = total / PC.HOLDS[kind] }
+			percent = PC.percent_of(p.amount, kind), to = total / PC.holds(kind) }
 	end
-	return layers, total / PC.HOLDS[kind]
+	return layers, total / PC.holds(kind)
 end
 
 -- The layer a row of the large picture is in (its middle at v of the height, from 0 at the
 -- top), or nil for the glass above them. The game's rule gives the height v the fill f it
 -- stands for: 0.18 is full, 0.85 and below nothing; what is picked reaches up to its total,
 -- which is shown as a tenth at the least.
-local function layer_at(layers, total, v)
+local function layer_at(layers, total, v, levels)
 	if total <= 0 then return nil end
 	local shown = math.max(total, 0.1)
-	local f = math.max(0, 1 - (v - 0.18) / 0.67)
+	local f = math.max(0, 1 - (v - levels[1]) / (levels[2] - levels[1]))
 	if f > shown then return nil end
 	for _, layer in ipairs(layers) do
 		if f <= layer.to * shown / total then return layer end
@@ -110,7 +119,7 @@ function Lines.draw(gui, player, x, y, w, plain)
 	-- what the new one is made in: the kind's own container, or another the cellar has an
 	-- empty one of, chosen by a press on it
 	local containers = PC.containers_shown(kind)
-	PC.part.empties(gui, containers, x, y, #containers > 1 and { chosen = PC.container_for(kind), pick = function(c) PC.choose_container(kind, c) end } or nil)
+	PC.part.empties(gui, containers, x, y, #containers > 1 and { chosen = PC.container_for(kind), pick = function(c) PC.choose_container(kind, c); PC.save_cellar() end } or nil)
 	local container = PC.container_for(kind)
 	local top = y + List.PICTURE_SIZE + pad
 	local bw, bh = button_size(gui)
@@ -141,12 +150,13 @@ function Lines.draw(gui, player, x, y, w, plain)
 	local edge = List.OUTLINE_TINT
 	W.image(gui, W.ID.MIX_OUTLINE, x, top, List.OUTLINE[container], alpha, z, { edge[1] * bright, edge[2] * bright, edge[3] * bright }, BIG)
 	local glass = List.DIMMED * bright
+	local levels = LEVELS[container] or GAME_LEVELS
 	for row = ROWS[container][1], ROWS[container][2] do
-		local from, layer = 0, layer_at(layers, total, (row * BIG + 0.5) / SIZE)
+		local from, layer = 0, layer_at(layers, total, (row * BIG + 0.5) / SIZE, levels)
 		for sub = 1, BIG do
 			-- (false after the row's last: never the same as a layer or as the glass, nil)
 			local next_layer = false
-			if sub < BIG then next_layer = layer_at(layers, total, (row * BIG + sub + 0.5) / SIZE) end
+			if sub < BIG then next_layer = layer_at(layers, total, (row * BIG + sub + 0.5) / SIZE, levels) end
 			if next_layer ~= layer then
 				local t = layer and layer.tint or W.WHITE
 				local color = layer and { t[1] * glass, t[2] * glass, t[3] * glass } or { glass, glass, glass }

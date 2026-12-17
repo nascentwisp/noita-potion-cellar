@@ -60,6 +60,16 @@ T.panel = {
 	-- has the same line with its one kind
 	empties = "Containers:",
 	empty_count = "{n}",
+	-- on that line, the tooltip of a container that is only there while the cellar has one
+	-- (the game's other flasks): its name, and under it how much it holds when that isn't
+	-- what a flask holds ({percent}: of a flask's hundred)
+	container = {
+		jar = "Jar",
+		bottle = "Beer bottle",
+		alchemist = "Alchemist's flask",
+		cocktail = "Cocktail",
+	},
+	container_holds = "Holds {percent}% of a potion",
 	-- after a substance's name in the list: how full it is, of one flask (or one pouch)
 	percent = "{percent}%",
 	-- the same on a Mix page while some of it is picked for the new flask or pouch
@@ -100,6 +110,9 @@ T.mix = {
 	tip_flask = "New potion",
 	tip_pouch = "New pouch",
 	tip_jar = "New jar",
+	tip_bottle = "New beer bottle",
+	tip_alchemist = "New alchemist's flask",
+	tip_cocktail = "New cocktail",
 	tip_line = "{name} {percent}%",
 	-- in place of those lines while nothing is picked (an empty one is then made)
 	tip_empty = "Empty",
@@ -242,12 +255,18 @@ T.message = {
 	stored_flask = "flask stored",
 	stored_pouch = "pouch stored",
 	stored_jar = "jar stored",
+	stored_bottle = "beer bottle stored",
+	stored_alchemist = "alchemist's flask stored",
+	stored_cocktail = "cocktail stored",
 	stored_item = "{name} stored",
 	stored_many = "{n} items stored",
 	-- the Mix button
 	made_flask = "potion made",
 	made_pouch = "pouch made",
 	made_jar = "jar made",
+	made_bottle = "beer bottle made",
+	made_alchemist = "alchemist's flask made",
+	made_cocktail = "cocktail made",
 	-- a click on an item of the Retrieve page
 	retrieved = "{name} retrieved",
 }
