@@ -153,19 +153,20 @@ T.item = {
 -- The list of substances.
 T.substance = {
 	-- Several of the game's materials can have one name (Water is water, water_temp and
-	-- water_fading). Their lines are told apart in two ways, which say what the mod worked out
+	-- water_fading). Each is a substance of its own, told apart by the words of its id that
+	-- the name hasn't, which the mod puts in by one rule for all of them (nothing is set here
+	-- for any one material). Their lines have two forms, which say what the mod worked out
 	-- from the game's material files:
-	--   * after a dash, a material that is not the same stuff as the name's plain one: a
-	--     substance of its own, the dash and what follows being part of its name;
-	--   * in brackets, a material that behaves exactly as another does and only looks
-	--     different (or not even that): a colour of it.
-	-- {name} is the game's name, {variant} and {color} what tells this material apart (below).
+	--   * after a dash, what tells a material apart from the others of its name;
+	--   * in brackets, a material that behaves exactly as another of its name does and only
+	--     looks different (or not even that): a colour of it.
+	-- {name} is the game's name, {variant} and {color} the words from the ids.
 	form = {
-		-- another material than the plain one: "Molten Metal - Steel"
+		-- a material of a name several have: "Molten Metal - Steel"
 		variant = "{name} - {variant}",
 		-- a colour of the plain one: "Sand (Surface)"
 		color = "{name} ({color})",
-		-- a colour of another material than the plain one: "Magical Liquid - Green (Pink)"
+		-- a colour of one written after a dash: "Magical Liquid - Plasma Fading Green (Pink)"
 		variant_color = "{name} - {variant} ({color})",
 		-- a powder the game itself fills flasks with has a second line, with a flask: the
 		-- same stuff as its own line with the pouch. {line} is that line: "Gold Potion",
@@ -173,61 +174,10 @@ T.substance = {
 		potion = "{line} Potion",
 	},
 
-	-- What tells a material apart is made from its id: the id's words, without the ones the
-	-- name has and without the ones every material of that name begins with, each with a
-	-- capital. So "Temp" for water_temp, and "Bright" for plasma_fading_bright. A material
-	-- left with no word is the plain one: "Water" for water. The two lists below are for where
-	-- that doesn't read well.
-
 	-- A word of an id that is written in its own way (otherwise it gets a capital first
 	-- letter): the word as the id has it, then as it is shown.
 	word = {
 		tnt = "TNT",
-	},
-
-	-- What tells one material apart, in place of what the mod would make: the material's id,
-	-- then the text; "" for the plain one (the name alone).
-	-- A name has a plain one wherever one of its materials is plainly the usual one: its id
-	-- only says the name again (fungisoil, spore), or it is the form of the thing the game
-	-- calls by the name alone (molten "steel", "slimy meat" as a powder), or it was chosen in
-	-- play (Plastic, Fungus). One name has none, as neither of its two is: Barren Soil (Dark,
-	-- Dead).
-	label = {
-		-- Blood (blood_fading goes at once in air; blood_fading_slow lasts a few seconds)
-		blood_fading_slow = "Slow Fading",
-		-- Fungal Soil
-		fungisoil = "",
-		fungus_powder = "Powder",
-		fungus_powder_bad = "Bad Powder",
-		-- Fungus
-		fungi_green = "",
-		-- Gunpowder (gunpowder_unstable_big is gunpowder_unstable with a larger explosion: three
-		-- times the damage, two and a half times as far)
-		gunpowder_unstable_big = "Unstable Big Blast",
-		-- Molten Metal
-		metal_nohit_molten = "No Hit",
-		metal_sand_molten = "Dust",
-		-- Molten Steel (steel_static is the game's "steel"; the others melt from its rusted,
-		-- mossy and smoking steels)
-		steel_static_molten = "",
-		steelmoss_slanted_molten = "Moss Slanted",
-		steelmoss_static_molten = "Moss Static",
-		steelsmoke_static_molten = "Smoke Static",
-		-- Plastic
-		plastic_red = "",
-		-- Seed
-		spore = "",
-		ceiling_plant_material = "Ceiling",
-		plant_material_red = "Red",
-		-- Slimy Meat
-		meat_slime_sand = "",
-		gunpowder_unstable_boss_limbs = "Boss Limbs",
-		-- Water (water_temp doesn't go away: it is water in all but a few details, and nothing
-		-- in the game's own files was found to make it)
-		water_temp = "Alternate",
-		-- Swamp (water_swamp is what swamp and water make together: it runs, freezes and boils
-		-- as water does; the game calls both "swamp")
-		water_swamp = "Watery",
 	},
 }
 

@@ -37,7 +37,7 @@ local translate = GameTextGetTranslatedOrNot
 function GameTextGetTranslatedOrNot(s) return NAMES[s] or translate(s) end
 load_mod()
 print = function() end
-PC.text.substance.word, PC.text.substance.label = {}, {}
+PC.text.substance.word = {}
 PC.item_files = {
   "data/entities/items/books/book_01.xml", "data/entities/items/books/book_02.xml", "data/entities/items/books/book_04.xml",
   "data/entities/items/books/book_corpse.xml", "data/entities/items/books/book_diamond.xml", "data/entities/items/books/book_robot.xml",

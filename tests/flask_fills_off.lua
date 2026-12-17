@@ -47,7 +47,7 @@ local read_file = ModTextFileGetContent
 function ModTextFileGetContent(path) asked[#asked + 1] = path; return read_file(path) end
 load_mod()
 print = function() end
-PC.text.substance.word, PC.text.substance.label = {}, {}
+PC.text.substance.word = {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local FLASK, POUCH = "data/ui_gfx/items/potion.png", "mods/potion_cellar/files/gfx/pouch.png"

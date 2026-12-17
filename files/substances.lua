@@ -19,28 +19,23 @@ end
 -- Several materials can share a name (Water is three: water, water_temp, water_fading). Each
 -- is a substance of its own, and its name here is the game's with what tells it apart after a
 -- dash: the dash says only that the game has several of that name (chosen in play: nothing
--- here calls them variants of one another, and no box lists them as one). What tells one
--- apart is a label made from its id (asked for in play, with the rules):
---   * the id's words (it has "_" between them), without the ones the name has, wherever they
---     are: "Temp" for water_temp, "Grey" for plastic_grey_molten;
---   * without the words every material of that name begins with: "Bright" for
---     plasma_fading_bright, as all four are plasma_fading...;
---   * each word with a capital, or as the text's list of words has it ("TNT");
---   * a material left with no word is the name's plain one: "Water" for water;
---   * where that doesn't read well, the text gives the label, by the material's id
---     (PC.text.substance.label: "Moss Static" for steelmoss_static_molten).
+-- here calls them variants of one another, and no box lists them as one).
+-- What tells one apart is made from its id by one rule, with nothing set by hand for any
+-- material (chosen in play: the names are to go by the ids, in one way for all): the name is
+-- followed by the words of the id (it has "_" between them) that aren't in it already, each
+-- with a capital: "Water - Temp" for water_temp, "Toxic Sludge - Radioactive Liquid Fading"
+-- for radioactive_liquid_fading. A material whose id has no other word than the name's is the
+-- name alone: "Water" for water. (How a word of an id is spelled can be given in the text:
+-- "TNT".)
 -- Display variants are something else: materials that are the same stuff and only look
 -- different. By the game's material files (materials.lua) a name's materials fall into sets
--- that behave exactly alike, and the line says so (asked for in play: "Material - Variant
--- (Color)"):
---   * the plain one's set are colours of it, in brackets: "Sand", "Sand (Surface)". Where no
---     material of the name is plain, the largest set of two or more is taken for it: "Molten
---     Steel (Rust)", "Molten Steel (Static)", all five;
---   * any other set is another material, after a dash, and the rest of the set its colours:
---     "Magical Liquid - Green", "Magical Liquid - Green (Pink)".
+-- that behave exactly alike. A set's first (the one that is the name alone, else the first by
+-- what tells it apart) is written as above, and each of the others as that one's line with,
+-- in brackets, the words of its own id that this line hasn't: "Sand (Surface)", "Magical
+-- Liquid - Plasma Fading Green (Pink)" (asked for in play: "Material - Variant (Color)").
 -- A material the files don't have is a set by itself. How each form reads is the text's
--- (PC.text.substance.form). Two materials of a name whose labels would be the same each get
--- their whole id for one.
+-- (PC.text.substance.form). Two materials of a name that would read the same each get their
+-- whole id for what tells them apart.
 local function words_shown(words)
 	local shown = {}
 	for i, word in ipairs(words) do shown[i] = PC.text.substance.word[string.lower(word)] or capitals(word) end
@@ -51,26 +46,14 @@ local function id_words(id)
 	for word in string.gmatch(id, "[^_]+") do words[#words + 1] = word end
 	return words
 end
--- The id's words that the name hasn't.
+-- The id's words that a line hasn't.
 local function words_left(name, id)
 	local has, left = {}, {}
-	for word in string.gmatch(string.lower(name), "[^ %-]+") do has[word] = true end
+	for word in string.gmatch(string.lower(name), "[^ %-()]+") do has[word] = true end
 	for _, word in ipairs(id_words(id)) do
 		if not has[string.lower(word)] then left[#left + 1] = word end
 	end
 	return left
-end
--- How many words all of these lists of words begin with.
-local function shared_start(lists)
-	local n = 0
-	while true do
-		local word = lists[1][n + 1]
-		if word == nil then return n end
-		for _, list in ipairs(lists) do
-			if list[n + 1] ~= word then return n end
-		end
-		n = n + 1
-	end
 end
 -- What a substance's line reads: its name alone for the plain one (s.form nil), or the text's
 -- form of it with what tells it apart.
@@ -86,22 +69,14 @@ end
 -- Gives each of the materials that share a name (group: substances) its label and the form
 -- of its line.
 local function tell_apart(group)
-	local lists = {}
-	for i, s in ipairs(group) do lists[i] = words_left(s.material, s.id) end
-	local start = shared_start(lists)
-	for i, s in ipairs(group) do
-		local words = {}
-		for k = start + 1, #lists[i] do words[#words + 1] = lists[i][k] end
-		s.label = PC.text.substance.label[s.id] or words_shown(words)
-	end
+	for _, s in ipairs(group) do s.label = words_shown(words_left(s.material, s.id)) end
 	-- (two with the same label, or both with none: each has its whole id for one)
 	local times = {}
 	for _, s in ipairs(group) do times[s.label] = (times[s.label] or 0) + 1 end
 	for _, s in ipairs(group) do
 		if times[s.label] > 1 then s.label = words_shown(id_words(s.id)) end
 	end
-	-- the sets that behave alike, the plain one first in its set, the sets in the order of
-	-- their first labels
+	-- the sets that behave alike, in each the plain one first, then by their labels
 	local sets, by_behaviour = {}, {}
 	for _, s in ipairs(group) do
 		local facts = PC.material_facts(s.id)
@@ -112,25 +87,19 @@ local function tell_apart(group)
 		end
 		table.insert(by_behaviour[key], s)
 	end
-	for _, set in ipairs(sets) do table.sort(set, by_label) end
-	table.sort(sets, function(a, b) return by_label(a[1], b[1]) end)
-	-- the set whose materials are written as colours of the name itself
-	local plain = nil
-	if sets[1][1].label == "" then
-		plain = sets[1]
-	else
-		for _, set in ipairs(sets) do
-			if #set > 1 and (plain == nil or #set > #plain) then plain = set end
-		end
-	end
 	for _, set in ipairs(sets) do
-		for i, s in ipairs(set) do
-			if set == plain then
-				if s.label ~= "" then s.form, s.color = "color", s.label end
-			elseif i == 1 then
-				s.form, s.variant = "variant", s.label
+		table.sort(set, by_label)
+		local first = set[1]
+		if first.label ~= "" then first.form, first.variant = "variant", first.label end
+		local first_line = line(first)
+		for i = 2, #set do
+			local s = set[i]
+			local own = words_shown(words_left(first_line, s.id))
+			if own == "" then own = words_shown(id_words(s.id)) end
+			if first.label == "" then
+				s.form, s.color = "color", own
 			else
-				s.form, s.variant, s.color = "variant_color", set[1].label, s.label
+				s.form, s.variant, s.color = "variant_color", first.label, own
 			end
 		end
 	end

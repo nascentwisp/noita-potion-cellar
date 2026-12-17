@@ -6,7 +6,7 @@ dofile("tests/support/stubs.lua")
 load_mod()
 print = function() end
 -- (the labels made from the ids, whatever the mod's text gives in their place: tests/game_names.lua has those)
-PC.text.substance.word, PC.text.substance.label = {}, {}
+PC.text.substance.word = {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
