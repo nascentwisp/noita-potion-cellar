@@ -18,6 +18,10 @@
 #                              16 wide and 1 tall (flask_07.png): a Mix page draws the new
 #                              flask large, row by row, each in the colour of the layer it
 #                              is in
+#   files/item_files.lua      the game's entity files of the items a player carries that are
+#                              neither flasks, pouches nor wands (a mod can read a file of
+#                              the game's by its path, but can't list a folder): the list has
+#                              a faded line for each one there is none of
 # Usage (from the mod's folder; it needs Pillow):  python dev/game_looks.py [the game's folder]
 # The game's folder is two above this mod's unless given. The files are kept in the
 # repository: run this again only for a new version of the game.
@@ -115,4 +119,55 @@ def rows(im, name):
 flask_rows = rows(picture('data/ui_gfx/items/potion.png'), 'flask')
 pouch_rows = rows(pouch, 'pouch')
 print('files/gfx/rows: the flask\'s rows %d to %d, the pouch\'s %d to %d' % (flask_rows[0], flask_rows[-1], pouch_rows[0], pouch_rows[-1]))
+
+# The items a player carries in the inventory's slots for items, other than flasks and
+# pouches: every entity file under data/entities/items/ (not a base or a test file) that,
+# with the files it is made from (<Base file=...>), has an ItemComponent with a picture for
+# the inventory (ui_sprite), isn't picked up at a touch (auto_pickup), and has none of the
+# tags of a wand, a spell card, a flask, a pouch, a chest or an essence. And the jar, which is
+# made from the flask and has a picture of its own: the cellar keeps a jar as it is.
+def attributes(text, tag, into):
+    for opened in re.findall(r'<' + tag + r'\b([^>]*)>', text):
+        for key, value in re.findall(r'([\w.]+)\s*=\s*"([^"]*)"', opened):
+            into[key] = value
+def item_facts(path, depth=0):
+    text = re.sub(r'<!--.*?-->', '', files[path].decode('latin-1'), flags=re.S)
+    facts = {'item': {}, 'tags': set()}
+    if depth < 4:
+        for base in re.findall(r'<Base\s+file\s*=\s*"([^"]+)"', text):
+            if base in files:
+                made_from = item_facts(base, depth + 1)
+                facts['item'].update(made_from['item'])
+                facts['tags'] |= made_from['tags']
+    root = re.search(r'<Entity\b([^>]*)>', text)
+    own = {}
+    if root:
+        attributes('<Entity' + root.group(1) + '>', 'Entity', own)
+    facts['tags'] |= set(t for t in own.get('tags', '').split(',') if t)
+    attributes(text, 'ItemComponent', facts['item'])
+    return facts
+NOT_ITEMS = {'wand', 'card_action', 'potion', 'powder_stash', 'chest', 'essence', 'utility_box'}
+ALSO = ['data/entities/items/pickup/jar.xml']
+item_files = []
+for path in sorted(files):
+    if not (path.startswith('data/entities/items/') and path.endswith('.xml')):
+        continue
+    name = os.path.basename(path)
+    if 'base' in name or '/test/' in path or '/wands/' in path or '/easter/' in path:
+        continue
+    facts = item_facts(path)
+    item = facts['item']
+    if path in ALSO or (item.get('ui_sprite') and item.get('auto_pickup') != '1' and not (facts['tags'] & NOT_ITEMS)):
+        item_files.append(path)
+with open(os.path.join(mod, 'files', 'item_files.lua'), 'w', newline='\n') as f:
+    f.write('''-- Potion Cellar: the game's entity files of the items a player carries in the inventory's
+-- slots for items, other than flasks and pouches (and not wands): the stones, the eggs, the
+-- books and tablets, the runestones and the like. A mod can read a file of the game's by its
+-- path but can't list a folder, so the paths were listed from the game's files (the build of
+-- 2025-02-27) by dev/game_looks.py, which wrote this file and has the rule: don't edit it by
+-- hand. What each is called and its picture are read from the file in the game
+-- (files/game_items.lua). An item of another mod isn't here.
+PC.item_files = {
+''' + '\n'.join('\t"%s",' % path for path in item_files) + '\n}\n')
+print('files/item_files.lua: %d files' % len(item_files))
 print('files/texture_colors.lua: %d pictures; files/gfx/pouch.png: %d x %d, the two outlines, and files/gfx/fill: 44 pictures' % (len(lines), pouch.width, pouch.height))

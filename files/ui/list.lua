@@ -6,7 +6,9 @@
 -- have none of is in the sister mod). On a Mix page a line is a slider (asked for in play:
 -- see Picking, below). A stored item that isn't a flask or a pouch has its picture from the
 -- inventory, its name, and how many of it there are when there are several; on the Retrieve
--- page a click on it puts one back in the inventory (asked for in play). They are all one
+-- page a click on it puts one back in the inventory (asked for in play). Where what there is
+-- none of is listed, the game's own such items none is stored of are listed too, faded as a
+-- substance there is none of (asked for in play: files/game_items.lua). They are all one
 -- list by name,
 -- in as many columns as the panel's width has room for (asked for in play), read across and
 -- then down. A line has no tooltip: one with the material's id covered the names under
@@ -154,13 +156,27 @@ local function fit(gui, name, w)
 	return s
 end
 
--- The stored items the page and the filter box's text leave (PC.kept_items' lines).
+-- The items the page and the filter box's text leave, by name: the stored ones
+-- (PC.kept_items' lines) and, where what there is none of is listed, the game's items none
+-- is stored of (PC.known_items' lines: their count is 0).
+local function by_name(a, b)
+	if a.lower ~= b.lower then return a.lower < b.lower end
+	return a.key < b.key
+end
 local function items_listed()
-	local found = {}
-	if not PC.view().show_misc then return found end
+	local found, view = {}, PC.view()
+	if not view.show_misc then return found end
 	local filter = string.lower(PC.filter_text)
+	local has = {}
 	for _, g in ipairs(PC.kept_items(PC.player_now)) do
+		has[g.key] = true
 		if filter == "" or string.find(g.lower, filter, 1, true) then found[#found + 1] = g end
+	end
+	if view.show_unowned then
+		for _, g in ipairs(PC.known_items()) do
+			if not has[g.key] and (filter == "" or string.find(g.lower, filter, 1, true)) then found[#found + 1] = g end
+		end
+		table.sort(found, by_name)
 	end
 	return found
 end
@@ -270,22 +286,24 @@ function List.draw(gui, player, rows, area, focus)
 		for i, cell in ipairs(row.cells) do
 			local cx = x + (i - 1) * (rows.col_w + PAD)
 			if cell.item then
-				-- a stored item: its picture as large as fits the 16 x 16, in their middle; its
-				-- name; how many when there are several. On the Retrieve page the line under
-				-- the mouse is lit, and a press on it gives one back
+				-- an item: its picture as large as fits the 16 x 16, in their middle; its
+				-- name; how many when there are several; one there is none of faded, its name
+				-- grey. On the Retrieve page the line under the mouse is lit, and a press on
+				-- it gives one back
 				local g = cell.item
-				local on = retrieving and View.mouse_in() and W.mouse_in(cx, y, rows.col_w, ICON_SEEN)
+				local owned = g.count > 0
+				local on = owned and retrieving and View.mouse_in() and W.mouse_in(cx, y, rows.col_w, ICON_SEEN)
 				if on and PC.buttons.pressed then PC.retrieve(player, g.key) end
 				if icons and g.sprite then
 					local w, h = GuiGetImageDimensions(gui, g.sprite, 1)
 					local scale = math.min(1, ICON_SEEN / math.max(w or 1, h or 1, 1))
-					W.image(gui, item_id(g.key), cx + (ICON_SEEN - (w or 0) * scale) / 2, y + (ICON_SEEN - (h or 0) * scale) / 2, g.sprite, 1, area.z, nil, scale)
+					W.image(gui, item_id(g.key), cx + (ICON_SEEN - (w or 0) * scale) / 2, y + (ICON_SEEN - (h or 0) * scale) / 2, g.sprite, owned and 1 or UNOWNED_ALPHA, area.z, nil, scale)
 				end
 				if names then
 					local count = g.count > 1 and PC.fill(PC.text.panel.item_count, { n = g.count }) or nil
 					local name_w = rows.col_w - ICON_W - (count and W.text_width(gui, count) + PAD or 0)
 					local name = fit(gui, g.name, name_w)
-					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, on and W.VIEW or W.WHITE, area.z)
+					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and W.DIM) or (on and W.VIEW) or W.WHITE, area.z)
 					if count then W.text(gui, cx + ICON_W + W.text_width(gui, name) + PAD, y + TEXT_DOWN - TEXT_TOP, count, W.LABEL, area.z) end
 				end
 			else

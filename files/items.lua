@@ -48,8 +48,9 @@
 --     have let go of it after half a second, the mod puts it away as the game does (an item's
 --     components are tagged for where they are switched on: "enabled_in_world",
 --     "enabled_in_hand", "enabled_in_inventory") and moves it then.
--- Left where they are: wands (they aren't items of the item slots), an item another mod still
--- manages (its tag), and the Sampo.
+-- Left where they are: wands (they aren't items of the item slots; the flute and the kantele
+-- are wands too, by their tag), an item another mod still manages (its tag), the Sampo, and a
+-- potion mimic that is carried (an enemy: its tag).
 
 local KINDS = {
 	{ kind = "flask", tag = "potion", sprite = "data/ui_gfx/items/potion.png" },
@@ -58,6 +59,9 @@ local KINDS = {
 -- Tags by which another mod marks an entity it still manages, and the mod's name.
 local OTHER_MODS = { { "ew_des", "Entangled Worlds" } }
 local SAMPO_TAG = "this_is_sampo"
+local MIMIC_TAG = "mimic_potion"
+-- An item that is never stored.
+local function fixed(e) return EntityHasTag(e, SAMPO_TAG) or EntityHasTag(e, MIMIC_TAG) end
 local HOLDER = PC.kit.mod .. "_items"   -- the player's child that the kept items are children of
 local LET_GO_FRAMES = 30                -- how long the game is given to put the held item away
 
@@ -100,16 +104,16 @@ local function name_and_sprite(item)
 end
 
 -- A carried item: { entity, kind, other_mod (the mod that still manages it, or nil), fixed
--- (true for one that is never stored: the Sampo) }, and
+-- (true for one that is never stored: the Sampo, a potion mimic) }, and
 --   * kind "flask" or "pouch", the game's plain one holding only materials the list has:
 --     contents (by material id: how much) and total;
 --   * kind "misc", anything else: name and sprite (its picture in the inventory, or nil).
 -- nil for a wand and for what isn't alive.
 local function item_of(item)
 	if not item or item == 0 or not EntityGetIsAlive(item) or EntityHasTag(item, "wand") then return nil end
-	local c = { entity = item, kind = "misc", other_mod = other_mod_has(item), fixed = EntityHasTag(item, SAMPO_TAG) or nil }
+	local c = { entity = item, kind = "misc", other_mod = other_mod_has(item), fixed = fixed(item) or nil }
 	for _, k in ipairs(KINDS) do
-		if EntityHasTag(item, k.tag) and not EntityHasTag(item, "mimic_potion") then
+		if EntityHasTag(item, k.tag) and not EntityHasTag(item, MIMIC_TAG) then
 			local ic = EntityGetFirstComponentIncludingDisabled(item, "ItemComponent")
 			local mi = EntityGetFirstComponentIncludingDisabled(item, "MaterialInventoryComponent")
 			if ic and mi and ComponentGetValue2(ic, "ui_sprite") == k.sprite then
@@ -230,10 +234,10 @@ local function holder_of(player, make)
 end
 
 -- Moves a carried item, as it is, to the kept ones. The one place an item is moved there, so
--- the last guard too: never a wand, one another mod manages, or the Sampo.
+-- the last guard too: never a wand, one another mod manages, the Sampo or a potion mimic.
 local function keep(player, e)
-	if EntityHasTag(e, "wand") or other_mod_has(e) or EntityHasTag(e, SAMPO_TAG) then
-		PC.log("item " .. e .. " NOT kept: a wand, another mod's, or the Sampo")
+	if EntityHasTag(e, "wand") or other_mod_has(e) or fixed(e) then
+		PC.log("item " .. e .. " NOT kept: a wand, another mod's, the Sampo or a potion mimic")
 		return false
 	end
 	local holder = holder_of(player, true)
@@ -250,7 +254,7 @@ function PC.kept_items(player)
 	for _, e in ipairs(holder and EntityGetAllChildren(holder) or {}) do
 		if EntityGetIsAlive(e) then
 			local name, sprite = name_and_sprite(e)
-			local key = name .. " | " .. (sprite or "")
+			local key = PC.item_key(name, sprite)
 			local g = by_key[key]
 			if not g then
 				g = { key = key, name = name, lower = string.lower(name), sprite = sprite, entities = {}, count = 0 }
