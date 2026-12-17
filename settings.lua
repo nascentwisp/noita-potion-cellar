@@ -20,29 +20,33 @@ local T = {
 		name = "Show panel options",
 		tip = "Show the options section of the POTION CELLAR panel",
 	},
-	show_unowned = {
-		name = "Show unowned",
-		tip = "Also list the substances you have none of, faded.",
-	},
-	show_potions = {
-		name = "Show potions",
-		tip = "List the liquids.",
-	},
 	show_gases = {
 		name = "Show gases",
 		tip = "List the gases. A flask holds a gas as it holds a liquid.",
 	},
-	show_powders = {
-		name = "Show powders",
+	show_liquids = {
+		name = "Show liquids",
+		tip = "List the liquids.",
+	},
+	show_solids = {
+		name = "Show solids",
 		tip = "List the powders: what a pouch can hold.",
 	},
-	merge_variants = {
-		name = "Merge functional variants",
+	show_misc = {
+		name = "Show misc items",
+		tip = "List the stored items that are neither a flask nor a pouch.",
+	},
+	show_unowned = {
+		name = "Show unowned",
+		tip = "Also list the substances you have none of, faded.",
+	},
+	merge_functional = {
+		name = "Merge '- Functional' variants",
 		tip = "List the materials that share a name as one line, however they behave.",
 	},
-	merge_colors = {
-		name = "Merge color variants",
-		tip = "List a material and the ones that only look different as one line.\nIt makes no difference while Merge functional variants is ticked.",
+	merge_display = {
+		name = "Merge '(Display)' variants",
+		tip = "List a material and the ones that only look different as one line.\nIt makes no difference while Merge '- Functional' variants is ticked.",
 	},
 	panel_pad = {
 		name = "Panel padding",
@@ -75,21 +79,15 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		-- the panel's six boxes (files/core.lua: PC.box): a click on a box changes its setting too
-		id = "show_unowned",
-		ui_name = T.show_unowned.name,
-		ui_description = T.show_unowned.tip,
-		value_default = true,
+		-- (hidden: the page of the panel that is shown: store, mix_flask, mix_pouch or retrieve)
+		id = "page",
+		value_default = "store",
+		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		id = "show_potions",
-		ui_name = T.show_potions.name,
-		ui_description = T.show_potions.tip,
-		value_default = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
+		-- the boxes of the panel's Store Items page, in their order (files/core.lua: PC.box): a
+		-- click on a box changes its setting too
 		id = "show_gases",
 		ui_name = T.show_gases.name,
 		ui_description = T.show_gases.tip,
@@ -97,23 +95,44 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		id = "show_powders",
-		ui_name = T.show_powders.name,
-		ui_description = T.show_powders.tip,
+		id = "show_liquids",
+		ui_name = T.show_liquids.name,
+		ui_description = T.show_liquids.tip,
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		id = "merge_variants",
-		ui_name = T.merge_variants.name,
-		ui_description = T.merge_variants.tip,
+		id = "show_solids",
+		ui_name = T.show_solids.name,
+		ui_description = T.show_solids.tip,
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		id = "merge_colors",
-		ui_name = T.merge_colors.name,
-		ui_description = T.merge_colors.tip,
+		id = "show_misc",
+		ui_name = T.show_misc.name,
+		ui_description = T.show_misc.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "show_unowned",
+		ui_name = T.show_unowned.name,
+		ui_description = T.show_unowned.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "merge_functional",
+		ui_name = T.merge_functional.name,
+		ui_description = T.merge_functional.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "merge_display",
+		ui_name = T.merge_display.name,
+		ui_description = T.merge_display.tip,
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},

@@ -1,6 +1,7 @@
--- The panel as the mod opens it: drawn only with the inventory open, in its usual place, with
--- the mod's title, the filter box and the game's substances by name; the filter box's text
--- leaving the ones it names; collapsing; and what the mod keeps under its own name.
+-- The panel as the mod opens it, on its Store Items page: drawn only while the cellar is open,
+-- in its usual place, with the mod's title, the filter box, the boxes and the game's substances
+-- by name; the filter box's text leaving the ones it names; collapsing; and what the mod keeps
+-- under its own name. (The pages: tests/pages.lua.)
 dofile("tests/support/stubs.lua")
 load_mod()
 print = function() end
@@ -21,47 +22,49 @@ check(panel() == nil and #gui_log == 0, "the cellar not opened: nothing is drawn
 tap(KEY_CELLAR)
 step(2)
 local p = panel()
--- (its usual width in the game: a picture's column 16 wide and 4 after it, the names 110 wide,
--- and 3 at each side: 136, which is more than its widest line needs there, the Store all
--- buttons' 120. The stand-in's letters are all 5 wide, so here that line, 155 and 3 at each
--- side, makes it 161; and 6 more for the scroll bar, as there are more lines than its ten.
--- Its border ends at 375 without the scroll bar, 2 outside its area)
-check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 212 and p[3] == 50 and p[4] == 167,
+-- (its usual width: two columns of the list, each a picture's column 16 wide and 4 after it and
+-- names 110 wide, 4 between the two, and 3 at each side: 270. The game's thirteen substances,
+-- eleven lines by name, fit in its six lines of two: no scroll bar. Its border ends at 375,
+-- 2 outside its area)
+check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 103 and p[3] == 30 and p[4] == 270,
   "the inventory open: the panel in its usual place, with the mod's own picture: " .. tostring(p and (p[2] .. "," .. p[3] .. " " .. p[4] .. " wide")))
 check(p.z == -1100 + 30, "its layer is in front of the game's own tooltips, a wand's among them (those are behind -1000): its background at " .. tostring(p.z))
 check(drawn("text", "POTION CELLAR"), "its title")
 check(drawn("text", "Filter by name..."), "its filter box, empty")
 
--- The boxes, all ticked to begin with: "Show potions" lists the liquids and the gases (what
--- has a flask), "Show powders" the powders; "Merge functional variants" makes one line of
--- the materials of a name, "Merge color variants" of a material and its colours. With one of
--- the first two unticked the other's lines all fit here.
--- While "Merge functional variants" is ticked "Merge color variants" makes no difference, so it
+-- The boxes, all ticked to begin with, in the order asked for in play: "Show gases", "Show
+-- liquids" and "Show solids" list the gases, the liquids and the powders, "Show misc items"
+-- the stored items that are neither a flask nor a pouch, "Show unowned" what there is none of;
+-- "Merge '- Functional' variants" makes one line of the materials of a name, "Merge
+-- '(Display)' variants" of a material and its colours.
+-- While "Merge '- Functional' variants" is ticked "Merge '(Display)' variants" makes no difference, so it
 -- can't be changed: it is faint text, ticked or not as it is kept (asked for in play).
-local boxes, last_y, in_order = { "Show unowned", "Show potions", "Show gases", "Show powders", "Merge functional variants", "Merge color variants" }, -1, true
+local boxes, last_y, in_order = { "Show gases", "Show liquids", "Show solids", "Show misc items", "Show unowned", "Merge '- Functional' variants", "Merge '(Display)' variants" }, -1, true
 for i, name in ipairs(boxes) do
-  local w = drawn(i < 6 and "button" or "text", "[x] " .. name)
+  local w = drawn(i < 7 and "button" or "text", "[x] " .. name)
   if not w or w[4] <= last_y then in_order = false else last_y = w[4] end
 end
-check(in_order, "the six boxes, ticked, in their order")
-local faint = drawn("text", "[x] Merge color variants")
-check(not drawn("button", "[x] Merge color variants") and faint.color[1] < 0.6, "Merge color variants is disabled while the box above it is ticked: faint text, not a button")
-click = { match = "[x] Merge color variants" }; step(2); click = nil
-check(settings["potion_cellar.merge_colors"] ~= false, "a click on it changes nothing")
-PC.set_box("merge_variants", false); step()
-check(drawn("button", "[x] Merge color variants"), "the box above unticked: a button again, still ticked")
-click = { match = "[x] Merge color variants" }; step(2)
-check(settings["potion_cellar.merge_colors"] == false and drawn("button", "[ ] Merge color variants"), "and a click unticks it")
-PC.set_box("merge_variants", true); step()
-check(drawn("text", "[ ] Merge color variants") and not drawn("button", "[ ] Merge color variants") and settings["potion_cellar.merge_colors"] == false,
+check(in_order, "the seven boxes, ticked, in their order")
+local faint = drawn("text", "[x] Merge '(Display)' variants")
+check(not drawn("button", "[x] Merge '(Display)' variants") and faint.color[1] < 0.6, "Merge '(Display)' variants is disabled while the box above it is ticked: faint text, not a button")
+click = { match = "[x] Merge '(Display)' variants" }; step(2); click = nil
+check(settings["potion_cellar.merge_display"] ~= false, "a click on it changes nothing")
+PC.set_box("merge_functional", false); step()
+check(drawn("button", "[x] Merge '(Display)' variants"), "the box above unticked: a button again, still ticked")
+click = { match = "[x] Merge '(Display)' variants" }; step(2)
+check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge '(Display)' variants"), "and a click unticks it")
+PC.set_box("merge_functional", true); step()
+check(drawn("text", "[ ] Merge '(Display)' variants") and not drawn("button", "[ ] Merge '(Display)' variants") and settings["potion_cellar.merge_display"] == false,
   "the box above ticked again: disabled, and unticked as it was left")
-PC.set_box("merge_colors", true); step()
+PC.set_box("merge_display", true); step()
 local function names_listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held substance" and w[2] ~= "All substances" and not w[2]:match("^Po[tu][ic][oh]n?") then t[#t + 1] = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held item" and w[2] ~= "All items" then t[#t + 1] = w end end
   return t
 end
--- (the names have 135 here: 27 of the stand-in's letters. A longer one is cut, and ends "..")
+-- (one column from here, as narrow as the panel's widest box lets it be, 171: the names have
+-- 145, 29 of the stand-in's letters. A longer one is cut, and ends "..")
+PC.set_setting("panel_width", "171")
 -- The game's own names begin some with a capital and most without ("Water", "oil"), and a few
 -- have one on a later word too: every one is listed with a capital on each word and no other
 -- letter changed, a hyphen in a name as a space. A name two materials share is followed by what the
@@ -79,42 +82,42 @@ end
 screen_ui = { 640, 480 }
 PC.set_setting("panel_height", "440")
 printed = {}
-PC.set_box("show_powders", false); step()
-check(settings["potion_cellar.show_powders"] == false and printed[#printed] == "Potion Cellar: Show powders unticked" and drawn("button", "[ ] Show powders"),
+PC.set_box("show_solids", false); step()
+check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show solids unticked" and drawn("button", "[ ] Show solids"),
   "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
-listed_are({ "Chilly Water", "Exceedingly Unstable Tele..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Whiskey" },
-  "Show powders unticked: the liquids and the gas, a line for each name, in the order of the names, whatever their case")
-check(panel()[4] == 161, "they all fit: no scroll bar")
-PC.set_box("merge_variants", false); step()
-check(printed[#printed] == "Potion Cellar: Merge functional variants unticked", "Merge functional variants unticked: " .. tostring(printed[#printed]))
-listed_are({ "Chilly Water", "Exceedingly Unstable Tele..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+listed_are({ "Chilly Water", "Exceedingly Unstable Telepo..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Whiskey" },
+  "Show solids unticked: the liquids and the gas, a line for each name, in the order of the names, whatever their case")
+check(panel()[4] == 171, "they all fit: no scroll bar")
+PC.set_box("merge_functional", false); step()
+check(printed[#printed] == "Potion Cellar: Merge '- Functional' variants unticked", "Merge '- Functional' variants unticked: " .. tostring(printed[#printed]))
+listed_are({ "Chilly Water", "Exceedingly Unstable Telepo..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
   "a line for each material: the two Waters apart")
-PC.set_box("show_powders", true); PC.set_box("show_potions", false); step()
-check(printed[#printed] == "Potion Cellar: Show potions unticked", "the other box unticked: " .. tostring(printed[#printed]))
-listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Healium", "Sand" }, "Show potions unticked: the powders, and the gas: it has a box of its own")
+PC.set_box("show_solids", true); PC.set_box("show_liquids", false); step()
+check(printed[#printed] == "Potion Cellar: Show liquids unticked", "the other box unticked: " .. tostring(printed[#printed]))
+listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Healium", "Sand" }, "Show liquids unticked: the powders, and the gas: it has a box of its own")
 PC.set_box("show_gases", false); step()
 check(printed[#printed] == "Potion Cellar: Show gases unticked" and settings["potion_cellar.show_gases"] == false, "Show gases unticked: " .. tostring(printed[#printed]))
 listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Sand" }, "Show gases unticked too: the powders")
-PC.set_box("show_potions", true); PC.set_box("show_powders", false); step()
-listed_are({ "Chilly Water", "Exceedingly Unstable Tele..", "Greed Cursed Liquid", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
-  "Show potions alone: the liquids, without the gas")
-PC.set_box("show_potions", false); PC.set_box("show_gases", true); step()
+PC.set_box("show_liquids", true); PC.set_box("show_solids", false); step()
+listed_are({ "Chilly Water", "Exceedingly Unstable Telepo..", "Greed Cursed Liquid", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+  "Show liquids alone: the liquids, without the gas")
+PC.set_box("show_liquids", false); PC.set_box("show_gases", true); step()
 listed_are({ "Healium" }, "Show gases alone: the gas")
-PC.set_box("show_gases", false); PC.set_box("show_powders", true); step()
-PC.set_box("merge_variants", true); step()
-listed_are({ "Bone Dust", "Gunpowder", "Sand" }, "Merge functional variants ticked again: one Gunpowder")
-PC.set_box("merge_variants", false)
-PC.set_box("show_powders", false); step()
-check(#names_listed() == 1 and drawn("text", "All substances hidden"), "all three unticked: the list says all are hidden")
-PC.set_box("show_powders", true); PC.set_box("show_gases", true); PC.set_box("show_potions", true); step()
-check(printed[#printed] == "Potion Cellar: Show potions ticked", "ticked again: " .. tostring(printed[#printed]))
+PC.set_box("show_gases", false); PC.set_box("show_solids", true); step()
+PC.set_box("merge_functional", true); step()
+listed_are({ "Bone Dust", "Gunpowder", "Sand" }, "Merge '- Functional' variants ticked again: one Gunpowder")
+PC.set_box("merge_functional", false)
+PC.set_box("show_solids", false); step()
+check(#names_listed() == 1 and drawn("text", "All items hidden"), "all three unticked: the list says all are hidden")
+PC.set_box("show_solids", true); PC.set_box("show_gases", true); PC.set_box("show_liquids", true); step()
+check(printed[#printed] == "Potion Cellar: Show liquids ticked", "ticked again: " .. tostring(printed[#printed]))
 -- a click on a box does the same
-click = { match = "[x] Show powders" }; step(2)
-check(settings["potion_cellar.show_powders"] == false, "a click on a box unticks it")
-PC.set_box("show_powders", true); step()
+click = { match = "[x] Show solids" }; step(2)
+check(settings["potion_cellar.show_solids"] == false, "a click on a box unticks it")
+PC.set_box("show_solids", true); step()
 check(not drawn("text", "oil") and not drawn("text", "bone dust") and not drawn("text", "Bone dust"), "no name is listed as the game has it, with a word without a capital")
 check(not drawn("text", "Exceedingly Unstable Teleportatium"), "a name wider than the list is cut to what fits: it doesn't run past the panel's edge")
-PC.set_box("show_powders", false); step()   -- (so that the liquids all fit, for what follows, with a line for each material)
+PC.set_box("show_solids", false); step()   -- (so that the liquids all fit, for what follows, with a line for each material)
 
 -- the filter box
 PC.focus_search(PLAYER)
@@ -126,16 +129,16 @@ check(drawn("text", "Water") and drawn("text", "Water - Temp") and drawn("text",
 keys_down[41] = true; step(); keys_down[41] = nil   -- Escape
 check(PC.ui.search_focus == false and comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "Escape: the box gives the keyboard back, and the controls stay off: the cellar is open")
 PC.set_filter("zzz"); step()
-check(drawn("text", "All substances hidden"), "text that names nothing: the list says all are hidden, as it does when the boxes leave none")
+check(drawn("text", "All items hidden"), "text that names nothing: the list says all are hidden, as it does when the boxes leave none")
 PC.set_filter(""); step()
 check(drawn("text", "Oil"), "emptied: all of them again")
 
 -- no line has a tooltip (one with the material's id covered the names under it: taken out in play)
 local at = drawn("text", "Water - Temp")
 mouse_at_ui(at[3] + 20, at[4] + 3); mouse_point = { at[3] + 20, at[4] + 3 }; step(2)
--- (the grey Store all and Make buttons above the list each have theirs, saying why they are grey: tests/store.lua, tests/make.lua)
+-- (the grey Store all buttons above the list each have theirs, saying why they are grey: tests/store.lua)
 local tips = 0
-for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") and not w[2]:find("^The cellar has no ") then tips = tips + 1 end end
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") then tips = tips + 1 end end
 check(tips == 0, "the mouse on a line: no tooltip")
 mouse_at_ui(20, 300); mouse_point = nil; step(2)
 
@@ -147,7 +150,7 @@ check(settings["potion_cellar.panel_collapsed"] == true and printed[#printed] ==
 check(drawn("text", "POTION CELLAR") and not drawn("text", "Oil"), "only the title bar is drawn")
 PC.set_panel_collapsed(PLAYER, false)
 PC.set_show_options(PLAYER, false); step()
-check(not drawn("text", "Filter by name...") and not drawn("button", "[x] Show potions") and drawn("text", "Oil"), "the options hidden: no filter box and no boxes, the list still there")
+check(not drawn("text", "Filter by name...") and not drawn("button", "[x] Show liquids") and drawn("text", "Oil"), "the options hidden: no filter box and no boxes, the list still there")
 PC.set_show_options(PLAYER, true); step()
 
 -- closed again

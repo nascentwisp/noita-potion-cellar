@@ -1,6 +1,6 @@
 -- The gases have a box of their own, "Show gases" (asked for in play), though a gas has the
 -- flask for its picture as a liquid has. A name that both a gas and a liquid have (the game's
--- Smoke) is one line with "Merge functional variants" ticked: that line is listed while the
+-- Smoke) is one line with "Merge '- Functional' variants" ticked: that line is listed while the
 -- box of any of its materials is ticked.
 -- (The materials are this test's own.)
 dofile("tests/support/stubs.lua")
@@ -23,15 +23,15 @@ local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPo
 local function names()
   local t = {}
   for _, w in ipairs(gui_log) do
-    if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held substance" and w[2] ~= "All substances" and not w[2]:match("^Po[tu][ic][oh]n?") then t[#t + 1] = w[2] end
+    if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held item" and w[2] ~= "All items" and not w[2]:match("^Po[tu][ic][oh]n?") then t[#t + 1] = w[2] end
   end
   return table.concat(t, ", ")
 end
 local function boxes(potions, gases, powders)
-  PC.set_box("show_potions", potions); PC.set_box("show_gases", gases); PC.set_box("show_powders", powders); step(2)
+  PC.set_box("show_liquids", potions); PC.set_box("show_gases", gases); PC.set_box("show_solids", powders); step(2)
 end
 
-settings["potion_cellar.merge_variants"] = false
+settings["potion_cellar.merge_functional"] = false
 tap(KEY_CELLAR)
 step(2)
 check(names() == "Oil, Sand, Smoke, Smoke - Liquid, Steam", "all three ticked: every material: " .. names())
@@ -40,18 +40,18 @@ check(names() == "Oil, Sand, Smoke - Liquid", "Show gases unticked: no gas: " ..
 boxes(false, true, false)
 check(names() == "Smoke, Steam", "Show gases alone: the gases: " .. names())
 boxes(true, false, false)
-check(names() == "Oil, Smoke - Liquid", "Show potions alone: the liquids: " .. names())
+check(names() == "Oil, Smoke - Liquid", "Show liquids alone: the liquids: " .. names())
 
 -- one line for a name's gas and liquid
-PC.set_box("merge_variants", true)
+PC.set_box("merge_functional", true)
 boxes(true, true, true)
-check(names() == "Oil, Sand, Smoke, Steam", "Merge functional variants ticked: one Smoke: " .. names())
+check(names() == "Oil, Sand, Smoke, Steam", "Merge '- Functional' variants ticked: one Smoke: " .. names())
 boxes(false, true, false)
 check(names() == "Smoke, Steam", "Show gases alone: Smoke's line is listed, for its gas: " .. names())
 boxes(true, false, false)
-check(names() == "Oil, Smoke", "Show potions alone: Smoke's line is listed, for its liquid: " .. names())
+check(names() == "Oil, Smoke", "Show liquids alone: Smoke's line is listed, for its liquid: " .. names())
 boxes(false, false, true)
-check(names() == "Sand", "Show powders alone: neither: " .. names())
+check(names() == "Sand", "Show solids alone: neither: " .. names())
 boxes(false, false, false)
-check(names() == "All substances hidden", "none of the three: the list says all are hidden")
+check(names() == "All items hidden", "none of the three: the list says all are hidden")
 io.write("\nall checks passed\n")

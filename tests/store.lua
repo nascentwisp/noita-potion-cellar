@@ -1,7 +1,7 @@
--- Storing: the buttons "Store all: Held substance / All substances" under the panel's title
--- bar take the held flask or pouch, or every one carried, into the cellar: what each holds is
--- added to the amounts and the flask or pouch itself to the empty ones, with nothing of it
--- reaching the world. The list then shows how full each substance is, of one flask (or one
+-- Storing a flask or a pouch, on the Store Items page: the buttons "Store all: Held item / All
+-- items" under the pages' names take the held one, or every one carried, into the cellar: what
+-- each holds is added to the amounts and the flask or pouch itself to the empty ones, with
+-- nothing of it reaching the world. (Any other item is kept whole: tests/misc_items.lua.) The list then shows how full each substance is, of one flask (or one
 -- pouch), as a number and in its picture, as the game draws a carried flask; one there is none
 -- of is faded, and "Show unowned" unticked leaves those out. What the cellar holds is saved
 -- with the run.
@@ -48,57 +48,61 @@ local function hold(e) comps[inv2].f.mActiveItem = e end
 
 -- (every material its own line, so each has its own number; a panel wide enough for two
 -- columns, so that every line is in view)
-settings["potion_cellar.merge_variants"] = false
-settings["potion_cellar.merge_colors"] = false
+settings["potion_cellar.merge_functional"] = false
+settings["potion_cellar.merge_display"] = false
 settings["potion_cellar.panel_width"] = "300"
+-- (and a taller screen and panel than the game's)
+screen_ui = { 640, 480 }
+settings["potion_cellar.panel_height"] = "440"
 hold(WAND)
 tap(KEY_CELLAR)
 step(2)
 
 -- Under the title bar -------------------------------------------------------------------------
-local title, label, held, all = drawn("text", "POTION CELLAR"), drawn("text", "Store all:"), drawn("text", "Held substance"), drawn("text", "All substances")
-local slash, empties, filter = drawn("text", " / "), drawn("text", "Empty:"), drawn("text", "Filter by name...")
+local title, label, held, all = drawn("text", "POTION CELLAR"), drawn("text", "Store all:"), drawn("text", "Held item"), drawn("text", "All items")
+local slash, empties, filter = drawn("text", " / "), drawn("text", "Containers:"), drawn("text", "Filter by name...")
+local page = drawn("button", "(x) Store Items")
 check(label and held and all and slash and empties, "under the title bar: Store all:, the two buttons with a slash between them, and the empty flasks and pouches")
 -- (the third line has the pictures, 16 tall, its text 5 under their top as a line of the list has its name)
-check(label[4] > title[4] and held[4] == label[4] + 10 and all[4] == held[4] and empties[4] == held[4] + 10 + 5 and filter[4] > empties[4] + 16 - 5,
-  "on three lines, the letters the padding apart, above the filter box")
--- the empty ones: "Empty:", a flask's picture and its number, a pouch's and its number
+check(page and page[4] > title[4] and label[4] > page[4] and held[4] == label[4] + 10 and all[4] == held[4] and empties[4] == held[4] + 10 + 5 and filter[4] > empties[4] + 16 - 5,
+  "on three lines under the pages' names, the letters the padding apart, above the filter box")
+-- the empty ones: "Containers:", a flask's picture and its number, a pouch's and its number
 local function empties_drawn()
-  local found, y = {}, drawn("text", "Empty:")[4] + 2 - 5
+  local found, y = {}, drawn("text", "Containers:")[4] + 2 - 5
   for _, w in ipairs(gui_log) do
     if w[4] == y and w[1] == "image" then found[#found + 1] = w[2]:match("([%w_]+)%.png$") .. "@" .. w[3] - empties[3]
-    elseif w[4] == y - 2 + 5 and w[1] == "text" and w[2] ~= "Empty:" then found[#found + 1] = w[2] .. "@" .. w[3] - empties[3] end
+    elseif w[4] == y - 2 + 5 and w[1] == "text" and w[2] ~= "Containers:" then found[#found + 1] = w[2] .. "@" .. w[3] - empties[3] end
   end
   return table.concat(found, " ")
 end
--- ("Empty:" is 30 wide here, then 4; a picture 16, then 4, its number; then 8 to the next picture)
-check(empties_drawn() == "flask_outline@34 potion@34 0@54 pouch_outline@67 pouch@67 0@87", "Empty:, a flask with its number, a pouch with its number: " .. empties_drawn())
-check(held[3] == label[3] and slash[3] == held[3] + 70 and all[3] == slash[3] + 15, "the buttons one after the other, from the left")
-check(hex(held.color) == "999999" and hex(all.color) == "999999" and not drawn("button", "Held substance") and not drawn("button", "All substances"),
-  "with no flask and no pouch: both are grey text, not buttons")
-check(tip_of("text", "Held substance") == "You have no held flask or pouch. Equip one first" and tip_of("text", "All substances") == "You have no flasks or pouches",
+-- ("Containers:" is 55 wide here, then 4; a picture 16, then 4, its number; then 8 to the next picture)
+check(empties_drawn() == "flask_outline@59 potion@59 0@79 pouch_outline@92 pouch@92 0@112", "Containers:, a flask with its number, a pouch with its number: " .. empties_drawn())
+check(held[3] == label[3] and slash[3] == held[3] + 45 and all[3] == slash[3] + 15, "the buttons one after the other, from the left")
+check(hex(held.color) == "999999" and hex(all.color) == "999999" and not drawn("button", "Held item") and not drawn("button", "All items"),
+  "with no item carried: both are grey text, not buttons")
+check(tip_of("text", "Held item") == "You have no held item. Equip one first" and tip_of("text", "All items") == "You have no items",
   "each with a tooltip that says why")
 check(drawn("text", "Water").color[1] == 0.6 and pictures("Water").whole[5] == 0.3 and pictures("Water").outline[5] == 0.3 and not drawn("text", "0%"),
   "nothing stored: every substance is faded, its name grey, with no number")
 
--- Held substance ------------------------------------------------------------------------------
+-- Held item ------------------------------------------------------------------------------
 local water = make_container("flask", { water = 658 })
 local oil = make_container("flask", { oil = 1000 })
 local sand = make_container("pouch", { sand = 1307, bone = 30 })
 step()
-check(drawn("button", "All substances") and not drawn("button", "Held substance"), "flasks carried, a wand held: All substances is a button, Held substance still grey")
+check(drawn("button", "All items") and not drawn("button", "Held item"), "flasks carried, a wand held: All items is a button, Held item still grey")
 hold(water); step()
-check(drawn("button", "Held substance") and hex(drawn("button", "Held substance").color) == "ffffff" and tip_of("button", "Held substance") == nil, "a flask held: Held substance is a white button, with no tooltip")
+check(drawn("button", "Held item") and hex(drawn("button", "Held item").color) == "ffffff" and tip_of("button", "Held item") == nil, "a flask held: Held item is a white button, with no tooltip")
 printed = {}
-click = { match = "Held substance" }; step()
+click = { match = "Held item" }; step()
 check(not EntityGetIsAlive(water) and EntityGetIsAlive(oil) and EntityGetIsAlive(sand), "a click on it: the held flask is gone from the inventory, the others stay")
 check(world_spills == 0 and world_shards == 0 and world_bursts == 0, "nothing of it reached the world: no spill, no shards, no burst")
 check(PC.amounts.water == 658 and PC.empties.flask == 1 and PC.empties.pouch == 0, "the cellar has what it held, and one more empty flask")
 check(globals["potion_cellar_amounts"] == "water=658" and globals["potion_cellar_empties"] == "1,0", "saved with the run")
 check(printed[#printed] == "Potion Cellar: flask stored" and comps[inv2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again")
 step()
-check(empties_drawn() == "flask_outline@34 potion@34 1@54 pouch_outline@67 pouch@67 0@87", "the panel counts the empty flask: " .. empties_drawn())
-check(not drawn("button", "Held substance") and tip_of("text", "Held substance") == nil, "the button is grey again, with no tooltip while the mouse hasn't left it")
+check(empties_drawn() == "flask_outline@59 potion@59 1@79 pouch_outline@92 pouch@92 0@112", "the panel counts the empty flask: " .. empties_drawn())
+check(not drawn("button", "Held item") and tip_of("text", "Held item") == nil, "the button is grey again, with no tooltip while the mouse hasn't left it")
 
 -- How full ------------------------------------------------------------------------------------
 -- (658 of a flask's 1000: 66 in a hundred, rounded up. The picture is in the colour from the
@@ -119,16 +123,16 @@ check(hex(p.top.color) == "d9d9d9" and hex(p.fill.color) == "2f534c" and p.top[5
   "the part above the level in the picture's own greys, the part below in the water's colour, both at 0.85 of their brightness as the game has them: " .. hex(p.fill.color))
 check(pictures("Oil").whole and pictures("Oil").whole[5] == 0.3 and drawn("text", "Oil").color[1] == 0.6, "the others are still faded")
 
--- All substances ------------------------------------------------------------------------------
+-- All items ------------------------------------------------------------------------------
 printed = {}
-click = { match = "All substances" }; step()
-check(not EntityGetIsAlive(oil) and not EntityGetIsAlive(sand) and world_spills + world_shards + world_bursts == 0, "a click on All substances: every flask and pouch carried is taken, nothing reaching the world")
+click = { match = "All items" }; step()
+check(not EntityGetIsAlive(oil) and not EntityGetIsAlive(sand) and world_spills + world_shards + world_bursts == 0, "a click on All items: every flask and pouch carried is taken, nothing reaching the world")
 check(PC.amounts.oil == 1000 and PC.amounts.sand == 1307 and PC.amounts.bone == 30 and PC.amounts.water == 658, "each material of each is added, a pouch's two as well")
 check(PC.empties.flask == 2 and PC.empties.pouch == 1 and globals["potion_cellar_empties"] == "2,1" and globals["potion_cellar_amounts"] == "bone=30;oil=1000;sand=1307;water=658",
   "the flask and the pouch are counted, and all of it saved: " .. tostring(globals["potion_cellar_amounts"]))
-check(printed[#printed] == "Potion Cellar: 2 flasks and pouches stored", "with a message that says how many")
+check(printed[#printed] == "Potion Cellar: 2 items stored", "with a message that says how many")
 step()
-check(empties_drawn() == "flask_outline@34 potion@34 2@54 pouch_outline@67 pouch@67 1@87", "the panel counts them: " .. empties_drawn())
+check(empties_drawn() == "flask_outline@59 potion@59 2@79 pouch_outline@92 pouch@92 1@112", "the panel counts them: " .. empties_drawn())
 check(drawn("text", "100%") and pictures("Oil").fill[2] == GFX .. "fill/flask_03_fill.png" and pictures("Oil").top[2] == GFX .. "fill/flask_03_top.png",
   "a full flask's worth: 100%, the colour from row 3, the rim above it grey")
 -- (1307 of a pouch's 1500 is 87.2 in a hundred: 88; 30 is 2)
@@ -137,10 +141,10 @@ check(drawn("text", "88%") and pictures("Sand").fill[2] == GFX .. "fill/pouch_04
 check(hex(pictures("Sand").fill.color) == "a19163", "in the colour of the picture sand is drawn with, at 0.85")
 check(drawn("text", "2%") and pictures("Bone Dust").fill[2] == GFX .. "fill/pouch_13_fill.png" and hex(pictures("Bone Dust").fill.color) == "d9d9d9",
   "a little of something: its number rounded up, and the lowest row still in its colour (none known here: the picture's own)")
-check(not drawn("button", "All substances") and not drawn("button", "Held substance"), "nothing left to store: both buttons grey")
+check(not drawn("button", "All items") and not drawn("button", "Held item"), "nothing left to store: both buttons grey")
 
 -- Show unowned --------------------------------------------------------------------------------
-check(drawn("button", "[x] Show unowned") and drawn("button", "[x] Show unowned")[4] < drawn("button", "[x] Show potions")[4], "the box Show unowned, ticked, above the others")
+check(drawn("button", "[x] Show unowned") and drawn("button", "[x] Show unowned")[4] > drawn("button", "[x] Show misc items")[4], "the box Show unowned, ticked, under the four that say what is listed")
 check(drawn("text", "Whiskey") and drawn("text", "Whiskey").color[1] == 0.6, "ticked: the substances there is none of are listed, faded")
 click = { match = "[x] Show unowned" }; step(2)
 local names = {}
@@ -148,10 +152,10 @@ for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 1
 check(settings["potion_cellar.show_unowned"] == false and table.concat(names, ", ") == "Bone Dust, Oil, Sand, Water" and not drawn("text", "Whiskey"),
   "unticked: only what the cellar has some of: " .. table.concat(names, ", "))
 PC.set_filter("zzz"); step()
-check(drawn("text", "All substances hidden"), "the filter box's text leaving none of them: the list says all are hidden")
+check(drawn("text", "All items hidden"), "the filter box's text leaving none of them: the list says all are hidden")
 PC.set_filter(""); step()
 PC.amounts = {}; step()
-check(drawn("text", "All substances hidden"), "unticked with nothing stored: the list says all are hidden")
+check(drawn("text", "All items hidden"), "unticked with nothing stored: the list says all are hidden")
 PC.load_cellar(); step()
 check(PC.amounts.water == 658 and PC.amounts.sand == 1307 and PC.empties.flask == 2 and PC.empties.pouch == 1 and drawn("text", "66%"), "read again from the run's values: what was stored is back")
 PC.set_box("show_unowned", true); step()
@@ -159,38 +163,40 @@ PC.set_box("show_unowned", true); step()
 -- Several materials on one line ---------------------------------------------------------------
 local temp = make_container("flask", { water_temp = 500 })
 hold(temp); step()
-click = { match = "Held substance" }; step(2)
+click = { match = "Held item" }; step(2)
 check(drawn("text", "66%") and drawn("text", "50%") and pictures("Water (Temp)").fill, "another material of the same name, each on its own line: its own number")
-PC.set_box("merge_variants", true); step(2)
+PC.set_box("merge_functional", true); step(2)
 check(drawn("text", "116%") and not drawn("text", "66%") and pictures("Water").fill[2] == GFX .. "fill/flask_03_fill.png",
-  "Merge functional variants ticked: the name's one line has all of them: 116%, its picture full")
-PC.set_box("merge_variants", false); step()
+  "Merge '- Functional' variants ticked: the name's one line has all of them: 116%, its picture full")
+PC.set_box("merge_functional", false); step()
 
--- What is left alone --------------------------------------------------------------------------
+-- What isn't the game's plain flask ------------------------------------------------------------
+-- (a jar, a potion mimic and a flask holding a material the list hasn't are each kept whole,
+-- as any other item is: tests/misc_items.lua has those. None is poured into the amounts.)
 local before = PC.empties.flask
 local jar = make_container("flask", { water = 100 }, { sprite = "data/ui_gfx/items/jar.png" })
 local mimic = make_container("flask", { water = 100 }); add_tag(mimic, "mimic_potion")
-hold(jar); step()
-check(not drawn("button", "Held substance") and not drawn("button", "All substances"), "a jar and a potion mimic aren't the game's plain flask: no button takes them")
 local fire = make_container("flask", { water = 100, fire = 5 })
-hold(fire); step()
-check(not drawn("button", "Held substance") and tip_of("text", "Held substance") == "Your held item holds a material that is not in the list"
-  and tip_of("text", "All substances") == "Your flasks and pouches hold materials that are not in the list", "a flask with a material the list hasn't: left, and the tooltips say so")
 local other = make_container("flask", { oil = 10 }); add_tag(other, "ew_des")
 hold(other); step()
-check(tip_of("text", "Held substance") == "Entangled Worlds has not finished with your held item", "a flask another mod still manages: left, and the tooltip names the mod")
+check(tip_of("text", "Held item") == "Entangled Worlds has not finished with your held item", "a flask another mod still manages: left, and the tooltip names the mod")
+printed = {}
+click = { match = "All items" }; step()
+local function whole(e) local c = comps[EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")].f.count_per_material_type; local n = 0; for _, v in ipairs(c) do n = n + v end; return EntityGetIsAlive(e) and n end
+check(whole(jar) == 100 and whole(mimic) == 100 and whole(fire) == 105 and EntityGetParent(jar) ~= INV_QUICK and EntityGetParent(fire) ~= INV_QUICK,
+  "All items: the jar, the mimic and the flask with a material the list hasn't leave the inventory whole, holding what they held")
+check(EntityGetParent(other) == INV_QUICK and PC.empties.flask == before and PC.amounts.water == 658 and PC.amounts.fire == nil and printed[#printed] == "Potion Cellar: 3 items stored",
+  "the other mod's stays, and nothing is added to the amounts or the empty flasks")
 local empty = make_container("flask", {})
 step()
-click = { match = "All substances" }; step()
-check(not EntityGetIsAlive(empty) and EntityGetIsAlive(jar) and EntityGetIsAlive(mimic) and EntityGetIsAlive(fire) and EntityGetIsAlive(other) and PC.empties.flask == before + 1,
-  "All substances takes the one it can, an empty flask, as one more empty flask, and leaves the rest")
-check(PC.amounts.water == 658 and PC.amounts.fire == nil, "and nothing of what the others hold")
+click = { match = "All items" }; step()
+check(not EntityGetIsAlive(empty) and EntityGetParent(other) == INV_QUICK and PC.empties.flask == before + 1, "an empty flask is taken as one more empty flask")
 check(world_spills + world_shards + world_bursts == 0, "still nothing reached the world")
 
 -- The options hidden: the buttons stay ---------------------------------------------------------
 PC.set_show_options(PLAYER, false); step(2)
-check(drawn("text", "Store all:") and drawn("text", "Held substance") and empties_drawn() == "flask_outline@34 potion@34 4@54 pouch_outline@67 pouch@67 1@87" and not drawn("text", "Filter by name..."),
-  "the panel's options hidden: the Store all part is still there")
+check(drawn("button", "(x) Store Items") and drawn("text", "Store all:") and drawn("text", "Held item") and empties_drawn() == "flask_outline@59 potion@59 4@79 pouch_outline@92 pouch@92 1@112" and not drawn("text", "Filter by name..."),
+  "the panel's options hidden: the pages' names and the Store all part are still there")
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(log:find("stored (held): flask", 1, true) and log:find("(water 658)", 1, true) and log:find("stored (all):", 1, true), "the log has what was stored")
 io.write("\nall checks passed\n")

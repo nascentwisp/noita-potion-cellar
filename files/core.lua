@@ -17,17 +17,65 @@ function PC.set_filter(text)
 	PC.filter_text = text or ""
 end
 
--- The panel's boxes, each a mod setting of the same name (settings.lua), all ticked unless
--- unticked: "Show unowned" (the substances there is none of are listed too, faded), "Show potions" (the liquids are listed, and the
--- flask's line of each powder the game fills flasks with), "Show gases" (the gases: they
--- have the flask for their picture too, and a box of their own all the same), "Show powders"
--- (the powders: what has a pouch), "Merge functional variants" (the
--- materials of one name are one line) and "Merge color variants" (a material and its colours
--- are one line). A click on a box says so in a message.
-PC.BOXES = { "show_unowned", "show_potions", "show_gases", "show_powders", "merge_variants", "merge_colors" }
+-- The panel's pages (asked for in play: the first thing in the panel chooses one, and each
+-- changes all the rest of it):
+--   store       "Store Items": the Store all buttons, the boxes, and the list of everything
+--   mix_flask   "Mix Potions": what there is of the liquids and gases, each line a slider, and
+--               the new flask filling up with what is picked
+--   mix_pouch   "Mix Powders": the same for the powders and a new pouch
+--   retrieve    "Retrieve Misc Items": the stored items that aren't flasks or pouches; a
+--               click on one puts it in the inventory
+-- Which one is shown is a mod setting (hidden: it has no line in the menu), so it is kept. A
+-- click on another page is taken at the start of the next frame (PC.page_frame), so that a
+-- frame's drawing is all of one page.
+PC.PAGES = { "store", "mix_flask", "mix_pouch", "retrieve" }
+function PC.page()
+	local now = PC.setting("page")
+	for _, page in ipairs(PC.PAGES) do
+		if page == now then return page end
+	end
+	return PC.PAGES[1]
+end
+function PC.set_page(page) PC.next_page = page end
+function PC.page_frame()
+	local page = PC.next_page
+	PC.next_page = nil
+	if not page or page == PC.page() then return end
+	PC.set_setting("page", page)
+	PC.log("page: " .. page)
+	PC.message(PC.fill(PC.text.message.page, { page = PC.text.page[page] }))
+end
+
+-- The Store Items page's boxes, each a mod setting of the same name (settings.lua), all
+-- ticked unless unticked: "Show gases", "Show liquids", "Show solids" (the powders: what has
+-- a pouch) and "Show misc items" (the stored items that aren't flasks or pouches) say what
+-- is listed; "Show unowned" (the substances there is none of are listed too, faded);
+-- "Merge '- Functional' variants" (the materials of one name are one line) and "Merge
+-- '(Display)' variants" (a material and its colours are one line). A click on a box says so
+-- in a message.
+PC.BOXES = { "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_functional", "merge_display" }
 function PC.box(id) return PC.setting(id) ~= false end
 function PC.set_box(id, on)
 	PC.set_setting(id, on)
 	PC.log(PC.text.name[id] .. (on and " ticked" or " unticked"))
 	PC.message(PC.fill(on and PC.text.message.ticked or PC.text.message.unticked, { box = PC.text.name[id] }))
+end
+
+-- What the page shown lists, in the boxes' terms: on the Store Items page, as its boxes say.
+-- A Mix page lists as if "Show unowned" and both Merge boxes were unticked, with the liquids
+-- and gases (Mix Potions) or the solids (Mix Powders): asked for in play. pick is then what
+-- its lines are sliders for, "flask" or "pouch". The Retrieve page lists the misc items only.
+-- (One table, filled anew each time it is asked for.)
+local MIXES = { mix_flask = "flask", mix_pouch = "pouch" }
+local view = {}
+function PC.view()
+	local page = PC.page()
+	view.page, view.pick = page, MIXES[page]
+	for _, box in ipairs(PC.BOXES) do
+		if page == "store" then view[box] = PC.box(box) else view[box] = false end
+	end
+	if view.pick == "flask" then view.show_gases, view.show_liquids = true, true end
+	if view.pick == "pouch" then view.show_solids = true end
+	if page == "retrieve" then view.show_misc = true end
+	return view
 end

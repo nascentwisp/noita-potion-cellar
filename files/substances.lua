@@ -189,8 +189,8 @@ local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { 
 -- "Show gases" for a gas, "Show potions" for a liquid and for the flask's line of a powder
 -- the game fills flasks with.
 local function show_box(s)
-	if s.kind == "powder" and not s.potion then return "show_powders" end
-	return s.kind == "gas" and "show_gases" or "show_potions"
+	if s.kind == "powder" and not s.potion then return "show_solids" end
+	return s.kind == "gas" and "show_gases" or "show_liquids"
 end
 
 local function merge(found, base_of)
@@ -273,12 +273,14 @@ end
 -- (the text's form of it) with variant and color (what the form is filled with), icon
 -- ("flask" or "pouch": its picture) and tint (the picture's colour, { red, green, blue }, or
 -- nil for none), n (its place in this list), ids (its material, in a list) and shows (the
--- box that lists it, as a set: show_potions, show_gases or show_powders) }.
+-- box that lists it, as a set: show_liquids, show_gases or show_solids) }.
 -- A powder the game itself fills flasks with is in the list twice: as itself, and with
 -- potion = true, the flask and a line of its own ("Gold", "Gold Potion"). The two are one
 -- material, with the one id: whatever is kept of a substance (how much of it there is) is
 -- kept by its material's id, so the two lines can't come to differ (asked for in play).
 -- Read from the game once, the first time it is asked for.
+PC.capitals = capitals
+
 function PC.substances()
 	if not list then
 		list = read()
@@ -299,8 +301,9 @@ end
 -- for its name, all of their materials in ids and all of their boxes in shows.
 function PC.substances_shown()
 	PC.substances()
-	if PC.box("merge_variants") then return variants_merged end
-	if PC.box("merge_colors") then return colors_merged end
+	local view = PC.view()
+	if view.merge_functional then return variants_merged end
+	if view.merge_display then return colors_merged end
 	return list
 end
 
@@ -310,10 +313,10 @@ end
 -- as "Smoke" does with its gases and its one liquid, while any of their boxes is), and
 -- there is some of it or "Show unowned" is ticked.
 function PC.boxes_list(s)
-	local shown = false
-	for box in pairs(s.shows) do shown = shown or PC.box(box) end
+	local view, shown = PC.view(), false
+	for box in pairs(s.shows) do shown = shown or view[box] end
 	if not shown then return false end
-	return PC.box("show_unowned") or PC.amount(s) > 0
+	return view.show_unowned or PC.amount(s) > 0
 end
 
 -- Whether a line is in the list: the boxes leave it, and its name holds the filter box's
@@ -322,4 +325,17 @@ function PC.listed(s)
 	if not PC.boxes_list(s) then return false end
 	if PC.filter_text == "" then return true end
 	return string.find(s.lower, string.lower(PC.filter_text), 1, true) ~= nil
+end
+
+-- A material's own line: the substance of the whole list that stands for it alone (for a
+-- powder with a second line, its own, with the pouch), or nil.
+local by_id = nil
+function PC.substance_of(id)
+	if not by_id then
+		by_id = {}
+		for _, s in ipairs(PC.substances()) do
+			if not s.potion then by_id[s.id] = s end
+		end
+	end
+	return by_id[id]
 end

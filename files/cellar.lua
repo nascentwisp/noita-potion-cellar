@@ -7,10 +7,13 @@
 -- the flask or pouch itself is one more of the empty ones.
 -- To take some out again, the player picks how much of each substance goes into one new
 -- flask (the lines with a flask: liquids and gases) and into one new pouch (the lines with a
--- pouch: powders), by dragging on a substance's line: PC.picked. What is picked stays as it
--- is after a flask or pouch is made of it, for another of the same, until it is reset (asked
--- for in play). It is kept by material id as the amounts are.
+-- pouch: powders), by dragging on a substance's line on a Mix page: PC.picked. What is
+-- picked stays as it is after a flask or pouch is made of it, for another of the same, until
+-- it is reset (asked for in play). It is kept by material id as the amounts are, and in the
+-- order the materials were added (PC.pick_order): the page shows the new flask filling up in
+-- layers, the first added at the bottom (asked for in play).
 -- All of it is saved with the run, in three of the run's values.
+-- (The stored items that aren't flasks or pouches are kept as themselves: files/items.lua.)
 
 local AMOUNTS_KEY, EMPTIES_KEY, PICKED_KEY = PC.kit.run .. "amounts", PC.kit.run .. "empties", PC.kit.run .. "picked"
 
@@ -18,6 +21,26 @@ PC.HOLDS = { flask = 1000, pouch = 1500 }   -- what the game's flask and pouch h
 PC.amounts = {}                             -- by material id; only the ones there is some of
 PC.empties = { flask = 0, pouch = 0 }
 PC.picked = { flask = {}, pouch = {} }     -- for one new flask, and one new pouch: by material id, how much
+PC.pick_order = { flask = {}, pouch = {} } -- and those materials in the order they were added
+
+-- Keeps the order in step with what is picked: a material no longer picked leaves it, one
+-- newly picked is added at its end (several at once: by their ids).
+local function settle_order(kind)
+	local picked, kept, has = PC.picked[kind], {}, {}
+	for _, id in ipairs(PC.pick_order[kind]) do
+		if picked[id] and not has[id] then
+			kept[#kept + 1] = id
+			has[id] = true
+		end
+	end
+	local new = {}
+	for id in pairs(picked) do
+		if not has[id] then new[#new + 1] = id end
+	end
+	table.sort(new)
+	for _, id in ipairs(new) do kept[#kept + 1] = id end
+	PC.pick_order[kind] = kept
+end
 
 -- Reads what the run has saved ("water=658;oil=300" and "3,1": flasks, pouches).
 function PC.load_cellar()
@@ -28,11 +51,14 @@ function PC.load_cellar()
 	end
 	local flasks, pouches = string.match(GlobalsGetValue(EMPTIES_KEY, ""), "^(%d+),(%d+)$")
 	PC.empties = { flask = tonumber(flasks) or 0, pouch = tonumber(pouches) or 0 }
-	-- ("flask:water=500;pouch:sand=300")
-	PC.picked = { flask = {}, pouch = {} }
+	-- ("flask:water=500;flask:oil=200;pouch:sand=300": each kind's in the order they were added)
+	PC.picked, PC.pick_order = { flask = {}, pouch = {} }, { flask = {}, pouch = {} }
 	for kind, id, n in string.gmatch(GlobalsGetValue(PICKED_KEY, ""), "(%a+):([^=;]+)=([%d%.]+)") do
 		n = tonumber(n)
-		if PC.picked[kind] and n and n > 0 then PC.picked[kind][id] = n end
+		if PC.picked[kind] and n and n > 0 and not PC.picked[kind][id] then
+			PC.picked[kind][id] = n
+			table.insert(PC.pick_order[kind], id)
+		end
 	end
 	local kinds = 0
 	for _ in pairs(PC.amounts) do kinds = kinds + 1 end
@@ -47,9 +73,9 @@ function PC.save_cellar()
 	PC.set_run_value(EMPTIES_KEY, PC.empties.flask .. "," .. PC.empties.pouch)
 	parts = {}
 	for _, kind in ipairs({ "flask", "pouch" }) do
-		for id, n in pairs(PC.picked[kind]) do parts[#parts + 1] = kind .. ":" .. id .. "=" .. tostring(n) end
+		settle_order(kind)
+		for _, id in ipairs(PC.pick_order[kind]) do parts[#parts + 1] = kind .. ":" .. id .. "=" .. tostring(PC.picked[kind][id]) end
 	end
-	table.sort(parts)
 	PC.set_run_value(PICKED_KEY, table.concat(parts, ";"))
 end
 
@@ -87,6 +113,13 @@ function PC.picked_total(kind)
 	for _, amount in pairs(PC.picked[kind]) do n = n + amount end
 	return n
 end
+-- What is picked for a new one of a kind, in the order it was added: { { id, amount }, ... }.
+function PC.picked_list(kind)
+	settle_order(kind)
+	local list = {}
+	for i, id in ipairs(PC.pick_order[kind]) do list[i] = { id = id, amount = PC.picked[kind][id] } end
+	return list
+end
 
 -- The most that can be picked of a line's substance: what there is of it, and no more than
 -- what the other lines leave of one flask (or pouch): all that is picked goes into one.
@@ -105,33 +138,24 @@ function PC.set_picked(s, amount)
 		picked[id] = n > 0 and n or nil
 		left = left - n
 	end
+	settle_order(s.icon)
 end
 
 -- Nothing is picked for a new one of that kind any more.
-function PC.reset_picked(kind) PC.picked[kind] = {} end
+function PC.reset_picked(kind) PC.picked[kind], PC.pick_order[kind] = {}, {} end
 
--- After the amounts have changed (a flask was made): each line as the panel lists them now
--- keeps what it had picked, as far as there is still that much of it. Each of its materials
--- keeps what was picked of it while there is that much; what a material can no longer give,
--- the line's others give in their order, as far as they have more.
+-- After the amounts have changed (a flask was made): each material keeps what was picked of
+-- it, as far as there is still that much.
 function PC.settle_picked()
-	for _, s in ipairs(PC.substances_shown()) do
-		local had, picked = PC.picked_of(s), PC.picked[s.icon]
-		if had > 0 then
-			local short = 0
-			for _, id in ipairs(s.ids) do
-				local keep = math.min(picked[id] or 0, PC.amounts[id] or 0)
-				short = short + (picked[id] or 0) - keep
-				picked[id] = keep > 0 and keep or nil
-			end
-			for _, id in ipairs(s.ids) do
-				local more = math.min(short, (PC.amounts[id] or 0) - (picked[id] or 0))
-				if more > 0 then
-					picked[id] = (picked[id] or 0) + more
-					short = short - more
-				end
-			end
+	for _, kind in ipairs({ "flask", "pouch" }) do
+		local picked = PC.picked[kind]
+		local ids = {}
+		for id in pairs(picked) do ids[#ids + 1] = id end
+		for _, id in ipairs(ids) do
+			local keep = math.min(picked[id], PC.amounts[id] or 0)
+			picked[id] = keep > 0 and keep or nil
 		end
+		settle_order(kind)
 	end
 end
 

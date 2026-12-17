@@ -1,0 +1,172 @@
+-- Potion Cellar: a Mix page's lines under the page names (Mix Potions: a new flask of the
+-- liquids and gases; Mix Powders: a new pouch of the powders), asked for in play:
+--   Containers: (flask) 2      how many empty flasks (or pouches) the cellar has
+--   (the new flask, large)  [ Mix ]     the flask filling up, in layers, with what is picked
+--                           [ 61% ]     on the list's lines (files/ui/list.lua), and the
+--                           Reset       button that makes it; under that, the one that
+--                                       un-picks everything
+-- The picture is the list's own flask or pouch three times as large. What is picked is in it
+-- in layers, in the order it was added, the first at the bottom: each row of the picture is
+-- in the colour of the layer it is in, and in the glass's greys above them. Where the top
+-- of what is picked is follows the game's rule for a carried flask's picture (the list's:
+-- the level from 0.85 of the height for nothing to 0.18 for a full one, and a little of
+-- anything shown as a tenth).
+-- A click on the picture or on the Mix button makes the new flask. The picture is drawn
+-- darker than the list's, and at full brightness while the mouse is on it or on the button;
+-- the button is lit while the mouse is on either. Both have the one tooltip: what goes in,
+-- bottom layer first. While it can't be made (the cellar has no empty one, or the inventory
+-- no free item slot) the button is grey, the tooltip says only why, and with no empty one
+-- the picture is faded and empty. A button that a click on it has just greyed out doesn't
+-- show that tooltip until the mouse has moved off it, as the Store all buttons.
+-- What is picked stays picked when one is made (asked for in play): Reset un-picks it.
+
+local W = PC.widgets
+local List = PC.list
+local T = PC.text.mix
+local TEXT_TOP, TEXT_INK = W.TEXT_TOP, W.TEXT_INK
+
+local BIG = 3                               -- how many times the list's picture
+local SIZE = 16 * BIG
+-- The rows of each picture that have a pixel (files/gfx/rows/, made by dev/game_looks.py).
+local ROWS = { flask = { 2, 13 }, pouch = { 1, 14 } }
+local RESTING, LIT = 0.7, 1                 -- how bright the picture is, and with the mouse on it or the button
+local BOX_EDGE, BOX_LIT = W.PANEL_EDGE, W.VIEW
+local BOX_BACK = 0.1                        -- the button's inside: white, this strong
+
+-- The picture's rows (48: by the row of the large picture it starts at), its outline, the
+-- two areas for the mouse (each up to four squares), the button's background and its four
+-- edges, the Reset button.
+W.ID.MIX_ROW, W.ID.MIX_OUTLINE = 2200, 2260
+W.ID.MIX_PICTURE_HIT, W.ID.MIX_BUTTON_HIT = 2262, 2266
+W.ID.MIX_BACK, W.ID.MIX_EDGE, W.ID.MIX_RESET = 2270, 2271, 2276
+
+PC.mix_lines = {}
+local Lines = PC.mix_lines
+
+local function row_file(kind, row) return PC.kit.gfx .. string.format("rows/%s_%02d.png", kind, row) end
+
+-- What is picked for a new one of that kind, as the picture and the tooltip have it: the
+-- layers from the bottom, { name, tint, amount, percent, to (how full the new one is up to
+-- and with this layer, of 1) }, and how full it is in all (of 1).
+function PC.mix_layers(kind)
+	local layers, total = {}, 0
+	for _, p in ipairs(PC.picked_list(kind)) do
+		local s = PC.substance_of(p.id)
+		total = total + p.amount
+		layers[#layers + 1] = { id = p.id, name = s and s.name or p.id, tint = s and s.tint or W.WHITE, amount = p.amount,
+			percent = PC.percent_of(p.amount, kind), to = total / PC.HOLDS[kind] }
+	end
+	return layers, total / PC.HOLDS[kind]
+end
+
+-- The layer a row of the large picture is in (its middle at v of the height, from 0 at the
+-- top), or nil for the glass above them. The game's rule gives the height v the fill f it
+-- stands for: 0.18 is full, 0.85 and below nothing; what is picked reaches up to its total,
+-- which is shown as a tenth at the least.
+local function layer_at(layers, total, v)
+	if total <= 0 then return nil end
+	local shown = math.max(total, 0.1)
+	local f = math.max(0, 1 - (v - 0.18) / 0.67)
+	if f > shown then return nil end
+	for _, layer in ipairs(layers) do
+		if f <= layer.to * shown / total then return layer end
+	end
+	return layers[#layers]
+end
+
+-- The tooltip's two parts: what the new one is and how full, then its layers; or why it can't
+-- be made, alone.
+local function tip(kind, layers, total, why)
+	if why then return why, "" end
+	local lines = {}
+	for i, layer in ipairs(layers) do lines[i] = PC.fill(T.tip_line, { name = layer.name, percent = layer.percent }) end
+	return T["tip_" .. kind], #lines > 0 and table.concat(lines, "\n") or T.tip_empty
+end
+
+local function button_size(gui)
+	local pad = List.padding()
+	local w = math.max(W.text_width(gui, T.button), W.text_width(gui, PC.fill(T.percent, { percent = 100 })), W.text_width(gui, T.reset)) + 4 * pad
+	return w, SIZE - pad - TEXT_INK
+end
+
+-- The pictures' line, and under it the large picture.
+function Lines.height()
+	return List.PICTURE_SIZE + List.padding() + SIZE
+end
+
+function Lines.min_width(gui)
+	local kind = PC.view().pick or "flask"
+	return math.max(PC.part.empties(gui, { kind }), SIZE + List.padding() + (button_size(gui)))
+end
+
+function Lines.draw(gui, player, x, y, w, plain)
+	local kind = PC.view().pick
+	if not kind then return end
+	local pad = List.padding()
+	PC.part.empties(gui, { kind }, x, y)
+	local top = y + List.PICTURE_SIZE + pad
+	local bw, bh = button_size(gui)
+	local bx = x + SIZE + pad
+	-- the mouse: on the picture or on the button, they are as one; a press there makes the
+	-- new one
+	local can, why = PC.can_make(player, kind)
+	local on = W.mouse_in(x, top, SIZE, SIZE) or W.mouse_in(bx, top, bw, bh)
+	if on and can and PC.buttons.pressed then
+		PC.make(player, kind)
+		PC.ui.store_clicked = "mix"
+		can, why = PC.can_make(player, kind)
+	end
+	-- (greyed out by that press: no tooltip until the mouse has moved off)
+	if PC.ui.store_clicked == "mix" then
+		if not on then PC.ui.store_clicked = nil elseif not can then why = nil end
+	end
+	local has_empty = PC.empties[kind] > 0
+	local layers, total = {}, 0
+	if has_empty then layers, total = PC.mix_layers(kind) end
+	local lit = on and can
+	local title, text = tip(kind, layers, total, not can and why or nil)
+	local tooltip = (can or why) and { title, text } or nil
+	-- the picture: its outline, then its rows, each run of rows of one colour as one picture
+	local bright = lit and LIT or RESTING
+	local alpha = has_empty and 1 or List.UNOWNED_ALPHA
+	local z = W.z
+	local edge = List.OUTLINE_TINT
+	W.image(gui, W.ID.MIX_OUTLINE, x, top, List.OUTLINE[kind], alpha, z, { edge[1] * bright, edge[2] * bright, edge[3] * bright }, BIG)
+	local glass = List.DIMMED * bright
+	for row = ROWS[kind][1], ROWS[kind][2] do
+		local from, layer = 0, layer_at(layers, total, (row * BIG + 0.5) / SIZE)
+		for sub = 1, BIG do
+			-- (false after the row's last: never the same as a layer or as the glass, nil)
+			local next_layer = false
+			if sub < BIG then next_layer = layer_at(layers, total, (row * BIG + sub + 0.5) / SIZE) end
+			if next_layer ~= layer then
+				local t = layer and layer.tint or W.WHITE
+				local color = layer and { t[1] * glass, t[2] * glass, t[3] * glass } or { glass, glass, glass }
+				W.image(gui, W.ID.MIX_ROW + row * BIG + from, x, top + row * BIG + from, row_file(kind, row), alpha, z, color, BIG, sub - from)
+				from, layer = sub, next_layer
+			end
+		end
+	end
+	W.hit_area(gui, W.ID.MIX_PICTURE_HIT, x, top, SIZE, SIZE, z - 2, tooltip)
+	-- the button: its inside, its four edges, its two lines of text in its middle
+	local color = (not can and W.DIM) or (lit and BOX_LIT) or W.WHITE
+	local line = (not can and W.DIM) or (lit and BOX_LIT) or BOX_EDGE
+	W.rect(gui, W.ID.MIX_BACK, bx, top, bw, bh, BOX_BACK, z + 1, W.WHITE)
+	W.rect(gui, W.ID.MIX_EDGE, bx, top, bw, 1, 1, z, line)
+	W.rect(gui, W.ID.MIX_EDGE + 1, bx, top + bh - 1, bw, 1, 1, z, line)
+	W.rect(gui, W.ID.MIX_EDGE + 2, bx, top + 1, 1, bh - 2, 1, z, line)
+	W.rect(gui, W.ID.MIX_EDGE + 3, bx + bw - 1, top + 1, 1, bh - 2, 1, z, line)
+	local percent = PC.fill(T.percent, { percent = PC.percent_of(PC.picked_total(kind), kind) })
+	local text_top = top + math.floor((bh - (2 * TEXT_INK + pad)) / 2)
+	W.text(gui, bx + math.floor((bw - W.text_width(gui, T.button)) / 2), text_top - TEXT_TOP, T.button, color, z - 1)
+	W.text(gui, bx + math.floor((bw - W.text_width(gui, percent)) / 2), text_top + TEXT_INK + pad - TEXT_TOP, percent, color, z - 1)
+	W.hit_area(gui, W.ID.MIX_BUTTON_HIT, bx, top, bw, bh, z - 2, tooltip)
+	-- Reset, under the button: its rows are from the button's bottom to the picture's
+	local reset_top = top + SIZE - TEXT_INK
+	PC.part.button(gui, player, {
+		id = W.ID.MIX_RESET, key = "reset",
+		label = function() return T.reset end,
+		can = function() return PC.picked_total(kind) > 0 or nil end,
+		act = function() PC.reset_picked(kind); PC.save_cellar() end,
+	}, bx, reset_top - TEXT_TOP, plain(top + bh, top + SIZE + pad / 2))
+end

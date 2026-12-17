@@ -48,12 +48,14 @@ check(PC.texture_colors["data/materials_gfx/sand.png"] == "bdab75", "the colour 
 
 -- (every material has its own line here, and the potions and the powders are looked at in
 -- turn, so that all of either fit in the panel's usual height)
-settings["potion_cellar.merge_variants"] = false
-settings["potion_cellar.merge_colors"] = false
-settings["potion_cellar.show_powders"] = false
+settings["potion_cellar.merge_functional"] = false
+settings["potion_cellar.merge_display"] = false
+settings["potion_cellar.show_solids"] = false
 -- (a taller screen and panel than the game's, so that every line of this test's list is in view)
 screen_ui = { 640, 480 }
 settings["potion_cellar.panel_height"] = "440"
+-- (and a panel one column wide, as narrow as its widest box lets it be: it begins at 202 then)
+settings["potion_cellar.panel_width"] = "171"
 tap(KEY_CELLAR)
 step(2)
 
@@ -61,13 +63,12 @@ step(2)
 local w, text = icon("Water")
 check(w and w[2] == FLASK, "a liquid: the game's flask")
 check(icon("Healium") and icon("Healium")[2] == FLASK, "a gas: the flask too")
-check(count(FLASK) == 9 and count(POUCH) == 0, "Show powders unticked: one flask for each liquid and gas, no pouch: " .. count(FLASK))
+check(count(FLASK) == 9 and count(POUCH) == 0, "Show solids unticked: one flask for each liquid and gas, no pouch: " .. count(FLASK))
 
 -- where: the pictures in one column at the list's left, the names beside them
 -- (the picture is 16 x 16, its outline at its edge; then 4, then the name)
 check(text[3] == w[3] + 16 + 4, "the name begins the padding after the picture: picture " .. w[3] .. ", name " .. text[3])
--- (the stand-in's panel is as wide as the Store all buttons' line makes it: it begins at 212)
-check(w[3] == 212 + 3, "the picture begins at the list's left: " .. w[3])
+check(w[3] == 202 + 3, "the picture begins at the list's left: " .. w[3])
 check(icon("Healium")[3] == w[3], "every picture in the same column")
 local a, b = icon("Water"), icon("Water (Temp)")
 check(b[4] - a[4] == 16 + 4, "from one line to the next: a picture, 16, and the padding")
@@ -98,11 +99,11 @@ check(hex(icon("Chilly Water").color) == "80c0ff", "a child that gives one: its 
 check(icon("Greed Cursed Liquid").color == nil, "a material the files say nothing of: its picture with no tint")
 check(icon("Teleportatium").color == nil, "a colour that isn't one: no tint")
 -- a name too wide for what is left beside the picture is cut there
-check(drawn("text", "Exceedingly Unstable Tele..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")
+check(drawn("text", "Exceedingly Unstable Telepo..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")
 
 -- the powders
-PC.set_box("show_powders", true); PC.set_box("show_potions", false); PC.set_box("show_gases", false); step(2)
-check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show potions unticked: a pouch of the mod's own for each powder, with its outline: " .. count(POUCH))
+PC.set_box("show_solids", true); PC.set_box("show_liquids", false); PC.set_box("show_gases", false); step(2)
+check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show liquids unticked: a pouch of the mod's own for each powder, with its outline: " .. count(POUCH))
 check(icon("Sand")[3] == w[3], "in the same column as the flasks")
 check(hex(icon("Sand").color) == "bdab75", "a pouch: the colour of the picture the powder is drawn with, not its colour in a flask: " .. hex(icon("Sand").color))
 check(hex(icon("Gunpowder (Explosive)").color) == "bdab75", "a child drawn with its parent's picture: that picture's colour")
@@ -115,22 +116,22 @@ check(icon("Sand") and hex(icon("Sand").color) == "bdab75" and count(POUCH) == 1
 PC.set_filter(""); step()
 
 -- with the colours merged, a material's line has the material's own picture
-PC.set_box("show_potions", true); PC.set_box("show_gases", true); PC.set_box("show_powders", false); PC.set_box("merge_colors", true); step(2)
-check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water (Temp)") and count(FLASK) == 8, "Merge color variants ticked: one line and one flask for Water and its colour")
-PC.set_box("show_potions", false); PC.set_box("show_gases", false); PC.set_box("show_powders", true); PC.set_box("merge_variants", true); step(2)
-check(count(POUCH) == 3 and hex(icon("Gunpowder").color) == "b89e57" and not drawn("text", "Gunpowder (Explosive)"), "Merge functional variants ticked: one line for a name, with the picture of its plain one")
-PC.set_box("show_potions", true); PC.set_box("show_gases", true); PC.set_box("merge_variants", false)
+PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("show_solids", false); PC.set_box("merge_display", true); step(2)
+check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water (Temp)") and count(FLASK) == 8, "Merge '(Display)' variants ticked: one line and one flask for Water and its colour")
+PC.set_box("show_liquids", false); PC.set_box("show_gases", false); PC.set_box("show_solids", true); PC.set_box("merge_functional", true); step(2)
+check(count(POUCH) == 3 and hex(icon("Gunpowder").color) == "b89e57" and not drawn("text", "Gunpowder (Explosive)"), "Merge '- Functional' variants ticked: one line for a name, with the picture of its plain one")
+PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("merge_functional", false)
 
 -- at the list's bottom edge a picture is drawn only once all of it is in view
 -- (the game's screen and the panel's usual height again)
 screen_ui = { 640, 360 }
 settings["potion_cellar.panel_height"] = nil
-PC.set_box("show_powders", true); PC.set_box("merge_colors", false); step(2)
+PC.set_box("show_solids", true); PC.set_box("merge_display", false); step(2)
 local p; for _, g in ipairs(gui_log) do if g[1] == "panel" then p = g end end
 local bottom = p[3] + p[5]
 local lowest = 0
 for _, g in ipairs(gui_log) do
   if g[1] == "image" and (g[2] == FLASK or g[2] == POUCH or g[2] == FLASK_LINE or g[2] == POUCH_LINE) then lowest = math.max(lowest, g[4] + 16) end
 end
-check(count(FLASK) + count(POUCH) < 13 and count(FLASK) + count(POUCH) >= 7 and lowest <= bottom and lowest > bottom - 20, "more lines than fit: no picture runs past the list's bottom edge (the lowest ends at " .. lowest .. ", the edge is at " .. bottom .. ")")
+check(count(FLASK) + count(POUCH) < 13 and count(FLASK) + count(POUCH) >= 6 and lowest <= bottom and lowest > bottom - 20, "more lines than fit: no picture runs past the list's bottom edge (the lowest ends at " .. lowest .. ", the edge is at " .. bottom .. ")")
 io.write("\nall checks passed\n")

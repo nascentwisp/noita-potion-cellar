@@ -19,15 +19,14 @@ local function panel() for _, w in ipairs(gui_log) do if w[1] == "panel" then re
 tap(KEY_CELLAR)
 step(2)
 local p = panel()
--- (seven lines of 20 and 4 above them: the list is 144 tall; the scroll bar makes the panel 6 wider.
--- The stand-in's letters are all 5 wide, so its widest line, the Store all buttons' 155 with 3
--- at each side, is wider than the usual width, 136: in the game that line is 120 wide and the
--- panel its usual width)
-check(p[2] == 212 and p[4] == 167 and p[2] + p[4] + 2 == 381,
+-- (two columns: a picture's column, 20, and names 110 wide, twice, 4 between them, 3 at each
+-- side: 270; six lines of 20 and 4 above them: the list is 124 tall; the scroll bar makes the
+-- panel 6 wider)
+check(p[2] == 103 and p[4] == 276 and p[2] + p[4] + 2 == 381,
   "more lines than fit: the panel is wider by the scroll bar's gutter, its border ending at 381, left of the sister mod's panel: " .. p[4])
-check(drawn("text", "Liquid 01") and drawn("text", "Liquid 07") and not drawn("text", "Liquid 08") and not drawn("text", "Liquid 60"),
-  "its usual height has room for seven lines: the first seven are drawn")
-check(p[3] == 50 and p[3] + p[5] + 2 <= 360, "and the panel, with its options shown, ends on the game's screen (360 tall): " .. p[3] + p[5] + 2)
+check(drawn("text", "Liquid 01") and drawn("text", "Liquid 12") and not drawn("text", "Liquid 13") and not drawn("text", "Liquid 60"),
+  "its usual size has room for six lines of two: the first twelve are drawn")
+check(p[3] == 30 and p[3] + p[5] + 2 <= 360, "and the panel, on its Store Items page with its options shown, ends on the game's screen (360 tall): " .. p[3] + p[5] + 2)
 local first_y = drawn("text", "Liquid 01")[4]
 
 -- the wheel does nothing to the list without focus
@@ -44,13 +43,13 @@ comps[inv2].f.mActiveItem = WAND
 step()
 local other = new_entity("flask", INV_QUICK)
 wheel = 1; comps[inv2].f.mActiveItem = other; step(); wheel = 0; step(12)
-check(drawn("text", "Liquid 02")[4] == first_y and drawn("text", "Liquid 08") and not drawn("text", "Liquid 09"),
-  "a notch of the wheel: the list is a line further (the second line where the first was, the eighth in view)")
+check(drawn("text", "Liquid 03")[4] == first_y and drawn("text", "Liquid 14") and not drawn("text", "Liquid 15"),
+  "a notch of the wheel: the list is a line further (the second line where the first was, the seventh in view)")
 check(comps[inv2].f.mActiveItem == WAND, "and the item held before the wheel turned is held again")
 for _ = 1, 70 do wheel = 1; step(); wheel = 0; step() end
 step(20)
-check(drawn("text", "Liquid 60") and drawn("text", "Liquid 54")[4] == first_y and not drawn("text", "Liquid 53"),
-  "scrolled to its end, and no further: the last seven lines")
+check(drawn("text", "Liquid 60") and drawn("text", "Liquid 49")[4] == first_y and not drawn("text", "Liquid 48"),
+  "scrolled to its end, and no further: the last six lines")
 
 -- a press elsewhere takes the focus away
 mouse_at_ui(20, 300); mouse_point = { 20, 300 }; step()

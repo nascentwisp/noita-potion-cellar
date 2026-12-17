@@ -1,7 +1,7 @@
--- Potion Cellar: the player's flasks and pouches: reading what they hold, taking them into
--- the cellar (the buttons "Store all: Held substance / All substances"), and making new ones
--- from it ("Make: Potion / Pouch"). This is the one file that reads or changes the game's
--- items.
+-- Potion Cellar: the player's items: reading what they are, taking them into the cellar (the
+-- buttons "Store all: Held item / All items"), giving a stored one back, and making new flasks
+-- and pouches from what the cellar holds. This is the one file that reads or changes the
+-- game's items.
 --
 -- What the code relies on about the game (read in its files, and asked of the running game):
 --   * A carried item is a child of the player's "inventory_quick". The game's flask has the
@@ -27,12 +27,29 @@
 --     program). Another item keeps the slot it comes with, a new entity's being the first,
 --     and the game's own code writes the slot into the item before it picks it up. Seen in
 --     play: a pouch made with potions in the first two slots was put in the second, onto
---     the potion there. So a new flask or pouch is given the first slot nothing is in before
---     it is handed over.
--- Left where they are: anything that isn't the game's plain flask or pouch by its tag and
--- its picture (a jar, the flask an alchemist throws, a potion mimic), one another mod still
--- manages (its tag), and one that holds a material the list hasn't (the cellar would have no
--- line for it).
+--     the potion there. So an item that is given is written the first slot nothing is in
+--     before it is handed over.
+--   * The item in the player's hand: Inventory2Component.mActiveItem is the one to hold,
+--     mActualActiveItem the one the game has taken in hand (its in-hand parts switched on),
+--     which it puts away once mActiveItem names another (seen in play, in the sister mod).
+--
+-- Two ways of storing (the second asked for in play: the Store Items page is for all items):
+--   * The game's plain flask and pouch (by tag and inventory picture) are poured into the
+--     cellar: what one holds is added to the amounts by material, and it is one more empty
+--     flask or pouch. The entity is removed.
+--   * Any other item (a stone, a book, a jar, a flask of another make, a flask holding a
+--     material the list hasn't) is kept as it is: the entity itself is moved from the
+--     inventory to a child of the player made for them ("potion_cellar_items"), so whatever
+--     it holds or remembers stays with it, and it is saved with the player. Nothing of it is
+--     changed: it is left as the game has a carried item that isn't held. (Another mod with
+--     bags, Bags of Many, keeps items the same way, as children of an entity of its own.)
+--     So the item in the player's hand is put away first: the mod has the game hold another
+--     item, or none, and moves the item once the game has let go of it. Should the game not
+--     have let go of it after half a second, the mod puts it away as the game does (an item's
+--     components are tagged for where they are switched on: "enabled_in_world",
+--     "enabled_in_hand", "enabled_in_inventory") and moves it then.
+-- Left where they are: wands (they aren't items of the item slots), an item another mod still
+-- manages (its tag), and the Sampo.
 
 local KINDS = {
 	{ kind = "flask", tag = "potion", sprite = "data/ui_gfx/items/potion.png" },
@@ -40,6 +57,9 @@ local KINDS = {
 }
 -- Tags by which another mod marks an entity it still manages, and the mod's name.
 local OTHER_MODS = { { "ew_des", "Entangled Worlds" } }
+local SAMPO_TAG = "this_is_sampo"
+local HOLDER = PC.kit.mod .. "_items"   -- the player's child that the kept items are children of
+local LET_GO_FRAMES = 30                -- how long the game is given to put the held item away
 
 local function other_mod_has(e)
 	for _, m in ipairs(OTHER_MODS) do
@@ -58,30 +78,58 @@ local function in_list(id)
 	return listed[id] == true
 end
 
--- An item as a flask or a pouch: { entity, kind ("flask" or "pouch"), contents (by material
--- id: how much), total, unlisted (a material in it the list hasn't, or nil), other_mod (the
--- mod that still manages it, or nil) }; nil for anything else.
-local function container(item)
-	if not item or item == 0 or not EntityGetIsAlive(item) or EntityHasTag(item, "mimic_potion") then return nil end
+-- What an item is called and its picture in the inventory: the name the game shows for it
+-- (its ItemComponent's, else its UIInfoComponent's, else its AbilityComponent's; every word
+-- with a capital, as the substances' names are), and its ItemComponent's ui_sprite.
+local function name_and_sprite(item)
+	local ic = EntityGetFirstComponentIncludingDisabled(item, "ItemComponent")
+	local name = ic and ComponentGetValue2(ic, "item_name")
+	if name == nil or name == "" then
+		local ui = EntityGetFirstComponentIncludingDisabled(item, "UIInfoComponent")
+		name = ui and ComponentGetValue2(ui, "name")
+	end
+	if name == nil or name == "" then
+		local ac = EntityGetFirstComponentIncludingDisabled(item, "AbilityComponent")
+		name = ac and ComponentGetValue2(ac, "ui_name")
+	end
+	if name ~= nil and name ~= "" then name = GameTextGetTranslatedOrNot(name) end
+	if name == nil or name == "" then name = EntityGetName(item) end
+	if name == nil or name == "" then name = PC.text.panel.item_unnamed end
+	local sprite = ic and ComponentGetValue2(ic, "ui_sprite")
+	return PC.capitals(name), (sprite ~= nil and sprite ~= "") and sprite or nil
+end
+
+-- A carried item: { entity, kind, other_mod (the mod that still manages it, or nil), fixed
+-- (true for one that is never stored: the Sampo) }, and
+--   * kind "flask" or "pouch", the game's plain one holding only materials the list has:
+--     contents (by material id: how much) and total;
+--   * kind "misc", anything else: name and sprite (its picture in the inventory, or nil).
+-- nil for a wand and for what isn't alive.
+local function item_of(item)
+	if not item or item == 0 or not EntityGetIsAlive(item) or EntityHasTag(item, "wand") then return nil end
+	local c = { entity = item, kind = "misc", other_mod = other_mod_has(item), fixed = EntityHasTag(item, SAMPO_TAG) or nil }
 	for _, k in ipairs(KINDS) do
-		if EntityHasTag(item, k.tag) then
+		if EntityHasTag(item, k.tag) and not EntityHasTag(item, "mimic_potion") then
 			local ic = EntityGetFirstComponentIncludingDisabled(item, "ItemComponent")
 			local mi = EntityGetFirstComponentIncludingDisabled(item, "MaterialInventoryComponent")
-			if not (ic and mi and ComponentGetValue2(ic, "ui_sprite") == k.sprite) then return nil end
-			local c = { entity = item, kind = k.kind, contents = {}, total = 0, other_mod = other_mod_has(item) }
-			local counts = ComponentGetValue2(mi, "count_per_material_type")
-			for i, n in ipairs(type(counts) == "table" and counts or {}) do
-				if n > 0 then
-					local id = CellFactory_GetName(i - 1)
-					c.contents[id] = n
-					c.total = c.total + n
-					if not in_list(id) then c.unlisted = c.unlisted or id end
+			if ic and mi and ComponentGetValue2(ic, "ui_sprite") == k.sprite then
+				local contents, total, unlisted = {}, 0, false
+				local counts = ComponentGetValue2(mi, "count_per_material_type")
+				for i, n in ipairs(type(counts) == "table" and counts or {}) do
+					if n > 0 then
+						local id = CellFactory_GetName(i - 1)
+						contents[id] = n
+						total = total + n
+						unlisted = unlisted or not in_list(id)
+					end
 				end
+				if not unlisted then c.kind, c.contents, c.total = k.kind, contents, total end
 			end
-			return c
+			break
 		end
 	end
-	return nil
+	if c.kind == "misc" then c.name, c.sprite = name_and_sprite(item) end
+	return c
 end
 
 local function quick_inventory(player)
@@ -91,44 +139,55 @@ local function quick_inventory(player)
 	return nil
 end
 
--- The flasks and pouches the player carries, in the inventory's order.
+-- The items the player carries (not the wands), in the inventory's order.
 function PC.carried(player)
 	local found, quick = {}, quick_inventory(player)
 	if not quick then return found end
 	for _, item in ipairs(EntityGetAllChildren(quick) or {}) do
-		local c = container(item)
+		local c = item_of(item)
 		if c then found[#found + 1] = c end
 	end
 	return found
 end
 
--- The flask or pouch in the player's hand, or nil.
+-- The item in the player's hand, or nil (for a wand too).
 function PC.held(player)
 	local inv2 = PC.inventory2(player)
 	local item = inv2 and ComponentGetValue2(inv2, "mActiveItem")
 	if not item or item == 0 or not EntityGetIsAlive(item) then return nil end
 	if EntityGetParent(item) ~= quick_inventory(player) then return nil end
-	return container(item)
+	return item_of(item)
 end
 
--- What a Store all button would take: the held flask or pouch (which = "held") or every one
--- carried ("all"). Returns them, or nil and why the button can't be used now (for its tooltip).
+-- The items on their way into the cellar: the held one, until the game has put it away.
+local pending = {}
+local function is_pending(e)
+	for _, p in ipairs(pending) do
+		if p.entity == e then return true end
+	end
+	return false
+end
+
+-- What a Store all button would take: the held item (which = "held") or every one carried
+-- ("all"). Returns them, or nil and why the button can't be used now (for its tooltip).
 function PC.to_store(player, which)
 	local S = PC.text.store
 	if which == "held" then
 		local c = PC.held(player)
-		if not c then return nil, S.no_held end
+		if not c or is_pending(c.entity) then return nil, S.no_held end
 		if c.other_mod then return nil, PC.fill(S.other_mod_held, { mod = c.other_mod }) end
-		if c.unlisted then return nil, S.unlisted_held end
+		if c.fixed then return nil, S.fixed_held end
 		return { c }
 	end
-	local carried = PC.carried(player)
-	if #carried == 0 then return nil, S.none end
-	local take = {}
-	for _, c in ipairs(carried) do
-		if not c.other_mod and not c.unlisted then take[#take + 1] = c end
+	local take, carried = {}, 0
+	for _, c in ipairs(PC.carried(player)) do
+		if not is_pending(c.entity) then
+			carried = carried + 1
+			if not c.other_mod and not c.fixed then take[#take + 1] = c end
+		end
 	end
-	if #take == 0 then return nil, S.unlisted_all end
+	if carried == 0 then return nil, S.none end
+	if #take == 0 then return nil, S.fixed_all end
 	return take
 end
 
@@ -156,34 +215,140 @@ local function take(c)
 	return true
 end
 
--- Store all: Held substance / All substances: each flask and pouch it names is taken, what it
--- held added to the cellar's amounts, and itself to the empty ones.
+-- The kept items ----------------------------------------------------------------------------------
+
+-- The player's child the kept items are children of; made when the first item is kept.
+local function holder_of(player, make)
+	for _, child in ipairs(EntityGetAllChildren(player) or {}) do
+		if EntityGetName(child) == HOLDER then return child end
+	end
+	if not make then return nil end
+	local holder = EntityCreateNew(HOLDER)
+	EntityAddChild(player, holder)
+	PC.log("made the player's child for kept items: " .. tostring(holder))
+	return holder
+end
+
+-- Moves a carried item, as it is, to the kept ones. The one place an item is moved there, so
+-- the last guard too: never a wand, one another mod manages, or the Sampo.
+local function keep(player, e)
+	if EntityHasTag(e, "wand") or other_mod_has(e) or EntityHasTag(e, SAMPO_TAG) then
+		PC.log("item " .. e .. " NOT kept: a wand, another mod's, or the Sampo")
+		return false
+	end
+	local holder = holder_of(player, true)
+	EntityRemoveFromParent(e)
+	EntityAddChild(holder, e)
+	return true
+end
+
+-- The kept items, as the list shows them: the ones with the same name and picture are one
+-- line. { { key, name, lower, sprite, entities, count }, ... } by name.
+function PC.kept_items(player)
+	local groups, by_key = {}, {}
+	local holder = player and holder_of(player, false)
+	for _, e in ipairs(holder and EntityGetAllChildren(holder) or {}) do
+		if EntityGetIsAlive(e) then
+			local name, sprite = name_and_sprite(e)
+			local key = name .. " | " .. (sprite or "")
+			local g = by_key[key]
+			if not g then
+				g = { key = key, name = name, lower = string.lower(name), sprite = sprite, entities = {}, count = 0 }
+				by_key[key] = g
+				groups[#groups + 1] = g
+			end
+			g.entities[#g.entities + 1] = e
+			g.count = g.count + 1
+		end
+	end
+	table.sort(groups, function(a, b)
+		if a.lower ~= b.lower then return a.lower < b.lower end
+		return a.key < b.key
+	end)
+	return groups
+end
+
+-- Store all: Held item / All items: each flask and pouch it names is poured into the cellar
+-- (what it held added to the amounts, itself to the empty ones); every other item is kept as
+-- it is, the one in the player's hand once the game has put it away (PC.store_pending).
 function PC.store(player, which)
 	local found, why = PC.to_store(player, which)
 	if not found then PC.message(why) return end
-	local flasks, pouches, parts = 0, 0, {}
+	local inv2, quick = PC.inventory2(player), quick_inventory(player)
+	local held = inv2 and ComponentGetValue2(inv2, "mActiveItem")
+	local going = {}
+	for _, c in ipairs(found) do going[c.entity] = true end
+	local stored, last, parts = 0, nil, {}
 	for _, c in ipairs(found) do
-		if take(c) then
-			for id, n in pairs(c.contents) do PC.add_amount(id, n) end
-			PC.add_empty(c.kind)
-			if c.kind == "flask" then flasks = flasks + 1 else pouches = pouches + 1 end
-			local held = {}
-			for id, n in pairs(c.contents) do held[#held + 1] = id .. " " .. tostring(n) end
-			table.sort(held)
-			parts[#parts + 1] = c.kind .. " " .. c.entity .. " (" .. (#held > 0 and table.concat(held, ", ") or "empty") .. ")"
+		if c.kind ~= "misc" then
+			if take(c) then
+				for id, n in pairs(c.contents) do PC.add_amount(id, n) end
+				PC.add_empty(c.kind)
+				stored, last = stored + 1, c
+				local has = {}
+				for id, n in pairs(c.contents) do has[#has + 1] = id .. " " .. tostring(n) end
+				table.sort(has)
+				parts[#parts + 1] = c.kind .. " " .. c.entity .. " (" .. (#has > 0 and table.concat(has, ", ") or "empty") .. ")"
+			end
+		elseif c.entity == held and inv2 then
+			-- the held one: the game is to hold another item first (a wand, else an item that
+			-- stays, else none) and put this one away
+			local other = 0
+			for _, e in ipairs(EntityGetAllChildren(quick) or {}) do
+				if e ~= c.entity and not going[e] and EntityGetIsAlive(e) and (other == 0 or (EntityHasTag(e, "wand") and not EntityHasTag(other, "wand"))) then other = e end
+			end
+			ComponentSetValue2(inv2, "mActiveItem", other)
+			-- (the kit's note of the held item, for a turn of the wheel: it is to follow this)
+			PC.kept = nil
+			pending[#pending + 1] = { entity = c.entity, since = PC.frame, name = c.name }
+			stored, last = stored + 1, c
+			parts[#parts + 1] = "item " .. c.entity .. " (" .. c.name .. ", held: once the game has put it away; held instead: " .. tostring(other) .. ")"
+		elseif keep(player, c.entity) then
+			stored, last = stored + 1, c
+			parts[#parts + 1] = "item " .. c.entity .. " (" .. c.name .. ")"
 		end
 	end
 	PC.save_cellar()
 	-- (the game's inventory shows an item gone only after a refresh)
-	local inv2 = PC.inventory2(player)
 	if inv2 then ComponentSetValue2(inv2, "mForceRefresh", true) end
 	PC.log("stored (" .. which .. "): " .. table.concat(parts, "; "))
 	local M = PC.text.message
-	if flasks + pouches == 1 then
-		PC.message(flasks == 1 and M.stored_flask or M.stored_pouch)
-	else
-		PC.message(PC.fill(M.stored_many, { n = flasks + pouches }))
+	if stored == 1 then
+		PC.message(last.kind == "misc" and PC.fill(M.stored_item, { name = last.name }) or M["stored_" .. last.kind])
+	elseif stored > 1 then
+		PC.message(PC.fill(M.stored_many, { n = stored }))
 	end
+end
+
+-- Each frame: an item that was held when it was stored is moved to the kept ones once the
+-- game has put it away (it names another as the one in hand), or after LET_GO_FRAMES.
+function PC.store_pending(player)
+	if #pending == 0 then return end
+	local inv2, quick, still = PC.inventory2(player), quick_inventory(player), {}
+	for _, p in ipairs(pending) do
+		local e = p.entity
+		if not EntityGetIsAlive(e) or EntityGetParent(e) ~= quick then
+			PC.log("item " .. e .. " is no longer carried: not kept")
+		else
+			local in_hand = inv2 and ComponentGetValue2(inv2, "mActualActiveItem")
+			local waited = PC.frame - p.since
+			if in_hand ~= e or waited >= LET_GO_FRAMES then
+				if in_hand == e then
+					-- (put away as the game puts a carried item away)
+					EntitySetComponentsWithTagEnabled(e, "enabled_in_world", false)
+					EntitySetComponentsWithTagEnabled(e, "enabled_in_hand", false)
+					EntitySetComponentsWithTagEnabled(e, "enabled_in_inventory", true)
+				end
+				if keep(player, e) then
+					PC.log("item " .. e .. " (" .. tostring(p.name) .. ") kept after " .. waited .. " frames" .. (in_hand == e and ": the game still had it in hand, the mod put it away" or ""))
+				end
+				if inv2 then ComponentSetValue2(inv2, "mForceRefresh", true) end
+			else
+				still[#still + 1] = p
+			end
+		end
+	end
+	pending = still
 end
 
 -- Making ----------------------------------------------------------------------------------------
@@ -224,27 +389,25 @@ end
 -- Whether a new flask or pouch (kind) can be made now: the cellar has an empty one, and the
 -- inventory a free slot for it. Otherwise nil and why (for the button's tooltip).
 function PC.can_make(player, kind)
-	local S = PC.text.make
+	local S = PC.text.mix
 	if PC.empties[kind] < 1 then return nil, S["no_empty_" .. kind] end
 	if PC.free_item_slots(player) < 1 then return nil, S.no_slot end
 	return true
 end
 
--- Make: Potion / Pouch: one of the cellar's empty flasks (or pouches) is given to the player,
--- holding what is picked for it, which the cellar then has less of. With nothing picked it
--- is given empty. What is picked stays picked, as far as there is still that much.
+-- Mix: one of the cellar's empty flasks (or pouches) is given to the player, holding what is
+-- picked for it, which the cellar then has less of. With nothing picked it is given empty.
+-- What is picked stays picked, as far as there is still that much.
 function PC.make(player, kind)
 	local ok, why = PC.can_make(player, kind)
 	if not ok then PC.message(why) return end
-	-- what goes in: what is picked, no more of a material than there is, no more in all than one holds
+	-- what goes in: what is picked, in the order it was added, no more of a material than
+	-- there is, no more in all than one holds
 	local contents, room = {}, PC.HOLDS[kind]
-	local ids = {}
-	for id in pairs(PC.picked[kind]) do ids[#ids + 1] = id end
-	table.sort(ids)
-	for _, id in ipairs(ids) do
-		local n = math.min(PC.picked[kind][id], PC.amounts[id] or 0, room)
+	for _, p in ipairs(PC.picked_list(kind)) do
+		local n = math.min(p.amount, PC.amounts[p.id] or 0, room)
 		if n > 0 then
-			contents[#contents + 1] = { id, n }
+			contents[#contents + 1] = { p.id, n }
 			room = room - n
 		end
 	end
@@ -285,4 +448,32 @@ function PC.make(player, kind)
 	PC.save_cellar()
 	PC.log("made: " .. kind .. " " .. e .. " (" .. (#parts > 0 and table.concat(parts, ", ") or "empty") .. "), item slot " .. tostring(slot))
 	PC.message(PC.text.message["made_" .. kind])
+end
+
+-- Retrieve Misc Items: one of the kept items of a line (key: as PC.kept_items has it) is put
+-- back into the inventory, in its first free slot for items, as it was when it was stored.
+-- Returns nil and why when the inventory has no room.
+function PC.can_retrieve(player)
+	if PC.free_item_slots(player) < 1 then return nil, PC.text.mix.no_slot end
+	return true
+end
+function PC.retrieve(player, key)
+	local ok, why = PC.can_retrieve(player)
+	if not ok then PC.message(why) return end
+	local quick = quick_inventory(player)
+	for _, g in ipairs(PC.kept_items(player)) do
+		if g.key == key then
+			local e = g.entities[#g.entities]
+			local slot = free_item_slot(player)
+			local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
+			if slot and ic then ComponentSetValue2(ic, "inventory_slot", slot, 0) end
+			EntityRemoveFromParent(e)
+			EntityAddChild(quick, e)
+			local inv2 = PC.inventory2(player)
+			if inv2 then ComponentSetValue2(inv2, "mForceRefresh", true) end
+			PC.log("retrieved: item " .. e .. " (" .. g.name .. "), item slot " .. tostring(slot))
+			PC.message(PC.fill(PC.text.message.retrieved, { name = g.name }))
+			return
+		end
+	end
 end

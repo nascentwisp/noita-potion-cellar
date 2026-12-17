@@ -52,18 +52,18 @@ local FLASK, POUCH = "data/ui_gfx/items/potion.png", "mods/potion_cellar/files/g
 local function count(picture) local n = 0; for _, g in ipairs(gui_log) do if g[1] == "image" and g[2] == picture and g[6] >= 3000 then n = n + 1 end end; return n end
 
 check(PC.POTION_LINES == false, "the switch is off")
-settings["potion_cellar.merge_variants"] = false
-settings["potion_cellar.merge_colors"] = false
-settings["potion_cellar.show_potions"] = false
+settings["potion_cellar.merge_functional"] = false
+settings["potion_cellar.merge_display"] = false
+settings["potion_cellar.show_liquids"] = false
 settings["potion_cellar.show_gases"] = false
 -- (a taller screen and panel than the game's, so that every line of this test's list is in view)
 screen_ui = { 640, 480 }
 settings["potion_cellar.panel_height"] = "440"
 tap(KEY_CELLAR)
 step(2)
-check(count(POUCH) == 4 and count(FLASK) == 0, "Show powders alone: the four powders, each with a pouch")
-PC.set_box("show_potions", true); PC.set_box("show_gases", true); PC.set_box("show_powders", false); step(2)
-check(count(FLASK) == 9 and count(POUCH) == 0, "Show potions alone: the eight liquids and the gas, and no powder's line with a flask: " .. count(FLASK))
+check(count(POUCH) == 4 and count(FLASK) == 0, "Show solids alone: the four powders, each with a pouch")
+PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("show_solids", false); step(2)
+check(count(FLASK) == 9 and count(POUCH) == 0, "Show liquids alone: the eight liquids and the gas, and no powder's line with a flask: " .. count(FLASK))
 local potion_lines, n = 0, 0
 for _, s in ipairs(PC.substances()) do n = n + 1; if s.potion then potion_lines = potion_lines + 1 end end
 check(n == 13 and potion_lines == 0, "each of the game's thirteen substances is in the list once")

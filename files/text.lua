@@ -6,81 +6,108 @@
 local T = {}
 POTION_CELLAR_TEXT = T
 
--- Names used in several places: a piece can have one in braces. These are the panel's boxes
--- (the mod settings of the same names are in settings.lua).
+-- Names used in several places: a piece can have one in braces. These are the boxes of the
+-- Store Items page (the mod settings of the same names are in settings.lua).
 T.name = {
-	-- lists the substances you have none of too, faded
-	show_unowned = "Show unowned",
-	-- lists the liquids
-	show_potions = "Show potions",
 	-- lists the gases (they have a flask for their picture too)
 	show_gases = "Show gases",
+	-- lists the liquids
+	show_liquids = "Show liquids",
 	-- lists the powders: what has a pouch
-	show_powders = "Show powders",
-	-- one line for all the materials of a name ("Gunpowder" for the five of them)
-	merge_variants = "Merge functional variants",
-	-- one line for a material and its colours ("Sand" for Sand and Sand (Surface))
-	merge_colors = "Merge color variants",
+	show_solids = "Show solids",
+	-- lists the stored items that aren't flasks or pouches
+	show_misc = "Show misc items",
+	-- lists the substances you have none of too, faded
+	show_unowned = "Show unowned",
+	-- one line for all the materials of a name ("Gunpowder" for the five of them): the ones
+	-- the list writes after a dash
+	merge_functional = "Merge '- Functional' variants",
+	-- one line for a material and its colours ("Sand" for Sand and Sand (Surface)): the ones
+	-- the list writes in brackets
+	merge_display = "Merge '(Display)' variants",
+}
+
+-- The panel's pages: the first thing under its title bar chooses one, and each changes all
+-- the rest of the panel.
+T.page = {
+	store = "Store Items",
+	mix_flask = "Mix Potions",
+	mix_pouch = "Mix Powders",
+	retrieve = "Retrieve Misc Items",
 }
 
 -- The panel.
 T.panel = {
 	-- its title bar
 	title = "POTION CELLAR",
+	-- the pages' names as they are listed for choosing, {page} one of T.page: the one shown,
+	-- and each of the others
+	page_shown = "(x) {page}",
+	page_other = "( ) {page}",
 	-- the filter box while it is empty
 	filter_empty = "Filter by name...",
-	-- in place of the list, when nothing is left to list: the boxes leave nothing ("Show
-	-- potions", "Show gases" and "Show powders" all unticked, or "Show unowned" unticked with
-	-- nothing stored), or the filter box's text does
-	list_hidden = "All substances hidden",
-	-- under the title bar: "Store all:" on a line of its own, then the two buttons with
-	-- {between} between them: "Held substance / All substances"
+	-- in place of the list, on every page, when nothing is left to list: the page's boxes
+	-- leave nothing, the filter box's text does, or the cellar holds nothing the page lists
+	list_hidden = "All items hidden",
+	-- Store Items: "Store all:" on a line of its own, then the two buttons with {between}
+	-- between them: "Held item / All items"
 	store_all = "Store all:",
-	held = "Held substance",
+	held = "Held item",
 	between = "/",
-	all = "All substances",
-	-- under the buttons: how many empty flasks and pouches the cellar has: this label, then a
-	-- flask's picture with its number and a pouch's with its number
-	empties = "Empty:",
+	all = "All items",
+	-- Store Items, under the buttons: how many empty flasks and pouches the cellar has: this
+	-- label, then a flask's picture with its number and a pouch's with its number. A Mix page
+	-- has the same line with its one kind
+	empties = "Containers:",
 	empty_count = "{n}",
-	-- under those: the two buttons that make a new flask or pouch of what is picked in the
-	-- list, with {between} between them: "Make: Potion 50% / Pouch 0%" ({percent}: how full
-	-- the new one will be)
-	make = "Make:",
-	make_flask = "Potion {percent}%",
-	make_pouch = "Pouch {percent}%",
-	-- under those: the two buttons that un-pick everything: "Reset: Potion / Pouch"
-	reset = "Reset:",
-	reset_flask = "Potion",
-	reset_pouch = "Pouch",
 	-- after a substance's name in the list: how full it is, of one flask (or one pouch)
 	percent = "{percent}%",
-	-- the same while some of it is picked for a new flask or pouch ({picked}: how much, in
-	-- the same measure): "50/66%"
+	-- the same on a Mix page while some of it is picked for the new flask or pouch
+	-- ({picked}: how much, in the same measure): "50/66%"
 	percent_picked = "{picked}/{percent}%",
+	-- after a stored item's name in the list (one that isn't a flask or a pouch): how many
+	-- of it there are
+	item_count = "x{n}",
+	-- a stored item the game has no name for
+	item_unnamed = "Item",
 }
 
 -- Why a Store all button is grey: its tooltip, and nothing else (no full stop at the end; a
 -- second sentence would go on a line of its own).
 T.store = {
-	-- Held substance: the item in your hand isn't a flask or a pouch
-	no_held = "You have no held flask or pouch. Equip one first",
-	-- All substances: you carry no flask and no pouch
-	none = "You have no flasks or pouches",
-	-- Held substance: the held one holds a material the list has no line for
-	unlisted_held = "Your held item holds a material that is not in the list",
-	-- All substances: every one you carry does
-	unlisted_all = "Your flasks and pouches hold materials that are not in the list",
-	-- Held substance: another mod is still doing something with it ({mod}: that mod's name)
+	-- Held item: you hold no item (a wand isn't one)
+	no_held = "You have no held item. Equip one first",
+	-- All items: you carry no item
+	none = "You have no items",
+	-- Held item: another mod is still doing something with it ({mod}: that mod's name)
 	other_mod_held = "{mod} has not finished with your held item",
+	-- Held item: it is one the cellar never takes (the Sampo)
+	fixed_held = "Your held item can't be stored",
+	-- All items: every one you carry is such a one
+	fixed_all = "None of your items can be stored",
 }
 
--- Why a Make button is grey: its tooltip, and nothing else.
-T.make = {
+-- A Mix page: the new flask (or pouch) drawn large, the button beside it that makes it, and
+-- the one that un-picks everything.
+T.mix = {
+	-- the big button: its label, and under it how full the new one will be
+	button = "Mix",
+	percent = "{percent}%",
+	-- the button under it
+	reset = "Reset",
+	-- the tooltip of the new flask's picture and of the Mix button: its first line, then a
+	-- line for each substance in it, bottom layer first ({name}, and {percent} of one flask)
+	tip_flask = "New potion",
+	tip_pouch = "New pouch",
+	tip_line = "{name} {percent}%",
+	-- in place of those lines while nothing is picked (an empty one is then made)
+	tip_empty = "Empty",
+	-- why the Mix button is grey: its tooltip then, and nothing else
 	-- the cellar has no empty flask (or pouch) to fill
 	no_empty_flask = "The cellar has no empty flask",
 	no_empty_pouch = "The cellar has no empty pouch",
-	-- every one of the inventory's slots for items is taken
+	-- every one of the inventory's slots for items is taken (also the message when a click
+	-- on the Retrieve page finds no room)
 	no_slot = "Your inventory has no free item slot",
 }
 
@@ -177,11 +204,17 @@ T.message = {
 	-- a click on one of the panel's boxes, {box} its name: "Show powders unticked"
 	ticked = "{box} ticked",
 	unticked = "{box} unticked",
-	-- a Store all button: one flask, one pouch, or several of them ({n}: how many)
+	-- a click on another page, {page} its name: "Mix Potions selected"
+	page = "{page} selected",
+	-- a Store all button: one flask, one pouch, one other item ({name}: what it is called),
+	-- or several items ({n}: how many)
 	stored_flask = "flask stored",
 	stored_pouch = "pouch stored",
-	stored_many = "{n} flasks and pouches stored",
-	-- a Make button
+	stored_item = "{name} stored",
+	stored_many = "{n} items stored",
+	-- the Mix button
 	made_flask = "potion made",
 	made_pouch = "pouch made",
+	-- a click on an item of the Retrieve page
+	retrieved = "{name} retrieved",
 }

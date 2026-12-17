@@ -14,6 +14,10 @@
 #                              flask_07_fill.png the rows from 7 down (the game draws a carried
 #                              flask's picture in its substance's colour from the fill level
 #                              down, and a mod can't draw part of a picture)
+#   files/gfx/rows/           each row of the flask and of the pouch as a picture of its own,
+#                              16 wide and 1 tall (flask_07.png): a Mix page draws the new
+#                              flask large, row by row, each in the colour of the layer it
+#                              is in
 # Usage (from the mod's folder; it needs Pillow):  python dev/game_looks.py [the game's folder]
 # The game's folder is two above this mod's unless given. The files are kept in the
 # repository: run this again only for a new version of the game.
@@ -97,4 +101,18 @@ def cut(im, name):
         fill.save(os.path.join(mod, 'files', 'gfx', 'fill', '%s_%02d_fill.png' % (name, row)))
 cut(picture('data/ui_gfx/items/potion.png'), 'flask')
 cut(pouch, 'pouch')
+# Each row by itself, for the large picture of a Mix page (files/ui/mix.lua): only the rows
+# that have a pixel.
+os.makedirs(os.path.join(mod, 'files', 'gfx', 'rows'), exist_ok=True)
+def rows(im, name):
+    made = []
+    for y in range(im.height):
+        row = im.crop((0, y, im.width, y + 1))
+        if row.getbbox():
+            row.save(os.path.join(mod, 'files', 'gfx', 'rows', '%s_%02d.png' % (name, y)))
+            made.append(y)
+    return made
+flask_rows = rows(picture('data/ui_gfx/items/potion.png'), 'flask')
+pouch_rows = rows(pouch, 'pouch')
+print('files/gfx/rows: the flask\'s rows %d to %d, the pouch\'s %d to %d' % (flask_rows[0], flask_rows[-1], pouch_rows[0], pouch_rows[-1]))
 print('files/texture_colors.lua: %d pictures; files/gfx/pouch.png: %d x %d, the two outlines, and files/gfx/fill: 44 pictures' % (len(lines), pouch.width, pouch.height))

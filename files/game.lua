@@ -87,8 +87,15 @@ local function with_player()
 	key_was_down = key_down
 	local open = PC.cellar_open
 	PC.keep_held_item(player, open)
+	-- (an item that was in the player's hand when it was stored is moved once the game has
+	-- put it away, the cellar open or not)
+	PC.store_pending(player)
 	if open then
 		darken(player)
+		-- the page shown, for this frame's drawing: a click on another page's name counts from here
+		PC.page_frame()
+		PC.page_boxes()
+		PC.player_now, PC.gui_now = player, gui
 		-- (a drag on a substance's line ends when the button is let go, whatever is drawn then)
 		if PC.widgets.grabbed("pick") and not PC.buttons.left then
 			PC.widgets.let_go()

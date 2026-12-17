@@ -7,7 +7,7 @@
 PC = PC or {}
 PC.kit = {
 	mod = "potion_cellar", name = "Potion Cellar", run = "potion_cellar_",
-	log_settings = { "panel_collapsed", "show_options", "show_unowned", "show_potions", "show_gases", "show_powders", "merge_variants", "merge_colors", "panel_pad" },
+	log_settings = { "panel_collapsed", "show_options", "page", "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_functional", "merge_display", "panel_pad" },
 }
 KIT_HOST = PC
 
@@ -16,9 +16,9 @@ for _, file in ipairs({
 	"kit/base", "kit/player",                -- the kit: settings, the run's values, the log, messages, mouse buttons; the player
 	"core", "material_defaults", "texture_colors", "materials",   -- the mod's text and the filter's; the game's own values for a material's properties; the colours of its materials' pictures; what its files say of each material
 	"flask_fills",                              -- which materials the game's scripts fill a flask with
-	"substances", "cellar", "items", "game",    -- the game's liquids, powders and gases; what the cellar holds; the player's flasks and pouches; each frame's order
+	"substances", "cellar", "items", "game",    -- the game's liquids, powders and gases; what the cellar holds; the player's items; each frame's order
 	"kit/widgets", "kit/mouse", "kit/search", "kit/list_view", "kit/panel",   -- the kit: drawing helpers, the mouse, the panel with its search box and its list's view
-	"ui/list", "ui/store", "ui/panel",       -- the list in the panel; the Store all buttons above it; what the panel holds
+	"ui/list", "ui/store", "ui/mix", "ui/pages", "ui/panel",   -- the list in the panel; the Store Items page's lines and a Mix page's above it; the pages' names; what the panel holds
 }) do
 	dofile_once("mods/potion_cellar/files/" .. file .. ".lua")
 end

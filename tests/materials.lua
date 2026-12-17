@@ -129,7 +129,7 @@ named("wax_loud", "Wax - Loud", "a property whose own value isn't known: giving 
 named("ghost", "Ghost", "a material the files don't have: the plain one by its id")
 named("ghost_pale", "Ghost - Pale", "and another that is not known to be alike")
 
--- "Merge functional variants" (ticked unless unticked): all the materials of a name are one
+-- "Merge '- Functional' variants" (ticked unless unticked): all the materials of a name are one
 -- line, the name alone, whatever the other box says.
 local all = {}
 for _, s in ipairs(PC.substances_shown()) do all[s.name] = table.concat(s.ids, " ") end
@@ -137,17 +137,17 @@ check(#PC.substances_shown() == 10, "both boxes ticked: 10 lines, one for each n
 check(all["Molten Metal"] == "metal_molten metal_prop_molten metal_rust_molten steel_molten", "a name's plain one stands for its colours and its other materials: " .. tostring(all["Molten Metal"]))
 check(all["Cinder"] == "ash_grey ash_white ash_hot" and all["Cinder - Hot"] == nil, "a name with no plain one: the name alone, for all of them: " .. tostring(all["Cinder"]))
 check(all["Magical Liquid"] == "plasma_fading plasma_fading_bright plasma_fading_green plasma_fading_pink", "two sets of colours of one name: one line")
-PC.set_box("merge_colors", false)
-check(#PC.substances_shown() == 10, "Merge color variants unticked makes no difference to it: the colours are among a name's materials")
-PC.set_box("merge_colors", true)
-PC.set_box("merge_variants", false)
+PC.set_box("merge_display", false)
+check(#PC.substances_shown() == 10, "Merge '(Display)' variants unticked makes no difference to it: the colours are among a name's materials")
+PC.set_box("merge_display", true)
+PC.set_box("merge_functional", false)
 
--- "Merge color variants" (ticked unless unticked), with the other box unticked: a material
+-- "Merge '(Display)' variants" (ticked unless unticked), with the other box unticked: a material
 -- and its colours are one line, the material's own, with all of their materials.
 local shown = {}
 for _, s in ipairs(PC.substances_shown()) do shown[s.name] = table.concat(s.ids, " ") end
 local function merged(name, ids, why) check(shown[name] == ids, name .. " is " .. ids .. ": " .. why .. (shown[name] ~= ids and (" (not " .. tostring(shown[name]) .. ")") or "")) end
-check(#PC.substances_shown() == 21 and #PC.substances() == 32, "Merge color variants alone: 21 lines for the 32 materials: " .. #PC.substances_shown())
+check(#PC.substances_shown() == 21 and #PC.substances() == 32, "Merge '(Display)' variants alone: 21 lines for the 32 materials: " .. #PC.substances_shown())
 merged("Molten Metal", "metal_molten metal_prop_molten metal_rust_molten", "the plain one with its colours")
 check(shown["Molten Metal (Rust)"] == nil and shown["Molten Metal (Prop)"] == nil, "and no line for a colour")
 merged("Molten Metal - Steel", "steel_molten", "another material keeps its line")
@@ -161,13 +161,13 @@ merged("Cinder - Hot", "ash_hot", "beside the material that isn't one of them")
 merged("Boom", "boom boom_small", "one from another mod's file with the game's")
 merged("Ghost", "ghost", "a material the files don't have is merged with nothing")
 merged("Ghost - Pale", "ghost_pale", "the same")
-PC.set_box("merge_colors", false)
+PC.set_box("merge_display", false)
 check(#PC.substances_shown() == 32 and PC.substances_shown() == PC.substances(), "unticked: every material has its line")
 PC.set_filter("rust")
 local left = 0
 for _, s in ipairs(PC.substances_shown()) do if PC.listed(s) then left = left + 1 end end
 check(left == 2, "unticked, the filter box finds a colour by its own word: " .. left)
-PC.set_box("merge_colors", true)
+PC.set_box("merge_display", true)
 left = 0
 for _, s in ipairs(PC.substances_shown()) do if PC.listed(s) then left = left + 1 end end
 check(left == 0, "ticked, a colour's word names no line: it isn't shown")

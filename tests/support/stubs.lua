@@ -142,6 +142,12 @@ function end_of_frame()
     local f = comps[INVENTORY_GUI].f
     f.mBackgroundOverlayAlpha = f.mBackgroundOverlayAlpha + ((inventory_open and 0.5 or 0) - f.mBackgroundOverlayAlpha) * (7 / 60)
   end
+  -- (the item in the player's hand: the game takes the one it is told to hold, and puts the
+  -- one before it away; hand_stuck = true stands for a game that doesn't get to it)
+  do
+    local f = comps[INV2].f
+    if not hand_stuck then f.mActualActiveItem = f.mActiveItem end
+  end
   for k in pairs(tapped) do keys_down[k] = nil end; tapped = {}
   for _, e in ipairs(killed_this_frame) do ents[e].listed = nil end; killed_this_frame = {}
   for _, e in ipairs(ents[INV_FULL] and ents[INV_FULL].children or {}) do
@@ -230,7 +236,7 @@ function world_pickup(id, uses)
 end
 
 PLAYER = new_entity("player")
-add_comp(PLAYER, "Inventory2Component", { full_inventory_slots_x = 16, full_inventory_slots_y = 1 })
+INV2 = add_comp(PLAYER, "Inventory2Component", { full_inventory_slots_x = 16, full_inventory_slots_y = 1 })
 CONTROLS = add_comp(PLAYER, "ControlsComponent", { enabled = true })
 INVENTORY_GUI = add_comp(PLAYER, "InventoryGuiComponent", { mActive = false, mBackgroundOverlayAlpha = 0 })
 INV_QUICK = new_entity("inventory_quick", PLAYER)
@@ -427,6 +433,38 @@ function make_container(kind, contents, opts)
   add_comp(e, "LuaComponent", { script_death = "data/scripts/items/potion_glass_break.lua" })
   add_comp(e, "ExplodeOnDamageComponent", {})
   return e
+end
+-- Any other item the player carries (a stone, a book): name: what the game shows for it;
+-- opts.sprite: its picture in the inventory; opts.slot: its slot for items, counted from 0
+-- (otherwise the first none is in); opts.fields: more of its ItemComponent's fields.
+function make_item(name, opts)
+  local e = new_entity("item", INV_QUICK)
+  local slot = opts and opts.slot
+  if not slot then
+    local taken = {}
+    for _, other in ipairs(ents[INV_QUICK].children) do
+      local ic = other ~= e and not EntityHasTag(other, "wand") and EntityGetFirstComponentIncludingDisabled(other, "ItemComponent")
+      if ic then taken[comps[ic].f.inventory_slot[1]] = true end
+    end
+    slot = 0
+    while taken[slot] do slot = slot + 1 end
+  end
+  local fields = { inventory_slot = { slot, 0 }, item_name = name, ui_sprite = opts and opts.sprite or ("data/ui_gfx/items/" .. name:lower():gsub("%W", "_") .. ".png") }
+  for k, v in pairs(opts and opts.fields or {}) do fields[k] = v end
+  add_comp(e, "ItemComponent", fields)
+  return e
+end
+-- A new entity with nothing in it, and an entity made another's child: as in the game, only
+-- one that has no parent (the game's own scripts take it from its parent first).
+-- (an entity's components switched on or off by their tag: each call is in `tag_switches`,
+-- "entity tag on" or "entity tag off")
+tag_switches = {}
+function EntitySetComponentsWithTagEnabled(e, tag, on) tag_switches[#tag_switches + 1] = e .. " " .. tag .. " " .. (on and "on" or "off") end
+function EntityCreateNew(name) return new_entity(name) end
+function EntityAddChild(parent, child)
+  assert(ents[parent] and ents[child], "EntityAddChild: no such entity")
+  assert(ents[child].parent == nil, "EntityAddChild: entity " .. tostring(child) .. " still has a parent")
+  ents[child].parent = parent; table.insert(ents[parent].children, child)
 end
 function AddMaterialInventoryMaterial(e, id, n)
   local c = EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")
