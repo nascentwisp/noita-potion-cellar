@@ -3,7 +3,9 @@
 -- press on it over the inventory also took hold of what was under it. The key opens it only
 -- with the inventory closed. Open, the game's world is darkened as the game darkens it for
 -- the inventory, fading in and out, with nothing of the interface darkened; and the player's
--- controls are off, so that a click on the panel doesn't fire the held wand.
+-- controls are off, so that a click on the panel doesn't fire the held wand. The panel appears
+-- as the game's wand panels do (the kit's part): inside the game's fade-in and scale-in,
+-- started anew each time the key opens it.
 dofile("tests/support/stubs.lua")
 dofile(MOD_ROOT .. "init.lua")
 print = function() end
@@ -34,8 +36,18 @@ comps[CONTROLS].f.mButtonDownRight, comps[CONTROLS].f.mButtonDownFire = true, tr
 tap(KEY_CELLAR); step()
 check(panel() ~= nil and drawn("text", "POTION CELLAR") and PC.cellar_open, "the key pressed: the panel is drawn, the inventory closed")
 check(covers() == nil, "the mod draws nothing over the screen: the wands, items and bars are not darkened")
+local function appearing()
+  local o = {}
+  for i, a in ipairs(anim_log) do o[i] = a[1] end
+  return table.concat(o, " "), anim_log[2] and anim_log[2][5], anim_log[3] and anim_log[3][4]
+end
+local calls, fade_anew, scale_anew = appearing()
+check(calls == "begin fade scale end" and fade_anew == true and scale_anew == true and anim_log[2][3] == 0.1 and anim_log[3][3] == 0.07,
+  "the panel appears inside the game's fade-in and scale-in, with the game's numbers, started anew (" .. calls .. ")")
 check(math.abs(dark() - 0.5 * 7 / 60) < 1e-6, "the game's own darkening of its world begins, as it does for the inventory: after one frame " .. dark())
 local before = dark(); step()
+calls, fade_anew, scale_anew = appearing()
+check(calls == "begin fade scale end" and fade_anew == false and scale_anew == false, "which go on the next frame, not started anew")
 check(math.abs(dark() - (before + (0.5 - before) * 7 / 60)) < 1e-6, "and goes on at the game's own pace: " .. dark())
 step(60)
 check(math.abs(dark() - 0.5) < 0.001, "to the strength the inventory's has: " .. dark())
@@ -46,10 +58,16 @@ check(panel() ~= nil and math.abs(dark() - 0.5) < 0.001 and controls() == false,
 keys_down[KEY_CELLAR] = true; step(); step(3)
 check(PC.cellar_open == false and panel() == nil, "the key pressed and held: closed once, not opened again while it is held")
 keys_down[KEY_CELLAR] = nil; step()
+check(#anim_log == 0, "closed: no animation is asked for")
 check(panel() == nil and #gui_log == 0 and controls() == true and globals["potion_cellar_controls_off"] == "", "closed: nothing drawn, the controls back on")
 check(dark() < 0.5 * (1 - 7 / 60) ^ 3 + 1e-6 and dark() > 0.2, "and the darkening fades out, the game's own way: " .. dark())
 step(120)
 check(dark() < 0.0001, "to nothing: " .. dark())
+tap(KEY_CELLAR); step()
+calls, fade_anew, scale_anew = appearing()
+check(calls == "begin fade scale end" and fade_anew == true and scale_anew == true, "opened again: the panel's animations start anew")
+step(); tap(KEY_CELLAR); step(200)
+check(PC.cellar_open == false and controls() == true and dark() < 0.0001, "(closed again)")
 
 -- The filter box --------------------------------------------------------------------------------
 tap(KEY_CELLAR); step(2)
