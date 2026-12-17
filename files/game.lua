@@ -4,10 +4,11 @@
 --
 -- The cellar is opened and closed with a key of its own, not with the inventory (asked for in
 -- play: the panel is at its best wide, over most of the screen, and a press on it over the
--- inventory also took hold of the wand or spell under it, which a mod can't prevent). While it
--- is open the whole screen is darkened behind the panel and the player's controls are off, as
--- they are while the filter box has the keyboard: with the inventory closed the game would
--- fire the held wand at a click on the panel.
+-- inventory also took hold of the wand or spell under it, which a mod can't prevent). The key
+-- opens it only while the inventory is closed. While it is open the game's world is darkened
+-- as it is with the inventory open, and the player's controls are off, as they are while the
+-- filter box has the keyboard: with the inventory closed the game would fire the held wand at
+-- a click on the panel.
 
 local gui = nil
 local ready = false               -- the first frame with a player has been run
@@ -18,11 +19,24 @@ local inventory_pause = false     -- the game is paused by the inventory being o
 PC.KEY_OPEN = 53
 local key_was_down = false
 PC.cellar_open = false
-local inventory_frames = nil      -- opened with the inventory open: for how many frames it has stayed so
 
--- The darkened screen: black, this strong, this far behind the panel's layer (the kit draws
--- the panel's parts up to 30 behind it).
-local DARK, DARK_BEHIND = 0.5, 40
+-- The darkening. The game darkens its world while the inventory is open, under all of its
+-- interface (the wands, the items, the health bars and the rest stay as they are), and fades
+-- it in and out. Read in the game's program: each frame it moves the player's
+-- InventoryGuiComponent.mBackgroundOverlayAlpha a part of the way (7 times the frame's length:
+-- 7/60) to 0.5 with the inventory open and to 0 with it closed, and gives the world's drawing
+-- black of that strength. So while the cellar is open the mod writes that value: what the
+-- game has now, moved the same part of the way to 0.5, and made as much larger as the game's
+-- own step towards 0 will take off it again. Closed, the mod writes nothing and the game
+-- fades it out.
+local DARK, DARK_STEP = 0.5, 7 / 60
+local function darken(player)
+	local c = EntityGetFirstComponentIncludingDisabled(player, "InventoryGuiComponent")
+	if not c then return end
+	local now = ComponentGetValue2(c, "mBackgroundOverlayAlpha") or 0
+	local wanted = now + (DARK - now) * DARK_STEP
+	ComponentSetValue2(c, "mBackgroundOverlayAlpha", math.min(1, wanted / (1 - DARK_STEP)))
+end
 
 -- While the cellar is open the controls stay off, whatever the filter box does with them.
 local kit_set_controls = PC.set_controls
@@ -43,8 +57,7 @@ local function open_cellar(player)
 	kit_set_controls(player, false)
 	local cc = EntityGetFirstComponentIncludingDisabled(player, "ControlsComponent")
 	for _, field in ipairs(cc and HELD or {}) do pcall(ComponentSetValue2, cc, field, false) end
-	inventory_frames = GameIsInventoryOpen() and 0 or nil
-	PC.log("cellar opened" .. (inventory_frames and " (the inventory was open)" or ""))
+	PC.log("cellar opened")
 end
 local function close_cellar(player)
 	PC.cellar_open = false
@@ -60,26 +73,22 @@ local function with_player()
 		PC.load_cellar()
 		ready = true
 	end
-	-- the key, as it goes down; not while the filter box has the keyboard
+	-- the key, as it goes down; not while the filter box has the keyboard. It opens the
+	-- cellar only with the inventory closed (seen in play: opened over the inventory, the
+	-- inventory stayed open under it)
 	local key_down = InputIsKeyDown(PC.KEY_OPEN)
 	if key_down and not key_was_down and not (PC.ui and PC.ui.search_focus) then
-		if PC.cellar_open then close_cellar(player) else open_cellar(player) end
+		if PC.cellar_open then
+			close_cellar(player)
+		elseif not GameIsInventoryOpen() then
+			open_cellar(player)
+		end
 	end
 	key_was_down = key_down
 	local open = PC.cellar_open
-	-- (opened over the open inventory: the log says whether the game closed it, which another
-	-- mod's notes say it does once the controls are off)
-	if open and inventory_frames then
-		if not GameIsInventoryOpen() then
-			PC.log("the inventory closed " .. inventory_frames .. " frames after the cellar was opened")
-			inventory_frames = nil
-		else
-			inventory_frames = inventory_frames + 1
-			if inventory_frames == 30 then PC.log("the inventory is still open 30 frames after the cellar was opened") end
-		end
-	end
 	PC.keep_held_item(player, open)
 	if open then
+		darken(player)
 		-- (a drag on a substance's line ends when the button is let go, whatever is drawn then)
 		if PC.widgets.grabbed("pick") and not PC.buttons.left then
 			PC.widgets.let_go()
@@ -89,7 +98,6 @@ local function with_player()
 		PC.read_mouse(gui)
 		PC.widgets.read_panel_z()
 		local sw, sh = GuiGetScreenDimensions(gui)
-		PC.widgets.rect(gui, PC.widgets.ID.DARK, 0, 0, sw, sh, DARK, PC.widgets.Z_PANEL + DARK_BEHIND, { 0, 0, 0 })
 		PC.draw_panel(gui, player, sw, sh)
 	elseif was_open then
 		-- (closed in the middle of a drag on a substance's line: what was picked is kept)

@@ -136,6 +136,12 @@ end
 -- the record too.
 game_slots = {}
 function end_of_frame()
+  -- (the game's darkening of its world: each frame a part of the way to half strength with
+  -- the inventory open and to none with it closed, as read in the game's program)
+  do
+    local f = comps[INVENTORY_GUI].f
+    f.mBackgroundOverlayAlpha = f.mBackgroundOverlayAlpha + ((inventory_open and 0.5 or 0) - f.mBackgroundOverlayAlpha) * (7 / 60)
+  end
   for k in pairs(tapped) do keys_down[k] = nil end; tapped = {}
   for _, e in ipairs(killed_this_frame) do ents[e].listed = nil end; killed_this_frame = {}
   for _, e in ipairs(ents[INV_FULL] and ents[INV_FULL].children or {}) do
@@ -226,6 +232,7 @@ end
 PLAYER = new_entity("player")
 add_comp(PLAYER, "Inventory2Component", { full_inventory_slots_x = 16, full_inventory_slots_y = 1 })
 CONTROLS = add_comp(PLAYER, "ControlsComponent", { enabled = true })
+INVENTORY_GUI = add_comp(PLAYER, "InventoryGuiComponent", { mActive = false, mBackgroundOverlayAlpha = 0 })
 INV_QUICK = new_entity("inventory_quick", PLAYER)
 WAND = new_entity("wand", INV_QUICK)
 INV_FULL = new_entity("inventory_full", PLAYER)

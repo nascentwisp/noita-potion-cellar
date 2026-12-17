@@ -32,7 +32,6 @@ W.Z_PANEL_USUAL = -1100
 -- The boxes' widget IDs (the kit's are below 800; the list's are from 3000).
 W.ID.SHOW_POTIONS, W.ID.SHOW_POWDERS, W.ID.MERGE_COLORS, W.ID.MERGE_VARIANTS, W.ID.SHOW_UNOWNED = 2100, 2101, 2102, 2103, 2104
 W.ID.SHOW_GASES = 2105
-W.ID.DARK = 2120   -- the darkened screen behind the panel (files/game.lua)
 -- disabled_by: the box whose tick leaves this one nothing to say; while that one is ticked
 -- this one can't be changed, and is drawn faint, ticked or not as it is kept.
 local function a_box(id, setting, disabled_by)
