@@ -66,7 +66,7 @@ for _, c in ipairs(ents[PLAYER].children) do if ents[c].name == "potion_cellar_i
 check(holders == 1 and #ents[holder()].comps == 0, "one child of the player holds them all, an entity with nothing of its own")
 
 -- In the list ------------------------------------------------------------------------------------
-check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unstable.., Greed Cursed Liquid, Gunpowder, Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Whiskey",
+check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unstable.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explosive, Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
   "the Store Items page lists them by name among the substances, a capital on each word, the two alike as one line: " .. listed())
 local name, count = drawn("text", "Kiuaskivi"), drawn("text", "x2")
 check(hex(name.color) == "ffffff" and count and count[4] == name[4] and count[3] == name[3] + 45 + 4 and not drawn("text", "x1"), "white, with how many right after the name when there are several: x2")

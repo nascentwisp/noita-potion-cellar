@@ -8,12 +8,14 @@
 -- is on it or on the button; the button is lit then; both have the one tooltip, what goes in.
 -- What is picked stays picked until Reset.
 dofile("tests/support/stubs.lua")
+-- (each material has a density of its own, so that none is the same stuff as another by
+-- accident)
 MATERIAL_FILES["data/materials.xml"] = [[
 <Materials>
-  <CellData name="water" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
+  <CellData name="water" density="1" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
   <CellDataChild _parent="water" name="water_temp" wang_color="ff112233" />
-  <CellData name="oil" wang_color="ff3B3B3C" > <Graphics color="00000000" /> </CellData>
-  <CellData name="sand" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
+  <CellData name="oil" density="2" wang_color="ff3B3B3C" > <Graphics color="00000000" /> </CellData>
+  <CellData name="sand" density="3" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
 </Materials>
 ]]
 load_mod()
@@ -287,7 +289,7 @@ check(PC.empties.flask == 1 and pickups_refused == 0 and #ents[INV_QUICK].childr
 EntityKill(fourth); end_of_frame()
 
 -- The Store Items page has no sliders -----------------------------------------------------------
-PC.set_page("store"); PC.set_box("merge_functional", false); step(2)
+PC.set_page("store"); step(2)
 local sliders = 0
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == "data/debug/whitebox.png" and w[6] >= 3000 then sliders = sliders + 1 end end
 check(line("Water") and sliders == 0, "on the Store Items page a line has no bar")

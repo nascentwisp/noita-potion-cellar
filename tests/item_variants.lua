@@ -3,9 +3,8 @@
 -- tablet has the name of the tablet it was. Each such set is listed as a substance's display
 -- variants are: on lines of their own with what tells one apart in brackets ("Emerald Tablet
 -- (Volume II)"), and as one line where variants are merged. The sets are known by the game's
--- own tags, on a file and on a carried item alike. And the runestones, one stone that does
--- another thing each, are listed as a name's functional variants are ("Runestone - Edges"),
--- one line only where those are merged; they are known by the script they run at a kick.
+-- own tags, on a file and on a carried item alike. The runestones, which do another thing
+-- each, are no set: each is an item of its own, with the game's name for it (chosen in play).
 dofile("tests/support/stubs.lua")
 GAME_FILES["data/entities/items/books/base_book.xml"] = [[<Entity tags="tablet"><ItemComponent item_name="$booktitle01" ui_sprite="data/ui_gfx/items/emerald_tablet.png" /></Entity>]]
 local function tablet(n, tags) return '<Entity tags="' .. tags .. '"><Base file="data/entities/items/books/base_book.xml"><ItemComponent item_name="$booktitle' .. n .. '"></ItemComponent></Base></Entity>' end
@@ -70,13 +69,13 @@ screen_ui = { 640, 480 }
 settings["potion_cellar.panel_height"] = "440"
 settings["potion_cellar.panel_width"] = "260"
 PC.set_box("show_gases", false); PC.set_box("show_liquids", false); PC.set_box("show_solids", false)
-PC.set_box("merge_functional", false); PC.set_box("merge_display", false)
+PC.set_box("merge_display", false)
 tap(KEY_CELLAR)
 step(3)
 
 -- Each on a line of its own ----------------------------------------------------------------------
-check(listed(0.6) == "Book (A Cunning Contraption), Book (Notes On Grand Alchemy), Book (The Key), Emerald Tablet (Tabula Smaragdina), Emerald Tablet (Thoth), Emerald Tablet (Volume II), Emerald Tablet (Volume IV), Kuu, Runestone - Edges, Runestone - Weight, Stone Tablet (Volume II), Stone Tablet (Volume IV)",
-  "neither merge box ticked: a tablet and a book have their set's name, with their own in brackets, without the set's name it begins with; a runestone its own after a dash: " .. listed(0.6))
+check(listed(0.6) == "Book (A Cunning Contraption), Book (Notes On Grand Alchemy), Book (The Key), Emerald Tablet (Tabula Smaragdina), Emerald Tablet (Thoth), Emerald Tablet (Volume II), Emerald Tablet (Volume IV), Kuu, Runestone Of Edges, Runestone Of Weight, Stone Tablet (Volume II), Stone Tablet (Volume IV)",
+  "the merge box unticked: a tablet and a book have their set's name, with their own in brackets, without the set's name it begins with; a runestone the game's name for it: " .. listed(0.6))
 check(not drawn("text", "Stone Tablet (Thoth)") and not drawn("text", "Stone Tablet (Tabula Smaragdina)"), "a stone tablet is listed for each tablet the anvil reforges, and for no other")
 local stone_line = drawn("text", "Stone Tablet (Volume II)")
 local pictures = {}
@@ -85,7 +84,7 @@ check(table.concat(pictures, ",") == "data/ui_gfx/items/laboratory_tablet.png", 
 
 -- As one line ------------------------------------------------------------------------------------
 PC.set_box("merge_display", true); step(2)
-check(listed(0.6) == "Book, Emerald Tablet, Kuu, Runestone - Edges, Runestone - Weight, Stone Tablet",
+check(listed(0.6) == "Book, Emerald Tablet, Kuu, Runestone Of Edges, Runestone Of Weight, Stone Tablet",
   "Merge '(Display)' variants ticked: each set that only reads differently is one line with its name; the runestones, which do different things, are still two: " .. listed(0.6))
 local picture = nil
 for _, w in ipairs(gui_log) do if w[1] == "image" and (w[2] == "data/items_gfx/book.png" or w[2] == "data/items_gfx/book_s.png") then picture = (picture and picture .. "," or "") .. w[2] end end
@@ -95,9 +94,6 @@ check(listed(0.6) == "", "the filter box's text is looked for in the line's name
 PC.set_filter("tablet"); step(2)
 check(listed(0.6) == "Emerald Tablet, Stone Tablet", "(and finds the sets by theirs: " .. listed(0.6) .. ")")
 PC.set_filter("")
-PC.set_box("merge_display", false); PC.set_box("merge_functional", true); step(2)
-check(listed(0.6) == "Book, Emerald Tablet, Kuu, Runestone, Stone Tablet", "Merge '- Functional' variants ticked: the runestones are one line too, and the others as before, as for the substances: " .. listed(0.6))
-check(drawn("image", "data/ui_gfx/items/runestone_disc.png") and not drawn("image", "data/ui_gfx/items/runestone_slow.png"), "with the first by path of their pictures, each having its own")
 
 -- Stored ones: a carried item's set is known by its tags ------------------------------------------
 local function item(name, sprite, tags)
@@ -108,38 +104,38 @@ end
 local two = item("$booktitle02", "data/ui_gfx/items/emerald_tablet.png", "tablet,forgeable,normal_tablet")
 local thoth = item("$booktitle01", "data/ui_gfx/items/emerald_tablet.png", "tablet,normal_tablet")
 local forged = item("$booktitle04", "data/ui_gfx/items/laboratory_tablet.png", "tablet,forged_tablet")
--- (a carried runestone has no tag of its own: it is known by the script it runs at a kick)
+-- (a runestone, with the script all of them run at a kick: an item of its own all the same)
 local rune = item("$item_runestone_disc", "data/ui_gfx/items/runestone_disc.png", "item_physics")
 add_comp(rune, "LuaComponent", { script_source_file = "data/scripts/items/runestones/runestone_disc.lua" })
 add_comp(rune, "LuaComponent", { script_kick = "data/scripts/items/runestones/runestone_activate.lua" })
 step(2)
 printed = {}
 click = { match = "All items" }; step(3); click = nil
-check(listed(1) == "Emerald Tablet, Runestone, Stone Tablet" and listed(0.6) == "Book, Kuu" and drawn("text", "x2"), "two tablets, a stone tablet and a runestone stored, merged: the tablets' line is white with x2, the other two white: " .. listed(1))
-PC.set_box("merge_functional", false); step(2)
-check(listed(1) == "Emerald Tablet (Thoth), Emerald Tablet (Volume II), Runestone - Edges, Stone Tablet (Volume IV)" and not drawn("text", "x2"),
+check(listed(1) == "Emerald Tablet, Runestone Of Edges, Stone Tablet" and listed(0.6) == "Book, Kuu, Runestone Of Weight" and drawn("text", "x2"), "two tablets, a stone tablet and a runestone stored, merged: the tablets' line is white with x2, the other two white: " .. listed(1))
+PC.set_box("merge_display", false); step(2)
+check(listed(1) == "Emerald Tablet (Thoth), Emerald Tablet (Volume II), Runestone Of Edges, Stone Tablet (Volume IV)" and not drawn("text", "x2"),
   "not merged: each is the white line of its own name, taking its faded line's place: " .. listed(1))
-check(listed(0.6) == "Book (A Cunning Contraption), Book (Notes On Grand Alchemy), Book (The Key), Emerald Tablet (Tabula Smaragdina), Emerald Tablet (Volume IV), Kuu, Runestone - Weight, Stone Tablet (Volume II)",
+check(listed(0.6) == "Book (A Cunning Contraption), Book (Notes On Grand Alchemy), Book (The Key), Emerald Tablet (Tabula Smaragdina), Emerald Tablet (Volume IV), Kuu, Runestone Of Weight, Stone Tablet (Volume II)",
   "the others still faded: " .. listed(0.6))
 
 -- The Retrieve page has every item on a line of its own -------------------------------------------
-PC.set_box("merge_functional", true); PC.set_box("merge_display", true)
+PC.set_box("merge_display", true)
 PC.set_page("retrieve"); step(3)
-check(listed(1) == "Emerald Tablet (Thoth), Emerald Tablet (Volume II), Runestone - Edges, Stone Tablet (Volume IV)" and listed(0.6) == "",
-  "the Retrieve page, both merge boxes ticked: each stored one on its own line, so that a click names one: " .. listed(1))
+check(listed(1) == "Emerald Tablet (Thoth), Emerald Tablet (Volume II), Runestone Of Edges, Stone Tablet (Volume IV)" and listed(0.6) == "",
+  "the Retrieve page, the merge box ticked: each stored one on its own line, so that a click names one: " .. listed(1))
 local name = drawn("text", "Emerald Tablet (Volume II)")
 printed = {}
 press_at(name[3] + 5, name[4] + 3)
 check(carried(two) and not carried(thoth) and not carried(forged), "a press on Volume II gives that tablet back, not another of its set")
 check(printed[#printed] == "Potion Cellar: Emerald Tablet (Volume II) retrieved", "the message names it as the list does: " .. tostring(printed[#printed]))
 step(2)
-check(listed(1) == "Emerald Tablet (Thoth), Runestone - Edges, Stone Tablet (Volume IV)", "the others are still kept: " .. listed(1))
+check(listed(1) == "Emerald Tablet (Thoth), Runestone Of Edges, Stone Tablet (Volume IV)", "the others are still kept: " .. listed(1))
 
 -- An item with a set's tag and the set's own name, and one of another mod -------------------------
 PC.set_page("store"); step(3)
 local plain = item("book", "data/items_gfx/book.png", "scroll")
 local other = item("my tablet of doom", "mods/other/tablet.png", "tablet")
 step(2); click = { match = "All items" }; step(3); click = nil
-PC.set_box("merge_functional", false); PC.set_box("merge_display", false); step(2)
+PC.set_box("merge_display", false); step(2)
 check(drawn("text", "Book") and drawn("text", "Emerald Tablet (My Tablet Of Doom)"), "an item called by the set's name alone has no brackets; another mod's item with the game's tag is a variant by its whole name")
 io.write("\nall checks passed\n")

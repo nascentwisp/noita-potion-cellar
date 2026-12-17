@@ -5,11 +5,13 @@
 -- chosen for the new potion. They don't all hold what a flask holds: an alchemist's flask
 -- holds half, a cocktail 401, and with one of them chosen a full one is what that one holds.
 dofile("tests/support/stubs.lua")
+-- (each material has a density of its own, so that none is the same stuff as another by
+-- accident)
 MATERIAL_FILES["data/materials.xml"] = [[
 <Materials>
-  <CellData name="water" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
-  <CellData name="oil" wang_color="ff3B3B3C" > <Graphics color="00000000" /> </CellData>
-  <CellData name="sand" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
+  <CellData name="water" density="1" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
+  <CellData name="oil" density="2" wang_color="ff3B3B3C" > <Graphics color="00000000" /> </CellData>
+  <CellData name="sand" density="3" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
 </Materials>
 ]]
 load_mod()
@@ -167,7 +169,7 @@ check(globals["potion_cellar_empties"] == "2,1,0,0,0,1", "saved: the cocktail le
 
 -- Elsewhere a full one is still a flask ----------------------------------------------------------------
 PC.empties.alchemist = 1; PC.choose_container("flask", "alchemist"); step(2)
-PC.set_page("store"); step(3)
+PC.set_page("store"); PC.set_box("show_unowned", false); step(3)
 check(PC.amounts.water == 2600 and PC.amounts.oil == 199 and drawn("text", "260%") and drawn("text", "20%") and not drawn("text", "520%"),
   "the Store Items page with the alchemist's flask chosen on Mix Potions: the substances' numbers are of a flask (water 2600: 260%, oil 199: 20%)")
 check(PC.holds("flask") == 1000 and PC.holds("pouch") == 1500, "(what a flask and a pouch hold, off the Mix pages)")

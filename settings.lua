@@ -40,13 +40,9 @@ local T = {
 		name = "Show unowned",
 		tip = "Also list the substances you have none of, faded.",
 	},
-	merge_functional = {
-		name = "Merge '- Functional' variants",
-		tip = "List the materials that share a name as one line, however they behave.",
-	},
 	merge_display = {
 		name = "Merge '(Display)' variants",
-		tip = "List a material and the ones that only look different as one line.\nIt makes no difference while Merge '- Functional' variants is ticked.",
+		tip = "List the things that only look or read different as one line.",
 	},
 	panel_pad = {
 		name = "Panel padding",
@@ -119,13 +115,6 @@ mod_settings =
 		id = "show_unowned",
 		ui_name = T.show_unowned.name,
 		ui_description = T.show_unowned.tip,
-		value_default = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		id = "merge_functional",
-		ui_name = T.merge_functional.name,
-		ui_description = T.merge_functional.tip,
 		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},

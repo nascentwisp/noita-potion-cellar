@@ -2,11 +2,13 @@
 -- switched off for now: as the mod is, each powder is in the list once, with its pouch, also
 -- the ones the game's flask scripts name, and those scripts aren't read.
 dofile("tests/support/stubs.lua")
+-- (each material has a density of its own, so that none is the same stuff as another by
+-- accident; sand and the gunpowders have one density: they are alike)
 MATERIAL_FILES["data/materials.xml"] = [[
 <Materials>
-  <CellData name="water" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
-  <CellData name="sand" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
-  <CellData name="gunpowder" wang_color="ff232324" > <Graphics texture_file="data/materials_gfx/sand.png" color="ff445566" /> </CellData>
+  <CellData name="water" density="1" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
+  <CellData name="sand" density="2" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
+  <CellData name="gunpowder" density="2" wang_color="ff232324" > <Graphics texture_file="data/materials_gfx/sand.png" color="ff445566" /> </CellData>
   <CellDataChild _parent="sand" name="gunpowder_explosive" wang_color="fff7bb43" />
 </Materials>
 ]]
@@ -52,7 +54,6 @@ local FLASK, POUCH = "data/ui_gfx/items/potion.png", "mods/potion_cellar/files/g
 local function count(picture) local n = 0; for _, g in ipairs(gui_log) do if g[1] == "image" and g[2] == picture and g[6] >= 3000 then n = n + 1 end end; return n end
 
 check(PC.POTION_LINES == false, "the switch is off")
-settings["potion_cellar.merge_functional"] = false
 settings["potion_cellar.merge_display"] = false
 settings["potion_cellar.show_liquids"] = false
 settings["potion_cellar.show_gases"] = false

@@ -17,7 +17,10 @@ local function capitals(name)
 end
 
 -- Several materials can share a name (Water is three: water, water_temp, water_fading). Each
--- of those is told apart by a label made from its id (asked for in play, with the rules):
+-- is a substance of its own, and its name here is the game's with what tells it apart after a
+-- dash: the dash says only that the game has several of that name (chosen in play: nothing
+-- here calls them variants of one another, and no box lists them as one). What tells one
+-- apart is a label made from its id (asked for in play, with the rules):
 --   * the id's words (it has "_" between them), without the ones the name has, wherever they
 --     are: "Temp" for water_temp, "Grey" for plastic_grey_molten;
 --   * without the words every material of that name begins with: "Bright" for
@@ -26,9 +29,10 @@ end
 --   * a material left with no word is the name's plain one: "Water" for water;
 --   * where that doesn't read well, the text gives the label, by the material's id
 --     (PC.text.substance.label: "Moss Static" for steelmoss_static_molten).
--- How a line is written says whether the materials are the same stuff (asked for in play:
--- "Material - Variant (Color)"). By the game's material files (materials.lua) the name's
--- materials fall into sets that behave exactly alike:
+-- Display variants are something else: materials that are the same stuff and only look
+-- different. By the game's material files (materials.lua) a name's materials fall into sets
+-- that behave exactly alike, and the line says so (asked for in play: "Material - Variant
+-- (Color)"):
 --   * the plain one's set are colours of it, in brackets: "Sand", "Sand (Surface)". Where no
 --     material of the name is plain, the largest set of two or more is taken for it: "Molten
 --     Steel (Rust)", "Molten Steel (Static)", all five;
@@ -175,16 +179,15 @@ end
 -- A powder's second line, the one with a flask: its own line as the text's form has it.
 local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { line = own }) end
 
--- The list with several materials as one line. base(s) is the line a substance is listed
--- under (a powder's line with a flask: that line's flask line): the ones with the same line
--- and the same picture (a flask or a pouch) are one, which
--- is the first of them in the list's order (the material whose own line it is, where that
--- one is among them: its line is the start of the others'), reading as that line, with that
--- one's picture; ids has all of their materials.
---   * "Merge color variants": a material and its colours (base_line).
---   * "Merge functional variants": all the materials of a name, whatever they do: the name
---     alone. A name with both liquids and powders has a line for each (Magical Liquid's blue
---     ones are liquids, its green and pink ones powders).
+-- The list with the display variants as one line ("Merge '(Display)' variants"): the
+-- materials that behave exactly alike by the game's material files and have the same picture
+-- (a flask or a pouch) are one line, whatever their names (chosen in play: Sand, Volcanic
+-- Sand and Blue Sand are one stuff in the game's files, and one line here). The line is the
+-- first of them by first_of_set: one whose name is the game's alone before one with something
+-- to tell it apart, then the shortest line, so "Sand" of those three and "Molten Metal" of
+-- the molten metals that are alike. It reads as that one's line without its colour, with that
+-- one's picture; ids has all of their materials, that one's first. A material the files
+-- don't have is a line by itself.
 -- The box that lists a material: "Show powders" for a powder (its line with the pouch),
 -- "Show gases" for a gas, "Show potions" for a liquid and for the flask's line of a powder
 -- the game fills flasks with.
@@ -193,27 +196,51 @@ local function show_box(s)
 	return s.kind == "gas" and "show_gases" or "show_liquids"
 end
 
-local function merge(found, base_of)
-	local merged, by_base = {}, {}
+local function merged_line(s)
+	local base = base_line(s)
+	if s.form == nil or s.form == "variant" then base = line(s) end
+	return s.potion and potion_line(base) or base
+end
+local function first_of_set(a, b)
+	if (a.form == nil) ~= (b.form == nil) then return a.form == nil end
+	local la, lb = merged_line(a), merged_line(b)
+	if #la ~= #lb then return #la < #lb end
+	if la ~= lb then return la < lb end
+	if (a.form == "variant_color") ~= (b.form == "variant_color") then return b.form == "variant_color" end
+	return a.id < b.id
+end
+local function merge(found)
+	local sets, by_key = {}, {}
 	for _, s in ipairs(found) do
-		local base = base_of(s)
-		if s.potion then base = potion_line(base) end
-		local key = s.icon .. " " .. base
-		local m = by_base[key]
-		if not m then
-			m = {}
-			for k, v in pairs(s) do m[k] = v end
-			m.name, m.lower, m.ids, m.shows = base, string.lower(base), {}, {}
-			by_base[key] = m
-			merged[#merged + 1] = m
+		local facts = PC.material_facts(s.id)
+		local key = (s.potion and "potion " or "") .. s.icon .. " " .. (facts and facts.behaviour or ("not in the files: " .. s.id))
+		if not by_key[key] then
+			by_key[key] = {}
+			sets[#sets + 1] = by_key[key]
 		end
-		m.ids[#m.ids + 1] = s.id
-		m.shows[show_box(s)] = true
+		table.insert(by_key[key], s)
 	end
+	local merged = {}
+	for _, set in ipairs(sets) do
+		table.sort(set, first_of_set)
+		local m = {}
+		for k, v in pairs(set[1]) do m[k] = v end
+		m.name = merged_line(set[1])
+		m.lower, m.ids, m.shows = string.lower(m.name), {}, {}
+		for _, s in ipairs(set) do
+			m.ids[#m.ids + 1] = s.id
+			m.shows[show_box(s)] = true
+		end
+		merged[#merged + 1] = m
+	end
+	table.sort(merged, function(a, b)
+		if a.lower ~= b.lower then return a.lower < b.lower end
+		return a.id < b.id
+	end)
 	return merged
 end
 
-local list, colors_merged, variants_merged = nil, nil, nil
+local list, display_merged = nil, nil
 local function read()
 	local found, by_name, by_line = {}, {}, {}
 	local function add(kind, ids)
@@ -284,26 +311,22 @@ PC.capitals = capitals
 function PC.substances()
 	if not list then
 		list = read()
-		colors_merged = merge(list, base_line)
-		variants_merged = merge(list, function(s) return s.material end)
+		display_merged = merge(list)
 		local function materials(t) local n = 0; for _, s in ipairs(t) do if not s.potion then n = n + 1 end end; return n end
-		PC.log("the game has " .. materials(list) .. " substances (liquids, powders and gases), " .. materials(colors_merged) .. " without the colours of one material, "
-			.. materials(variants_merged) .. " with the materials of one name as one")
+		PC.log("the game has " .. materials(list) .. " substances (liquids, powders and gases), " .. materials(display_merged) .. " with the ones that behave alike as one")
 		if PC.POTION_LINES then PC.log((#list - materials(list)) .. " powders the game fills flasks with have a line with a flask too") end
 	end
 	return list
 end
 
--- The substances as the panel lists them: all of them; with "Merge color variants" ticked, a
--- material and its colours as one; with "Merge functional variants" ticked, all the
--- materials of a name as one, its colours with them whatever the other box says. One that
--- stands for several is as PC.substances has the first of them, with the line they share
--- for its name, all of their materials in ids and all of their boxes in shows.
+-- The substances as the panel lists them: all of them; with "Merge '(Display)' variants"
+-- ticked, the ones that behave alike as one. One that stands for several is as PC.substances
+-- has the first of them, with its line without its colour for its name, all of their
+-- materials in ids and all of their boxes in shows.
 function PC.substances_shown()
 	PC.substances()
 	local view = PC.view()
-	if view.merge_functional then return variants_merged end
-	if view.merge_display then return colors_merged end
+	if view.merge_display then return display_merged end
 	return list
 end
 

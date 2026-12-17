@@ -1,5 +1,7 @@
--- Which materials of one name behave exactly alike, worked out from the game's material files,
--- and how the list writes those: in brackets as colours of one material, the others after a dash. The files here are this test's own, written as the game's
+-- Which materials behave exactly alike, worked out from the game's material files, and how
+-- the list writes those of one name: in brackets as colours of one material, the others after a
+-- dash, each a substance of its own. With "Merge '(Display)' variants" ticked the ones that are
+-- alike are one line, whatever their names (chosen in play). The files here are this test's own, written as the game's
 -- are: a CellData is a material by itself (a _parent on it is not read), a CellDataChild takes
 -- its parent's properties and, with _inherit_reactions="1", its reactions.
 dofile("tests/support/stubs.lua")
@@ -25,6 +27,8 @@ MATERIAL_FILES["data/materials.xml"] = [[
   <CellDataChild _parent="sand" _inherit_reactions="1" name="sand_surface" > <Graphics color="ffb89e57" /> </CellDataChild>
   <CellDataChild _parent="sand" _inherit_reactions="0" name="sand_quiet" > <Graphics color="ffb89e58" /> </CellDataChild>
   <CellDataChild _parent="sand" _inherit_reactions="1" name="sand_petrify" hp="400" />
+  <CellDataChild _parent="sand" _inherit_reactions="1" name="lavasand" > <Graphics color="ff332211" /> </CellDataChild>
+  <CellDataChild _parent="sand" _inherit_reactions="1" name="sand_blue" > <Graphics color="ff0000ff" /> </CellDataChild>
 
   <CellData name="rock" density="9" />
   <CellDataChild _parent="rock" name="steel_rust_molten" > <Graphics color="ff000001" /> </CellDataChild>
@@ -70,6 +74,7 @@ local NAMES = {
   { "metal_molten", "molten metal" }, { "metal_rust_molten", "molten metal" }, { "metal_prop_molten", "molten metal" }, { "steel_molten", "molten metal" },
   { "plastic_red", "plastic" }, { "plastic_grey", "plastic" },
   { "sand", "sand" }, { "sand_surface", "sand" }, { "sand_quiet", "sand" }, { "sand_petrify", "sand" },
+  { "lavasand", "volcanic sand" }, { "sand_blue", "blue sand" },
   { "steel_rust_molten", "molten steel" }, { "steel_static_molten", "molten steel" }, { "steel_moss_molten", "molten steel" },
   { "plasma_fading", "magical liquid" }, { "plasma_fading_bright", "magical liquid" }, { "plasma_fading_green", "magical liquid" }, { "plasma_fading_pink", "magical liquid" },
   { "boom", "boom" }, { "boom_big", "boom" }, { "boom_small", "boom" },
@@ -106,6 +111,8 @@ named("sand", "Sand", "the name itself")
 named("sand_surface", "Sand (Surface)", "a child with its parent's reactions that only looks different: a colour")
 named("sand_quiet", "Sand - Quiet", "a child without its parent's reactions is another material")
 named("sand_petrify", "Sand - Petrify", "and so is one with a property of its own")
+named("lavasand", "Volcanic Sand", "a material with a name of its own has that name, though it is sand with another colour")
+named("sand_blue", "Blue Sand", "the same")
 named("steel_rust_molten", "Molten Steel (Rust)", "all of a name's materials alike and none plain: each is a colour of the name")
 named("steel_static_molten", "Molten Steel (Static)", "the same (children of one parent that don't say whether they have its reactions are alike)")
 named("steel_moss_molten", "Molten Steel (Moss)", "the same")
@@ -129,29 +136,19 @@ named("wax_loud", "Wax - Loud", "a property whose own value isn't known: giving 
 named("ghost", "Ghost", "a material the files don't have: the plain one by its id")
 named("ghost_pale", "Ghost - Pale", "and another that is not known to be alike")
 
--- "Merge '- Functional' variants" (ticked unless unticked): all the materials of a name are one
--- line, the name alone, whatever the other box says.
-local all = {}
-for _, s in ipairs(PC.substances_shown()) do all[s.name] = table.concat(s.ids, " ") end
-check(#PC.substances_shown() == 10, "both boxes ticked: 10 lines, one for each name: " .. #PC.substances_shown())
-check(all["Molten Metal"] == "metal_molten metal_prop_molten metal_rust_molten steel_molten", "a name's plain one stands for its colours and its other materials: " .. tostring(all["Molten Metal"]))
-check(all["Cinder"] == "ash_grey ash_white ash_hot" and all["Cinder - Hot"] == nil, "a name with no plain one: the name alone, for all of them: " .. tostring(all["Cinder"]))
-check(all["Magical Liquid"] == "plasma_fading plasma_fading_bright plasma_fading_green plasma_fading_pink", "two sets of colours of one name: one line")
-PC.set_box("merge_display", false)
-check(#PC.substances_shown() == 10, "Merge '(Display)' variants unticked makes no difference to it: the colours are among a name's materials")
-PC.set_box("merge_display", true)
-PC.set_box("merge_functional", false)
-
--- "Merge '(Display)' variants" (ticked unless unticked), with the other box unticked: a material
--- and its colours are one line, the material's own, with all of their materials.
+-- "Merge '(Display)' variants" (ticked unless unticked): the materials that behave alike are
+-- one line, with all of their materials: a material and its colours, and with them the
+-- materials of another name that are the same stuff. The line is the one whose name is the
+-- game's alone, the shortest of several such.
 local shown = {}
 for _, s in ipairs(PC.substances_shown()) do shown[s.name] = table.concat(s.ids, " ") end
 local function merged(name, ids, why) check(shown[name] == ids, name .. " is " .. ids .. ": " .. why .. (shown[name] ~= ids and (" (not " .. tostring(shown[name]) .. ")") or "")) end
-check(#PC.substances_shown() == 21 and #PC.substances() == 32, "Merge '(Display)' variants alone: 21 lines for the 32 materials: " .. #PC.substances_shown())
+check(#PC.substances_shown() == 21 and #PC.substances() == 34, "Merge '(Display)' variants ticked: 21 lines for the 34 materials: " .. #PC.substances_shown())
 merged("Molten Metal", "metal_molten metal_prop_molten metal_rust_molten", "the plain one with its colours")
 check(shown["Molten Metal (Rust)"] == nil and shown["Molten Metal (Prop)"] == nil, "and no line for a colour")
 merged("Molten Metal - Steel", "steel_molten", "another material keeps its line")
-merged("Sand", "sand sand_surface", "the same")
+merged("Sand", "sand sand_blue lavasand sand_surface", "the plain one with its colour and the two of other names that are the same stuff: its own material first")
+check(shown["Volcanic Sand"] == nil and shown["Blue Sand"] == nil, "and no line for those two, though their names are their own")
 merged("Sand - Quiet", "sand_quiet", "the same")
 merged("Molten Steel", "steel_moss_molten steel_rust_molten steel_static_molten", "colours with no plain one: one line with the name alone")
 merged("Magical Liquid", "plasma_fading plasma_fading_bright", "the plain one and its colour")
@@ -162,7 +159,8 @@ merged("Boom", "boom boom_small", "one from another mod's file with the game's")
 merged("Ghost", "ghost", "a material the files don't have is merged with nothing")
 merged("Ghost - Pale", "ghost_pale", "the same")
 PC.set_box("merge_display", false)
-check(#PC.substances_shown() == 32 and PC.substances_shown() == PC.substances(), "unticked: every material has its line")
+check(#PC.substances_shown() == 34 and PC.substances_shown() == PC.substances(), "unticked: every material has its line")
+check(name_of.lavasand == "Volcanic Sand" and name_of.steel_molten == "Molten Metal - Steel", "(no box makes one line of a name's materials that aren't the same stuff)")
 PC.set_filter("rust")
 local left = 0
 for _, s in ipairs(PC.substances_shown()) do if PC.listed(s) then left = left + 1 end end
@@ -175,7 +173,7 @@ PC.set_filter("")
 
 PC.flush_log()
 local log = globals["potion_cellar_debug_log"] or ""
-check(log:find("the game's material files read: 2 files, 32 materials, 5 reactions", 1, true), "the log says what was read")
-check(log:find("the game has 32 substances (liquids, powders and gases), 21 without the colours of one material, 10 with the materials of one name as one", 1, true),
-  "and how many lines there are with the colours merged, and with the names merged")
+check(log:find("the game's material files read: 2 files, 34 materials, 5 reactions", 1, true), "the log says what was read")
+check(log:find("the game has 34 substances (liquids, powders and gases), 21 with the ones that behave alike as one", 1, true),
+  "and how many lines there are with the ones that are alike merged")
 io.write("\nall checks passed\n")

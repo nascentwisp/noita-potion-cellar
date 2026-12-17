@@ -4,11 +4,13 @@
 -- while it has none. While it has one, the Mix Potions page has it beside the flask: a press
 -- on it chooses it, and the new potion is then made in a jar, not in a flask.
 dofile("tests/support/stubs.lua")
+-- (each material has a density of its own, so that none is the same stuff as another by
+-- accident)
 MATERIAL_FILES["data/materials.xml"] = [[
 <Materials>
-  <CellData name="water" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
-  <CellData name="oil" wang_color="ff3B3B3C" > <Graphics color="00000000" /> </CellData>
-  <CellData name="sand" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
+  <CellData name="water" density="1" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
+  <CellData name="oil" density="2" wang_color="ff3B3B3C" > <Graphics color="00000000" /> </CellData>
+  <CellData name="sand" density="3" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
 </Materials>
 ]]
 load_mod()

@@ -24,9 +24,9 @@ step(2)
 local p = panel()
 -- (its usual width: two columns of the list, each a picture's column 16 wide and 4 after it and
 -- names 110 wide, 4 between the two, and 3 at each side: 270. The game's thirteen substances,
--- eleven lines by name, fit in its six lines of two: no scroll bar. Its border ends at 375,
--- 2 outside its area)
-check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 103 and p[3] == 30 and p[4] == 270,
+-- a line each, are more than its six lines of two: a scroll bar, 6 more. Its border ends at
+-- 381, 2 outside its area)
+check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 103 and p[3] == 30 and p[4] == 276,
   "the inventory open: the panel in its usual place, with the mod's own picture: " .. tostring(p and (p[2] .. "," .. p[3] .. " " .. p[4] .. " wide")))
 check(p.z == -1100 + 30, "its layer is in front of the game's own tooltips, a wand's among them (those are behind -1000): its background at " .. tostring(p.z))
 check(drawn("text", "POTION CELLAR"), "its title")
@@ -35,27 +35,15 @@ check(drawn("text", "Filter by name..."), "its filter box, empty")
 -- The boxes, all ticked to begin with, in the order asked for in play: "Show gases", "Show
 -- liquids" and "Show solids" list the gases, the liquids and the powders, "Show misc items"
 -- the stored items that are neither a flask nor a pouch, "Show unowned" what there is none of;
--- "Merge '- Functional' variants" makes one line of the materials of a name, "Merge
--- '(Display)' variants" of a material and its colours.
--- While "Merge '- Functional' variants" is ticked "Merge '(Display)' variants" makes no difference, so it
--- can't be changed: it is faint text, ticked or not as it is kept (asked for in play).
-local boxes, last_y, in_order = { "Show gases", "Show liquids", "Show solids", "Show misc items", "Show unowned", "Merge '- Functional' variants", "Merge '(Display)' variants" }, -1, true
-for i, name in ipairs(boxes) do
-  local w = drawn(i < 7 and "button" or "text", "[x] " .. name)
+-- "Merge '(Display)' variants" makes one line of the things that only look or read different.
+local boxes, last_y, in_order = { "Show gases", "Show liquids", "Show solids", "Show misc items", "Show unowned", "Merge '(Display)' variants" }, -1, true
+for _, name in ipairs(boxes) do
+  local w = drawn("button", "[x] " .. name)
   if not w or w[4] <= last_y then in_order = false else last_y = w[4] end
 end
-check(in_order, "the seven boxes, ticked, in their order")
-local faint = drawn("text", "[x] Merge '(Display)' variants")
-check(not drawn("button", "[x] Merge '(Display)' variants") and faint.color[1] < 0.6, "Merge '(Display)' variants is disabled while the box above it is ticked: faint text, not a button")
+check(in_order, "the six boxes, ticked, in their order")
 click = { match = "[x] Merge '(Display)' variants" }; step(2); click = nil
-check(settings["potion_cellar.merge_display"] ~= false, "a click on it changes nothing")
-PC.set_box("merge_functional", false); step()
-check(drawn("button", "[x] Merge '(Display)' variants"), "the box above unticked: a button again, still ticked")
-click = { match = "[x] Merge '(Display)' variants" }; step(2)
-check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge '(Display)' variants"), "and a click unticks it")
-PC.set_box("merge_functional", true); step()
-check(drawn("text", "[ ] Merge '(Display)' variants") and not drawn("button", "[ ] Merge '(Display)' variants") and settings["potion_cellar.merge_display"] == false,
-  "the box above ticked again: disabled, and unticked as it was left")
+check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge '(Display)' variants"), "a click on the last unticks it")
 PC.set_box("merge_display", true); step()
 local function names_listed()
   local t = {}
@@ -85,13 +73,9 @@ printed = {}
 PC.set_box("show_solids", false); step()
 check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show solids unticked" and drawn("button", "[ ] Show solids"),
   "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
-listed_are({ "Chilly Water", "Exceedingly Unstable Telepo..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Whiskey" },
-  "Show solids unticked: the liquids and the gas, a line for each name, in the order of the names, whatever their case")
-check(panel()[4] == 171, "they all fit: no scroll bar")
-PC.set_box("merge_functional", false); step()
-check(printed[#printed] == "Potion Cellar: Merge '- Functional' variants unticked", "Merge '- Functional' variants unticked: " .. tostring(printed[#printed]))
 listed_are({ "Chilly Water", "Exceedingly Unstable Telepo..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
-  "a line for each material: the two Waters apart")
+  "Show solids unticked: the liquids and the gas, a line for each material (the two Waters apart), in the order of the names, whatever their case")
+check(panel()[4] == 171, "they all fit: no scroll bar")
 PC.set_box("show_solids", true); PC.set_box("show_liquids", false); step()
 check(printed[#printed] == "Potion Cellar: Show liquids unticked", "the other box unticked: " .. tostring(printed[#printed]))
 listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Healium", "Sand" }, "Show liquids unticked: the powders, and the gas: it has a box of its own")
@@ -104,9 +88,6 @@ listed_are({ "Chilly Water", "Exceedingly Unstable Telepo..", "Greed Cursed Liqu
 PC.set_box("show_liquids", false); PC.set_box("show_gases", true); step()
 listed_are({ "Healium" }, "Show gases alone: the gas")
 PC.set_box("show_gases", false); PC.set_box("show_solids", true); step()
-PC.set_box("merge_functional", true); step()
-listed_are({ "Bone Dust", "Gunpowder", "Sand" }, "Merge '- Functional' variants ticked again: one Gunpowder")
-PC.set_box("merge_functional", false)
 PC.set_box("show_solids", false); step()
 check(#names_listed() == 1 and drawn("text", "All items hidden"), "all three unticked: the list says all are hidden")
 PC.set_box("show_solids", true); PC.set_box("show_gases", true); PC.set_box("show_liquids", true); step()
@@ -160,7 +141,7 @@ check(panel() == nil and comps[CONTROLS].f.enabled == true and globals["potion_c
 
 -- what it keeps
 local log = globals["potion_cellar_debug_log"] or ""
-check(log:find("---- game started: Potion Cellar " .. POTION_CELLAR_VERSION, 1, true) and log:find("the game has 13 substances (liquids, powders and gases), 13 without the colours of one material, 11 with the materials of one name as one", 1, true),
+check(log:find("---- game started: Potion Cellar " .. POTION_CELLAR_VERSION, 1, true) and log:find("the game has 13 substances (liquids, powders and gases), 13 with the ones that behave alike as one", 1, true),
   "the log begins with the mod's name and version, and says how many substances the game has")
 local others = {}
 for key in pairs(globals) do if key:sub(1, 14) ~= "potion_cellar_" then others[#others + 1] = key end end

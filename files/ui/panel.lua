@@ -3,8 +3,8 @@
 -- background, and the drawing of the search box and the boxes); this file tells it the
 -- cellar's part: under the title bar the pages' names and the page's own lines (pages.lua),
 -- the filter box, the Store Items page's boxes (asked for in play: "Show gases", "Show
--- liquids", "Show solids", "Show misc items", "Show unowned", "Merge '- Functional'
--- variants", "Merge '(Display)' variants"; the other pages have none), and the list (list.lua).
+-- liquids", "Show solids", "Show misc items", "Show unowned", "Merge '(Display)' variants";
+-- the other pages have none), and the list (list.lua).
 
 local W = PC.widgets
 
@@ -31,14 +31,11 @@ local PANEL_LINES = 6
 W.Z_PANEL_USUAL = -1100
 
 -- The boxes' widget IDs (the kit's are below 800; the list's are from 3000).
-W.ID.SHOW_LIQUIDS, W.ID.SHOW_SOLIDS, W.ID.MERGE_DISPLAY, W.ID.MERGE_FUNCTIONAL, W.ID.SHOW_UNOWNED = 2100, 2101, 2102, 2103, 2104
+W.ID.SHOW_LIQUIDS, W.ID.SHOW_SOLIDS, W.ID.MERGE_DISPLAY, W.ID.SHOW_UNOWNED = 2100, 2101, 2102, 2104
 W.ID.SHOW_GASES, W.ID.SHOW_MISC = 2105, 2106
--- disabled_by: the box whose tick leaves this one nothing to say; while that one is ticked
--- this one can't be changed, and is drawn faint, ticked or not as it is kept.
-local function a_box(id, setting, disabled_by)
+local function a_box(id, setting)
 	return { id = id, name = PC.text.name[setting], on = function() return PC.box(setting) end,
-		set = function(player, on) PC.set_box(setting, on) end,
-		disabled = disabled_by and function() return PC.box(disabled_by) end or nil }
+		set = function(player, on) PC.set_box(setting, on) end }
 end
 
 -- The Store Items page's boxes, in the order asked for in play: what is listed, then how.
@@ -48,10 +45,7 @@ local STORE_BOXES = {
 	a_box(W.ID.SHOW_SOLIDS, "show_solids"),
 	a_box(W.ID.SHOW_MISC, "show_misc"),
 	a_box(W.ID.SHOW_UNOWNED, "show_unowned"),
-	a_box(W.ID.MERGE_FUNCTIONAL, "merge_functional"),
-	-- (with all the materials of a name as one line, their colours are in it either way:
-	-- asked for in play, with its tick kept as it is)
-	a_box(W.ID.MERGE_DISPLAY, "merge_display", "merge_functional"),
+	a_box(W.ID.MERGE_DISPLAY, "merge_display"),
 }
 -- The boxes of the page shown: the kit draws the ones in this list, which is filled anew
 -- before each frame's drawing (files/game.lua).

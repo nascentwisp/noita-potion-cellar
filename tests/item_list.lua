@@ -69,7 +69,7 @@ tap(KEY_CELLAR)
 step(3)
 
 -- The faded lines --------------------------------------------------------------------------------
-check(listed(1) == "" and listed(0.6) == "Bone Dust, Chilly Water, Emerald Tablet Volum.., Exceedingly Unstable.., Greed Cursed Liquid, Gunpowder, Healium, Kiuaskivi, Kuu, Notes On Grand Alchemy, Oil, Sand, Teleportatium, Water, Whiskey",
+check(listed(1) == "" and listed(0.6) == "Bone Dust, Chilly Water, Emerald Tablet Volum.., Exceedingly Unstable.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explosive, Healium, Kiuaskivi, Kuu, Notes On Grand Alchemy, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
   "the Store Items page, nothing stored: the game's items are listed by name among the substances, grey: " .. listed(0.6))
 local name, icon = drawn("text", "Kiuaskivi"), drawn("image", "data/ui_gfx/items/brimstone.png")
 check(icon and icon[5] == 0.3 and icon[3] == name[3] - 20 and icon.sx == 0.8, "each with its picture from the inventory, faded as a substance there is none of")

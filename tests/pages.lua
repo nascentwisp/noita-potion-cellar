@@ -50,8 +50,8 @@ check(drawn("text", "Store all:")[4] == drawn("button", "(x) Store Items")[4] + 
 settings["potion_cellar.panel_width"] = nil; step(3)
 
 -- Each page --------------------------------------------------------------------------------------
-check(boxes() == 7 and drawn("text", "Store all:") and drawn("text", "Containers:") and drawn("text", "Oil") and drawn("text", "Whiskey"),
-  "Store Items: the Store all buttons, the empty ones, the seven boxes, and every substance")
+check(boxes() == 6 and drawn("text", "Store all:") and drawn("text", "Containers:") and drawn("text", "Bone Dust") and drawn("text", "Oil"),
+  "Store Items: the Store all buttons, the empty ones, the six boxes, and the substances")
 printed = {}
 click = { match = "(x) Store Items" }; step(3); click = nil
 check(#printed == 0 and settings["potion_cellar.page"] == nil, "a click on the name of the page shown does nothing")
@@ -89,12 +89,12 @@ PC.set_panel_collapsed(PLAYER, true); step(2)
 check(drawn("text", "POTION CELLAR") and names() == "" and not drawn("text", "Mix"), "collapsed: the title bar alone")
 PC.set_panel_collapsed(PLAYER, false)
 settings["potion_cellar.page"] = "cupboard"; step(3)
-check(drawn("button", "(x) Store Items") and boxes() == 7, "a page the mod hasn't, in the setting: Store Items")
+check(drawn("button", "(x) Store Items") and boxes() == 6, "a page the mod hasn't, in the setting: Store Items")
 
 -- The settings menu's part ---------------------------------------------------------------------
 local f = assert(io.open("settings.lua", "rb")); local menu = f:read("*a"); f:close()
 local at, in_order = 0, true
-for _, id in ipairs({ "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_functional", "merge_display" }) do
+for _, id in ipairs({ "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_display" }) do
   local found = menu:find('id = "' .. id .. '"', 1, true)
   if not found or found < at then in_order = false else at = found end
   if not menu:find('name = "' .. PC.text.name[id] .. '"', 1, true) then in_order = false end

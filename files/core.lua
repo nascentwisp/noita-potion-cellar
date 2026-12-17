@@ -50,10 +50,9 @@ end
 -- ticked unless unticked: "Show gases", "Show liquids", "Show solids" (the powders: what has
 -- a pouch) and "Show misc items" (the stored items that aren't flasks or pouches) say what
 -- is listed; "Show unowned" (the substances there is none of are listed too, faded);
--- "Merge '- Functional' variants" (the materials of one name are one line) and "Merge
--- '(Display)' variants" (a material and its colours are one line). A click on a box says so
--- in a message.
-PC.BOXES = { "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_functional", "merge_display" }
+-- "Merge '(Display)' variants" (the things that are the same thing and only look or read
+-- different are one line). A click on a box says so in a message.
+PC.BOXES = { "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_display" }
 function PC.box(id) return PC.setting(id) ~= false end
 function PC.set_box(id, on)
 	PC.set_setting(id, on)
@@ -62,7 +61,7 @@ function PC.set_box(id, on)
 end
 
 -- What the page shown lists, in the boxes' terms: on the Store Items page, as its boxes say.
--- A Mix page lists as if "Show unowned" and both Merge boxes were unticked, with the liquids
+-- A Mix page lists as if "Show unowned" and the Merge box were unticked, with the liquids
 -- and gases (Mix Potions) or the solids (Mix Powders): asked for in play. pick is then what
 -- its lines are sliders for, "flask" or "pouch". The Retrieve page lists the misc items only.
 -- (One table, filled anew each time it is asked for.)

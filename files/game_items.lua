@@ -25,25 +25,19 @@
 -- look different are, the family's name with what tells the item apart in brackets:
 -- "Emerald Tablet (Volume II)", "Book (The Key)". Where display variants are merged
 -- (PC.items_merged) a family is one line with the family's name.
---
--- Functional variants (asked for in play). The game's seven runestones are one stone with
--- another effect each: a family too, known by the script every one of them runs when it is
--- kicked, and named as the materials of one name that aren't the same stuff are, after a
--- dash: "Runestone - Edges". They are one line only where functional variants are merged.
+-- Items that do different things are never a family, whatever their names: the seven
+-- runestones are seven items, each with the game's name for it (chosen in play).
 
 local MAX_BASES = 4   -- how many files deep an item is followed into what it is made from
 
 -- The families, the first an item is of being its own. An item is of one by a tag of its
--- entity (`tag`) or by the script one of its LuaComponents runs at a kick (`kick`). `kind`:
--- what its items are to one another, "display" (they only read or look different) or
--- "functional" (they do different things). `named`: the family whose name its items' names
+-- entity (`tag`). `named`: the family whose name its items' names
 -- begin with (the anvil's stone tablet keeps its emerald tablet's). A book is made from the
 -- tablet's file and may have its tag too, so the book is asked first.
 local FAMILIES = {
-	{ key = "stone_tablet", kind = "display", tag = "forged_tablet", named = "tablet" },
-	{ key = "book", kind = "display", tag = "scroll", named = "book" },
-	{ key = "tablet", kind = "display", tag = "tablet", named = "tablet" },
-	{ key = "runestone", kind = "functional", kick = "data/scripts/items/runestones/runestone_activate.lua", named = "runestone" },
+	{ key = "stone_tablet", tag = "forged_tablet", named = "tablet" },
+	{ key = "book", tag = "scroll", named = "book" },
+	{ key = "tablet", tag = "tablet", named = "tablet" },
 }
 -- The anvil (data/scripts/buildings/forge_item_convert.lua) makes a stone tablet of this file
 -- from an emerald tablet and gives it that tablet's name. It goes by the tablet's name; in the
@@ -75,17 +69,16 @@ local function label_of(name, family)
 end
 
 -- A line of the list for an item: { key, name (as the list shows it), lower, game_name (as
--- the game has it), sprite, family (its family's key, or nil), kind (the family's), count = 0,
--- entities = {} }. has(what, value) says whether the item has a tag (what "tag") or a
--- LuaComponent that runs a script at a kick (what "kick").
+-- the game has it), sprite, family (its family's key, or nil), count = 0, entities = {} }.
+-- has(what, value) says whether the item has a tag (what "tag").
 function PC.item_line(game_name, sprite, has)
 	local line = { key = PC.item_key(game_name, sprite), name = game_name, game_name = game_name, sprite = sprite, count = 0, entities = {} }
 	for _, family in ipairs(FAMILIES) do
-		if (family.tag and has("tag", family.tag)) or (family.kick and has("kick", family.kick)) then
+		if has("tag", family.tag) then
 			local I = PC.text.item
-			line.family, line.kind = family.key, family.kind
+			line.family = family.key
 			if string.lower(game_name) ~= string.lower(I.family[family.key]) then
-				line.name = PC.fill(I.form[family.kind], { name = I.family[family.key], variant = label_of(game_name, family) })
+				line.name = PC.fill(I.form.display, { name = I.family[family.key], variant = label_of(game_name, family) })
 			end
 			break
 		end
@@ -94,19 +87,18 @@ function PC.item_line(game_name, sprite, has)
 	return line
 end
 
--- The lines with each family's as one, for the families of the kinds asked for (kinds:
--- { display = true, functional = true }): its name, the count of all its items, and the
+-- The lines with each family's as one: its name, the count of all its items, and the
 -- picture most of its lines have (the first by path of several such).
-function PC.items_merged(lines, kinds)
+function PC.items_merged(lines)
 	local out, by_family = {}, {}
 	for _, l in ipairs(lines) do
-		if not l.family or not kinds[l.kind] then
+		if not l.family then
 			out[#out + 1] = l
 		else
 			local m = by_family[l.family]
 			if not m then
 				local name = PC.text.item.family[l.family]
-				m = { key = "family | " .. l.family, name = name, lower = string.lower(name), game_name = name, family = l.family, kind = l.kind, count = 0, entities = {}, pictures = {} }
+				m = { key = "family | " .. l.family, name = name, lower = string.lower(name), game_name = name, family = l.family, count = 0, entities = {}, pictures = {} }
 				by_family[l.family] = m
 				out[#out + 1] = m
 			end

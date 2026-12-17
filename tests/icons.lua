@@ -5,18 +5,20 @@
 -- looks like in the world: the average colour of its picture where files/texture_colors.lua
 -- has it, otherwise its colour in a flask. The material files here are this test's own.
 dofile("tests/support/stubs.lua")
+-- (each material has a density of its own, so that none is the same stuff as another by
+-- accident; sand and the gunpowders have one density: they are alike)
 MATERIAL_FILES["data/materials.xml"] = [[
 <Materials>
-  <CellData name="water" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
+  <CellData name="water" density="1" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
   <CellDataChild _parent="water" name="water_temp" wang_color="ff112233" />
-  <CellDataChild _parent="water" name="water_ice" wang_color="ff112234" > <Graphics color="ff80C0FF" /> </CellDataChild>
-  <CellData name="oil" wang_color="ff3B3B3C" > <Graphics color="00000000" /> </CellData>
-  <CellData name="alcohol" wang_color="80FFFFFF" />
-  <CellData name="magic_gas_hp_regeneration" wang_color="7fA1F18C" />
-  <CellData name="sand" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
-  <CellData name="gunpowder" wang_color="ff232324" > <Graphics texture_file="mods/other/gunpowder.png" color="ffb89e57" /> </CellData>
+  <CellDataChild _parent="water" name="water_ice" wang_color="ff112234" density="90" > <Graphics color="ff80C0FF" /> </CellDataChild>
+  <CellData name="oil" density="2" wang_color="ff3B3B3C" > <Graphics color="00000000" /> </CellData>
+  <CellData name="alcohol" density="3" wang_color="80FFFFFF" />
+  <CellData name="magic_gas_hp_regeneration" density="4" wang_color="7fA1F18C" />
+  <CellData name="sand" density="5" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
+  <CellData name="gunpowder" density="5" wang_color="ff232324" > <Graphics texture_file="mods/other/gunpowder.png" color="ffb89e57" /> </CellData>
   <CellDataChild _parent="sand" name="gunpowder_explosive" wang_color="fff7bb43" />
-  <CellData name="magic_liquid_teleportation" wang_color="not a colour" />
+  <CellData name="magic_liquid_teleportation" density="7" wang_color="not a colour" />
 </Materials>
 ]]
 load_mod()
@@ -48,7 +50,6 @@ check(PC.texture_colors["data/materials_gfx/sand.png"] == "bdab75", "the colour 
 
 -- (every material has its own line here, and the potions and the powders are looked at in
 -- turn, so that all of either fit in the panel's usual height)
-settings["potion_cellar.merge_functional"] = false
 settings["potion_cellar.merge_display"] = false
 settings["potion_cellar.show_solids"] = false
 -- (a taller screen and panel than the game's, so that every line of this test's list is in view)
@@ -118,9 +119,10 @@ PC.set_filter(""); step()
 -- with the colours merged, a material's line has the material's own picture
 PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("show_solids", false); PC.set_box("merge_display", true); step(2)
 check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water (Temp)") and count(FLASK) == 8, "Merge '(Display)' variants ticked: one line and one flask for Water and its colour")
-PC.set_box("show_liquids", false); PC.set_box("show_gases", false); PC.set_box("show_solids", true); PC.set_box("merge_functional", true); step(2)
-check(count(POUCH) == 3 and hex(icon("Gunpowder").color) == "b89e57" and not drawn("text", "Gunpowder (Explosive)"), "Merge '- Functional' variants ticked: one line for a name, with the picture of its plain one")
-PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("merge_functional", false)
+PC.set_box("show_liquids", false); PC.set_box("show_gases", false); PC.set_box("show_solids", true); step(2)
+check(count(POUCH) == 2 and hex(icon("Sand").color) == "bdab75" and not drawn("text", "Gunpowder") and not drawn("text", "Gunpowder (Explosive)"),
+  "and one line for the materials of several names that are one stuff (sand and the gunpowders here), with the picture of the one whose line it is")
+PC.set_box("show_liquids", true); PC.set_box("show_gases", true)
 
 -- at the list's bottom edge a picture is drawn only once all of it is in view
 -- (the game's screen and the panel's usual height again)

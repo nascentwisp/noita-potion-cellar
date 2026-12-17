@@ -19,11 +19,10 @@ T.name = {
 	show_misc = "Show misc items",
 	-- lists the substances you have none of too, faded
 	show_unowned = "Show unowned",
-	-- one line for all the materials of a name ("Gunpowder" for the five of them): the ones
-	-- the list writes after a dash
-	merge_functional = "Merge '- Functional' variants",
-	-- one line for a material and its colours ("Sand" for Sand and Sand (Surface)): the ones
-	-- the list writes in brackets
+	-- one line for the things that are the same thing and only look or read different: a
+	-- material and its colours ("Sand" for Sand and Sand (Surface)), the ones the list
+	-- writes in brackets, with the materials of another name that behave exactly alike
+	-- (Volcanic Sand, Blue Sand); the tablets; the books
 	merge_display = "Merge '(Display)' variants",
 }
 
@@ -130,15 +129,13 @@ T.item = {
 	-- Some of the game's items are one item that only reads differently: the emerald tablets,
 	-- the stone tablets the anvil makes of them, the books (the Notes on Grand Alchemy are
 	-- books too). Each such set has one name here, and where display variants are merged it
-	-- is one line with that name. The runestones are one stone that does another thing each:
-	-- one line with their set's name where functional variants are merged.
+	-- is one line with that name.
 	family = {
 		tablet = "Emerald Tablet",
 		stone_tablet = "Stone Tablet",
 		book = "Book",
-		runestone = "Runestone",
 	},
-	-- One of a set on a line of its own, as the substances of one name are. {name} is the
+	-- One of a set on a line of its own, as a material's colours are. {name} is the
 	-- set's name above, {variant} the item's own name in the game without the set's name it
 	-- begins with ("Emerald Tablet - volume II": "Volume II"), or its whole name when it
 	-- doesn't begin so ("Tabula Smaragdina", "Research Notes").
@@ -146,12 +143,10 @@ T.item = {
 		-- one that only reads or looks different: "Emerald Tablet (Volume II)", "Stone Tablet
 		-- (Volume II)", "Book (The Key)"
 		display = "{name} ({variant})",
-		-- one that does another thing: "Runestone - Edges"
-		functional = "{name} - {variant}",
 	},
 	-- The words left out where a {variant} would begin with one, with a space between them
 	-- when there are several: "Emerald Tablet of Thoth" is "Emerald Tablet (Thoth)", "Book of
-	-- the Key" is "Book (The Key)", "Runestone of Edges" is "Runestone - Edges".
+	-- the Key" is "Book (The Key)".
 	skip = "of",
 }
 
@@ -160,7 +155,8 @@ T.substance = {
 	-- Several of the game's materials can have one name (Water is water, water_temp and
 	-- water_fading). Their lines are told apart in two ways, which say what the mod worked out
 	-- from the game's material files:
-	--   * after a dash, a material that is not the same stuff as the name's plain one;
+	--   * after a dash, a material that is not the same stuff as the name's plain one: a
+	--     substance of its own, the dash and what follows being part of its name;
 	--   * in brackets, a material that behaves exactly as another does and only looks
 	--     different (or not even that): a colour of it.
 	-- {name} is the game's name, {variant} and {color} what tells this material apart (below).
@@ -173,8 +169,7 @@ T.substance = {
 		variant_color = "{name} - {variant} ({color})",
 		-- a powder the game itself fills flasks with has a second line, with a flask: the
 		-- same stuff as its own line with the pouch. {line} is that line: "Gold Potion",
-		-- "Gunpowder - Unstable Potion" (no dash before Potion: asked for in play, so that
-		-- with the materials of a name as one line no line has a dash)
+		-- "Gunpowder - Unstable Potion" (no dash before Potion: asked for in play)
 		potion = "{line} Potion",
 	},
 

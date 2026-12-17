@@ -1,7 +1,6 @@
 -- The gases have a box of their own, "Show gases" (asked for in play), though a gas has the
 -- flask for its picture as a liquid has. A name that both a gas and a liquid have (the game's
--- Smoke) is one line with "Merge '- Functional' variants" ticked: that line is listed while the
--- box of any of its materials is ticked.
+-- Smoke) is two substances, each listed by its own box.
 -- (The materials are this test's own.)
 dofile("tests/support/stubs.lua")
 local LIQUIDS = { { "oil", "oil" }, { "smoke_liquid", "smoke" } }
@@ -31,7 +30,6 @@ local function boxes(potions, gases, powders)
   PC.set_box("show_liquids", potions); PC.set_box("show_gases", gases); PC.set_box("show_solids", powders); step(2)
 end
 
-settings["potion_cellar.merge_functional"] = false
 tap(KEY_CELLAR)
 step(2)
 check(names() == "Oil, Sand, Smoke, Smoke - Liquid, Steam", "all three ticked: every material: " .. names())
@@ -42,14 +40,7 @@ check(names() == "Smoke, Steam", "Show gases alone: the gases: " .. names())
 boxes(true, false, false)
 check(names() == "Oil, Smoke - Liquid", "Show liquids alone: the liquids: " .. names())
 
--- one line for a name's gas and liquid
-PC.set_box("merge_functional", true)
-boxes(true, true, true)
-check(names() == "Oil, Sand, Smoke, Steam", "Merge '- Functional' variants ticked: one Smoke: " .. names())
-boxes(false, true, false)
-check(names() == "Smoke, Steam", "Show gases alone: Smoke's line is listed, for its gas: " .. names())
-boxes(true, false, false)
-check(names() == "Oil, Smoke", "Show liquids alone: Smoke's line is listed, for its liquid: " .. names())
+-- (a name's gas and its liquid are two substances, each with its own box)
 boxes(false, false, true)
 check(names() == "Sand", "Show solids alone: neither: " .. names())
 boxes(false, false, false)

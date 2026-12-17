@@ -6,12 +6,14 @@
 -- of is faded, and "Show unowned" unticked leaves those out. What the cellar holds is saved
 -- with the run.
 dofile("tests/support/stubs.lua")
+-- (each material has a density of its own, so that none is the same stuff as another by
+-- accident)
 MATERIAL_FILES["data/materials.xml"] = [[
 <Materials>
-  <CellData name="water" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
+  <CellData name="water" density="1" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
   <CellDataChild _parent="water" name="water_temp" wang_color="ff112233" />
-  <CellData name="oil" wang_color="ff3B3B3C" > <Graphics color="00000000" /> </CellData>
-  <CellData name="sand" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
+  <CellData name="oil" density="2" wang_color="ff3B3B3C" > <Graphics color="00000000" /> </CellData>
+  <CellData name="sand" density="3" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
 </Materials>
 ]]
 load_mod()
@@ -48,7 +50,6 @@ local function hold(e) comps[inv2].f.mActiveItem = e end
 
 -- (every material its own line, so each has its own number; a panel wide enough for two
 -- columns, so that every line is in view)
-settings["potion_cellar.merge_functional"] = false
 settings["potion_cellar.merge_display"] = false
 settings["potion_cellar.panel_width"] = "300"
 -- (and a taller screen and panel than the game's)
@@ -165,10 +166,10 @@ local temp = make_container("flask", { water_temp = 500 })
 hold(temp); step()
 click = { match = "Held item" }; step(2)
 check(drawn("text", "66%") and drawn("text", "50%") and pictures("Water (Temp)").fill, "another material of the same name, each on its own line: its own number")
-PC.set_box("merge_functional", true); step(2)
+PC.set_box("merge_display", true); step(2)
 check(drawn("text", "116%") and not drawn("text", "66%") and pictures("Water").fill[2] == GFX .. "fill/flask_03_fill.png",
-  "Merge '- Functional' variants ticked: the name's one line has all of them: 116%, its picture full")
-PC.set_box("merge_functional", false); step()
+  "Merge '(Display)' variants ticked: the one line of a material and its colour has all of both: 116%, its picture full")
+PC.set_box("merge_display", false); step()
 
 -- What isn't the game's plain flask ------------------------------------------------------------
 -- (a flask of another look and a flask holding a material the list hasn't are each kept

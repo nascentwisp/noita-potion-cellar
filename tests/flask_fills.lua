@@ -7,11 +7,13 @@
 -- scripts: the ones they name in double quotes, outside a comment. The scripts and the
 -- material files here are this test's own.
 dofile("tests/support/stubs.lua")
+-- (each material has a density of its own, so that none is the same stuff as another by
+-- accident; sand and the gunpowders have one density: they are alike)
 MATERIAL_FILES["data/materials.xml"] = [[
 <Materials>
-  <CellData name="water" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
-  <CellData name="sand" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
-  <CellData name="gunpowder" wang_color="ff232324" > <Graphics texture_file="data/materials_gfx/sand.png" color="ff445566" /> </CellData>
+  <CellData name="water" density="1" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
+  <CellData name="sand" density="2" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
+  <CellData name="gunpowder" density="2" wang_color="ff232324" > <Graphics texture_file="data/materials_gfx/sand.png" color="ff445566" /> </CellData>
   <CellDataChild _parent="sand" name="gunpowder_explosive" wang_color="fff7bb43" />
 </Materials>
 ]]
@@ -70,7 +72,6 @@ check(not PC.flask_fill("sand") and not PC.flask_fill("gunpowder"), "not one nam
 check(not PC.flask_fill("alcohol") and not PC.flask_fill("magic_gas_hp_regeneration"), "nor a material they don't name")
 
 -- every material its own line; the powders alone
-settings["potion_cellar.merge_functional"] = false
 settings["potion_cellar.merge_display"] = false
 settings["potion_cellar.show_liquids"] = false
 settings["potion_cellar.show_gases"] = false
@@ -109,16 +110,16 @@ check(a and b and a.id == "gunpowder_explosive" and b.id == a.id and b.potion ==
 PC.set_box("show_liquids", false); PC.set_box("show_gases", false); PC.set_box("show_solids", false); PC.set_filter(""); step(2)
 check(count(FLASK) + count(POUCH) == 0 and drawn("text", "All items hidden"), "both boxes unticked: nothing is listed")
 
--- merged: the powders' lines are merged as before, and the flask's lines among themselves
-PC.set_box("show_solids", true); PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("merge_functional", true); PC.set_filter("gunpowder"); step(2)
-check(icon("Gunpowder")[2] == POUCH and icon("Gunpowder Potion")[2] == FLASK and count(POUCH) == 1 and count(FLASK) == 1 and not drawn("text", "Gunpowder (Explosive)"),
-  "Merge '- Functional' variants ticked: Gunpowder is one line with a pouch, and Gunpowder Potion one with a flask")
+-- merged: the powders' lines are merged as any are (sand and the gunpowders are one stuff
+-- here: one line, Sand's), and the flask's lines among themselves
+PC.set_box("show_solids", true); PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("merge_display", true); PC.set_filter("gunpowder"); step(2)
+check(icon("Gunpowder Potion") and icon("Gunpowder Potion")[2] == FLASK and count(FLASK) == 1 and count(POUCH) == 0 and not drawn("text", "Gunpowder (Explosive) Potion"),
+  "Merge '(Display)' variants ticked: the flask's line of a colour reads as its material's, Gunpowder Potion; the pouches' line isn't a Gunpowder's")
 local merged
 for _, s in ipairs(PC.substances_shown()) do if s.name == "Gunpowder Potion" then merged = s end end
-check(#merged.ids == 1 and merged.ids[1] == "gunpowder_explosive", "the flask's line stands for the one material of the name that the game fills flasks with")
-PC.set_box("merge_functional", false); PC.set_box("merge_display", true); step(2)
-check(icon("Gunpowder")[2] == POUCH and icon("Gunpowder Potion")[2] == FLASK and count(POUCH) == 1 and count(FLASK) == 1,
-  "Merge '(Display)' variants ticked: the same for a material and its colours")
+check(#merged.ids == 1 and merged.ids[1] == "gunpowder_explosive", "the flask's line stands for the one material that the game fills flasks with")
+PC.set_filter("sand"); step(2)
+check(icon("Sand") and icon("Sand")[2] == POUCH and count(POUCH) == 1 and count(FLASK) == 0, "and the three powders that are one stuff are one line with a pouch")
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(log:find("the game has 13 substances", 1, true) and log:find("2 powders the game fills flasks with have a line with a flask too", 1, true),
   "the log counts the game's substances as before, and says how many have a second line")
