@@ -32,7 +32,7 @@ local function boxes(potions, gases, powders)
 end
 
 settings["potion_cellar.merge_variants"] = false
-inventory_open = true
+tap(KEY_CELLAR)
 step(2)
 check(names() == "Oil, Sand, Smoke, Smoke - Liquid, Steam", "all three ticked: every material: " .. names())
 boxes(true, false, true)

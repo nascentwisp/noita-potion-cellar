@@ -52,7 +52,7 @@ settings["potion_cellar.merge_variants"] = false
 settings["potion_cellar.merge_colors"] = false
 settings["potion_cellar.panel_width"] = "300"
 hold(WAND)
-inventory_open = true
+tap(KEY_CELLAR)
 step(2)
 
 -- Under the title bar -------------------------------------------------------------------------

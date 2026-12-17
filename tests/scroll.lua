@@ -16,7 +16,7 @@ local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPo
 local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
 local function panel() for _, w in ipairs(gui_log) do if w[1] == "panel" then return w end end end
 
-inventory_open = true
+tap(KEY_CELLAR)
 step(2)
 local p = panel()
 -- (seven lines of 20 and 4 above them: the list is 144 tall; the scroll bar makes the panel 6 wider.

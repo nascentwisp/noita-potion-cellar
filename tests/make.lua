@@ -30,7 +30,7 @@ local function carried(e) return EntityGetParent(e) == INV_QUICK end
 settings["potion_cellar.panel_width"] = "300"
 globals["potion_cellar_amounts"] = "bone=30;oil=1000;sand=1307;water=658;water_temp=500"
 globals["potion_cellar_empties"] = "2,1"
-inventory_open = true
+tap(KEY_CELLAR)
 step(2)
 
 -- A line's track: from its name's left to its column's right end. The bars drawn on it.

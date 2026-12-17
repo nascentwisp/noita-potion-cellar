@@ -54,7 +54,7 @@ settings["potion_cellar.show_powders"] = false
 -- (a taller screen and panel than the game's, so that every line of this test's list is in view)
 screen_ui = { 640, 480 }
 settings["potion_cellar.panel_height"] = "440"
-inventory_open = true
+tap(KEY_CELLAR)
 step(2)
 
 -- which picture

@@ -29,7 +29,7 @@ local other = new_entity("item", INV_QUICK)
 add_comp(other, "ItemComponent", { inventory_slot = { 3, 0 } })
 globals["potion_cellar_amounts"] = "alcohol=609;blood=658;silver=1307"
 globals["potion_cellar_empties"] = "2,1"
-inventory_open = true
+tap(KEY_CELLAR)
 step(2)
 
 PC.make(PLAYER, "flask"); step()

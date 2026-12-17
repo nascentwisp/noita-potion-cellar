@@ -17,8 +17,8 @@ check(POTION_CELLAR_VERSION:match("^%d+%.%d+%.%d+$") and settings_text:find('loc
   "the version is three numbers, the same in files/version.lua and settings.lua: " .. POTION_CELLAR_VERSION)
 
 step(3)
-check(panel() == nil and #gui_log == 0, "the inventory closed: nothing is drawn")
-inventory_open = true
+check(panel() == nil and #gui_log == 0, "the cellar not opened: nothing is drawn")
+tap(KEY_CELLAR)
 step(2)
 local p = panel()
 -- (its usual width in the game: a picture's column 16 wide and 4 after it, the names 110 wide,
@@ -118,13 +118,13 @@ PC.set_box("show_powders", false); step()   -- (so that the liquids all fit, for
 
 -- the filter box
 PC.focus_search(PLAYER)
-check(comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "the filter box given the keyboard: the player's controls off")
+check(comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "the filter box given the keyboard: the player's controls off, as they are while the cellar is open")
 for _, code in ipairs({ 26, 4 }) do keys_down[code] = true; step(); keys_down[code] = nil; step() end   -- w, a
 check(PC.filter_text == "wa", "typed into: " .. PC.filter_text)
 check(drawn("text", "Water") and drawn("text", "Water - Temp") and drawn("text", "Chilly Water") and not drawn("text", "Oil") and not drawn("text", "Whiskey"),
   "only the substances with that in their name are listed, in any case")
 keys_down[41] = true; step(); keys_down[41] = nil   -- Escape
-check(comps[CONTROLS].f.enabled == true and globals["potion_cellar_controls_off"] == "", "Escape: the controls back on")
+check(PC.ui.search_focus == false and comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "Escape: the box gives the keyboard back, and the controls stay off: the cellar is open")
 PC.set_filter("zzz"); step()
 check(drawn("text", "All substances hidden"), "text that names nothing: the list says all are hidden, as it does when the boxes leave none")
 PC.set_filter(""); step()
@@ -151,9 +151,9 @@ check(not drawn("text", "Filter by name...") and not drawn("button", "[x] Show p
 PC.set_show_options(PLAYER, true); step()
 
 -- closed again
-inventory_open = false
+tap(KEY_CELLAR)
 step(2)
-check(panel() == nil, "the inventory closed again: not drawn")
+check(panel() == nil and comps[CONTROLS].f.enabled == true and globals["potion_cellar_controls_off"] == "", "the cellar closed again: not drawn, the controls back on")
 
 -- what it keeps
 local log = globals["potion_cellar_debug_log"] or ""

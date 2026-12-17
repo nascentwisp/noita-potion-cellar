@@ -49,6 +49,11 @@ inventory_open = false
 function GameIsInventoryOpen() return inventory_open end
 keys_down = {}
 function InputIsKeyDown(k) return keys_down[k] == true end
+-- (a key pressed for the next frame only: end_of_frame lets it go. KEY_CELLAR: the key that
+-- opens and closes the cellar)
+local tapped = {}
+function tap(k) keys_down[k] = true; tapped[k] = true end
+KEY_CELLAR = 53
 
 local loaded = {}
 function dofile_once(p)
@@ -131,6 +136,7 @@ end
 -- the record too.
 game_slots = {}
 function end_of_frame()
+  for k in pairs(tapped) do keys_down[k] = nil end; tapped = {}
   for _, e in ipairs(killed_this_frame) do ents[e].listed = nil end; killed_this_frame = {}
   for _, e in ipairs(ents[INV_FULL] and ents[INV_FULL].children or {}) do
     local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")

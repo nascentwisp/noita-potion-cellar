@@ -76,7 +76,7 @@ settings["potion_cellar.show_potions"] = false
 settings["potion_cellar.show_gases"] = false
 -- (a panel wide enough for the longest line here, 30 of the stand-in's letters, and still one column)
 settings["potion_cellar.panel_width"] = "240"
-inventory_open = true
+tap(KEY_CELLAR)
 step(2)
 check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show powders alone: all four powders, each with a pouch, and no flask")
 check(icon("Bone Dust")[2] == POUCH and icon("Gunpowder (Explosive)")[2] == POUCH, "the ones the scripts name among them, as any powder")
