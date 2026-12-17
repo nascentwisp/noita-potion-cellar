@@ -10,8 +10,8 @@
 -- none of is listed, the game's own such items none is stored of are listed too, faded as a
 -- substance there is none of (asked for in play: files/game_items.lua). They are all one
 -- list by name,
--- each line on the Store Items page with its number in the list left of its picture (asked
--- for in play: see Numbers, below),
+-- with lines between its rows and columns (asked for in play: see The grid, below), the
+-- same on every page (asked for in play), and above it how many lines it has (the count),
 -- in as many columns as the panel's width has room for (asked for in play), read down a
 -- column and then down the next (asked for in play: it was across, then down). A line has no tooltip: one with the material's id covered the names under
 -- it (taken out in play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
@@ -125,28 +125,23 @@ local function item_id(key)
 	return item_ids[key]
 end
 
--- Numbers (asked for in play: a numbering of the Store Items page's list, just left of the
--- pictures, anew when the list changes or is filtered). A line's number is its place among
--- the lines listed now, from 1, read as the list is (down a column, then the next). The numbers have a
--- column of their own left of each column's pictures, as wide as the list's last number
--- would be with every digit the font's widest (so that the pictures are in one line), PAD
--- between it and the picture, each number's right end at that PAD. The column's room is the
--- names': the list has as many columns as without the numbers.
-local widest_digit
-local function number_width(gui, most)
-	if not widest_digit then
-		local w = -1
-		for d = 0, 9 do
-			local dw = W.text_width(gui, tostring(d))
-			if dw > w then widest_digit, w = tostring(d), dw end
-		end
-	end
-	local text = string.gsub(PC.fill(PC.text.panel.number, { n = most }), "%d", widest_digit)
-	return W.text_width(gui, text)
-end
+-- The count (asked for in play: a line just above the list that says how many things the
+-- page, its boxes and the filter box's text leave: "36 Items:"; the lines themselves had
+-- numbers for a while, taken out in play). It is the panel's part right above the list
+-- (the kit's above_list: files/ui/panel.lua hands it PC.count_line), there also while the
+-- options are hidden; what it counts is the list's lines as List.rows last made them.
+local listed_now = 0
+PC.count_line = {
+	height = function() return TEXT_INK end,
+	min_width = function() return 0 end,
+	draw = function(gui, player, x, y, w)
+		local text = listed_now == 1 and PC.text.panel.count_one or PC.text.panel.count
+		W.text(gui, x, y - TEXT_TOP, PC.fill(text, { n = listed_now }), W.LABEL)
+	end,
+}
 
--- The grid (asked for in play: lines that mark the list's rows and columns, on the page with
--- the numbers). A line one wide in the tan of the panel's border, faint, in the space between
+-- The grid (asked for in play: lines that mark the list's rows and columns, on every page).
+-- A line one wide in the tan of the panel's border, faint, in the space between
 -- each two rows and between each two columns (in its middle, or one short of it where the
 -- padding is even). The rows' lines are as long as the list's lines are wide, each drawn
 -- once it is above the list's bottom edge; the columns' go from the list's top to its end,
@@ -232,9 +227,7 @@ end
 
 -- The lines to draw in a list this wide: the substances and the stored items the page and
 -- the filter leave, by name, as many to a line as there are columns (rows.cols, each
--- rows.col_w wide; rows.num_w of that is the numbers' column with its PAD, 0 on a page
--- without numbers). A line is { key (its first cell's), height, cells }. A cell has its
--- number in the list where the page has numbers. A substance's cell
+-- rows.col_w wide). A line is { key (its first cell's), height, cells }. A substance's cell
 -- is { name, n (the substance's place among all of them), icon and tint (its picture:
 -- PC.substances), percent (how full it is: PC.percent; 0 for one there is none of), s (the
 -- substance itself) }; a stored item's { name, item (its line: PC.kept_items) }.
@@ -258,12 +251,7 @@ function List.rows(gui, width)
 		merged[#merged + 1] = cell
 	end
 	for i = at, #items do merged[#merged + 1] = { key = "item " .. items[i].key, name = items[i].name, item = items[i] } end
-	rows.num_w = 0
-	rows.grid = PC.view().page == "store"
-	if rows.grid and #merged > 0 then
-		rows.num_w = number_width(gui, #merged) + PAD
-		for i, cell in ipairs(merged) do cell.number = i end
-	end
+	listed_now = #merged
 	-- (down the first column, then the next: the columns are as long as each other but the
 	-- last ones, which are shorter or empty, so a line's cells are its first ones)
 	local lines = math.ceil(#merged / cols)
@@ -330,14 +318,13 @@ function List.draw(gui, player, rows, area, focus)
 	end
 	local scroll = View.scroll(gui, rows, List.height(rows), focus, nil)
 	local y = area.y + PAD - scroll   -- the top of what is seen of the first line's picture
-	local num_w = rows.num_w or 0
-	local col_w = rows.col_w - num_w   -- a column without its numbers: the picture and the name
+	local col_w = rows.col_w
 	local track_w = col_w - ICON_W
 	local pick, m = W.grabbed("pick"), PC.mouse
 	local view = PC.view()
 	local picking, retrieving = view.pick ~= nil, view.page == "retrieve"
 	local grid_at = math.floor((PAD - 1) / 2)   -- a grid line's place in the space between two rows or columns
-	if rows.grid and #rows > 0 then
+	if #rows > 0 then
 		local bottom = math.min(area.y + area.h, area.y + List.height(rows) - scroll)
 		for i = 1, rows.cols - 1 do
 			local lx = x + i * (rows.col_w + PAD) - PAD + grid_at
@@ -346,17 +333,13 @@ function List.draw(gui, player, rows, area, focus)
 	end
 	local list_w = rows.cols * rows.col_w + (rows.cols - 1) * PAD
 	for at, row in ipairs(rows) do
-		if rows.grid and at < #rows and View.shown(y + ICON_SEEN + grid_at, 1) then
+		if at < #rows and View.shown(y + ICON_SEEN + grid_at, 1) then
 			W.rect(gui, W.ID.GRID_ROW + at, x, y + ICON_SEEN + grid_at, list_w, 1, GRID_ALPHA, area.z + 5, GRID_TINT)
 		end
 		local icons, names = View.shown(y, ICON_SEEN), View.shown(y + TEXT_DOWN, TEXT_SEEN)
 		local bars = View.shown(y + BAR_TOP, BAR_H)
 		for i, cell in ipairs(row.cells) do
-			local cx = x + (i - 1) * (rows.col_w + PAD) + num_w
-			if cell.number and names then
-				local number = PC.fill(PC.text.panel.number, { n = cell.number })
-				W.text(gui, cx - PAD - W.text_width(gui, number), y + TEXT_DOWN - TEXT_TOP, number, W.DIM, area.z)
-			end
+			local cx = x + (i - 1) * (rows.col_w + PAD)
 			if cell.item then
 				-- an item: its picture as large as fits the 16 x 16, in their middle; its
 				-- name; how many when there are several; one there is none of faded, its name

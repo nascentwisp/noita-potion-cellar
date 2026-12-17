@@ -2,7 +2,7 @@
 -- columns): a faint line one wide, in the tan of the panel's border, in the space between each
 -- two rows and between each two columns, behind the list's pictures and text. The rows' lines
 -- are as long as the list's lines are wide; the columns' go from the list's top to its end,
--- or to its bottom edge when it goes on past it. The other pages' lists have none.
+-- or to its bottom edge when it goes on past it. Every page's list has it (asked for in play).
 dofile("tests/support/stubs.lua")
 -- (sixty liquids, m01 to m60, each with its own name)
 function CellFactory_GetAllLiquids() local o = {}; for i = 1, 60 do o[i] = string.format("m%02d", i) end; return o end
@@ -94,11 +94,13 @@ r = rows()
 check(r[1].y == top + 2 + 16 and r[2].y - r[1].y == 18, "at padding 2 it is the first of the two")
 settings["potion_cellar.panel_pad"] = "4"; step(3)
 
--- The other pages have no grid.
+-- The other pages have the same grid.
 PC.set_page("mix_flask"); step(3)
-check(liquid(3) and #columns() == 0 and #rows() == 0, "the Mix Potions page: no lines")
+check(liquid(3) and liquid(12) and #columns() == 1 and #rows() == 0, "the Mix Potions page, its two lines side by side: the line between the two columns")
+PC.amounts.m07 = 300; step(2)
+check(#columns() == 1 and #rows() == 1, "a third line there: a line under the first row too")
 PC.set_page("retrieve"); step(3)
-check(#columns() == 0 and #rows() == 0, "the Retrieve page: none")
+check(#columns() == 0 and #rows() == 0, "the Retrieve page, nothing stored: no line to mark")
 PC.set_page("store"); step(3)
 check(#columns() == 1 and #rows() == 6, "the Store Items page again: the grid")
 io.write("\nall checks passed\n")

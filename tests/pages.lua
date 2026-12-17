@@ -56,6 +56,11 @@ check(boxes() == 6 and drawn("text", "Store:") and drawn("text", "Containers:") 
 -- asked for in play: where it is on this one)
 local containers_at = drawn("text", "Containers:")
 check(containers_at[4] < drawn("text", "Store:")[4], "the containers' line is above the Store buttons'")
+-- (asked for in play: a line above the panel's options, under the page's own lines)
+local above_options
+for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.OPTIONS_DIVIDER then above_options = w end end
+check(above_options and above_options[4] > drawn("text", "Store:")[4] + 2 + 6 and above_options[4] < drawn("text", "Filter By Name...")[4],
+  "a line between the page's own lines and the options")
 printed = {}
 click = { match = "(x) Store Items" }; step(3); click = nil
 check(#printed == 0 and settings["potion_cellar.page"] == nil, "a click on the name of the page shown does nothing")

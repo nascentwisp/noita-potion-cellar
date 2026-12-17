@@ -36,18 +36,35 @@ check(drawn("text", "Filter By Name..."), "its filter box, empty")
 -- liquids" and "Show Solids" list the gases, the liquids and the powders, "Show Misc Items"
 -- the stored items that are neither a flask nor a pouch, "Show Unowned" what there is none of;
 -- "Merge Variants" makes one line of the things that only look or read different.
-local boxes, last_y, in_order = { "Show Gases", "Show Liquids", "Show Solids", "Show Misc Items", "Show Unowned", "Merge Variants" }, -1, true
+-- The four that say what is listed share a line, and the other two another (asked for in
+-- play), twice the padding between two, each going on on the next line where the panel's
+-- width hasn't room.
+local boxes, last, in_order = { "Show Gases", "Show Liquids", "Show Solids", "Show Misc Items", "Show Unowned", "Merge Variants" }, nil, true
+local function box(name) return drawn("button", "[x] " .. name) or drawn("button", "[ ] " .. name) end
 for _, name in ipairs(boxes) do
   local w = drawn("button", "[x] " .. name)
-  if not w or w[4] <= last_y then in_order = false else last_y = w[4] end
+  if not w or (last and (w[4] < last[4] or (w[4] == last[4] and w[3] <= last[3]))) then in_order = false end
+  last = w
 end
-check(in_order, "the six boxes, ticked, in their order")
+check(in_order, "the six boxes, ticked, in their order, read across and then down")
+-- (the stand-in's letters are 5 wide: the first three boxes are 70, 80 and 75, with 8 between
+-- two; the fourth, 95, doesn't fit in the usual panel's 264 with them)
+local gases, liquids, solids, misc, unowned, merge = box("Show Gases"), box("Show Liquids"), box("Show Solids"), box("Show Misc Items"), box("Show Unowned"), box("Merge Variants")
+check(liquids[4] == gases[4] and solids[4] == gases[4] and liquids[3] == gases[3] + 70 + 8 and solids[3] == liquids[3] + 80 + 8,
+  "the usual width: the first three Show boxes on one line, twice the padding between two")
+check(misc[4] == gases[4] + 10 and misc[3] == gases[3], "the fourth, which doesn't fit there, on the next line")
+check(unowned[4] == misc[4] + 10 and unowned[3] == gases[3] and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "Show Unowned and Merge Variants on the line after")
+local list_y = drawn("text", "Water")[4]
+settings["potion_cellar.panel_width"] = "404"; step(3)
+gases, misc, unowned, merge = box("Show Gases"), box("Show Misc Items"), box("Show Unowned"), box("Merge Variants")
+check(misc[4] == gases[4] and unowned[4] == gases[4] + 10 and merge[4] == unowned[4], "a wider panel: the four Show boxes on one line, the other two on the next")
+settings["potion_cellar.panel_width"] = nil; step(3)
 click = { match = "[x] Merge Variants" }; step(2); click = nil
 check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge Variants"), "a click on the last unticks it")
 PC.set_box("merge_display", true); step()
 local function names_listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter By Name..." and w[2] ~= "Held item" and w[2] ~= "All items" and not w[2]:match("^%d+%.$") then t[#t + 1] = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter By Name..." and w[2] ~= "Held item" and w[2] ~= "All items" then t[#t + 1] = w end end
   return t
 end
 -- (one column from here, as narrow as the panel's widest box lets it be, 171: the names have
@@ -73,7 +90,7 @@ printed = {}
 PC.set_box("show_solids", false); step()
 check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Solids unticked" and drawn("button", "[ ] Show Solids"),
   "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
-listed_are({ "Chilly Water", "Exceedingly Unstable Tel..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+listed_are({ "Chilly Water", "Exceedingly Unstable Telepo..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
   "Show Solids unticked: the liquids and the gas, a line for each material (the two Waters apart), in the order of the names, whatever their case")
 check(panel()[4] == 171, "they all fit: no scroll bar")
 PC.set_box("show_solids", true); PC.set_box("show_liquids", false); step()
@@ -83,7 +100,7 @@ PC.set_box("show_gases", false); step()
 check(printed[#printed] == "Potion Cellar: Show Gases unticked" and settings["potion_cellar.show_gases"] == false, "Show Gases unticked: " .. tostring(printed[#printed]))
 listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Sand" }, "Show Gases unticked too: the powders")
 PC.set_box("show_liquids", true); PC.set_box("show_solids", false); step()
-listed_are({ "Chilly Water", "Exceedingly Unstable Tel..", "Greed Cursed Liquid", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+listed_are({ "Chilly Water", "Exceedingly Unstable Telepo..", "Greed Cursed Liquid", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
   "Show Liquids alone: the liquids, without the gas")
 PC.set_box("show_liquids", false); PC.set_box("show_gases", true); step()
 listed_are({ "Healium" }, "Show Gases alone: the gas")
@@ -120,7 +137,7 @@ mouse_at_ui(at[3] + 20, at[4] + 3); mouse_point = { at[3] + 20, at[4] + 3 }; ste
 -- (the grey Store buttons above the list each have theirs, saying why they are grey, and the
 -- containers theirs, their names: tests/store.lua)
 local tips = 0
-for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") and w[2] ~= "Potion" and w[2] ~= "Powder pouch" then tips = tips + 1 end end
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") and w[2] ~= "Potion Flask" and w[2] ~= "Powder Pouch" then tips = tips + 1 end end
 check(tips == 0, "the mouse on a line: no tooltip")
 mouse_at_ui(20, 300); mouse_point = nil; step(2)
 

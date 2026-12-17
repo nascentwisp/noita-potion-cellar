@@ -63,17 +63,18 @@ T.panel = {
 	-- game's own names for them), and under it how much it holds when that isn't what a
 	-- flask holds ({percent}: of a flask's hundred)
 	container = {
-		flask = "Potion",
-		pouch = "Powder pouch",
+		flask = "Potion Flask",
+		pouch = "Powder Pouch",
 		jar = "Jar",
 		bottle = "Beer bottle",
 		alchemist = "Alchemist's flask",
 		cocktail = "Cocktail",
 	},
 	container_holds = "Holds {percent}% of a potion",
-	-- Store Items: before a line's picture in the list, the line's number among the lines
-	-- listed now ({n}: from 1)
-	number = "{n}.",
+	-- right above the list, on every page: how many lines the list has ({n}), and the same
+	-- for one line
+	count = "{n} Items:",
+	count_one = "{n} Item:",
 	-- after a substance's name in the list: how full it is, of one flask (or one pouch)
 	percent = "{percent}%",
 	-- the same on a Mix page while some of it is picked for the new flask or pouch

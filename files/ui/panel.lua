@@ -18,9 +18,9 @@ local PANEL_TOP = 30       -- its top, in its usual place
 local COLUMNS = 2
 local PANEL_TEXT_W = COLUMNS * PC.list.COLUMN_TEXT_W + (COLUMNS - 1) * (PC.list.PICTURE_SIZE + 2 * 4)   -- how wide its usual width leaves the names (at the usual padding, 4)
 -- Its usual height: room for this many lines of the list. On the Store Items page with its
--- options shown, the part above the list is about 190 tall at the usual padding (the title
--- bar, the pages' names, the three lines of store.lua, the filter box, seven boxes), and a
--- line 20 (tests/scroll.lua checks the panel is on the screen).
+-- options shown, the part above the list is about 150 tall at the usual padding (the title
+-- bar, the pages' names, the two lines of store.lua, the filter box, three lines of boxes,
+-- the count), and a line 20 (tests/scroll.lua checks the panel is on the screen).
 local PANEL_LINES = 6
 
 -- Its usual layer: in front of the game's own tooltips, the one of a wand in the inventory
@@ -33,19 +33,22 @@ W.Z_PANEL_USUAL = -1100
 -- The boxes' widget IDs (the kit's are below 800; the list's are from 3000).
 W.ID.SHOW_LIQUIDS, W.ID.SHOW_SOLIDS, W.ID.MERGE_DISPLAY, W.ID.SHOW_UNOWNED = 2100, 2101, 2102, 2104
 W.ID.SHOW_GASES, W.ID.SHOW_MISC = 2105, 2106
-local function a_box(id, setting)
-	return { id = id, name = PC.text.name[setting], on = function() return PC.box(setting) end,
+local function a_box(id, setting, group)
+	return { id = id, name = PC.text.name[setting], group = group, on = function() return PC.box(setting) end,
 		set = function(player, on) PC.set_box(setting, on) end }
 end
 
 -- The Store Items page's boxes, in the order asked for in play: what is listed, then how.
+-- The four that say what is listed share a line, and the other two another (asked for in
+-- play), each going on on the next line where the panel's width hasn't room (the kit's
+-- groups of boxes).
 local STORE_BOXES = {
-	a_box(W.ID.SHOW_GASES, "show_gases"),
-	a_box(W.ID.SHOW_LIQUIDS, "show_liquids"),
-	a_box(W.ID.SHOW_SOLIDS, "show_solids"),
-	a_box(W.ID.SHOW_MISC, "show_misc"),
-	a_box(W.ID.SHOW_UNOWNED, "show_unowned"),
-	a_box(W.ID.MERGE_DISPLAY, "merge_display"),
+	a_box(W.ID.SHOW_GASES, "show_gases", "what"),
+	a_box(W.ID.SHOW_LIQUIDS, "show_liquids", "what"),
+	a_box(W.ID.SHOW_SOLIDS, "show_solids", "what"),
+	a_box(W.ID.SHOW_MISC, "show_misc", "what"),
+	a_box(W.ID.SHOW_UNOWNED, "show_unowned", "how"),
+	a_box(W.ID.MERGE_DISPLAY, "merge_display", "how"),
 }
 -- The boxes of the page shown: the kit draws the ones in this list, which is filled anew
 -- before each frame's drawing (files/game.lua).
@@ -66,5 +69,6 @@ PC.set_panel({
 	},
 	top = PC.top_part,
 	boxes = boxes,
+	above_list = PC.count_line,
 	list = PC.list,
 })
