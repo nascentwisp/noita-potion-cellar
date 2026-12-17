@@ -97,7 +97,7 @@ check(globals["potion_cellar_empties"] == "2,1,0,1,1,1", "saved with the run, in
 step(2)
 local line = empties_drawn()
 check(line == "potion 2, pouch 1, bottle 1, potion_alchemist 1, potion 1", "the count has them now, each with its picture (the cocktail's is the flask's, as in the game): " .. line)
-check(tips() == "Beer bottle, Alchemist's flask / Holds 50% of a potion, Cocktail / Holds 40% of a potion", "each has a tooltip, its name, and how much it holds when that isn't a flask's: " .. tips())
+check(tips() == "Beer bottle, Alchemist's flask, Cocktail / Holds 40% of a potion", "each has a tooltip, its name, and how much it holds when that isn't a flask's: " .. tips())
 local one = make_container("flask", {}, { name = "$item_cocktail", no_tag = true })
 hold(one); step(2)
 printed = {}
@@ -108,7 +108,8 @@ local odd = make_container("flask", { water = 10 }, { no_tag = true })
 step(2); click = { match = "All items" }; step(3); click = nil
 check(EntityGetIsAlive(odd) and not carried(odd) and PC.empties.flask == 2 and PC.empties.cocktail == 2, "a thing with the flask's picture that is neither the flask nor the cocktail is kept whole")
 
--- Mix Potions: the alchemist's flask holds half -------------------------------------------------------
+-- Mix Potions: the alchemist's flask is full at 500 and takes 1000, as the game fills one (200%) ------
+-- (seen in play: a made one stopped at 100% where the game's own are at 200%)
 PC.set_page("mix_flask"); step(3)
 local places
 line, places = empties_drawn()
@@ -121,19 +122,24 @@ press_at(places[3][1], places[3][2])
 line = empties_drawn()
 check(line == "potion 2#" .. GREY .. ", bottle 1#" .. GREY .. ", potion_alchemist 1, potion 2#" .. GREY, "a press on the alchemist's flask: it is chosen: " .. line)
 check(select(2, large()) == "alchemist_outline" and select(3, large()) == "alchemist", "the large picture is the alchemist's flask")
-check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 200, "what is picked is cut to the 500 it holds, the last added first: water " .. tostring(PC.picked.flask.water) .. ", oil " .. tostring(PC.picked.flask.oil))
-check(globals["potion_cellar_picked"] == "flask:water=300;flask:oil=200", "and saved so: " .. tostring(globals["potion_cellar_picked"]))
-check(mix_percent() == "100%", "that is a full one: the Mix button says 100%")
-check(drawn("text", "60/700%") and drawn("text", "40/240%"), "the list's numbers are of this container: water 60 of 700%, oil 40 of 240%")
-check(PC.pick_max(PC.substance_of("oil")) == 200, "no more can be picked than it holds")
+check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 700, "what is picked stays: it takes the 1000 the game puts in one: water " .. tostring(PC.picked.flask.water) .. ", oil " .. tostring(PC.picked.flask.oil))
+check(mix_percent() == "200%", "of its own 500 that is 200%, as the game says of one: " .. tostring(mix_percent()))
+check(drawn("text", "60/700%") and drawn("text", "140/240%"), "the list's numbers are of this container: water 60 of 700%, oil 140 of 240%")
+check(PC.pick_max(PC.substance_of("oil")) == 700 and PC.pick_max(PC.substance_of("water")) == 300, "no more can be picked than it takes")
+PC.set_picked(PC.substance_of("oil"), 250); step(2)
+check(mix_percent() == "110%" and drawn("text", "50/240%"), "(oil 250: 550 in all, 110%)")
+PC.set_picked(PC.substance_of("oil"), 700); step(2)
 local outline = large()
 printed = {}
 press_at(outline[3] + 20, outline[4] + 20)
 local made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(entities_loaded[#entities_loaded] == "mods/potion_cellar/files/entities/alchemist_empty.xml" and item(made).ui_sprite == "data/ui_gfx/items/potion_alchemist.png", "a press on the picture: the mod's empty alchemist's flask is made")
-check(contents(made) == "oil=200;water=300" and PC.empties.alchemist == 0 and printed[#printed] == "Potion Cellar: alchemist's flask made", "holding the 500 picked, with its message: " .. contents(made))
+check(contents(made) == "oil=700;water=300" and PC.empties.alchemist == 0 and printed[#printed] == "Potion Cellar: alchemist's flask made", "holding the 1000 picked, with its message: " .. contents(made))
+-- (500 of oil put back and picked again, so that the amounts below are as they were when it took 500)
+PC.amounts.oil = PC.amounts.oil + 500
+PC.set_picked(PC.substance_of("oil"), 700)
 step(2)
-check(select(2, large()) == "flask_outline" and mix_percent() == "50%", "none left: the flask again, and what is picked is half a flask now: " .. tostring(mix_percent()))
+check(select(2, large()) == "flask_outline" and mix_percent() == "100%", "none left: the flask again, and what is picked is one flask now: " .. tostring(mix_percent()))
 check(PC.pick_max(PC.substance_of("oil")) == 700, "(and a flask's worth can be picked again)")
 EntityKill(made); step(2)
 

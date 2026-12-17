@@ -62,7 +62,7 @@ end
 -- others' grey; one of the others is lit while the mouse is on its picture or number, and a
 -- press there chooses it.
 -- A container the cellar says nothing of while it has none has a tooltip, its name (the
--- cocktail's picture is the flask's), and how much it holds when that isn't what a flask does.
+-- cocktail's picture is the flask's), and how much it takes when that isn't what a flask does.
 local EMPTY_ID = {}
 for i, c in ipairs(PC.CONTAINERS) do EMPTY_ID[c] = W.ID.EMPTY + 6 * (i - 1) end
 local function container_tip(kind)

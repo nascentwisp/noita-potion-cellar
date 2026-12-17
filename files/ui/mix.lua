@@ -60,16 +60,16 @@ local function row_file(kind, row) return PC.kit.gfx .. string.format("rows/%s_%
 
 -- What is picked for a new one of that kind, as the picture and the tooltip have it: the
 -- layers from the bottom, { name, tint, amount, percent, to (how full the new one is up to
--- and with this layer, of 1) }, and how full it is in all (of 1).
+-- and with this layer, of 1) }, and how full it is in all (of 1). Full is the most it takes.
 function PC.mix_layers(kind)
 	local layers, total = {}, 0
 	for _, p in ipairs(PC.picked_list(kind)) do
 		local s = PC.substance_of(p.id)
 		total = total + p.amount
 		layers[#layers + 1] = { id = p.id, name = s and s.name or p.id, tint = s and s.tint or W.WHITE, amount = p.amount,
-			percent = PC.percent_of(p.amount, kind), to = total / PC.holds(kind) }
+			percent = PC.percent_of(p.amount, kind), to = total / PC.room(kind) }
 	end
-	return layers, total / PC.holds(kind)
+	return layers, total / PC.room(kind)
 end
 
 -- The layer a row of the large picture is in (its middle at v of the height, from 0 at the
