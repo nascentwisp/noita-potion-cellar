@@ -102,14 +102,18 @@ local function button_size(gui)
 	return w, SIZE - pad - TEXT_INK
 end
 
--- The pictures' line, and under it the large picture.
+-- The pictures' lines, and under them the large picture. (The pictures are laid out for the
+-- width the part was last drawn at, as the Store Items page's: files/ui/store.lua.)
+local laid_w = nil
 function Lines.height()
-	return List.PICTURE_SIZE + List.padding() + SIZE
+	laid_w = PC.ui.top_w
+	local kind = PC.view().pick or "flask"
+	return PC.part.empties_height(PC.gui_now, PC.containers_shown(kind), laid_w) + List.padding() + SIZE
 end
 
 function Lines.min_width(gui)
 	local kind = PC.view().pick or "flask"
-	return math.max(PC.part.empties(gui, PC.containers_shown(kind)), SIZE + List.padding() + (button_size(gui)))
+	return math.max(PC.part.empties_min_width(gui, PC.containers_shown(kind)), SIZE + List.padding() + (button_size(gui)))
 end
 
 function Lines.draw(gui, player, x, y, w, plain)
@@ -119,9 +123,9 @@ function Lines.draw(gui, player, x, y, w, plain)
 	-- what the new one is made in: the kind's own container, or another the cellar has an
 	-- empty one of, chosen by a press on it
 	local containers = PC.containers_shown(kind)
-	PC.part.empties(gui, containers, x, y, #containers > 1 and { chosen = PC.container_for(kind), pick = function(c) PC.choose_container(kind, c); PC.save_cellar() end } or nil)
+	PC.part.empties(gui, containers, x, y, laid_w, #containers > 1 and { chosen = PC.container_for(kind), pick = function(c) PC.choose_container(kind, c); PC.save_cellar() end } or nil)
 	local container = PC.container_for(kind)
-	local top = y + List.PICTURE_SIZE + pad
+	local top = y + PC.part.empties_height(gui, containers, laid_w) + pad
 	local bw, bh = button_size(gui)
 	local bx = x + SIZE + pad
 	-- the mouse: on the picture or on the button, they are as one; a press there makes the
@@ -137,7 +141,7 @@ function Lines.draw(gui, player, x, y, w, plain)
 	if PC.ui.store_clicked == "mix" then
 		if not on then PC.ui.store_clicked = nil elseif not can then why = nil end
 	end
-	local has_empty = PC.empties[container] > 0
+	local has_empty = PC.has_empty(container)
 	local layers, total = {}, 0
 	if has_empty then layers, total = PC.mix_layers(kind) end
 	local lit = on and can

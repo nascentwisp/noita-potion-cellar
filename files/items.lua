@@ -424,7 +424,7 @@ end
 -- inventory a free slot for it. Otherwise nil and why (for the button's tooltip).
 function PC.can_make(player, kind)
 	local S = PC.text.mix
-	if PC.empties[PC.container_for(kind)] < 1 then return nil, S["no_empty_" .. kind] end
+	if not PC.has_empty(PC.container_for(kind)) then return nil, S["no_empty_" .. kind] end
 	if PC.free_item_slots(player) < 1 then return nil, S.no_slot end
 	return true
 end
@@ -433,15 +433,18 @@ end
 -- picked for it, which the cellar then has less of. With nothing picked it is given empty.
 -- What is picked stays picked, as far as there is still that much. A new flask is one of the
 -- cellar's empty jars when that is chosen on the Mix page (PC.container_for).
+-- With everything unlimited (PC.infinite) the new one is made of nothing the cellar holds:
+-- neither what goes in nor the empty one is taken from it.
 function PC.make(player, kind)
 	local ok, why = PC.can_make(player, kind)
 	if not ok then PC.message(why) return end
+	local infinite = PC.infinite()
 	local container = PC.container_for(kind)
 	-- what goes in: what is picked, in the order it was added, no more of a material than
 	-- there is, no more in all than one holds
 	local contents, room = {}, PC.CAPACITY[container]
 	for _, p in ipairs(PC.picked_list(kind)) do
-		local n = math.min(p.amount, PC.amounts[p.id] or 0, room)
+		local n = math.min(p.amount, infinite and p.amount or (PC.amounts[p.id] or 0), room)
 		if n > 0 then
 			contents[#contents + 1] = { p.id, n }
 			room = room - n
@@ -471,10 +474,10 @@ function PC.make(player, kind)
 	local parts = {}
 	for _, c in ipairs(contents) do
 		AddMaterialInventoryMaterial(e, c[1], c[2])
-		PC.take_amount(c[1], c[2])
+		if not infinite then PC.take_amount(c[1], c[2]) end
 		parts[#parts + 1] = c[1] .. " " .. tostring(c[2])
 	end
-	PC.take_empty(container)
+	if not infinite then PC.take_empty(container) end
 	-- (its slot: the game chooses none for it)
 	local slot = free_item_slot(player)
 	local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
@@ -482,7 +485,7 @@ function PC.make(player, kind)
 	GamePickUpInventoryItem(player, e, false)
 	PC.settle_picked()
 	PC.save_cellar()
-	PC.log("made: " .. container .. " " .. e .. " (" .. (#parts > 0 and table.concat(parts, ", ") or "empty") .. "), item slot " .. tostring(slot))
+	PC.log("made: " .. container .. " " .. e .. " (" .. (#parts > 0 and table.concat(parts, ", ") or "empty") .. "), item slot " .. tostring(slot) .. (infinite and ", everything unlimited: nothing taken from the cellar" or ""))
 	PC.message(PC.text.message["made_" .. container])
 end
 
@@ -493,9 +496,36 @@ function PC.can_retrieve(player)
 	if PC.free_item_slots(player) < 1 then return nil, PC.text.mix.no_slot end
 	return true
 end
+-- With everything unlimited (PC.infinite) an item the game has a file for is given new, made
+-- from that file as the game makes it, and the kept ones stay where they are. A stone tablet
+-- is made as the anvil makes it: its file, given the name of the tablet it is of.
+local function give_new(player, give, name)
+	local x, y = EntityGetTransform(player)
+	local e = EntityLoad(give.file, x, y)
+	if not e or e == 0 then
+		PC.log("NOT given: the game gave no entity for " .. give.file)
+		return
+	end
+	if give.item_name then
+		for _, c in ipairs(EntityGetComponentIncludingDisabled(e, "ItemComponent") or {}) do
+			ComponentSetValue2(c, "item_name", give.item_name)
+			if give.description then ComponentSetValue2(c, "ui_description", give.description) end
+		end
+		for _, c in ipairs(EntityGetComponentIncludingDisabled(e, "UIInfoComponent") or {}) do ComponentSetValue2(c, "name", give.item_name) end
+		for _, c in ipairs(EntityGetComponentIncludingDisabled(e, "AbilityComponent") or {}) do ComponentSetValue2(c, "ui_name", give.item_name) end
+	end
+	local slot = free_item_slot(player)
+	local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
+	if slot and ic then ComponentSetValue2(ic, "inventory_slot", slot, 0) end
+	GamePickUpInventoryItem(player, e, false)
+	PC.log("given new (everything unlimited): item " .. e .. " (" .. name .. ") from " .. give.file .. ", item slot " .. tostring(slot))
+	PC.message(PC.fill(PC.text.message.retrieved, { name = name }))
+end
 function PC.retrieve(player, key)
 	local ok, why = PC.can_retrieve(player)
 	if not ok then PC.message(why) return end
+	local give = PC.infinite() and PC.item_give(key)
+	if give then return give_new(player, give, give.name) end
 	local quick = quick_inventory(player)
 	for _, g in ipairs(PC.kept_items(player)) do
 		if g.key == key then

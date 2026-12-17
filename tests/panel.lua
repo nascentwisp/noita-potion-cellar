@@ -64,7 +64,7 @@ check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] 
 PC.set_box("merge_display", true); step()
 local function names_listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter By Name..." and w[2] ~= "Held Item" and w[2] ~= "All Items" then t[#t + 1] = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and not w[2]:match("^%d+$") and w[2] ~= "Filter By Name..." and w[2] ~= "Held Item" and w[2] ~= "All Items" then t[#t + 1] = w end end
   return t
 end
 -- (one column from here, as narrow as the panel's widest box lets it be, 171: the names have
@@ -137,7 +137,7 @@ mouse_at_ui(at[3] + 20, at[4] + 3); mouse_point = { at[3] + 20, at[4] + 3 }; ste
 -- (the grey Store buttons above the list each have theirs, saying why they are grey, and the
 -- containers theirs, their names: tests/store.lua)
 local tips = 0
-for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") and w[2] ~= "Potion Flask" and w[2] ~= "Powder Pouch" then tips = tips + 1 end end
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") and not ({ ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail"] = true })[w[2]] then tips = tips + 1 end end
 check(tips == 0, "the mouse on a line: no tooltip")
 mouse_at_ui(20, 300); mouse_point = nil; step(2)
 

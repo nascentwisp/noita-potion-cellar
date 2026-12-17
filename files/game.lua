@@ -90,6 +90,7 @@ local function with_player()
 	-- (an item that was in the player's hand when it was stored is moved once the game has
 	-- put it away, the cellar open or not)
 	PC.store_pending(player)
+	PC.infinite_frame()
 	if open then
 		darken(player)
 		-- the page shown, for this frame's drawing: a click on another page's name counts from here

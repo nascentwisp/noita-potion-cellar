@@ -22,15 +22,16 @@ PC.amounts = {}                             -- by material id; only the ones the
 PC.empties = { flask = 0, pouch = 0, jar = 0, bottle = 0, alchemist = 0, cocktail = 0 }
 -- The containers there are empty ones of, in the order they are saved and shown, and what
 -- each is filled as. Beside the flask and the pouch, the game's other flasks (asked for in
--- play: each is kept with the empty flasks and pouches, shown only while there is one, and
--- can be chosen for a new potion in place of the flask):
+-- play: each is kept with the empty flasks and pouches, shown with them also while there is
+-- none, and can be chosen for a new potion in place of the flask while there is one):
 --   jar        the flask with another glass and name
 --   bottle     the beer bottle the game makes at midsummer
 --   alchemist  the flask an alchemist throws
 --   cocktail   the one a fire Hiisi throws
 PC.CONTAINERS = { "flask", "pouch", "jar", "bottle", "alchemist", "cocktail" }
 PC.FILLED_AS = { flask = "flask", pouch = "pouch", jar = "flask", bottle = "flask", alchemist = "flask", cocktail = "flask" }
--- The ones the cellar says nothing of while it has none.
+-- The ones the run's value has no number for while the cellar has none (they were added
+-- after the flask and the pouch).
 PC.RARE = { jar = true, bottle = true, alchemist = true, cocktail = true }
 -- What each holds (its MaterialSuckerComponent's barrel_size in the game's files), and so the
 -- most a new one takes. The game makes an alchemist's flask holding 1000, twice what it holds
@@ -38,15 +39,25 @@ PC.RARE = { jar = true, bottle = true, alchemist = true, cocktail = true }
 -- play); all that a stored one held is added to the amounts.
 PC.CAPACITY = { flask = 1000, pouch = 1500, jar = 1000, bottle = 1000, alchemist = 500, cocktail = 401 }
 
+-- Everything unlimited (asked for in play: a mod setting, "Infinite Cellar"). While it is on
+-- the cellar has every substance, every container and every item of the game's without end:
+-- nothing that is made or given is taken from what it holds. What it really holds is kept as
+-- it is all the while, still grows by what is stored, and is what the cellar has again once
+-- the setting is off.
+function PC.infinite() return PC.setting("infinite") == true end
+
 -- The containers to show the count of: of one kind of filling (kind: "flask" or "pouch") or
--- of all (nil); a rare one only while there is one.
+-- of all (nil), also the ones the cellar has none of (asked for in play: the rare ones were
+-- shown only while there was one).
 function PC.containers_shown(kind)
 	local shown = {}
 	for _, c in ipairs(PC.CONTAINERS) do
-		if (not kind or PC.FILLED_AS[c] == kind) and (not PC.RARE[c] or PC.empties[c] > 0) then shown[#shown + 1] = c end
+		if not kind or PC.FILLED_AS[c] == kind then shown[#shown + 1] = c end
 	end
 	return shown
 end
+-- Whether the cellar has an empty one of a container.
+function PC.has_empty(c) return PC.infinite() or PC.empties[c] > 0 end
 
 -- The container a new one of a kind is made in: the one chosen on its Mix page while the
 -- cellar has an empty one of it, else the kind's own (the flask, the pouch). The choice is
@@ -54,7 +65,7 @@ end
 PC.chosen_container = {}
 function PC.container_for(kind)
 	local c = PC.chosen_container[kind]
-	if c and c ~= kind and PC.FILLED_AS[c] == kind and PC.empties[c] > 0 then return c end
+	if c and c ~= kind and PC.FILLED_AS[c] == kind and PC.has_empty(c) then return c end
 	return kind
 end
 -- What one of a kind holds: on that kind's Mix page, what the container chosen there holds
@@ -139,12 +150,14 @@ end
 function PC.add_empty(kind) PC.empties[kind] = PC.empties[kind] + 1 end
 
 -- How much there is of a line's substance (s: one of PC.substances_shown's): of all the
--- materials the line stands for.
+-- materials the line stands for. That is what the cellar really holds; PC.owned says
+-- whether it has some, which with everything unlimited it has of every one.
 function PC.amount(s)
 	local n = 0
 	for _, id in ipairs(s.ids) do n = n + (PC.amounts[id] or 0) end
 	return n
 end
+function PC.owned(s) return PC.infinite() or PC.amount(s) > 0 end
 
 -- How full that is, as the game says it of a flask: of what one flask holds (one pouch, for a
 -- line with a pouch), in hundredths rounded up (so 1 for the least there can be; over 100
@@ -176,18 +189,20 @@ end
 
 -- The most that can be picked of a line's substance: what there is of it, and no more than
 -- what the other lines leave of one flask (or pouch): all that is picked goes into one.
+-- (With everything unlimited: what the other lines leave.)
 function PC.pick_max(s)
 	local others = PC.picked_total(s.icon) - PC.picked_of(s)
-	return math.max(0, math.min(PC.amount(s), PC.holds(s.icon) - others))
+	return math.max(0, math.min(PC.infinite() and math.huge or PC.amount(s), PC.holds(s.icon) - others))
 end
 
 -- Picks that much of a line's substance (no more than PC.pick_max). A line that stands for
 -- several materials gives of them in their order, the plain one first, each as much as there
--- is of it.
+-- is of it (with everything unlimited: all of it of the first).
 function PC.set_picked(s, amount)
 	local left, picked = math.max(0, math.min(amount, PC.pick_max(s))), PC.picked[s.icon]
+	local infinite = PC.infinite()
 	for _, id in ipairs(s.ids) do
-		local n = math.min(left, PC.amounts[id] or 0)
+		local n = math.min(left, infinite and left or (PC.amounts[id] or 0))
 		picked[id] = n > 0 and n or nil
 		left = left - n
 	end
@@ -213,8 +228,9 @@ function PC.choose_container(kind, container)
 end
 
 -- After the amounts have changed (a flask was made): each material keeps what was picked of
--- it, as far as there is still that much.
+-- it, as far as there is still that much (with everything unlimited: all of it).
 function PC.settle_picked()
+	if PC.infinite() then return end
 	for _, kind in ipairs({ "flask", "pouch" }) do
 		local picked = PC.picked[kind]
 		local ids = {}
@@ -233,3 +249,19 @@ function PC.take_amount(id, n)
 	PC.amounts[id] = left > 0 and left or nil
 end
 function PC.take_empty(kind) PC.empties[kind] = math.max(0, PC.empties[kind] - 1) end
+
+-- Each frame: when everything was unlimited and no longer is, what is picked is cut to what
+-- the cellar really holds (the setting is changed in the mod settings, while the game is
+-- paused: this is the first frame after).
+local was_infinite = nil
+function PC.infinite_frame()
+	local now = PC.infinite()
+	if was_infinite ~= nil and now ~= was_infinite then
+		PC.log("everything unlimited: " .. (now and "on" or "off (the cellar holds what it really holds again)"))
+		if not now then
+			PC.settle_picked()
+			PC.save_cellar()
+		end
+	end
+	was_infinite = now
+end

@@ -201,7 +201,8 @@ function item_slot(e) return comps[EntityGetFirstComponentIncludingDisabled(e, "
 function GamePickUpInventoryItem(who, item, fx)
   -- (an item goes where its file says, preferred_inventory: the flasks and pouches of every
   -- make to the slots for items; here they are the things that hold materials)
-  if EntityHasTag(item, "potion") or EntityHasTag(item, "powder_stash") or EntityGetFirstComponentIncludingDisabled(item, "MaterialInventoryComponent") then
+  local to_quick = comps[EntityGetFirstComponentIncludingDisabled(item, "ItemComponent")].f.preferred_inventory == "QUICK"
+  if to_quick or EntityHasTag(item, "potion") or EntityHasTag(item, "powder_stash") or EntityGetFirstComponentIncludingDisabled(item, "MaterialInventoryComponent") then
     local items, taken = 0, {}
     for _, other in ipairs(ents[INV_QUICK].children) do
       if not EntityHasTag(other, "wand") then items = items + 1; taken[item_slot(other)[1]] = true end
@@ -500,9 +501,33 @@ local GAME_ENTITIES = {
 local GAME_FILES_XML = {
   ["data/entities/items/pickup/potion_empty.xml"] = '<Entity><Base file="data/entities/items/pickup/potion.xml"><LuaComponent _enabled="0"></LuaComponent></Base></Entity>',
 }
+-- An item's file a test has given the game (GAME_FILES): the item it makes lies in the world,
+-- with the tags of its entity and the fields of its ItemComponent and the name of its
+-- UIInfoComponent, those of the files it is made from first.
+local function item_file(file, into)
+  local text = (GAME_FILES[file] or ""):gsub("<!%-%-.-%-%->", "")
+  for base in text:gmatch('<Base%s+file%s*=%s*"([^"]+)"') do item_file(base, into) end
+  for open in text:gmatch("<ItemComponent%f[^%w_]([^>]*)>") do
+    for key, value in open:gmatch('([%w_]+)%s*=%s*"([^"]*)"') do into.item[key] = value end
+  end
+  for open in text:gmatch("<UIInfoComponent%f[^%w_]([^>]*)>") do into.info = open:match('name%s*=%s*"([^"]*)"') or into.info end
+  local root = text:match("<Entity%f[^%w_]([^>]*)>")
+  for tag in ((root and root:match('tags%s*=%s*"([^"]*)"')) or ""):gmatch("[^,%s]+") do into.tags[tag] = true end
+  return into
+end
 function EntityLoad(file, x, y)
   entities_loaded[#entities_loaded + 1] = file
   local base, switched_off = GAME_ENTITIES[file], {}
+  if not base and not GAME_FILES_XML[file] and GAME_FILES[file] then
+    local f = item_file(file, { item = {}, tags = {} })
+    local e = new_entity("item")
+    ents[e].x, ents[e].y = x, y
+    for tag in pairs(f.tags) do add_tag(e, tag) end
+    f.item.inventory_slot = { 0, 0 }
+    add_comp(e, "ItemComponent", f.item)
+    if f.info then add_comp(e, "UIInfoComponent", { name = f.info }) end
+    return e
+  end
   if not base then
     local text = GAME_FILES_XML[file]
     if not text and file:sub(1, #"mods/potion_cellar/") == "mods/potion_cellar/" then

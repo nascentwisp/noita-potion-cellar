@@ -44,6 +44,10 @@ local T = {
 		name = "Merge Variants",
 		tip = "List the things that only look or read different as one line.",
 	},
+	infinite = {
+		name = "Infinite Cellar",
+		tip = "The cellar has every substance, container and item without end.\nWhat you really stored is still counted: the cellar holds that again\nonce this is off.",
+	},
 	panel_pad = {
 		name = "Panel Padding",
 		tip = "The space around and between the things in the POTION CELLAR panel.",
@@ -123,6 +127,15 @@ mod_settings =
 		ui_name = T.merge_display.name,
 		ui_description = T.merge_display.tip,
 		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- everything unlimited (files/cellar.lua: PC.infinite); what the cellar really holds is
+		-- kept meanwhile
+		id = "infinite",
+		ui_name = T.infinite.name,
+		ui_description = T.infinite.tip,
+		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{

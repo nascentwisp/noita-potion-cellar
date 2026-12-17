@@ -308,7 +308,7 @@ function PC.boxes_list(s)
 	local view, shown = PC.view(), false
 	for box in pairs(s.shows) do shown = shown or view[box] end
 	if not shown then return false end
-	return view.show_unowned or PC.amount(s) > 0
+	return view.show_unowned or PC.owned(s)
 end
 
 -- Whether a line is in the list: the boxes leave it, and its name holds the filter box's

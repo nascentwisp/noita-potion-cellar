@@ -157,11 +157,14 @@ local function filled(s) return s ~= nil and s ~= "" end
 -- kept ones, with none). An emerald tablet the anvil reforges has a second line, its stone
 -- tablet: the tablet's name with the picture of the anvil's file. Read once.
 local known = nil
+local gives = {}
 function PC.known_items()
 	if known then return known end
 	known = {}
 	local read, has = 0, {}
-	local function add(name, sprite, f)
+	-- (give: how a new one of it is made, for PC.item_give: of several files with one line,
+	-- the first's)
+	local function add(name, sprite, f, give)
 		local line = PC.item_line(name, sprite, function(what, value)
 			if what == "tag" then return f.tags[value] == true end
 			return f.lua.script_kick == value
@@ -169,6 +172,8 @@ function PC.known_items()
 		if not has[line.key] then
 			has[line.key] = true
 			known[#known + 1] = line
+			give.name = line.name
+			gives[line.key] = give
 		end
 		return line
 	end
@@ -180,16 +185,31 @@ function PC.known_items()
 			local name = (filled(f.item.item_name) and f.item.item_name) or (filled(f.info.name) and f.info.name) or f.ability.ui_name
 			local sprite = f.item.ui_sprite
 			if filled(name) and filled(sprite) then
+				local game_name = name
 				local shown = GameTextGetTranslatedOrNot(name)
 				name = PC.capitals(filled(shown) and shown or name)
-				local line = add(name, sprite, f)
+				local line = add(name, sprite, f, { file = path })
 				if line.family == "tablet" and f.tags[FORGEABLE_TAG] then
 					if forged == nil then forged = facts(FORGED_FILE, 0) or false end
-					if forged and filled(forged.item.ui_sprite) then add(name, forged.item.ui_sprite, forged) end
+					-- (the anvil gives its stone tablet the tablet's name and, by that name,
+					-- a text of its own: "$booktitle02" has "$bookdesc02_forged")
+					local number = string.match(game_name, "^%$booktitle(%d+)$")
+					if forged and filled(forged.item.ui_sprite) then
+						add(name, forged.item.ui_sprite, forged, { file = FORGED_FILE, item_name = game_name, description = number and ("$bookdesc" .. number .. "_forged") or nil })
+					end
 				end
 			end
 		end
 	end
 	PC.log("the game's items: " .. read .. " of " .. #(PC.item_files or {}) .. " files read, " .. #known .. " lines by name and picture")
 	return known
+end
+
+-- How a new one of a line's item is made (key: the line's), for when everything is unlimited
+-- (files/items.lua): { file (the game's entity file), name (the line's), and for a stone
+-- tablet item_name and description, which the anvil gives it }; nil for an item the game's
+-- files here don't have (another mod's, a flask of another make).
+function PC.item_give(key)
+	PC.known_items()
+	return gives[key]
 end

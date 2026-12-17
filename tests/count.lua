@@ -44,7 +44,7 @@ check(c[3] == box("Show Unowned")[3] and c[4] == box("Show Unowned")[4] + 10, "w
 check(divider()[4] == c[4] + 2 + 6 + 4 and liquid(1)[4] > divider()[4], "the list's divider the padding under it, and the list under that")
 check(math.abs(c.color[1] - 0.8) < 0.001, "in the grey of the panel's other labels")
 local numbered = false
-for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:match("^%d+%.?$") and w.color and w.color[1] == 0.6 then numbered = true end end
+for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:match("^%d+%.$") and w.color and w.color[1] == 0.6 then numbered = true end end
 check(not numbered, "the list's lines have no numbers")
 
 -- Counted anew with the filter box's text, a box, and what the cellar holds.

@@ -118,7 +118,7 @@ local function mix_button()
   return name, percent
 end
 -- (the tooltips of the picture and the buttons: not the containers' own, their names)
-local function tips() local t = {}; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2] ~= "Potion Flask" and w[2] ~= "Powder Pouch" then t[#t + 1] = w[2] .. (w[3] ~= "" and (": " .. w[3]:gsub("\n", ", ")) or "") end end; return t end
+local function tips() local t = {}; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not ({ ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail"] = true })[w[2]] then t[#t + 1] = w[2] .. (w[3] ~= "" and (": " .. w[3]:gsub("\n", ", ")) or "") end end; return t end
 local function press_at(x, y)
   mouse_at_ui(x, y); step()
   mouse_down = true; step(); mouse_down = false; step()
@@ -136,7 +136,8 @@ local function empties_drawn()
   end
   return table.concat(found, " ")
 end
-check(empties_drawn() == "flask_outline@59 potion@59 2@79", "Containers: the empty flasks alone, with their number: " .. empties_drawn())
+check(empties_drawn() == "flask_outline@59 potion@59 2@79 jar_outline@92 jar@92 0@112 bottle_outline@125 bottle@125 0@145 alchemist_outline@158 potion_alchemist@158 0@178 flask_outline@191 potion@191 0@211",
+  "Containers: the empty flasks with their number, then the game's other flasks, none of each (tests/containers.lua), and no pouch: " .. empties_drawn())
 check(not drawn("text", "Store:") and not drawn("button", "[x] Show Unowned") and not drawn("button", "[x] Show Liquids") and not drawn("text", "[x] Merge Variants") and drawn("text", "Filter By Name..."),
   "no Store all buttons and no boxes; the filter box is there")
 local names = {}

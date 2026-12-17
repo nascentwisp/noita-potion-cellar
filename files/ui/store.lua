@@ -1,9 +1,10 @@
 -- Potion Cellar: the Store Items page's lines under the page names (the part of the panel
 -- between its title bar and its options is the mod's own: files/ui/pages.lua), there also
 -- while the panel's options are hidden:
---   Containers: (flask) 2 (pouch) 1     how many empty flasks and pouches the cellar has (the
---                                       pictures asked for in play), and how many empty jars
---                                       while it has one (asked for in play: not while none).
+--   Containers: (flask) 2 (pouch) 1 ..  how many empty ones the cellar has of each container
+--                                       (the pictures asked for in play), also of the ones
+--                                       it has none of (asked for in play), which are faded;
+--                                       on a next line where the panel's width hasn't room.
 --                                       The first line, as on the Mix pages (asked for in
 --                                       play: in the same place on the three pages)
 --   Store: Held Item / All Items        the held item, or every one carried, is taken into the
@@ -57,11 +58,14 @@ end
 
 -- The count of empty ones: the label, then for each container (kinds: of PC.CONTAINERS) its
 -- picture, the padding, and its number; the padding after the label, twice the padding
--- between two containers. Draws it when given a place, and returns its width.
+-- between two containers. Where a part w wide hasn't room for the next one, it and the ones
+-- after it are on a next line, from under the first one (w nil: all on one line). With
+-- everything unlimited (PC.infinite) each number is the sign for that.
+-- One the cellar has none of is faded, its number grey (as a substance there is none of).
 -- choose (a Mix page with more than one container to make the new one in): { chosen (the
 -- container it is made in), pick(container) }. The chosen one's number is white and the
--- others' grey; one of the others is lit while the mouse is on its picture or number, and a
--- press there chooses it.
+-- others' grey; one of the others that there is an empty one of is lit while the mouse is on
+-- its picture or number, and a press there chooses it.
 -- Every container has a tooltip (asked for in play: all of them alike), its name (the
 -- cocktail's picture is the flask's), and how much it holds when that isn't what a flask does.
 local EMPTY_ID = {}
@@ -70,32 +74,52 @@ local function container_tip(kind)
 	local same = PC.CAPACITY[kind] == PC.CAPACITY[PC.FILLED_AS[kind]]
 	return { T.container[kind], same and "" or PC.fill(T.container_holds, { percent = math.floor(PC.CAPACITY[kind] * 100 / PC.CAPACITY[PC.FILLED_AS[kind]] + 0.5) }) }
 end
-function Part.empties(gui, kinds, x, y, choose)
-	local pad, at = PC.list.padding(), 0
-	local text_y = y and y + PC.list.PICTURE_TEXT_DOWN - TEXT_TOP
-	if y then W.text(gui, x, text_y, T.empties, W.LABEL) end
-	at = W.text_width(gui, T.empties)
+-- Where each is: { kind, x (from the part's left), line (from 0), n (its number, as text),
+-- width }; then how many lines they take, and the least width the part needs for them (the
+-- label and the widest one).
+local function lay_out(gui, kinds, w)
+	local pad = PC.list.padding()
+	local first = W.text_width(gui, T.empties) + pad
+	local places, at, line, least = {}, first, 0, first
 	for i, kind in ipairs(kinds) do
-		at = at + (i == 1 and pad or 2 * pad)
-		local n = PC.fill(T.empty_count, { n = PC.empties[kind] })
+		local n = PC.fill(T.empty_count, { n = PC.infinite() and T.infinite or PC.empties[kind] })
 		local width = PC.list.PICTURE_SIZE + pad + W.text_width(gui, n)
-		if y then
-			local color = W.WHITE
-			if choose and kind ~= choose.chosen then
-				color = W.DIM
-				if W.mouse_in(x + at, y, width, PC.list.PICTURE_SIZE) then
-					color = W.VIEW
-					if PC.buttons.pressed then choose.pick(kind) end
-				end
-			end
-			PC.list.draw_empty(gui, EMPTY_ID[kind], x + at, y, kind)
-			W.text(gui, x + at + PC.list.PICTURE_SIZE + pad, text_y, n, color)
-			local tip = container_tip(kind)
-			if tip then W.hit_area(gui, EMPTY_ID[kind] + 2, x + at, y, width, PC.list.PICTURE_SIZE, W.z - 2, tip) end
+		if i > 1 then
+			if w and at + 2 * pad + width > w then line, at = line + 1, first else at = at + 2 * pad end
 		end
+		places[i] = { kind = kind, x = at, line = line, n = n, width = width }
 		at = at + width
+		least = math.max(least, first + width)
 	end
-	return at
+	return places, line + 1, least
+end
+-- Their lines' height, from the first one's pictures' top to the last one's bottom.
+function Part.empties_height(gui, kinds, w)
+	local _, lines = lay_out(gui, kinds, w)
+	return lines * (PC.list.PICTURE_SIZE + PC.list.padding()) - PC.list.padding()
+end
+function Part.empties_min_width(gui, kinds)
+	local _, _, least = lay_out(gui, kinds)
+	return least
+end
+function Part.empties(gui, kinds, x, y, w, choose)
+	local pad, size = PC.list.padding(), PC.list.PICTURE_SIZE
+	W.text(gui, x, y + PC.list.PICTURE_TEXT_DOWN - TEXT_TOP, T.empties, W.LABEL)
+	for _, p in ipairs((lay_out(gui, kinds, w))) do
+		local kind, px, py = p.kind, x + p.x, y + p.line * (size + pad)
+		local has = PC.has_empty(kind)
+		local color = has and W.WHITE or W.DIM
+		if choose and kind ~= choose.chosen then
+			color = W.DIM
+			if has and W.mouse_in(px, py, p.width, size) then
+				color = W.VIEW
+				if PC.buttons.pressed then choose.pick(kind) end
+			end
+		end
+		PC.list.draw_empty(gui, EMPTY_ID[kind], px, py, kind, nil, has and 1 or PC.list.UNOWNED_ALPHA)
+		W.text(gui, px + size + pad, py + PC.list.PICTURE_TEXT_DOWN - TEXT_TOP, p.n, color)
+		W.hit_area(gui, EMPTY_ID[kind] + 2, px, py, p.width, size, W.z - 2, container_tip(kind))
+	end
 end
 
 -- The Store buttons' line: the label, the padding, then the two buttons with the slash
@@ -126,14 +150,19 @@ end
 PC.store_lines = {}
 local Lines = PC.store_lines
 
--- The pictures' line and a line of text, the padding between what is seen of the two: from
--- the first one's top to the last one's bottom.
+-- The pictures' lines and a line of text, the padding between what is seen of the two: from
+-- the first one's top to the last one's bottom. How many lines the pictures take depends on
+-- the panel's width, which the kit works out after it has asked for this height: so they
+-- are laid out for the width the part was last drawn at, and drawn as laid out (as the
+-- pages' names are: files/ui/pages.lua).
+local laid_w = nil
 function Lines.height()
-	return PC.list.PICTURE_SIZE + PC.list.padding() + TEXT_INK
+	laid_w = PC.ui.top_w
+	return Part.empties_height(PC.gui_now, PC.containers_shown(), laid_w) + PC.list.padding() + TEXT_INK
 end
 
 function Lines.min_width(gui)
-	return math.max(buttons(gui), Part.empties(gui, PC.containers_shown()))
+	return math.max(buttons(gui), Part.empties_min_width(gui, PC.containers_shown()))
 end
 
 -- x, y: the left and top of the pictures' line; plain: the kit's, for a line of buttons'
@@ -142,7 +171,8 @@ end
 function Lines.draw(gui, player, x, y, w, plain)
 	local pad = PC.list.padding()
 	local pitch = TEXT_INK + pad
-	Part.empties(gui, PC.containers_shown(), x, y)
-	local at = y + PC.list.PICTURE_SIZE + pad
+	local kinds = PC.containers_shown()
+	Part.empties(gui, kinds, x, y, laid_w)
+	local at = y + Part.empties_height(gui, kinds, laid_w) + pad
 	buttons(gui, player, x, at - TEXT_TOP, plain(at - pad / 2, at - pad / 2 + pitch))
 end

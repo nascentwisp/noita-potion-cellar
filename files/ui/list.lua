@@ -221,58 +221,76 @@ end
 -- is stored of (PC.known_items' lines: their count is 0). Where display variants are merged,
 -- the items that are one item reading differently (a family: files/game_items.lua) are one
 -- line, and the filter box's text is looked for in that line's name.
+-- With everything unlimited (PC.infinite) the game's items are all listed, and a line the
+-- game has a file for (PC.item_give) is one there is no end of: unlimited[line] is true.
 local function by_name(a, b)
 	if a.lower ~= b.lower then return a.lower < b.lower end
 	return a.key < b.key
 end
 local function items_listed()
-	local found, view = {}, PC.view()
-	if not view.show_misc then return found end
-	local lines, has = {}, {}
+	local found, view, unlimited = {}, PC.view(), {}
+	if not view.show_misc then return found, unlimited end
+	local infinite = PC.infinite()
+	local lines, has, families = {}, {}, {}
 	for _, g in ipairs(PC.kept_items(PC.player_now)) do
 		has[g.key] = true
 		lines[#lines + 1] = g
 	end
-	if view.show_unowned then
+	if view.show_unowned or infinite then
 		for _, g in ipairs(PC.known_items()) do
 			if not has[g.key] then lines[#lines + 1] = g end
 		end
 	end
-	if view.merge_display then lines = PC.items_merged(lines) end
+	if infinite then
+		for _, g in ipairs(lines) do
+			if PC.item_give(g.key) then
+				unlimited[g] = true
+				if g.family then families[g.family] = true end
+			end
+		end
+	end
+	if view.merge_display then
+		lines = PC.items_merged(lines)
+		for _, g in ipairs(lines) do
+			if g.family and families[g.family] then unlimited[g] = true end
+		end
+	end
 	local filter = string.lower(PC.filter_text)
 	for _, g in ipairs(lines) do
 		if filter == "" or string.find(g.lower, filter, 1, true) then found[#found + 1] = g end
 	end
 	table.sort(found, by_name)
-	return found
+	return found, unlimited
 end
 
 -- The lines to draw in a list this wide: the substances and the stored items the page and
 -- the filter leave, by name, as many to a line as there are columns (rows.cols, each
 -- rows.col_w wide). A line is { key (its first cell's), height, cells }. A substance's cell
 -- is { name, n (the substance's place among all of them), icon and tint (its picture:
--- PC.substances), percent (how full it is: PC.percent; 0 for one there is none of), s (the
--- substance itself) }; a stored item's { name, item (its line: PC.kept_items) }.
+-- PC.substances), percent (how full it is: PC.percent; 0 for one there is none of), owned
+-- (whether the cellar has some: PC.owned), s (the substance itself) }; a stored item's
+-- { name, item (its line: PC.kept_items), unlimited (there is no end of it) }.
 function List.rows(gui, width)
 	local cols = math.max(1, math.floor((width + PAD) / (ICON_W + List.COLUMN_TEXT_W + PAD)))
 	local rows = { cols = cols, col_w = math.floor((width - (cols - 1) * PAD) / cols) }
 	local cells = {}
 	for _, s in ipairs(PC.substances_shown()) do
 		if PC.listed(s) then
-			cells[#cells + 1] = { key = s.id, lower = s.lower, name = s.name, n = s.n, icon = s.icon, tint = s.tint, percent = PC.percent(s), s = s }
+			cells[#cells + 1] = { key = s.id, lower = s.lower, name = s.name, n = s.n, icon = s.icon, tint = s.tint, percent = PC.percent(s), owned = PC.owned(s), s = s }
 		end
 	end
 	-- (the two are each by name already: the items take their places among the substances)
-	local items, at = items_listed(), 1
-	local merged = {}
+	local items, unlimited = items_listed()
+	local at, merged = 1, {}
+	local function item_cell(g) return { key = "item " .. g.key, name = g.name, item = g, unlimited = unlimited[g] == true } end
 	for _, cell in ipairs(cells) do
 		while items[at] and items[at].lower < cell.lower do
-			merged[#merged + 1] = { key = "item " .. items[at].key, name = items[at].name, item = items[at] }
+			merged[#merged + 1] = item_cell(items[at])
 			at = at + 1
 		end
 		merged[#merged + 1] = cell
 	end
-	for i = at, #items do merged[#merged + 1] = { key = "item " .. items[i].key, name = items[i].name, item = items[i] } end
+	for i = at, #items do merged[#merged + 1] = item_cell(items[i]) end
 	listed_now = #merged
 	-- (down the first column, then the next: the columns are as long as each other but the
 	-- last ones, which are shorter or empty, so a line's cells are its first ones)
@@ -318,9 +336,10 @@ function List.padding() return PAD end
 List.ICON, List.OUTLINE, List.OUTLINE_TINT, List.DIMMED = ICON, OUTLINE, OUTLINE_TINT, DIMMED
 List.UNOWNED_ALPHA = UNOWNED_ALPHA
 List.PICTURE_SIZE, List.PICTURE_TEXT_DOWN = ICON_SEEN, TEXT_DOWN
-function List.draw_empty(gui, id, x, y, kind, z)
-	W.image(gui, id, x, y, OUTLINE[kind], 1, z, OUTLINE_TINT)
-	W.image(gui, id + 1, x, y, ICON[kind], 1, z, GLASS)
+-- (alpha: 1 unless given; one the cellar has none of is faded)
+function List.draw_empty(gui, id, x, y, kind, z, alpha)
+	W.image(gui, id, x, y, OUTLINE[kind], alpha or 1, z, OUTLINE_TINT)
+	W.image(gui, id + 1, x, y, ICON[kind], alpha or 1, z, GLASS)
 end
 
 -- Draws the list: its lines and, when they don't all fit, its scroll bar (area: as the kit's
@@ -345,6 +364,7 @@ function List.draw(gui, player, rows, area, focus)
 	local pick, m = W.grabbed("pick"), PC.mouse
 	local view = PC.view()
 	local picking, retrieving = view.pick ~= nil, view.page == "retrieve"
+	local infinite = PC.infinite()
 	local grid_at = math.floor((PAD - 1) / 2)   -- a grid line's place in the space between two rows or columns
 	if #rows > 0 then
 		local bottom = math.min(area.y + area.h, area.y + List.height(rows) - scroll)
@@ -368,7 +388,7 @@ function List.draw(gui, player, rows, area, focus)
 				-- grey. On the Retrieve page the line under the mouse is lit, and a press on
 				-- it gives one back
 				local g = cell.item
-				local owned = g.count > 0
+				local owned = g.count > 0 or cell.unlimited
 				local on = owned and retrieving and View.mouse_in() and W.mouse_in(cx, y, col_w, ICON_SEEN)
 				if on and PC.buttons.pressed then PC.retrieve(player, g.key) end
 				if icons and g.sprite then
@@ -377,7 +397,7 @@ function List.draw(gui, player, rows, area, focus)
 					W.image(gui, item_id(g.key), cx + (ICON_SEEN - (w or 0) * scale) / 2, y + (ICON_SEEN - (h or 0) * scale) / 2, g.sprite, owned and 1 or UNOWNED_ALPHA, area.z, nil, scale)
 				end
 				if names then
-					local count = g.count > 1 and PC.fill(PC.text.panel.item_count, { n = g.count }) or nil
+					local count = (cell.unlimited and PC.text.panel.infinite) or (g.count > 1 and PC.fill(PC.text.panel.item_count, { n = g.count })) or nil
 					local name_w = col_w - ICON_W - (count and W.text_width(gui, count) + PAD or 0)
 					local name = fit(gui, g.name, name_w)
 					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and W.DIM) or (on and W.VIEW) or W.WHITE, area.z)
@@ -385,7 +405,7 @@ function List.draw(gui, player, rows, area, focus)
 					whole_name_tip(gui, g.name, name, cx, y, col_w, area.z)
 				end
 			else
-			local owned = cell.percent > 0
+			local owned = cell.owned
 			local track_x = cx + ICON_W
 			if picking and owned and m then
 				-- the slider: a press on the line's track holds the mouse; once it has moved, the
@@ -404,7 +424,7 @@ function List.draw(gui, player, rows, area, focus)
 				-- (each bar on a layer of its own, behind the name)
 				local holds = PC.holds(cell.icon)
 				local id = W.ID.LINE_ICON + IDS * cell.n
-				local has_w = math.max(1, math.floor(track_w * math.min(PC.amount(cell.s) / holds, 1) + 0.5))
+				local has_w = infinite and track_w or math.max(1, math.floor(track_w * math.min(PC.amount(cell.s) / holds, 1) + 0.5))
 				W.rect(gui, id + 3, track_x, y + BAR_TOP, has_w, BAR_H, BAR_HAS_ALPHA, area.z + 3, BAR_HAS)
 				if picked > 0 then
 					local picked_w = math.max(1, math.floor(track_w * math.min(picked / holds, 1) + 0.5))
@@ -417,7 +437,7 @@ function List.draw(gui, player, rows, area, focus)
 				local id = W.ID.LINE_ICON + IDS * cell.n
 				W.image(gui, id, cx, y, OUTLINE[cell.icon], owned and 1 or UNOWNED_ALPHA, area.z, OUTLINE_TINT)
 				if owned then
-					local at = fill_row(cell.percent / 100)
+					local at = fill_row(infinite and 1 or cell.percent / 100)
 					local t = cell.tint or W.WHITE
 					W.image(gui, id + 1, cx, y, cut(cell.icon, at, "top"), 1, area.z, GLASS)
 					W.image(gui, id + 2, cx, y, cut(cell.icon, at, "fill"), 1, area.z, { t[1] * DIMMED, t[2] * DIMMED, t[3] * DIMMED })
@@ -431,7 +451,10 @@ function List.draw(gui, player, rows, area, focus)
 				if owned then
 					-- how full it is, the padding after the name, with how much is picked before it
 					-- if any is; the name is cut to leave it room
-					if picked > 0 then
+					if infinite then
+						-- (no end of it: the sign for that in place of the number)
+						percent = picked > 0 and PC.fill(PC.text.panel.infinite_picked, { picked = PC.percent_of(picked, cell.icon) }) or PC.text.panel.infinite
+					elseif picked > 0 then
 						percent = PC.fill(PC.text.panel.percent_picked, { picked = PC.percent_of(picked, cell.icon), percent = cell.percent })
 					else
 						percent = PC.fill(PC.text.panel.percent, { percent = cell.percent })
