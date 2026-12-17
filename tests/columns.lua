@@ -53,16 +53,16 @@ check(second()[4] == y1 and second()[3] == x1 + 134, "room for two columns: the 
 check(liquid(3)[3] == x1 and liquid(3)[4] == y1 + 20 and liquid(4)[3] == x1 + 134 and liquid(4)[4] == y1 + 20, "the third and fourth are the next line: read across, then down")
 check(liquid(12) and not liquid(13) and flasks() == 12, "six lines of two in view")
 check(p[4] == 276, "thirty lines don't fit: the panel is wider by the scroll bar's gutter: " .. p[4])
--- (the name's room in a column 130 wide is 110 less the numbers' column, 14 for sixty lines
--- (two of the stand-in's digits and the padding): 19 of the stand-in's letters, two of them the dots)
-check(second()[2] == "Liquid 02 With A ..", "a name too long for its column is cut to it: " .. second()[2])
+-- (the name's room in a column 130 wide is 110 less the numbers' column, 19 for sixty lines
+-- (two of the stand-in's digits, the dot and the padding): 18 of the stand-in's letters, two of them the dots)
+check(second()[2] == "Liquid 02 With A..", "a name too long for its column is cut to it: " .. second()[2])
 local icon2
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == FLASK and w[4] == y1 + 2 - 5 and w[3] > x1 then icon2 = w end end
 check(icon2 and icon2[3] == x1 - 20 + 134, "each column has its pictures left of its names")
 
 -- wider than two columns need: they share the width alike
 wide(300)
-check(liquid(4)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Ver..", "a wider panel, not yet three columns' room: two wider columns, with more of the long name")
+check(liquid(4)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Ve..", "a wider panel, not yet three columns' room: two wider columns, with more of the long name")
 wide(404)
 check(liquid(3)[4] == y1 and liquid(3)[3] == x1 + 268 and liquid(4)[3] == x1 and liquid(4)[4] == y1 + 20 and flasks() == 18,
   "room for three columns: three to a line")

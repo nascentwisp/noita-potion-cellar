@@ -26,7 +26,7 @@ local function carried(e) return EntityGetParent(e) == INV_QUICK end
 -- the list's names in their order (the list's own layer is behind the panel's other text)
 local function listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and (w.color[1] == 1 or w.color[1] == 0.6) and not w[2]:match("^%d+$") then t[#t + 1] = w[2] end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and (w.color[1] == 1 or w.color[1] == 0.6) and not w[2]:match("^%d+%.$") then t[#t + 1] = w[2] end end
   return table.concat(t, ", ")
 end
 -- (the mouse at a place of the interface, on this test's taller screen: the stand-in's own
@@ -66,7 +66,7 @@ for _, c in ipairs(ents[PLAYER].children) do if ents[c].name == "potion_cellar_i
 check(holders == 1 and #ents[holder()].comps == 0, "one child of the player holds them all, an entity with nothing of its own")
 
 -- In the list ------------------------------------------------------------------------------------
-check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
+check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unst.., Greed Cursed Liq.., Gunpowder, Gunpowder - Expl.., Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
   "the Store Items page lists them by name among the substances, a capital on each word, the two alike as one line: " .. listed())
 local name, count = drawn("text", "Kiuaskivi"), drawn("text", "x2")
 check(hex(name.color) == "ffffff" and count and count[4] == name[4] and count[3] == name[3] + 45 + 4 and not drawn("text", "x1"), "white, with how many right after the name when there are several: x2")

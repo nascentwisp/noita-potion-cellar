@@ -1,6 +1,6 @@
 -- The Store Items page's list is numbered (asked for in play): each line has, just left of its
 -- picture, its place among the lines listed now, from 1, read as the list is (across, then
--- down). The numbers are counted anew whenever the list is another: with the filter box's
+-- down), with a dot after it. The numbers are counted anew whenever the list is another: with the filter box's
 -- text, with a box, with what the cellar holds. They have a column of their own, as wide as the
 -- last number, their right ends in one line. The other pages' lists have none.
 dofile("tests/support/stubs.lua")
@@ -23,10 +23,10 @@ local function liquid(n) return drawn("text", string.format("Liquid %02d", n)) e
 -- flasks and pouches above the list are white)
 local function numbers()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:match("^%d+$") and w.color and w.color[1] == 0.6 then t[#t + 1] = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:match("^%d+%.$") and w.color and w.color[1] == 0.6 then t[#t + 1] = w end end
   return t
 end
-local function read(t) local s = {}; for i, w in ipairs(t) do s[i] = w[2] end; return table.concat(s, " ") end
+local function read(t) local s = {}; for i, w in ipairs(t) do s[i] = w[2]:sub(1, -2) end; return table.concat(s, " ") end
 -- the number on a liquid's line: the one at its name's height, nearest left of the name
 local function number_of(n)
   local name, best = liquid(n), nil
@@ -48,30 +48,30 @@ check(read(numbers()) == "1 2 3 4 5 6 7 8 9 10 11 12", "the lines in view are nu
 local all_beside = true
 for n = 1, 12 do
   local num = number_of(n)
-  if not (num and num[2] == tostring(n) and right_end(num) == liquid(n)[3] - 20 - 4) then all_beside = false end
+  if not (num and num[2] == n .. "." and right_end(num) == liquid(n)[3] - 20 - 4) then all_beside = false end
 end
 check(all_beside, "each line's number is its place in the list, its right end the padding left of its picture")
-check(number_of(3)[2] == "3" and number_of(12)[2] == "12" and liquid(3).color[1] == 1, "a line there is some of is numbered as the others are")
+check(number_of(3)[2] == "3." and number_of(12)[2] == "12." and liquid(3).color[1] == 1, "a line there is some of is numbered as the others are")
 check(right_end(number_of(9)) == right_end(number_of(11)) and number_of(9)[3] == number_of(11)[3] + 5, "a column's numbers end in one line, whatever their length")
--- (sixty lines: the numbers' column is two digits and the padding, 14, at the list's left,
--- which is 3 inside the panel's)
-check(liquid(1)[3] == panel()[2] + 3 + 14 + 20, "the numbers' column is as wide as the list's last number, left of the pictures")
+-- (sixty lines: the numbers' column is two digits, the dot and the padding, 19, at the list's
+-- left, which is 3 inside the panel's)
+check(liquid(1)[3] == panel()[2] + 3 + 19 + 20, "the numbers' column is as wide as the list's last number, left of the pictures")
 
 -- The filter box's text: the lines it leaves are numbered from 1.
 PC.set_filter("liquid 1"); step(2)
-check(read(numbers()) == "1 2 3 4 5 6 7 8 9 10" and number_of(10)[2] == "1" and number_of(19)[2] == "10", "filtered: the ten lines left are numbered anew, 1 to 10: " .. read(numbers()))
+check(read(numbers()) == "1 2 3 4 5 6 7 8 9 10" and number_of(10)[2] == "1." and number_of(19)[2] == "10.", "filtered: the ten lines left are numbered anew, 1 to 10: " .. read(numbers()))
 PC.set_filter("liquid 2"); step(2)
-check(read(numbers()) == "1 2 3 4 5 6 7 8 9 10" and number_of(20)[2] == "1", "another text: anew again")
+check(read(numbers()) == "1 2 3 4 5 6 7 8 9 10" and number_of(20)[2] == "1.", "another text: anew again")
 PC.set_filter("liquid 05"); step(2)
-check(read(numbers()) == "1" and number_of(5)[2] == "1" and liquid(5)[3] == panel()[2] + 3 + 9 + 20, "one line left: it is 1, and the numbers' column one digit wide")
+check(read(numbers()) == "1" and number_of(5)[2] == "1." and liquid(5)[3] == panel()[2] + 3 + 14 + 20, "one line left: it is 1, and the numbers' column one digit and the dot wide")
 PC.set_filter(""); step(2)
 
 -- A box: the lines it leaves are numbered from 1.
 PC.set_box("show_unowned", false); step(2)
-check(read(numbers()) == "1 2" and number_of(3)[2] == "1" and number_of(12)[2] == "2", "Show unowned unticked: the two there is some of are 1 and 2")
+check(read(numbers()) == "1 2" and number_of(3)[2] == "1." and number_of(12)[2] == "2.", "Show unowned unticked: the two there is some of are 1 and 2")
 -- What the cellar holds changing: the same.
 PC.amounts.m07 = 300; step(2)
-check(read(numbers()) == "1 2 3" and number_of(3)[2] == "1" and number_of(7)[2] == "2" and number_of(12)[2] == "3", "something more in the cellar: its line takes its place and the ones after it count on")
+check(read(numbers()) == "1 2 3" and number_of(3)[2] == "1." and number_of(7)[2] == "2." and number_of(12)[2] == "3.", "something more in the cellar: its line takes its place and the ones after it count on")
 
 -- The other pages have no numbers, and their pictures are at the list's left.
 PC.set_page("mix_flask"); step(3)

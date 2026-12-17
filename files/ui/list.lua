@@ -145,6 +145,17 @@ local function number_width(gui, most)
 	return W.text_width(gui, text)
 end
 
+-- The grid (asked for in play: lines that mark the list's rows and columns, on the page with
+-- the numbers). A line one wide in the tan of the panel's border, faint, in the space between
+-- each two rows and between each two columns (in its middle, or one short of it where the
+-- padding is even). The rows' lines are as long as the list's lines are wide, each drawn
+-- once it is above the list's bottom edge; the columns' go from the list's top to its end,
+-- or to the bottom edge when the list goes on past it. They are behind everything else of the
+-- list, the two kinds on a layer each (they cross).
+local GRID_TINT, GRID_ALPHA = W.PANEL_EDGE, 0.5
+W.ID.GRID_COLUMN = 7900   -- + 1..: the line after that column
+W.ID.GRID_ROW = 8000      -- + 1..: the line under that row
+
 -- What depends on the panel's padding, PAD (a mod setting; the panel gives it here each frame).
 local PAD          -- the measure itself
 local LINE_H       -- from one line's picture to the next's: PAD between what is seen of them
@@ -248,7 +259,8 @@ function List.rows(gui, width)
 	end
 	for i = at, #items do merged[#merged + 1] = { key = "item " .. items[i].key, name = items[i].name, item = items[i] } end
 	rows.num_w = 0
-	if PC.view().page == "store" and #merged > 0 then
+	rows.grid = PC.view().page == "store"
+	if rows.grid and #merged > 0 then
 		rows.num_w = number_width(gui, #merged) + PAD
 		for i, cell in ipairs(merged) do cell.number = i end
 	end
@@ -327,7 +339,19 @@ function List.draw(gui, player, rows, area, focus)
 	local pick, m = W.grabbed("pick"), PC.mouse
 	local view = PC.view()
 	local picking, retrieving = view.pick ~= nil, view.page == "retrieve"
-	for _, row in ipairs(rows) do
+	local grid_at = math.floor((PAD - 1) / 2)   -- a grid line's place in the space between two rows or columns
+	if rows.grid and #rows > 0 then
+		local bottom = math.min(area.y + area.h, area.y + List.height(rows) - scroll)
+		for i = 1, rows.cols - 1 do
+			local lx = x + i * (rows.col_w + PAD) - PAD + grid_at
+			if bottom > area.y then W.rect(gui, W.ID.GRID_COLUMN + i, lx, area.y, 1, bottom - area.y, GRID_ALPHA, area.z + 4, GRID_TINT) end
+		end
+	end
+	local list_w = rows.cols * rows.col_w + (rows.cols - 1) * PAD
+	for at, row in ipairs(rows) do
+		if rows.grid and at < #rows and View.shown(y + ICON_SEEN + grid_at, 1) then
+			W.rect(gui, W.ID.GRID_ROW + at, x, y + ICON_SEEN + grid_at, list_w, 1, GRID_ALPHA, area.z + 5, GRID_TINT)
+		end
 		local icons, names = View.shown(y, ICON_SEEN), View.shown(y + TEXT_DOWN, TEXT_SEEN)
 		local bars = View.shown(y + BAR_TOP, BAR_H)
 		for i, cell in ipairs(row.cells) do
