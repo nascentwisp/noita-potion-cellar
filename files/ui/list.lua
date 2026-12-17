@@ -158,7 +158,9 @@ end
 
 -- The items the page and the filter box's text leave, by name: the stored ones
 -- (PC.kept_items' lines) and, where what there is none of is listed, the game's items none
--- is stored of (PC.known_items' lines: their count is 0).
+-- is stored of (PC.known_items' lines: their count is 0). Where variants are merged, the
+-- items that are one item reading differently (a family: files/game_items.lua) are one line,
+-- and the filter box's text is looked for in that line's name.
 local function by_name(a, b)
 	if a.lower ~= b.lower then return a.lower < b.lower end
 	return a.key < b.key
@@ -166,18 +168,22 @@ end
 local function items_listed()
 	local found, view = {}, PC.view()
 	if not view.show_misc then return found end
-	local filter = string.lower(PC.filter_text)
-	local has = {}
+	local lines, has = {}, {}
 	for _, g in ipairs(PC.kept_items(PC.player_now)) do
 		has[g.key] = true
-		if filter == "" or string.find(g.lower, filter, 1, true) then found[#found + 1] = g end
+		lines[#lines + 1] = g
 	end
 	if view.show_unowned then
 		for _, g in ipairs(PC.known_items()) do
-			if not has[g.key] and (filter == "" or string.find(g.lower, filter, 1, true)) then found[#found + 1] = g end
+			if not has[g.key] then lines[#lines + 1] = g end
 		end
-		table.sort(found, by_name)
 	end
+	if view.merge_functional or view.merge_display then lines = PC.items_merged(lines) end
+	local filter = string.lower(PC.filter_text)
+	for _, g in ipairs(lines) do
+		if filter == "" or string.find(g.lower, filter, 1, true) then found[#found + 1] = g end
+	end
+	table.sort(found, by_name)
 	return found
 end
 

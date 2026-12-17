@@ -111,6 +111,29 @@ T.mix = {
 	no_slot = "Your inventory has no free item slot",
 }
 
+-- The list's items that aren't flasks or pouches.
+T.item = {
+	-- Some of the game's items are one item that only reads differently: the emerald tablets,
+	-- the stone tablets the anvil makes of them, the books (the Notes on Grand Alchemy are
+	-- books too). Each such set has one name here, and where display variants are merged it
+	-- is one line with that name.
+	family = {
+		tablet = "Emerald Tablet",
+		stone_tablet = "Stone Tablet",
+		book = "Book",
+	},
+	-- One of them on a line of its own, as a substance that only looks different is:
+	-- "Emerald Tablet (Volume II)", "Stone Tablet (Volume II)", "Book (The Key)". {name} is
+	-- the set's name above, {variant} the item's own name in the game without the set's name
+	-- it begins with ("Emerald Tablet - volume II": "Volume II"), or its whole name when it
+	-- doesn't begin so ("Tabula Smaragdina", "Research Notes").
+	form = "{name} ({variant})",
+	-- The words left out where a {variant} would begin with one, with a space between them
+	-- when there are several: "Emerald Tablet of Thoth" is "Emerald Tablet (Thoth)", "Book of
+	-- the Key" is "Book (The Key)".
+	skip = "of",
+}
+
 -- The list of substances.
 T.substance = {
 	-- Several of the game's materials can have one name (Water is water, water_temp and

@@ -102,6 +102,12 @@ local function name_and_sprite(item)
 	local sprite = ic and ComponentGetValue2(ic, "ui_sprite")
 	return PC.capitals(name), (sprite ~= nil and sprite ~= "") and sprite or nil
 end
+-- The list's line for an item (PC.item_line: its key, its name as the list shows it, its
+-- family), with nothing in it yet.
+local function line_of(item)
+	local name, sprite = name_and_sprite(item)
+	return PC.item_line(name, sprite, function(tag) return EntityHasTag(item, tag) end)
+end
 
 -- A carried item: { entity, kind, other_mod (the mod that still manages it, or nil), fixed
 -- (true for one that is never stored: the Sampo, a potion mimic) }, and
@@ -132,7 +138,10 @@ local function item_of(item)
 			break
 		end
 	end
-	if c.kind == "misc" then c.name, c.sprite = name_and_sprite(item) end
+	if c.kind == "misc" then
+		local line = line_of(item)
+		c.name, c.sprite = line.name, line.sprite
+	end
 	return c
 end
 
@@ -247,18 +256,17 @@ local function keep(player, e)
 end
 
 -- The kept items, as the list shows them: the ones with the same name and picture are one
--- line. { { key, name, lower, sprite, entities, count }, ... } by name.
+-- line. PC.item_line's lines, with their entities and count, by name.
 function PC.kept_items(player)
 	local groups, by_key = {}, {}
 	local holder = player and holder_of(player, false)
 	for _, e in ipairs(holder and EntityGetAllChildren(holder) or {}) do
 		if EntityGetIsAlive(e) then
-			local name, sprite = name_and_sprite(e)
-			local key = PC.item_key(name, sprite)
-			local g = by_key[key]
+			local line = line_of(e)
+			local g = by_key[line.key]
 			if not g then
-				g = { key = key, name = name, lower = string.lower(name), sprite = sprite, entities = {}, count = 0 }
-				by_key[key] = g
+				g = line
+				by_key[g.key] = g
 				groups[#groups + 1] = g
 			end
 			g.entities[#g.entities + 1] = e

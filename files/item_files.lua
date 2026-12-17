@@ -4,8 +4,10 @@
 -- path but can't list a folder, so the paths were listed from the game's files (the build of
 -- 2025-02-27) by dev/game_looks.py, which wrote this file and has the rule: don't edit it by
 -- hand. What each is called and its picture are read from the file in the game
--- (files/game_items.lua). An item of another mod isn't here.
+-- (files/game_items.lua). An item of another mod isn't here. The list was checked against the
+-- wiki's (noita.wiki.gg/wiki/Items).
 PC.item_files = {
+	"data/entities/animals/boss_alchemist/key.xml",
 	"data/entities/items/books/book_00.xml",
 	"data/entities/items/books/book_01.xml",
 	"data/entities/items/books/book_02.xml",
@@ -17,7 +19,6 @@ PC.item_files = {
 	"data/entities/items/books/book_08.xml",
 	"data/entities/items/books/book_09.xml",
 	"data/entities/items/books/book_10.xml",
-	"data/entities/items/books/book_all_spells.xml",
 	"data/entities/items/books/book_barren.xml",
 	"data/entities/items/books/book_bunker.xml",
 	"data/entities/items/books/book_corpse.xml",
@@ -43,9 +44,7 @@ PC.item_files = {
 	"data/entities/items/pickup/egg_hollow.xml",
 	"data/entities/items/pickup/egg_monster.xml",
 	"data/entities/items/pickup/egg_purple.xml",
-	"data/entities/items/pickup/egg_red.xml",
 	"data/entities/items/pickup/egg_slime.xml",
-	"data/entities/items/pickup/egg_spiders.xml",
 	"data/entities/items/pickup/egg_worm.xml",
 	"data/entities/items/pickup/evil_eye.xml",
 	"data/entities/items/pickup/gourd.xml",

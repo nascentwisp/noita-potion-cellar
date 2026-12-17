@@ -45,13 +45,16 @@ end
 -- The mod's own list of the game's files ---------------------------------------------------------
 local paths, bad, twice, has = PC.item_files, nil, nil, {}
 for _, path in ipairs(paths) do
-  if type(path) ~= "string" or not path:find("^data/entities/items/.+%.xml$") or path:find("/wands/", 1, true) or path:find("potion", 1, true) or path:find("powder_stash", 1, true) or path:find("/base_", 1, true) then bad = bad or path end
+  if type(path) ~= "string" or not path:find("^data/entities/.+%.xml$") or path:find("/wands/", 1, true) or path:find("potion", 1, true) or path:find("powder_stash", 1, true) or path:find("/base_", 1, true) then bad = bad or path end
   twice = twice or (has[path] and path)
   has[path] = true
 end
 check(#paths > 50 and not bad and not twice, "files/item_files.lua: " .. #paths .. " of the game's entity files, each once, no wand, flask, pouch or base file" .. (bad and (": not " .. tostring(bad)) or ""))
 check(has["data/entities/items/pickup/brimstone.xml"] and has["data/entities/items/books/book_02.xml"] and has["data/entities/items/pickup/jar.xml"] and not has["data/entities/items/flute.xml"] and not has["data/entities/items/kantele.xml"],
   "a stone, a tablet and the jar are in it; the flute and the kantele, wands, aren't")
+check(has["data/entities/animals/boss_alchemist/key.xml"], "the crystal key is in it, whose file is with the creature that drops it (it was missing: seen in play)")
+check(not has["data/entities/items/books/book_all_spells.xml"] and not has["data/entities/items/pickup/egg_red.xml"] and not has["data/entities/items/pickup/egg_spiders.xml"],
+  "the three files nothing in the game makes an item of aren't in it")
 
 -- (this test's own files from here: one of them isn't there to read)
 PC.item_files = {

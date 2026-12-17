@@ -14,11 +14,104 @@
 -- its faded line. Several files with one name and one picture are one line (the game's five
 -- Notes on Grand Alchemy). A file that can't be read, or gives no name or no picture, has
 -- no line.
+--
+-- Display variants (asked for in play). Some of the game's items are one item that only reads
+-- differently: in the game's files the emerald tablets are one definition with another name
+-- and text each (eight of them also have the tag by which the anvil reforges them, and one
+-- gives off other sparks), the books are one definition with another name and text each, the
+-- Notes on Grand Alchemy are that book with another picture, and a stone tablet is one
+-- definition that the anvil gives the name of the tablet it was. Each such set is a family
+-- here, known by a tag of the game's, and its items are named as the substances that only
+-- look different are, the family's name with what tells the item apart in brackets:
+-- "Emerald Tablet (Volume II)", "Book (The Key)". Where display variants are merged
+-- (PC.items_merged) a family is one line with the family's name.
 
 local MAX_BASES = 4   -- how many files deep an item is followed into what it is made from
 
+-- The families, the first whose tag an item has being its own. `named`: the family whose
+-- name its items' names begin with (the anvil's stone tablet keeps its emerald tablet's).
+-- A book is made from the tablet's file and may have its tag too, so the book is asked first.
+local FAMILIES = {
+	{ key = "stone_tablet", tag = "forged_tablet", named = "tablet" },
+	{ key = "book", tag = "scroll", named = "book" },
+	{ key = "tablet", tag = "tablet", named = "tablet" },
+}
+-- The anvil (data/scripts/buildings/forge_item_convert.lua) makes a stone tablet of this file
+-- from an emerald tablet and gives it that tablet's name. It goes by the tablet's name; in the
+-- game's files the tablets it names are the ones with this tag.
+local FORGED_FILE = "data/entities/items/books/base_forged.xml"
+local FORGEABLE_TAG = "forgeable"
+
 -- Two items are one line of the list when they have the same name and picture.
 function PC.item_key(name, sprite) return name .. " | " .. (sprite or "") end
+
+-- What tells an item of a family apart: its name without the family's name it begins with and
+-- without the small words after it ("Emerald Tablet Of Thoth": "Thoth"); its whole name when
+-- it doesn't begin so ("Tabula Smaragdina").
+local function label_of(name, family)
+	local I = PC.text.item
+	local words, lead = {}, {}
+	for w in string.gmatch(name, "%S+") do words[#words + 1] = w end
+	for w in string.gmatch(I.family[family.named], "%S+") do lead[#lead + 1] = string.lower(w) end
+	local begins = #words > #lead
+	for i, w in ipairs(lead) do
+		if string.lower(words[i] or "") ~= w then begins = false end
+	end
+	if not begins then return name end
+	local skip = {}
+	for w in string.gmatch(I.skip, "%S+") do skip[string.lower(w)] = true end
+	local at = #lead + 1
+	while words[at + 1] and skip[string.lower(words[at])] do at = at + 1 end
+	return table.concat(words, " ", at)
+end
+
+-- A line of the list for an item: { key, name (as the list shows it), lower, game_name (as
+-- the game has it), sprite, family (its family's key, or nil), count = 0, entities = {} }.
+-- has_tag(tag) says whether the item has a tag.
+function PC.item_line(game_name, sprite, has_tag)
+	local line = { key = PC.item_key(game_name, sprite), name = game_name, game_name = game_name, sprite = sprite, count = 0, entities = {} }
+	for _, family in ipairs(FAMILIES) do
+		if has_tag(family.tag) then
+			local I = PC.text.item
+			line.family = family.key
+			if string.lower(game_name) ~= string.lower(I.family[family.key]) then
+				line.name = PC.fill(I.form, { name = I.family[family.key], variant = label_of(game_name, family) })
+			end
+			break
+		end
+	end
+	line.lower = string.lower(line.name)
+	return line
+end
+
+-- The lines with each family's as one: its name, the count of all its items, and the picture
+-- most of its lines have (the first by path of several such).
+function PC.items_merged(lines)
+	local out, by_family = {}, {}
+	for _, l in ipairs(lines) do
+		if not l.family then
+			out[#out + 1] = l
+		else
+			local m = by_family[l.family]
+			if not m then
+				local name = PC.text.item.family[l.family]
+				m = { key = "family | " .. l.family, name = name, lower = string.lower(name), game_name = name, family = l.family, count = 0, entities = {}, pictures = {} }
+				by_family[l.family] = m
+				out[#out + 1] = m
+			end
+			m.count = m.count + l.count
+			for _, e in ipairs(l.entities) do m.entities[#m.entities + 1] = e end
+			if l.sprite then m.pictures[l.sprite] = (m.pictures[l.sprite] or 0) + 1 end
+		end
+	end
+	for _, m in pairs(by_family) do
+		local most = 0
+		for sprite, n in pairs(m.pictures) do
+			if n > most or (n == most and sprite < m.sprite) then m.sprite, most = sprite, n end
+		end
+	end
+	return out
+end
 
 -- Every <tag ...> of a text: its attributes, a later one's written over an earlier one's.
 local function attributes(text, tag, into)
@@ -28,12 +121,13 @@ local function attributes(text, tag, into)
 end
 
 -- What a file says of its item: { item (its ItemComponent's attributes), info (its
--- UIInfoComponent's), ability (its AbilityComponent's) }, or nil for a file that can't be read.
+-- UIInfoComponent's), ability (its AbilityComponent's), tags (the entity's, and those of the
+-- files it is made from: tag = true) }, or nil for a file that can't be read.
 local function facts(path, depth)
 	local text = ModTextFileGetContent and ModTextFileGetContent(path)
 	if not text or text == "" then return nil end
 	text = string.gsub(text, "<!%-%-.-%-%->", "")
-	local f = { item = {}, info = {}, ability = {} }
+	local f = { item = {}, info = {}, ability = {}, tags = {} }
 	if depth < MAX_BASES then
 		for base in string.gmatch(text, '<Base%s+file%s*=%s*"([^"]+)"') do
 			local made_from = facts(base, depth + 1)
@@ -45,18 +139,32 @@ local function facts(path, depth)
 	attributes(text, "ItemComponent", f.item)
 	attributes(text, "UIInfoComponent", f.info)
 	attributes(text, "AbilityComponent", f.ability)
+	-- (the file's own entity is its first: one inside it is another entity)
+	local root = string.match(text, "<Entity%f[^%w_]([^>]*)>")
+	local tags = root and string.match(root, '%f[%w_]tags%s*=%s*"([^"]*)"')
+	for tag in string.gmatch(tags or "", "[^,%s]+") do f.tags[tag] = true end
 	return f
 end
 
 local function filled(s) return s ~= nil and s ~= "" end
 
--- The game's items, each line once: { { key, name, lower, sprite, count = 0, entities = {} },
--- ... } (as PC.kept_items has a line of kept ones, with none). Read once.
+-- The game's items, each line once: PC.item_line's lines (as PC.kept_items has a line of
+-- kept ones, with none). An emerald tablet the anvil reforges has a second line, its stone
+-- tablet: the tablet's name with the picture of the anvil's file. Read once.
 local known = nil
 function PC.known_items()
 	if known then return known end
 	known = {}
 	local read, has = 0, {}
+	local function add(name, sprite, tags)
+		local line = PC.item_line(name, sprite, function(tag) return tags[tag] == true end)
+		if not has[line.key] then
+			has[line.key] = true
+			known[#known + 1] = line
+		end
+		return line
+	end
+	local forged = nil
 	for _, path in ipairs(PC.item_files or {}) do
 		local f = facts(path, 0)
 		if f then
@@ -66,10 +174,10 @@ function PC.known_items()
 			if filled(name) and filled(sprite) then
 				local shown = GameTextGetTranslatedOrNot(name)
 				name = PC.capitals(filled(shown) and shown or name)
-				local key = PC.item_key(name, sprite)
-				if not has[key] then
-					has[key] = true
-					known[#known + 1] = { key = key, name = name, lower = string.lower(name), sprite = sprite, count = 0, entities = {} }
+				local line = add(name, sprite, f.tags)
+				if line.family == "tablet" and f.tags[FORGEABLE_TAG] then
+					if forged == nil then forged = facts(FORGED_FILE, 0) or false end
+					if forged and filled(forged.item.ui_sprite) then add(name, forged.item.ui_sprite, forged.tags) end
 				end
 			end
 		end
