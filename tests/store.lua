@@ -148,7 +148,7 @@ check(drawn("text", "2%") and pictures("Bone Dust").fill[2] == GFX .. "fill/pouc
 check(not drawn("button", "All Items") and not drawn("button", "Held Item"), "nothing left to store: both buttons grey")
 
 -- Show Unowned --------------------------------------------------------------------------------
-check(drawn("button", "[x] Show Unowned") and drawn("button", "[x] Show Unowned")[4] > drawn("button", "[x] Show Misc Items")[4], "the box Show Unowned, ticked, under the four that say what is listed")
+check(drawn("button", "[x] Show Unowned") and drawn("button", "[x] Show Unowned")[4] > drawn("button", "[x] Misc Items")[4], "the box Show Unowned, ticked, under the four that say what is listed")
 check(drawn("text", "Whiskey") and drawn("text", "Whiskey").color[1] == 0.6, "ticked: the substances there is none of are listed, faded")
 click = { match = "[x] Show Unowned" }; step(2)
 local names = {}

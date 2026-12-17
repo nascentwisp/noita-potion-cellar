@@ -138,7 +138,7 @@ local function empties_drawn()
 end
 check(empties_drawn() == "flask_outline@59 potion@59 2@79 jar_outline@92 jar@92 0@112 bottle_outline@125 bottle@125 0@145 alchemist_outline@158 potion_alchemist@158 0@178 flask_outline@191 potion@191 0@211",
   "Containers: the empty flasks with their number, then the game's other flasks, none of each (tests/containers.lua), and no pouch: " .. empties_drawn())
-check(not drawn("text", "Store:") and not drawn("button", "[x] Show Unowned") and not drawn("button", "[x] Show Liquids") and not drawn("text", "[x] Merge Variants") and drawn("text", "Filter By Name..."),
+check(not drawn("text", "Store:") and not drawn("button", "[x] Show Unowned") and not drawn("button", "[x] Liquids") and not drawn("text", "Show:") and not drawn("text", "[x] Merge Variants") and drawn("text", "Filter By Name..."),
   "no Store all buttons and no boxes; the filter box is there")
 local names = {}
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[6] == nil and w.z and w.z > -1100 and w.color and w.color[1] == 1 then names[#names + 1] = w end end
