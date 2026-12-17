@@ -62,9 +62,9 @@ screen_ui = { 640, 480 }
 settings["potion_cellar.panel_height"] = "440"
 tap(KEY_CELLAR)
 step(2)
-check(count(POUCH) == 4 and count(FLASK) == 0, "Show solids alone: the four powders, each with a pouch")
+check(count(POUCH) == 4 and count(FLASK) == 0, "Show Solids alone: the four powders, each with a pouch")
 PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("show_solids", false); step(2)
-check(count(FLASK) == 9 and count(POUCH) == 0, "Show liquids alone: the eight liquids and the gas, and no powder's line with a flask: " .. count(FLASK))
+check(count(FLASK) == 9 and count(POUCH) == 0, "Show Liquids alone: the eight liquids and the gas, and no powder's line with a flask: " .. count(FLASK))
 local potion_lines, n = 0, 0
 for _, s in ipairs(PC.substances()) do n = n + 1; if s.potion then potion_lines = potion_lines + 1 end end
 check(n == 13 and potion_lines == 0, "each of the game's thirteen substances is in the list once")

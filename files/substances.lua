@@ -110,7 +110,7 @@ end
 --     colour in a flask: files/materials.lua).
 --   * A gas has the flask too: nothing in the game takes a gas up from the world, but a flask
 --     can hold one (its own definition says what a gas in it does when it is poured). The
---     gases have a box of their own all the same, "Show gases" (asked for in play).
+--     gases have a box of their own all the same, "Show Gases" (asked for in play).
 --   * A powder has a pouch. The game draws every pouch alike, whatever is in it, so the
 --     pouch here is a grey one of the mod's own (made from the game's), tinted with what the
 --     powder looks like in the world: the average colour of the picture it is drawn with
@@ -148,7 +148,7 @@ end
 -- A powder's second line, the one with a flask: its own line as the text's form has it.
 local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { line = own }) end
 
--- The list with the display variants as one line ("Merge variants"): the
+-- The list with the display variants as one line ("Merge Variants"): the
 -- materials that behave exactly alike by the game's material files and have the same picture
 -- (a flask or a pouch) are one line, whatever their names (chosen in play: Sand, Volcanic
 -- Sand and Blue Sand are one stuff in the game's files, and one line here). The line is the
@@ -158,7 +158,7 @@ local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { 
 -- one's picture; ids has all of their materials, that one's first. A material the files
 -- don't have is a line by itself.
 -- The box that lists a material: "Show powders" for a powder (its line with the pouch),
--- "Show gases" for a gas, "Show potions" for a liquid and for the flask's line of a powder
+-- "Show Gases" for a gas, "Show potions" for a liquid and for the flask's line of a powder
 -- the game fills flasks with.
 local function show_box(s)
 	if s.kind == "powder" and not s.potion then return "show_solids" end
@@ -288,7 +288,7 @@ function PC.substances()
 	return list
 end
 
--- The substances as the panel lists them: all of them; with "Merge variants"
+-- The substances as the panel lists them: all of them; with "Merge Variants"
 -- ticked, the ones that behave alike as one. One that stands for several is as PC.substances
 -- has the first of them, with its line without its colour for its name, all of their
 -- materials in ids and all of their boxes in shows.
@@ -300,10 +300,10 @@ function PC.substances_shown()
 end
 
 -- Whether the boxes leave a line in the list: its own box is ticked ("Show potions" for a
--- liquid and for the flask's line of a powder the game fills flasks with, "Show gases" for a
+-- liquid and for the flask's line of a powder the game fills flasks with, "Show Gases" for a
 -- gas, "Show powders" for a powder; a line that stands for materials of several of these,
 -- as "Smoke" does with its gases and its one liquid, while any of their boxes is), and
--- there is some of it or "Show unowned" is ticked.
+-- there is some of it or "Show Unowned" is ticked.
 function PC.boxes_list(s)
 	local view, shown = PC.view(), false
 	for box in pairs(s.shows) do shown = shown or view[box] end

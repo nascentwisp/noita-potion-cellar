@@ -1,4 +1,4 @@
--- The gases have a box of their own, "Show gases" (asked for in play), though a gas has the
+-- The gases have a box of their own, "Show Gases" (asked for in play), though a gas has the
 -- flask for its picture as a liquid has. A name that both a gas and a liquid have (the game's
 -- Smoke) is two substances, each listed by its own box.
 -- (The materials are this test's own.)
@@ -29,7 +29,7 @@ end
 local function names()
   local t = {}
   for _, w in ipairs(gui_log) do
-    if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held item" and w[2] ~= "All items" and not w[2]:match("^Po[tu][ic][oh]n?") and not w[2]:match("^%d+%.$") then t[#t + 1] = w end
+    if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter By Name..." and w[2] ~= "Held item" and w[2] ~= "All items" and not w[2]:match("^Po[tu][ic][oh]n?") and not w[2]:match("^%d+%.$") then t[#t + 1] = w end
   end
   return as_read(t)
 end
@@ -41,15 +41,15 @@ tap(KEY_CELLAR)
 step(2)
 check(names() == "Oil, Sand, Smoke, Smoke - Liquid, Steam", "all three ticked: every material: " .. names())
 boxes(true, false, true)
-check(names() == "Oil, Sand, Smoke - Liquid", "Show gases unticked: no gas: " .. names())
+check(names() == "Oil, Sand, Smoke - Liquid", "Show Gases unticked: no gas: " .. names())
 boxes(false, true, false)
-check(names() == "Smoke, Steam", "Show gases alone: the gases: " .. names())
+check(names() == "Smoke, Steam", "Show Gases alone: the gases: " .. names())
 boxes(true, false, false)
-check(names() == "Oil, Smoke - Liquid", "Show liquids alone: the liquids: " .. names())
+check(names() == "Oil, Smoke - Liquid", "Show Liquids alone: the liquids: " .. names())
 
 -- (a name's gas and its liquid are two substances, each with its own box)
 boxes(false, false, true)
-check(names() == "Sand", "Show solids alone: neither: " .. names())
+check(names() == "Sand", "Show Solids alone: neither: " .. names())
 boxes(false, false, false)
 check(names() == "All items hidden", "none of the three: the list says all are hidden")
 io.write("\nall checks passed\n")

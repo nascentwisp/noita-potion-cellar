@@ -3,7 +3,7 @@
 -- each holds is added to the amounts and the flask or pouch itself to the empty ones, with
 -- nothing of it reaching the world. (Any other item is kept whole: tests/misc_items.lua.) The list then shows how full each substance is, of one flask (or one
 -- pouch), as a number and in its picture, as the game draws a carried flask; one there is none
--- of is faded, and "Show unowned" unticked leaves those out. What the cellar holds is saved
+-- of is faded, and "Show Unowned" unticked leaves those out. What the cellar holds is saved
 -- with the run.
 dofile("tests/support/stubs.lua")
 -- (each material has a density of its own, so that none is the same stuff as another by
@@ -61,7 +61,7 @@ step(2)
 
 -- Under the title bar -------------------------------------------------------------------------
 local title, label, held, all = drawn("text", "POTION CELLAR"), drawn("text", "Store:"), drawn("text", "Held item"), drawn("text", "All items")
-local slash, empties, filter = drawn("text", " / "), drawn("text", "Containers:"), drawn("text", "Filter by name...")
+local slash, empties, filter = drawn("text", " / "), drawn("text", "Containers:"), drawn("text", "Filter By Name...")
 local page = drawn("button", "(x) Store Items")
 check(label and held and all and slash and empties, "under the title bar: the empty flasks and pouches, then Store: and the two buttons with a slash between them")
 -- (the first line has the pictures, 16 tall, its text 5 under their top as a line of the list
@@ -146,10 +146,10 @@ check(drawn("text", "2%") and pictures("Bone Dust").fill[2] == GFX .. "fill/pouc
   "a little of something: its number rounded up, and the lowest row still in its colour (none known here: the picture's own)")
 check(not drawn("button", "All items") and not drawn("button", "Held item"), "nothing left to store: both buttons grey")
 
--- Show unowned --------------------------------------------------------------------------------
-check(drawn("button", "[x] Show unowned") and drawn("button", "[x] Show unowned")[4] > drawn("button", "[x] Show misc items")[4], "the box Show unowned, ticked, under the four that say what is listed")
+-- Show Unowned --------------------------------------------------------------------------------
+check(drawn("button", "[x] Show Unowned") and drawn("button", "[x] Show Unowned")[4] > drawn("button", "[x] Show Misc Items")[4], "the box Show Unowned, ticked, under the four that say what is listed")
 check(drawn("text", "Whiskey") and drawn("text", "Whiskey").color[1] == 0.6, "ticked: the substances there is none of are listed, faded")
-click = { match = "[x] Show unowned" }; step(2)
+click = { match = "[x] Show Unowned" }; step(2)
 local names = {}
 for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 1 and w[2] ~= "POTION CELLAR" and not w[2]:match("^%d+$") then names[#names + 1] = w end end
 -- (as the list is read: down a column, then the next)
@@ -173,7 +173,7 @@ click = { match = "Held item" }; step(2)
 check(drawn("text", "66%") and drawn("text", "50%") and pictures("Water (Temp)").fill, "another material of the same name, each on its own line: its own number")
 PC.set_box("merge_display", true); step(2)
 check(drawn("text", "116%") and not drawn("text", "66%") and pictures("Water").fill[2] == GFX .. "fill/flask_03_fill.png",
-  "Merge variants ticked: the one line of a material and its colour has all of both: 116%, its picture full")
+  "Merge Variants ticked: the one line of a material and its colour has all of both: 116%, its picture full")
 PC.set_box("merge_display", false); step()
 
 -- What isn't the game's plain flask ------------------------------------------------------------
@@ -205,7 +205,7 @@ check(world_spills + world_shards + world_bursts == 0, "still nothing reached th
 
 -- The options hidden: the buttons stay ---------------------------------------------------------
 PC.set_show_options(PLAYER, false); step(2)
-check(drawn("button", "(x) Store Items") and drawn("text", "Store:") and drawn("text", "Held item") and empties_drawn() == "flask_outline@59 potion@59 4@79 pouch_outline@92 pouch@92 1@112" and not drawn("text", "Filter by name..."),
+check(drawn("button", "(x) Store Items") and drawn("text", "Store:") and drawn("text", "Held item") and empties_drawn() == "flask_outline@59 potion@59 4@79 pouch_outline@92 pouch@92 1@112" and not drawn("text", "Filter By Name..."),
   "the panel's options hidden: the pages' names and the Store all part are still there")
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(log:find("stored (held): flask", 1, true) and log:find("(water 658)", 1, true) and log:find("stored (all):", 1, true), "the log has what was stored")

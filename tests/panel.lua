@@ -30,24 +30,24 @@ check(p and p.sprite == "mods/potion_cellar/files/gfx/panel.png" and p[2] == 103
   "the inventory open: the panel in its usual place, with the mod's own picture: " .. tostring(p and (p[2] .. "," .. p[3] .. " " .. p[4] .. " wide")))
 check(p.z == -1100 + 30, "its layer is in front of the game's own tooltips, a wand's among them (those are behind -1000): its background at " .. tostring(p.z))
 check(drawn("text", "POTION CELLAR"), "its title")
-check(drawn("text", "Filter by name..."), "its filter box, empty")
+check(drawn("text", "Filter By Name..."), "its filter box, empty")
 
--- The boxes, all ticked to begin with, in the order asked for in play: "Show gases", "Show
--- liquids" and "Show solids" list the gases, the liquids and the powders, "Show misc items"
--- the stored items that are neither a flask nor a pouch, "Show unowned" what there is none of;
--- "Merge variants" makes one line of the things that only look or read different.
-local boxes, last_y, in_order = { "Show gases", "Show liquids", "Show solids", "Show misc items", "Show unowned", "Merge variants" }, -1, true
+-- The boxes, all ticked to begin with, in the order asked for in play: "Show Gases", "Show
+-- liquids" and "Show Solids" list the gases, the liquids and the powders, "Show Misc Items"
+-- the stored items that are neither a flask nor a pouch, "Show Unowned" what there is none of;
+-- "Merge Variants" makes one line of the things that only look or read different.
+local boxes, last_y, in_order = { "Show Gases", "Show Liquids", "Show Solids", "Show Misc Items", "Show Unowned", "Merge Variants" }, -1, true
 for _, name in ipairs(boxes) do
   local w = drawn("button", "[x] " .. name)
   if not w or w[4] <= last_y then in_order = false else last_y = w[4] end
 end
 check(in_order, "the six boxes, ticked, in their order")
-click = { match = "[x] Merge variants" }; step(2); click = nil
-check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge variants"), "a click on the last unticks it")
+click = { match = "[x] Merge Variants" }; step(2); click = nil
+check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge Variants"), "a click on the last unticks it")
 PC.set_box("merge_display", true); step()
 local function names_listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held item" and w[2] ~= "All items" and not w[2]:match("^%d+%.$") then t[#t + 1] = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter By Name..." and w[2] ~= "Held item" and w[2] ~= "All items" and not w[2]:match("^%d+%.$") then t[#t + 1] = w end end
   return t
 end
 -- (one column from here, as narrow as the panel's widest box lets it be, 171: the names have
@@ -71,29 +71,29 @@ screen_ui = { 640, 480 }
 PC.set_setting("panel_height", "440")
 printed = {}
 PC.set_box("show_solids", false); step()
-check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show solids unticked" and drawn("button", "[ ] Show solids"),
+check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Solids unticked" and drawn("button", "[ ] Show Solids"),
   "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
 listed_are({ "Chilly Water", "Exceedingly Unstable Tel..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
-  "Show solids unticked: the liquids and the gas, a line for each material (the two Waters apart), in the order of the names, whatever their case")
+  "Show Solids unticked: the liquids and the gas, a line for each material (the two Waters apart), in the order of the names, whatever their case")
 check(panel()[4] == 171, "they all fit: no scroll bar")
 PC.set_box("show_solids", true); PC.set_box("show_liquids", false); step()
-check(printed[#printed] == "Potion Cellar: Show liquids unticked", "the other box unticked: " .. tostring(printed[#printed]))
-listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Healium", "Sand" }, "Show liquids unticked: the powders, and the gas: it has a box of its own")
+check(printed[#printed] == "Potion Cellar: Show Liquids unticked", "the other box unticked: " .. tostring(printed[#printed]))
+listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Healium", "Sand" }, "Show Liquids unticked: the powders, and the gas: it has a box of its own")
 PC.set_box("show_gases", false); step()
-check(printed[#printed] == "Potion Cellar: Show gases unticked" and settings["potion_cellar.show_gases"] == false, "Show gases unticked: " .. tostring(printed[#printed]))
-listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Sand" }, "Show gases unticked too: the powders")
+check(printed[#printed] == "Potion Cellar: Show Gases unticked" and settings["potion_cellar.show_gases"] == false, "Show Gases unticked: " .. tostring(printed[#printed]))
+listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Sand" }, "Show Gases unticked too: the powders")
 PC.set_box("show_liquids", true); PC.set_box("show_solids", false); step()
 listed_are({ "Chilly Water", "Exceedingly Unstable Tel..", "Greed Cursed Liquid", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
-  "Show liquids alone: the liquids, without the gas")
+  "Show Liquids alone: the liquids, without the gas")
 PC.set_box("show_liquids", false); PC.set_box("show_gases", true); step()
-listed_are({ "Healium" }, "Show gases alone: the gas")
+listed_are({ "Healium" }, "Show Gases alone: the gas")
 PC.set_box("show_gases", false); PC.set_box("show_solids", true); step()
 PC.set_box("show_solids", false); step()
 check(#names_listed() == 1 and drawn("text", "All items hidden"), "all three unticked: the list says all are hidden")
 PC.set_box("show_solids", true); PC.set_box("show_gases", true); PC.set_box("show_liquids", true); step()
-check(printed[#printed] == "Potion Cellar: Show liquids ticked", "ticked again: " .. tostring(printed[#printed]))
+check(printed[#printed] == "Potion Cellar: Show Liquids ticked", "ticked again: " .. tostring(printed[#printed]))
 -- a click on a box does the same
-click = { match = "[x] Show solids" }; step(2)
+click = { match = "[x] Show Solids" }; step(2)
 check(settings["potion_cellar.show_solids"] == false, "a click on a box unticks it")
 PC.set_box("show_solids", true); step()
 check(not drawn("text", "oil") and not drawn("text", "bone dust") and not drawn("text", "Bone dust"), "no name is listed as the game has it, with a word without a capital")
@@ -132,7 +132,7 @@ check(settings["potion_cellar.panel_collapsed"] == true and printed[#printed] ==
 check(drawn("text", "POTION CELLAR") and not drawn("text", "Oil"), "only the title bar is drawn")
 PC.set_panel_collapsed(PLAYER, false)
 PC.set_show_options(PLAYER, false); step()
-check(not drawn("text", "Filter by name...") and not drawn("button", "[x] Show liquids") and drawn("text", "Oil"), "the options hidden: no filter box and no boxes, the list still there")
+check(not drawn("text", "Filter By Name...") and not drawn("button", "[x] Show Liquids") and drawn("text", "Oil"), "the options hidden: no filter box and no boxes, the list still there")
 PC.set_show_options(PLAYER, true); step()
 
 -- closed again

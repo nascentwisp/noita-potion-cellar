@@ -1,7 +1,7 @@
 -- A powder the game itself fills flasks with is in the list twice: its own line, with the
--- pouch, listed by "Show solids", and a second line ("Gold Potion": no dash, so that the
+-- pouch, listed by "Show Solids", and a second line ("Gold Potion": no dash, so that the
 -- merged list has none), with the flask,
--- tinted as the game tints a flask of it and listed by "Show liquids" (asked for in play:
+-- tinted as the game tints a flask of it and listed by "Show Liquids" (asked for in play:
 -- there is a gold potion in the game, and one put away has to come out as a potion again).
 -- The two lines are one material. Which powders those are is read from the game's own flask
 -- scripts: the ones they name in double quotes, outside a comment. The scripts and the
@@ -79,16 +79,16 @@ settings["potion_cellar.show_gases"] = false
 settings["potion_cellar.panel_width"] = "240"
 tap(KEY_CELLAR)
 step(2)
-check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show solids alone: all four powders, each with a pouch, and no flask")
+check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show Solids alone: all four powders, each with a pouch, and no flask")
 check(icon("Bone Dust")[2] == POUCH and icon("Gunpowder (Explosive)")[2] == POUCH, "the ones the scripts name among them, as any powder")
 check(not drawn("text", "Bone Dust Potion") and not drawn("text", "Gunpowder (Explosive) Potion"), "their lines with a flask aren't there")
 
--- "Show liquids" alone: the liquids and the gases, and the two powders' lines with a flask
+-- "Show Liquids" alone: the liquids and the gases, and the two powders' lines with a flask
 PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("show_solids", false)
 PC.set_filter("gunpowder"); step(2)
 local w = icon("Gunpowder (Explosive) Potion")
 check(w and w[2] == FLASK and count(FLASK) == 1 and count(FLASK_LINE) == 1 and count(POUCH) == 0 and not drawn("text", "Gunpowder") and not drawn("text", "Gunpowder (Explosive)"),
-  "Show liquids alone: the named powder's second line, its own line and Potion after it, with the game's flask")
+  "Show Liquids alone: the named powder's second line, its own line and Potion after it, with the game's flask")
 check(hex(w.color) == "b89e57", "the flask has the powder's colour in a flask (its parent's here): " .. hex(w.color))
 PC.set_filter("bone"); step(2)
 check(icon("Bone Dust Potion") and icon("Bone Dust Potion")[2] == FLASK and icon("Bone Dust Potion").color == nil and count(FLASK) == 1,
@@ -114,7 +114,7 @@ check(count(FLASK) + count(POUCH) == 0 and drawn("text", "All items hidden"), "b
 -- here: one line, Sand's), and the flask's lines among themselves
 PC.set_box("show_solids", true); PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("merge_display", true); PC.set_filter("gunpowder"); step(2)
 check(icon("Gunpowder Potion") and icon("Gunpowder Potion")[2] == FLASK and count(FLASK) == 1 and count(POUCH) == 0 and not drawn("text", "Gunpowder (Explosive) Potion"),
-  "Merge variants ticked: the flask's line of a colour reads as its material's, Gunpowder Potion; the pouches' line isn't a Gunpowder's")
+  "Merge Variants ticked: the flask's line of a colour reads as its material's, Gunpowder Potion; the pouches' line isn't a Gunpowder's")
 local merged
 for _, s in ipairs(PC.substances_shown()) do if s.name == "Gunpowder Potion" then merged = s end end
 check(#merged.ids == 1 and merged.ids[1] == "gunpowder_explosive", "the flask's line stands for the one material that the game fills flasks with")

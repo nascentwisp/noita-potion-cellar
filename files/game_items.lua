@@ -1,6 +1,6 @@
 -- Potion Cellar: the game's own items that a player carries and that are neither flasks,
 -- pouches nor wands, as the list shows them: what each is called and its picture in the
--- inventory. They are for the list's faded lines: with "Show misc items" and "Show unowned"
+-- inventory. They are for the list's faded lines: with "Show Misc Items" and "Show Unowned"
 -- ticked, the Store Items page has a line for each one there is none of (asked for in play).
 -- What is here: PC.known_items(), and PC.item_key (what makes two items one line).
 --

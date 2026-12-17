@@ -10,20 +10,20 @@ POTION_CELLAR_TEXT = T
 -- Store Items page (the mod settings of the same names are in settings.lua).
 T.name = {
 	-- lists the gases (they have a flask for their picture too)
-	show_gases = "Show gases",
+	show_gases = "Show Gases",
 	-- lists the liquids
-	show_liquids = "Show liquids",
+	show_liquids = "Show Liquids",
 	-- lists the powders: what has a pouch
-	show_solids = "Show solids",
+	show_solids = "Show Solids",
 	-- lists the stored items that aren't flasks or pouches
-	show_misc = "Show misc items",
+	show_misc = "Show Misc Items",
 	-- lists the substances you have none of too, faded
-	show_unowned = "Show unowned",
+	show_unowned = "Show Unowned",
 	-- one line for the things that are the same thing and only look or read different: a
 	-- material and its colours ("Sand" for Sand and Sand (Surface)), the ones the list
 	-- writes in brackets, with the materials of another name that behave exactly alike
 	-- (Volcanic Sand, Blue Sand); the tablets; the books
-	merge_display = "Merge variants",
+	merge_display = "Merge Variants",
 }
 
 -- The panel's pages: the first thing under its title bar chooses one, and each changes all
@@ -44,7 +44,7 @@ T.panel = {
 	page_shown = "(x) {page}",
 	page_other = "( ) {page}",
 	-- the filter box while it is empty
-	filter_empty = "Filter by name...",
+	filter_empty = "Filter By Name...",
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes
 	-- leave nothing, the filter box's text does, or the cellar holds nothing the page lists
 	list_hidden = "All items hidden",

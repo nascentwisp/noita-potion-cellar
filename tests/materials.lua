@@ -1,6 +1,6 @@
 -- Which materials behave exactly alike, worked out from the game's material files, and how
 -- the list writes those of one name: in brackets as colours of one material, the others after a
--- dash, each a substance of its own. With "Merge variants" ticked the ones that are
+-- dash, each a substance of its own. With "Merge Variants" ticked the ones that are
 -- alike are one line, whatever their names (chosen in play). The files here are this test's own, written as the game's
 -- are: a CellData is a material by itself (a _parent on it is not read), a CellDataChild takes
 -- its parent's properties and, with _inherit_reactions="1", its reactions.
@@ -135,14 +135,14 @@ named("wax_loud", "Wax - Loud", "a property whose own value isn't known: giving 
 named("ghost", "Ghost", "a material the files don't have: the plain one by its id")
 named("ghost_pale", "Ghost - Pale", "and another that is not known to be alike")
 
--- "Merge variants" (ticked unless unticked): the materials that behave alike are
+-- "Merge Variants" (ticked unless unticked): the materials that behave alike are
 -- one line, with all of their materials: a material and its colours, and with them the
 -- materials of another name that are the same stuff. The line is the one whose name is the
 -- game's alone, the shortest of several such.
 local shown = {}
 for _, s in ipairs(PC.substances_shown()) do shown[s.name] = table.concat(s.ids, " ") end
 local function merged(name, ids, why) check(shown[name] == ids, name .. " is " .. ids .. ": " .. why .. (shown[name] ~= ids and (" (not " .. tostring(shown[name]) .. ")") or "")) end
-check(#PC.substances_shown() == 21 and #PC.substances() == 34, "Merge variants ticked: 21 lines for the 34 materials: " .. #PC.substances_shown())
+check(#PC.substances_shown() == 21 and #PC.substances() == 34, "Merge Variants ticked: 21 lines for the 34 materials: " .. #PC.substances_shown())
 merged("Molten Metal", "metal_molten metal_prop_molten metal_rust_molten", "the plain one with its colours")
 check(shown["Molten Metal (Rust)"] == nil and shown["Molten Metal (Prop)"] == nil, "and no line for a colour")
 merged("Molten Metal - Steel", "steel_molten", "another material keeps its line")

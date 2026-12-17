@@ -137,7 +137,7 @@ local function empties_drawn()
   return table.concat(found, " ")
 end
 check(empties_drawn() == "flask_outline@59 potion@59 2@79", "Containers: the empty flasks alone, with their number: " .. empties_drawn())
-check(not drawn("text", "Store:") and not drawn("button", "[x] Show unowned") and not drawn("button", "[x] Show liquids") and not drawn("text", "[x] Merge variants") and drawn("text", "Filter by name..."),
+check(not drawn("text", "Store:") and not drawn("button", "[x] Show Unowned") and not drawn("button", "[x] Show Liquids") and not drawn("text", "[x] Merge Variants") and drawn("text", "Filter By Name..."),
   "no Store all buttons and no boxes; the filter box is there")
 local names = {}
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[6] == nil and w.z and w.z > -1100 and w.color and w.color[1] == 1 then names[#names + 1] = w end end
@@ -158,7 +158,7 @@ check(name and percent[2] == "0%" and name[3] > outline[3] + 48 and name[4] >= o
 local reset = drawn("text", "Reset")
 check(reset and hex(reset.color) == "999999" and tip_of("text", "Reset") == nil and reset[4] > percent[4] and reset[4] + 2 + 6 == outline[4] + 48,
   "under the button: Reset, grey with no tooltip while nothing is picked, its letters ending where the picture does")
-check(drawn("text", "Filter by name...")[4] > outline[4] + 48, "all of it above the filter box")
+check(drawn("text", "Filter By Name...")[4] > outline[4] + 48, "all of it above the filter box")
 check(tips()[1] == "New potion: Empty" and #tips() >= 2, "the picture and the button have one tooltip: a new potion, empty")
 check(line("Water") and drawn("text", "66%") and width(bars("Water").has) == math.floor(track_w * 0.658 + 0.5) and width(bars("Oil").has) == track_w,
   "a line has a faint bar as far as there is of it, of one flask")

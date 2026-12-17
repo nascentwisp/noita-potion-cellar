@@ -1,4 +1,4 @@
--- The game's own items there is none of (asked for in play): with "Show misc items" and "Show
+-- The game's own items there is none of (asked for in play): with "Show Misc Items" and "Show
 -- unowned" ticked, the Store Items page has a faded line for each item of the game's that a
 -- player carries and that is neither a flask, a pouch nor a wand, until one of it is stored.
 -- What each is called and its picture are read from the game's files in the game, by the paths
@@ -106,9 +106,9 @@ check(#all("text", "Kiuaskivi") == 1 and drawn("text", "x2"), "a second one stor
 PC.set_filter("ku"); step(2)
 check(listed(0.6) == "Kuu" and listed(1) == "", "the filter box's text leaves the faded lines it names: " .. listed(0.6))
 PC.set_filter(""); PC.set_box("show_unowned", false); step(2)
-check(listed(1) == "Kiuaskivi, My Own Stone" and listed(0.6) == "", "Show unowned unticked: only what is stored")
+check(listed(1) == "Kiuaskivi, My Own Stone" and listed(0.6) == "", "Show Unowned unticked: only what is stored")
 PC.set_box("show_unowned", true); PC.set_box("show_misc", false); step(2)
-check(not drawn("text", "Kuu") and not drawn("text", "Kiuaskivi") and drawn("text", "Oil"), "Show misc items unticked: no item, stored or not")
+check(not drawn("text", "Kuu") and not drawn("text", "Kiuaskivi") and drawn("text", "Oil"), "Show Misc Items unticked: no item, stored or not")
 PC.set_box("show_misc", true)
 
 -- The other pages --------------------------------------------------------------------------------

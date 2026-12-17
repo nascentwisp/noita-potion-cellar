@@ -65,7 +65,7 @@ check(names():find("( ) Store Items@0,0 (x) Mix Potions@83,0", 1, true) and hex(
 check(boxes() == 0 and not drawn("text", "Store:") and drawn("text", "Containers:") and drawn("text", "Mix") and drawn("text", "Oil") and drawn("text", "Water") and not drawn("text", "Sand") and not drawn("text", "Whiskey"),
   "Mix Potions: no boxes, the Mix button, and the liquids there is some of")
 check(drawn("text", "Containers:")[3] == containers_at[3] and drawn("text", "Containers:")[4] == containers_at[4], "the containers' line is where it is on the Store Items page")
-check(drawn("text", "Filter by name..."), "with the filter box")
+check(drawn("text", "Filter By Name..."), "with the filter box")
 PC.set_filter("wa"); step(2)
 check(drawn("text", "Water") and not drawn("text", "Oil"), "whose text leaves the lines it names")
 click = { match = "( ) Mix Powders" }; step(3); click = nil
@@ -76,10 +76,10 @@ check(boxes() == 0 and drawn("text", "Mix") and drawn("text", "Sand") and not dr
 check(drawn("text", "Containers:")[3] == containers_at[3] and drawn("text", "Containers:")[4] == containers_at[4], "and the containers' line in the same place again")
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "retrieve" and printed[#printed] == "Potion Cellar: Retrieve Misc Items selected", "Retrieve Misc Items: " .. tostring(printed[#printed]))
-check(boxes() == 0 and not drawn("text", "Store:") and not drawn("text", "Containers:") and not drawn("text", "Mix") and drawn("text", "Filter by name...") and not drawn("text", "Sand") and not drawn("text", "Oil"),
+check(boxes() == 0 and not drawn("text", "Store:") and not drawn("text", "Containers:") and not drawn("text", "Mix") and drawn("text", "Filter By Name...") and not drawn("text", "Sand") and not drawn("text", "Oil"),
   "no lines of its own, no boxes, no substance; the filter box")
 check(drawn("text", "All items hidden"), "nothing stored: the list says all are hidden")
-local filter_y = drawn("text", "Filter by name...")[4]
+local filter_y = drawn("text", "Filter By Name...")[4]
 check(filter_y < drawn("button", "(x) Retrieve Misc Items")[4] + 20, "the filter box right under the names")
 
 -- The page is kept -------------------------------------------------------------------------------
@@ -87,9 +87,9 @@ tap(KEY_CELLAR); step(2)
 tap(KEY_CELLAR); step(3)
 check(drawn("button", "(x) Retrieve Misc Items") and drawn("text", "All items hidden"), "the cellar closed and opened: the same page")
 PC.set_show_options(PLAYER, false); step(2)
-check(drawn("button", "(x) Retrieve Misc Items") and not drawn("text", "Filter by name..."), "the panel's options hidden: the names are still there")
+check(drawn("button", "(x) Retrieve Misc Items") and not drawn("text", "Filter By Name..."), "the panel's options hidden: the names are still there")
 PC.set_page("mix_flask"); step(2)
-check(drawn("text", "Mix") and drawn("text", "Containers:") and not drawn("text", "Filter by name..."), "and a Mix page's flask and button")
+check(drawn("text", "Mix") and drawn("text", "Containers:") and not drawn("text", "Filter By Name..."), "and a Mix page's flask and button")
 PC.set_show_options(PLAYER, true)
 PC.set_panel_collapsed(PLAYER, true); step(2)
 check(drawn("text", "POTION CELLAR") and names() == "" and not drawn("text", "Mix"), "collapsed: the title bar alone")

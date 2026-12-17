@@ -74,7 +74,7 @@ PC.set_filter(""); step(2)
 
 -- A box: the lines it leaves are numbered from 1.
 PC.set_box("show_unowned", false); step(2)
-check(read(numbers()) == "1 2" and number_of(3)[2] == "1." and number_of(12)[2] == "2.", "Show unowned unticked: the two there is some of are 1 and 2")
+check(read(numbers()) == "1 2" and number_of(3)[2] == "1." and number_of(12)[2] == "2.", "Show Unowned unticked: the two there is some of are 1 and 2")
 -- What the cellar holds changing: the same.
 PC.amounts.m07 = 300; step(2)
 check(read(numbers()) == "1 2 3" and number_of(3)[2] == "1." and number_of(7)[2] == "2." and number_of(12)[2] == "3.", "something more in the cellar: its line takes its place and the ones after it count on")

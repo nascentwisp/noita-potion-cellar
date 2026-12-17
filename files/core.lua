@@ -47,10 +47,10 @@ function PC.page_frame()
 end
 
 -- The Store Items page's boxes, each a mod setting of the same name (settings.lua), all
--- ticked unless unticked: "Show gases", "Show liquids", "Show solids" (the powders: what has
--- a pouch) and "Show misc items" (the stored items that aren't flasks or pouches) say what
--- is listed; "Show unowned" (the substances there is none of are listed too, faded);
--- "Merge variants" (the things that are the same thing and only look or read
+-- ticked unless unticked: "Show Gases", "Show Liquids", "Show Solids" (the powders: what has
+-- a pouch) and "Show Misc Items" (the stored items that aren't flasks or pouches) say what
+-- is listed; "Show Unowned" (the substances there is none of are listed too, faded);
+-- "Merge Variants" (the things that are the same thing and only look or read
 -- different are one line). A click on a box says so in a message.
 PC.BOXES = { "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_display" }
 function PC.box(id) return PC.setting(id) ~= false end
@@ -61,7 +61,7 @@ function PC.set_box(id, on)
 end
 
 -- What the page shown lists, in the boxes' terms: on the Store Items page, as its boxes say.
--- A Mix page lists as if "Show unowned" and the Merge box were unticked, with the liquids
+-- A Mix page lists as if "Show Unowned" and the Merge box were unticked, with the liquids
 -- and gases (Mix Potions) or the solids (Mix Powders): asked for in play. pick is then what
 -- its lines are sliders for, "flask" or "pouch". The Retrieve page lists the misc items only.
 -- (One table, filled anew each time it is asked for.)

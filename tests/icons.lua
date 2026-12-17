@@ -64,7 +64,7 @@ step(2)
 local w, text = icon("Water")
 check(w and w[2] == FLASK, "a liquid: the game's flask")
 check(icon("Healium") and icon("Healium")[2] == FLASK, "a gas: the flask too")
-check(count(FLASK) == 9 and count(POUCH) == 0, "Show solids unticked: one flask for each liquid and gas, no pouch: " .. count(FLASK))
+check(count(FLASK) == 9 and count(POUCH) == 0, "Show Solids unticked: one flask for each liquid and gas, no pouch: " .. count(FLASK))
 
 -- where: the pictures in one column at the list's left, the names beside them
 -- (the picture is 16 x 16, its outline at its edge; then 4, then the name)
@@ -105,7 +105,7 @@ check(drawn("text", "Exceedingly Unstable Tel..") and not drawn("text", "Exceedi
 
 -- the powders
 PC.set_box("show_solids", true); PC.set_box("show_liquids", false); PC.set_box("show_gases", false); step(2)
-check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show liquids unticked: a pouch of the mod's own for each powder, with its outline: " .. count(POUCH))
+check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show Liquids unticked: a pouch of the mod's own for each powder, with its outline: " .. count(POUCH))
 check(icon("Sand")[3] == w[3], "in the same column as the flasks")
 check(hex(icon("Sand").color) == "bdab75", "a pouch: the colour of the picture the powder is drawn with, not its colour in a flask: " .. hex(icon("Sand").color))
 check(hex(icon("Gunpowder (Explosive)").color) == "bdab75", "a child drawn with its parent's picture: that picture's colour")
@@ -119,7 +119,7 @@ PC.set_filter(""); step()
 
 -- with the colours merged, a material's line has the material's own picture
 PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("show_solids", false); PC.set_box("merge_display", true); step(2)
-check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water (Temp)") and count(FLASK) == 8, "Merge variants ticked: one line and one flask for Water and its colour")
+check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water (Temp)") and count(FLASK) == 8, "Merge Variants ticked: one line and one flask for Water and its colour")
 PC.set_box("show_liquids", false); PC.set_box("show_gases", false); PC.set_box("show_solids", true); step(2)
 check(count(POUCH) == 2 and hex(icon("Sand").color) == "bdab75" and not drawn("text", "Gunpowder") and not drawn("text", "Gunpowder (Explosive)"),
   "and one line for the materials of several names that are one stuff (sand and the gunpowders here), with the picture of the one whose line it is")

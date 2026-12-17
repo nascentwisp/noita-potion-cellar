@@ -21,27 +21,27 @@ local T = {
 		tip = "Show the options section of the POTION CELLAR panel",
 	},
 	show_gases = {
-		name = "Show gases",
+		name = "Show Gases",
 		tip = "List the gases. A flask holds a gas as it holds a liquid.",
 	},
 	show_liquids = {
-		name = "Show liquids",
+		name = "Show Liquids",
 		tip = "List the liquids.",
 	},
 	show_solids = {
-		name = "Show solids",
+		name = "Show Solids",
 		tip = "List the powders: what a pouch can hold.",
 	},
 	show_misc = {
-		name = "Show misc items",
+		name = "Show Misc Items",
 		tip = "List the stored items that are neither a flask nor a pouch.",
 	},
 	show_unowned = {
-		name = "Show unowned",
+		name = "Show Unowned",
 		tip = "Also list the substances you have none of, faded.",
 	},
 	merge_display = {
-		name = "Merge variants",
+		name = "Merge Variants",
 		tip = "List the things that only look or read different as one line.",
 	},
 	panel_pad = {
