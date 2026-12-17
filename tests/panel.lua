@@ -125,13 +125,13 @@ PC.set_box("show_solids", false); step()   -- (so that the liquids all fit, for 
 
 -- the filter box
 PC.focus_search(PLAYER)
-check(comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "the filter box given the keyboard: the player's controls off, as they are while the cellar is open")
+check(comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "the filter box given the keyboard: the player's controls off, so that typing isn't walking")
 for _, code in ipairs({ 26, 4 }) do keys_down[code] = true; step(); keys_down[code] = nil; step() end   -- w, a
 check(PC.filter_text == "wa", "typed into: " .. PC.filter_text)
 check(drawn("text", "Water") and drawn("text", "Water - Temp") and drawn("text", "Chilly Water") and not drawn("text", "Oil") and not drawn("text", "Whiskey"),
   "only the substances with that in their name are listed, in any case")
 keys_down[41] = true; step(); keys_down[41] = nil   -- Escape
-check(PC.ui.search_focus == false and comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "Escape: the box gives the keyboard back, and the controls stay off: the cellar is open")
+check(PC.ui.search_focus == false and comps[CONTROLS].f.enabled == true and globals["potion_cellar_controls_off"] == "", "Escape: the box gives the keyboard back, and the controls are on again, the cellar still open")
 PC.set_filter("zzz"); step()
 check(drawn("text", "All Items Hidden"), "text that names nothing: the list says all are hidden, as it does when the boxes leave none")
 PC.set_filter(""); step()

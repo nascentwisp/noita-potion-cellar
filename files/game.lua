@@ -5,10 +5,10 @@
 -- The cellar is opened and closed with a key of its own, not with the inventory (asked for in
 -- play: the panel is at its best wide, over most of the screen, and a press on it over the
 -- inventory also took hold of the wand or spell under it, which a mod can't prevent). The key
--- opens it only while the inventory is closed. While it is open the game's world is darkened
--- as it is with the inventory open, and the player's controls are off, as they are while the
--- filter box has the keyboard: with the inventory closed the game would fire the held wand at
--- a click on the panel.
+-- opens it only while the inventory is closed, and the inventory opening closes it. While it
+-- is open the game's world is darkened as it is with the inventory open, and, as with the
+-- inventory open, a left click fires no wand while the player can still walk, fly and kick
+-- (asked for in play: at first the controls were all off): see The cover, below.
 
 local gui = nil
 local ready = false               -- the first frame with a player has been run
@@ -38,25 +38,32 @@ local function darken(player)
 	ComponentSetValue2(c, "mBackgroundOverlayAlpha", math.min(1, wanted / (1 - DARK_STEP)))
 end
 
--- While the cellar is open the controls stay off, whatever the filter box does with them.
-local kit_set_controls = PC.set_controls
-function PC.set_controls(player, on)
-	if on and PC.cellar_open then return end
-	kit_set_controls(player, on)
+-- The cover. With the inventory closed the game fires the held wand at a left click, on the
+-- panel too: the kit's pictures don't take the mouse. A widget of a mod's that the mouse is
+-- on does take the left click from the game (measured in play, in the sister mod: with an
+-- unseen square under the mouse no wand fired, the inventory closed). So while the cellar is
+-- open an unseen square as large as the screen is under the mouse, and the player's controls
+-- stay on: only the filter box switches them off, while it has the keyboard (the kit's).
+-- The square is in a GUI of its own, as the measured one was, so that nothing of the panel's
+-- has it for a neighbour. That GUI's frame is started every frame (PC.run_frame,
+-- PC.paused_frame), the cellar open or not: a GUI left without a frame keeps its last
+-- frame's widgets under the mouse, and the wand would never fire again (seen in play, in
+-- the sister mod).
+local cover_gui = nil
+local COVER_Z = -1000000
+local function start_cover_frame()
+	if cover_gui == nil then cover_gui = GuiCreate() end
+	GuiStartFrame(cover_gui)
+end
+local function draw_cover(sw, sh)
+	-- (the game counts an image as under the mouse within a square as wide as it is drawn)
+	local side = math.max(sw, sh)
+	GuiZSetForNextWidget(cover_gui, COVER_Z)
+	GuiImage(cover_gui, 1, 0, 0, PC.widgets.HITBOX, 1, side / PC.widgets.HITBOX_SIZE, side / PC.widgets.HITBOX_SIZE)
 end
 
--- What the player was holding down as the controls went off stays as it was in the game's
--- record of the controls (its fields were read in the game), so each is written as let go:
--- a key held while the cellar's key is pressed is not to go on moving or firing.
-local HELD = {
-	"mButtonDownFire", "mButtonDownFire2", "mButtonDownLeft", "mButtonDownRight", "mButtonDownUp", "mButtonDownDown",
-	"mButtonDownJump", "mButtonDownFly", "mButtonDownKick", "mButtonDownThrow", "mButtonDownAction", "mButtonDownInteract",
-}
 local function open_cellar(player)
 	PC.cellar_open = true
-	kit_set_controls(player, false)
-	local cc = EntityGetFirstComponentIncludingDisabled(player, "ControlsComponent")
-	for _, field in ipairs(cc and HELD or {}) do pcall(ComponentSetValue2, cc, field, false) end
 	PC.log("cellar opened")
 end
 local function close_cellar(player)
@@ -85,6 +92,12 @@ local function with_player()
 		end
 	end
 	key_was_down = key_down
+	-- (the controls are on while the cellar is open, so the inventory's key works: the
+	-- inventory takes the cellar's place)
+	if PC.cellar_open and GameIsInventoryOpen() then
+		PC.log("the inventory opened")
+		close_cellar(player)
+	end
 	local open = PC.cellar_open
 	PC.keep_held_item(player, open)
 	-- (an item that was in the player's hand when it was stored is moved once the game has
@@ -106,6 +119,7 @@ local function with_player()
 		PC.read_mouse(gui)
 		PC.widgets.read_panel_z()
 		local sw, sh = GuiGetScreenDimensions(gui)
+		draw_cover(sw, sh)
 		PC.list.measure(gui)
 		PC.draw_panel(gui, player, sw, sh)
 	elseif was_open then
@@ -122,6 +136,7 @@ end
 function PC.run_frame()
 	if gui == nil then gui = GuiCreate() end
 	GuiStartFrame(gui)
+	start_cover_frame()
 	PC.frame = PC.frame + 1
 	PC.read_buttons()
 	with_player()
@@ -142,5 +157,6 @@ function PC.paused_frame()
 		PC.run_frame()
 	elseif gui ~= nil then
 		GuiStartFrame(gui)
+		start_cover_frame()
 	end
 end

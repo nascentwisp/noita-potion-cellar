@@ -2,11 +2,19 @@
 -- inventory: asked for in play, where the panel is best wide, over most of the screen, and a
 -- press on it over the inventory also took hold of what was under it. The key opens it only
 -- with the inventory closed. Open, the game's world is darkened as the game darkens it for
--- the inventory, fading in and out, with nothing of the interface darkened; and the player's
--- controls are off, so that a click on the panel doesn't fire the held wand. The panel appears
+-- the inventory, fading in and out, with nothing of the interface darkened. The player's
+-- controls stay on, as with the inventory open (asked for in play: the player can go on
+-- walking), and an unseen square as large as the screen is under the mouse, in a GUI of its
+-- own: a widget the mouse is on takes the left click from the game, so no wand fires
+-- (measured in play; the stand-in doesn't fire wands). The inventory opening closes the
+-- cellar. The panel appears
 -- as the game's wand panels do (the kit's part): inside the game's fade-in, its box growing
 -- to its size and a little past it, both started anew each time the key opens it.
 dofile("tests/support/stubs.lua")
+-- (how many frames each GUI has had started)
+local frames_started = {}
+local start_frame = GuiStartFrame
+function GuiStartFrame(g) frames_started[g] = (frames_started[g] or 0) + 1; return start_frame(g) end
 load_mod()
 print = function() end
 PC.text.substance.word = {}
@@ -16,9 +24,12 @@ local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind a
 local function panel() for _, w in ipairs(gui_log) do if w[1] == "panel" then return w end end end
 -- (how dark the game draws its world: its own value, after its step of the frame)
 local function dark() return comps[INVENTORY_GUI].f.mBackgroundOverlayAlpha end
-local function covers()
+-- a picture that covers the screen: one that is seen, and the unseen square (the kit's
+-- picture for an area, 18 x 18, drawn larger)
+local function covers(unseen)
   for _, w in ipairs(gui_log) do
-    if w[1] == "image" and w.sx and w.sy and w.sx * 20 >= 600 and w.sy * 20 >= 340 then return w end
+    local is_unseen = w[1] == "image" and w[2]:find("hit_area", 1, true) ~= nil
+    if w[1] == "image" and w.sx and w.sy and is_unseen == unseen and w.sx * (unseen and 18 or 20) >= 600 and w.sy * (unseen and 18 or 20) >= 340 then return w end
   end
 end
 local function controls() return comps[CONTROLS].f.enabled end
@@ -35,7 +46,10 @@ check(dark() < 0.0001, "(and closed again, its darkening faded out)")
 comps[CONTROLS].f.mButtonDownRight, comps[CONTROLS].f.mButtonDownFire = true, true   -- (held as the key is pressed)
 tap(KEY_CELLAR); step()
 check(panel() ~= nil and drawn("text", "POTION CELLAR") and PC.cellar_open, "the key pressed: the panel is drawn, the inventory closed")
-check(covers() == nil, "the mod draws nothing over the screen: the wands, items and bars are not darkened")
+check(covers(false) == nil, "the mod draws nothing to see over the screen: the wands, items and bars are not darkened")
+local cover = covers(true)
+check(cover and cover[3] == 0 and cover[4] == 0 and cover.sx * 18 >= 640 and cover.sy * 18 >= 640,
+  "an unseen square is under the mouse wherever it is: from the screen's corner, as wide and as tall as the screen is wide")
 local function appearing()
   local o = {}
   for i, a in ipairs(anim_log) do o[i] = a[1] end
@@ -51,18 +65,29 @@ check(calls == "begin fade end" and fade_anew == false, "which goes on the next 
 check(math.abs(dark() - (before + (0.5 - before) * 7 / 60)) < 1e-6, "and goes on at the game's own pace: " .. dark())
 step(60)
 check(math.abs(dark() - 0.5) < 0.001, "to the strength the inventory's has: " .. dark())
-check(controls() == false and globals["potion_cellar_controls_off"] == "1", "the player's controls are off, and the run notes it (a run saved now gets them back)")
-check(comps[CONTROLS].f.mButtonDownRight == false and comps[CONTROLS].f.mButtonDownFire == false, "what was held down as it opened is let go")
+check(controls() == true and (globals["potion_cellar_controls_off"] or "") == "", "the player's controls stay on: the player can go on walking, as with the inventory open")
+check(comps[CONTROLS].f.mButtonDownRight == true and comps[CONTROLS].f.mButtonDownFire == true, "and what was held down as it opened is left to the game")
 step(5)
-check(panel() ~= nil and math.abs(dark() - 0.5) < 0.001 and controls() == false, "the key let go: it stays open, and as dark")
+check(panel() ~= nil and covers(true) and math.abs(dark() - 0.5) < 0.001 and controls() == true, "the key let go: it stays open, and as dark, the square under the mouse each frame")
 keys_down[KEY_CELLAR] = true; step(); step(3)
 check(PC.cellar_open == false and panel() == nil, "the key pressed and held: closed once, not opened again while it is held")
 keys_down[KEY_CELLAR] = nil; step()
 check(#anim_log == 0, "closed: no animation is asked for")
-check(panel() == nil and #gui_log == 0 and controls() == true and globals["potion_cellar_controls_off"] == "", "closed: nothing drawn, the controls back on")
+check(panel() == nil and #gui_log == 0 and controls() == true, "closed: nothing drawn, the square neither (a click fires the wand again)")
 check(dark() < 0.5 * (1 - 7 / 60) ^ 3 + 1e-6 and dark() > 0.2, "and the darkening fades out, the game's own way: " .. dark())
 step(120)
 check(dark() < 0.0001, "to nothing: " .. dark())
+local guis_now, least = 0, math.huge
+for _, n in pairs(frames_started) do guis_now = guis_now + 1; least = math.min(least, n) end
+local before_frames = least
+step(10)
+least = math.huge
+for _, n in pairs(frames_started) do least = math.min(least, n) end
+check(guis_now == 2 and least == before_frames + 10, "the square's GUI is one of its own, and its frame is started every frame, the cellar closed too: it never keeps a square of a frame before")
+PC.paused_changed(true, false); PC.paused_frame(); PC.paused_changed(false, false)
+least = math.huge
+for _, n in pairs(frames_started) do least = math.min(least, n) end
+check(least == before_frames + 11, "while the game is paused too")
 tap(KEY_CELLAR); step()
 calls, fade_anew = appearing()
 check(calls == "begin fade end" and fade_anew == true, "opened again: the panel's fade-in starts anew")
@@ -92,9 +117,12 @@ PC.focus_search(PLAYER); step()
 tap(KEY_CELLAR); step(2)
 check(PC.cellar_open and panel() ~= nil, "the key pressed while the filter box has the keyboard: the cellar stays open")
 keys_down[41] = true; step(); keys_down[41] = nil; step()   -- Escape
-check(PC.ui.search_focus == false and controls() == false, "the box gives the keyboard back: the controls stay off while the cellar is open")
+check(PC.ui.search_focus == false and controls() == true and PC.cellar_open, "the box gives the keyboard back: the controls are on again, the cellar still open")
+PC.focus_search(PLAYER); step()
+check(controls() == false, "(while the box has the keyboard the controls are off: typing isn't walking)")
+keys_down[41] = true; step(); keys_down[41] = nil; step()
 tap(KEY_CELLAR); step(2)
-check(PC.cellar_open == false and controls() == true, "closed: the controls back on")
+check(PC.cellar_open == false and controls() == true, "closed: the controls on")
 
 -- With the inventory open -------------------------------------------------------------------------
 inventory_open = true; step(2)
@@ -105,4 +133,11 @@ tap(KEY_CELLAR); step(2)
 check(PC.cellar_open and panel() ~= nil, "with the inventory closed again it opens")
 tap(KEY_CELLAR); step(2)
 check(PC.cellar_open == false and controls() == true, "and closes")
+-- (the controls are on while the cellar is open, so the inventory's key works)
+tap(KEY_CELLAR); step(2)
+check(PC.cellar_open, "(opened again)")
+inventory_open = true; step()
+check(PC.cellar_open == false and panel() == nil and covers(true) == nil and log():find("the inventory opened", 1, true), "the inventory opened while the cellar is open: the cellar closes, its square gone")
+inventory_open = false; step(2)
+check(PC.cellar_open == false, "and stays closed when the inventory is closed again")
 io.write("\nall checks passed\n")
