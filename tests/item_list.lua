@@ -38,7 +38,7 @@ local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind a
 local function all(kind, key) local t = {}; for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then t[#t + 1] = w end end; return t end
 local function listed(color)
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and w.color[1] == color then t[#t + 1] = w[2] end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and w.color[1] == color and not w[2]:match("^%d+$") then t[#t + 1] = w[2] end end
   return table.concat(t, ", ")
 end
 
@@ -69,13 +69,13 @@ tap(KEY_CELLAR)
 step(3)
 
 -- The faded lines --------------------------------------------------------------------------------
-check(listed(1) == "" and listed(0.6) == "Bone Dust, Chilly Water, Emerald Tablet Volum.., Exceedingly Unstable.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explosive, Healium, Kiuaskivi, Kuu, Notes On Grand Alchemy, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
+check(listed(1) == "" and listed(0.6) == "Bone Dust, Chilly Water, Emerald Tablet Vo.., Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Kuu, Notes On Grand Al.., Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
   "the Store Items page, nothing stored: the game's items are listed by name among the substances, grey: " .. listed(0.6))
 local name, icon = drawn("text", "Kiuaskivi"), drawn("image", "data/ui_gfx/items/brimstone.png")
 check(icon and icon[5] == 0.3 and icon[3] == name[3] - 20 and icon.sx == 0.8, "each with its picture from the inventory, faded as a substance there is none of")
 check(drawn("image", "data/ui_gfx/items/emerald_tablet.png") and drawn("image", "data/items_gfx/book_s.png") and drawn("image", "data/ui_gfx/items/moon.png"),
   "a name the file itself gives with the picture of the file it is made from; a name from the item's other parts when its own is empty")
-check(#all("text", "Notes On Grand Alchemy") == 1 and not drawn("text", "x2") and not drawn("text", "x0"), "two files with one name and one picture are one line, and a faded line has no number")
+check(#all("text", "Notes On Grand Al..") == 1 and not drawn("text", "x2") and not drawn("text", "x0"), "two files with one name and one picture are one line, and a faded line has no number")
 check(not drawn("image", "wrong.png") and not drawn("text", "$item_wrong"), "what a file has in a comment isn't read")
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(log:find("the game's items: 6 of 7 files read, 4 lines by name and picture", 1, true), "the log says how many files were read and how many lines they are")
@@ -90,7 +90,7 @@ step(2)
 click = { match = "All items" }; step(3); click = nil
 check(listed(1) == "Kiuaskivi, My Own Stone" and #all("text", "Kiuaskivi") == 1 and drawn("image", "data/ui_gfx/items/brimstone.png")[5] == 1,
   "a stored one takes the place of its faded line: white, its picture at full strength: " .. listed(1))
-check(listed(0.6):find("Emerald Tablet Volum..", 1, true) and listed(0.6):find("Kuu", 1, true) and not listed(0.6):find("Kiuaskivi", 1, true), "the others are still faded")
+check(listed(0.6):find("Emerald Tablet Vo..", 1, true) and listed(0.6):find("Kuu", 1, true) and not listed(0.6):find("Kiuaskivi", 1, true), "the others are still faded")
 make_item("$item_brimstone", { sprite = "data/ui_gfx/items/brimstone.png" })
 step(); click = { match = "All items" }; step(3); click = nil
 check(#all("text", "Kiuaskivi") == 1 and drawn("text", "x2"), "a second one stored: the same line, x2")

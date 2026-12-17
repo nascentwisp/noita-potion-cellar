@@ -10,6 +10,8 @@
 -- none of is listed, the game's own such items none is stored of are listed too, faded as a
 -- substance there is none of (asked for in play: files/game_items.lua). They are all one
 -- list by name,
+-- each line on the Store Items page with its number in the list left of its picture (asked
+-- for in play: see Numbers, below),
 -- in as many columns as the panel's width has room for (asked for in play), read across and
 -- then down. A line has no tooltip: one with the material's id covered the names under
 -- it (taken out in play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
@@ -123,6 +125,26 @@ local function item_id(key)
 	return item_ids[key]
 end
 
+-- Numbers (asked for in play: a numbering of the Store Items page's list, just left of the
+-- pictures, anew when the list changes or is filtered). A line's number is its place among
+-- the lines listed now, from 1, read as the list is (across, then down). The numbers have a
+-- column of their own left of each column's pictures, as wide as the list's last number
+-- would be with every digit the font's widest (so that the pictures are in one line), PAD
+-- between it and the picture, each number's right end at that PAD. The column's room is the
+-- names': the list has as many columns as without the numbers.
+local widest_digit
+local function number_width(gui, most)
+	if not widest_digit then
+		local w = -1
+		for d = 0, 9 do
+			local dw = W.text_width(gui, tostring(d))
+			if dw > w then widest_digit, w = tostring(d), dw end
+		end
+	end
+	local text = string.gsub(PC.fill(PC.text.panel.number, { n = most }), "%d", widest_digit)
+	return W.text_width(gui, text)
+end
+
 -- What depends on the panel's padding, PAD (a mod setting; the panel gives it here each frame).
 local PAD          -- the measure itself
 local LINE_H       -- from one line's picture to the next's: PAD between what is seen of them
@@ -199,7 +221,9 @@ end
 
 -- The lines to draw in a list this wide: the substances and the stored items the page and
 -- the filter leave, by name, as many to a line as there are columns (rows.cols, each
--- rows.col_w wide). A line is { key (its first cell's), height, cells }. A substance's cell
+-- rows.col_w wide; rows.num_w of that is the numbers' column with its PAD, 0 on a page
+-- without numbers). A line is { key (its first cell's), height, cells }. A cell has its
+-- number in the list where the page has numbers. A substance's cell
 -- is { name, n (the substance's place among all of them), icon and tint (its picture:
 -- PC.substances), percent (how full it is: PC.percent; 0 for one there is none of), s (the
 -- substance itself) }; a stored item's { name, item (its line: PC.kept_items) }.
@@ -223,6 +247,11 @@ function List.rows(gui, width)
 		merged[#merged + 1] = cell
 	end
 	for i = at, #items do merged[#merged + 1] = { key = "item " .. items[i].key, name = items[i].name, item = items[i] } end
+	rows.num_w = 0
+	if PC.view().page == "store" and #merged > 0 then
+		rows.num_w = number_width(gui, #merged) + PAD
+		for i, cell in ipairs(merged) do cell.number = i end
+	end
 	local row
 	for _, cell in ipairs(merged) do
 		if not row or #row.cells == cols then
@@ -292,7 +321,9 @@ function List.draw(gui, player, rows, area, focus)
 	end
 	local scroll = View.scroll(gui, rows, List.height(rows), focus, nil)
 	local y = area.y + PAD - scroll   -- the top of what is seen of the first line's picture
-	local track_w = rows.col_w - ICON_W
+	local num_w = rows.num_w or 0
+	local col_w = rows.col_w - num_w   -- a column without its numbers: the picture and the name
+	local track_w = col_w - ICON_W
 	local pick, m = W.grabbed("pick"), PC.mouse
 	local view = PC.view()
 	local picking, retrieving = view.pick ~= nil, view.page == "retrieve"
@@ -300,7 +331,11 @@ function List.draw(gui, player, rows, area, focus)
 		local icons, names = View.shown(y, ICON_SEEN), View.shown(y + TEXT_DOWN, TEXT_SEEN)
 		local bars = View.shown(y + BAR_TOP, BAR_H)
 		for i, cell in ipairs(row.cells) do
-			local cx = x + (i - 1) * (rows.col_w + PAD)
+			local cx = x + (i - 1) * (rows.col_w + PAD) + num_w
+			if cell.number and names then
+				local number = PC.fill(PC.text.panel.number, { n = cell.number })
+				W.text(gui, cx - PAD - W.text_width(gui, number), y + TEXT_DOWN - TEXT_TOP, number, W.DIM, area.z)
+			end
 			if cell.item then
 				-- an item: its picture as large as fits the 16 x 16, in their middle; its
 				-- name; how many when there are several; one there is none of faded, its name
@@ -308,7 +343,7 @@ function List.draw(gui, player, rows, area, focus)
 				-- it gives one back
 				local g = cell.item
 				local owned = g.count > 0
-				local on = owned and retrieving and View.mouse_in() and W.mouse_in(cx, y, rows.col_w, ICON_SEEN)
+				local on = owned and retrieving and View.mouse_in() and W.mouse_in(cx, y, col_w, ICON_SEEN)
 				if on and PC.buttons.pressed then PC.retrieve(player, g.key) end
 				if icons and g.sprite then
 					local w, h = GuiGetImageDimensions(gui, g.sprite, 1)
@@ -317,7 +352,7 @@ function List.draw(gui, player, rows, area, focus)
 				end
 				if names then
 					local count = g.count > 1 and PC.fill(PC.text.panel.item_count, { n = g.count }) or nil
-					local name_w = rows.col_w - ICON_W - (count and W.text_width(gui, count) + PAD or 0)
+					local name_w = col_w - ICON_W - (count and W.text_width(gui, count) + PAD or 0)
 					local name = fit(gui, g.name, name_w)
 					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and W.DIM) or (on and W.VIEW) or W.WHITE, area.z)
 					if count then W.text(gui, cx + ICON_W + W.text_width(gui, name) + PAD, y + TEXT_DOWN - TEXT_TOP, count, W.LABEL, area.z) end
@@ -364,7 +399,7 @@ function List.draw(gui, player, rows, area, focus)
 				end
 			end
 			if names then
-				local name_w = rows.col_w - ICON_W
+				local name_w = col_w - ICON_W
 				local percent, percent_w
 				if owned then
 					-- how full it is, the padding after the name, with how much is picked before it

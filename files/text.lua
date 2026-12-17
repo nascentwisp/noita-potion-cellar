@@ -69,6 +69,9 @@ T.panel = {
 		cocktail = "Cocktail",
 	},
 	container_holds = "Holds {percent}% of a potion",
+	-- Store Items: before a line's picture in the list, the line's number among the lines
+	-- listed now ({n}: from 1)
+	number = "{n}",
 	-- after a substance's name in the list: how full it is, of one flask (or one pouch)
 	percent = "{percent}%",
 	-- the same on a Mix page while some of it is picked for the new flask or pouch
