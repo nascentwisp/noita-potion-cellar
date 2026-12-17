@@ -24,10 +24,17 @@ local function holder() for _, c in ipairs(ents[PLAYER].children) do if ents[c].
 local function kept(e) return holder() ~= nil and EntityGetParent(e) == holder() and EntityGetIsAlive(e) end
 local function carried(e) return EntityGetParent(e) == INV_QUICK end
 -- the list's names in their order (the list's own layer is behind the panel's other text)
+-- (as the list is read: down a column, then the next)
+local function as_read(t)
+  table.sort(t, function(a, b) if a[3] ~= b[3] then return a[3] < b[3] end return a[4] < b[4] end)
+  local s = {}
+  for i, w in ipairs(t) do s[i] = w[2] end
+  return table.concat(s, ", ")
+end
 local function listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and (w.color[1] == 1 or w.color[1] == 0.6) and not w[2]:match("^%d+%.$") then t[#t + 1] = w[2] end end
-  return table.concat(t, ", ")
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and (w.color[1] == 1 or w.color[1] == 0.6) and not w[2]:match("^%d+%.$") then t[#t + 1] = w end end
+  return as_read(t)
 end
 -- (the mouse at a place of the interface, on this test's taller screen: the stand-in's own
 -- helper is for the game's 360)

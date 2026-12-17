@@ -88,7 +88,7 @@ step(2)
 local bottle = make_container("flask", { water = 500 }, { sprite = "data/items_gfx/beer_bottle.png", no_tag = true })
 local thrown = make_container("flask", { water = 1000 }, { sprite = "data/ui_gfx/items/potion_alchemist.png" })
 local cocktail = make_container("flask", { oil = 200 }, { name = "$item_cocktail", no_tag = true })
-check(empties_drawn() == "potion 2, pouch 1" and tips() == "", "none of them in the cellar: the flasks and the pouches alone, with no tooltip: " .. empties_drawn())
+check(empties_drawn() == "potion 2, pouch 1" and tips() == "Potion, Powder pouch", "none of them in the cellar: the flasks and the pouches alone, each with a tooltip, its name: " .. empties_drawn() .. "; " .. tips())
 step(2)
 printed = {}
 click = { match = "All items" }; step(3); click = nil
@@ -99,7 +99,7 @@ check(globals["potion_cellar_empties"] == "2,1,0,1,1,1", "saved with the run, in
 step(2)
 local line = empties_drawn()
 check(line == "potion 2, pouch 1, bottle 1, potion_alchemist 1, potion 1", "the count has them now, each with its picture (the cocktail's is the flask's, as in the game): " .. line)
-check(tips() == "Beer bottle, Alchemist's flask / Holds 50% of a potion, Cocktail / Holds 40% of a potion", "each has a tooltip, its name, and how much it holds when that isn't a flask's: " .. tips())
+check(tips() == "Potion, Powder pouch, Beer bottle, Alchemist's flask / Holds 50% of a potion, Cocktail / Holds 40% of a potion", "each has a tooltip, its name, and how much it holds when that isn't a flask's: " .. tips())
 local one = make_container("flask", {}, { name = "$item_cocktail", no_tag = true })
 hold(one); step(2)
 printed = {}

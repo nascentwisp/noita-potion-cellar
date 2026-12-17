@@ -19,12 +19,19 @@ print = function() end
 PC.text.substance.word = {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
+-- (as the list is read: down a column, then the next)
+local function as_read(t)
+  table.sort(t, function(a, b) if a[3] ~= b[3] then return a[3] < b[3] end return a[4] < b[4] end)
+  local s = {}
+  for i, w in ipairs(t) do s[i] = w[2] end
+  return table.concat(s, ", ")
+end
 local function names()
   local t = {}
   for _, w in ipairs(gui_log) do
-    if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held item" and w[2] ~= "All items" and not w[2]:match("^Po[tu][ic][oh]n?") and not w[2]:match("^%d+%.$") then t[#t + 1] = w[2] end
+    if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter by name..." and w[2] ~= "Held item" and w[2] ~= "All items" and not w[2]:match("^Po[tu][ic][oh]n?") and not w[2]:match("^%d+%.$") then t[#t + 1] = w end
   end
-  return table.concat(t, ", ")
+  return as_read(t)
 end
 local function boxes(potions, gases, powders)
   PC.set_box("show_liquids", potions); PC.set_box("show_gases", gases); PC.set_box("show_solids", powders); step(2)

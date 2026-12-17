@@ -35,15 +35,15 @@ check(drawn("text", "Filter by name..."), "its filter box, empty")
 -- The boxes, all ticked to begin with, in the order asked for in play: "Show gases", "Show
 -- liquids" and "Show solids" list the gases, the liquids and the powders, "Show misc items"
 -- the stored items that are neither a flask nor a pouch, "Show unowned" what there is none of;
--- "Merge '(Display)' variants" makes one line of the things that only look or read different.
-local boxes, last_y, in_order = { "Show gases", "Show liquids", "Show solids", "Show misc items", "Show unowned", "Merge '(Display)' variants" }, -1, true
+-- "Merge variants" makes one line of the things that only look or read different.
+local boxes, last_y, in_order = { "Show gases", "Show liquids", "Show solids", "Show misc items", "Show unowned", "Merge variants" }, -1, true
 for _, name in ipairs(boxes) do
   local w = drawn("button", "[x] " .. name)
   if not w or w[4] <= last_y then in_order = false else last_y = w[4] end
 end
 check(in_order, "the six boxes, ticked, in their order")
-click = { match = "[x] Merge '(Display)' variants" }; step(2); click = nil
-check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge '(Display)' variants"), "a click on the last unticks it")
+click = { match = "[x] Merge variants" }; step(2); click = nil
+check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge variants"), "a click on the last unticks it")
 PC.set_box("merge_display", true); step()
 local function names_listed()
   local t = {}
@@ -117,9 +117,10 @@ check(drawn("text", "Oil"), "emptied: all of them again")
 -- no line has a tooltip (one with the material's id covered the names under it: taken out in play)
 local at = drawn("text", "Water - Temp")
 mouse_at_ui(at[3] + 20, at[4] + 3); mouse_point = { at[3] + 20, at[4] + 3 }; step(2)
--- (the grey Store all buttons above the list each have theirs, saying why they are grey: tests/store.lua)
+-- (the grey Store buttons above the list each have theirs, saying why they are grey, and the
+-- containers theirs, their names: tests/store.lua)
 local tips = 0
-for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") then tips = tips + 1 end end
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") and w[2] ~= "Potion" and w[2] ~= "Powder pouch" then tips = tips + 1 end end
 check(tips == 0, "the mouse on a line: no tooltip")
 mouse_at_ui(20, 300); mouse_point = nil; step(2)
 

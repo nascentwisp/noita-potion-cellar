@@ -12,8 +12,8 @@
 -- list by name,
 -- each line on the Store Items page with its number in the list left of its picture (asked
 -- for in play: see Numbers, below),
--- in as many columns as the panel's width has room for (asked for in play), read across and
--- then down. A line has no tooltip: one with the material's id covered the names under
+-- in as many columns as the panel's width has room for (asked for in play), read down a
+-- column and then down the next (asked for in play: it was across, then down). A line has no tooltip: one with the material's id covered the names under
 -- it (taken out in play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
 -- draws what is around it; what it uses from here is PC.list, which files/ui/panel.lua hands
 -- to it. The list's scrolling and its scroll bar are the kit's too (files/kit/list_view.lua).
@@ -127,7 +127,7 @@ end
 
 -- Numbers (asked for in play: a numbering of the Store Items page's list, just left of the
 -- pictures, anew when the list changes or is filtered). A line's number is its place among
--- the lines listed now, from 1, read as the list is (across, then down). The numbers have a
+-- the lines listed now, from 1, read as the list is (down a column, then the next). The numbers have a
 -- column of their own left of each column's pictures, as wide as the list's last number
 -- would be with every digit the font's widest (so that the pictures are in one line), PAD
 -- between it and the picture, each number's right end at that PAD. The column's room is the
@@ -264,13 +264,16 @@ function List.rows(gui, width)
 		rows.num_w = number_width(gui, #merged) + PAD
 		for i, cell in ipairs(merged) do cell.number = i end
 	end
-	local row
-	for _, cell in ipairs(merged) do
-		if not row or #row.cells == cols then
-			row = { key = cell.key, height = LINE_H, cells = {} }
-			rows[#rows + 1] = row
+	-- (down the first column, then the next: the columns are as long as each other but the
+	-- last ones, which are shorter or empty, so a line's cells are its first ones)
+	local lines = math.ceil(#merged / cols)
+	for r = 1, lines do
+		local row = { key = merged[r].key, height = LINE_H, cells = {} }
+		for c = 1, cols do
+			local cell = merged[(c - 1) * lines + r]
+			if cell then row.cells[#row.cells + 1] = cell end
 		end
-		row.cells[#row.cells + 1] = cell
+		rows[r] = row
 	end
 	return rows
 end
@@ -316,18 +319,12 @@ end
 -- list's bottom edge (the kit's rule: nothing is under the list to hide the rest).
 -- With no line, the list says so, in the one way whatever left none (chosen in play).
 -- When the panel is made wider or narrower and the number of columns changes, the list stays
--- at the substance that was at its top left: the line that one is in now is the top one (the
--- kit keeps how far the list is scrolled in PC.ui.list_goal and PC.ui.list_scroll).
+-- at the substance that was at its top left: that one is in the first column's same line
+-- whatever the number of columns, so the list is scrolled as far as it was (the kit keeps
+-- how far, and brings it back to the list's end when the list is shorter than that).
 function List.draw(gui, player, rows, area, focus)
 	View.set(area)
 	local x = area.x + area.inset
-	local was = PC.ui.list_cols
-	if was and was ~= rows.cols and PC.ui.list_goal then
-		local first = math.floor(PC.ui.list_goal / LINE_H + 0.5) * was   -- how many substances are above the top line
-		local to = math.floor(first / rows.cols) * LINE_H
-		PC.ui.list_goal, PC.ui.list_scroll = to, to
-	end
-	PC.ui.list_cols = rows.cols
 	if #rows == 0 then
 		W.text(gui, x, area.y + PAD - TEXT_TOP, PC.text.panel.list_hidden, W.DIM, area.z)
 	end

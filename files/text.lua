@@ -23,7 +23,7 @@ T.name = {
 	-- material and its colours ("Sand" for Sand and Sand (Surface)), the ones the list
 	-- writes in brackets, with the materials of another name that behave exactly alike
 	-- (Volcanic Sand, Blue Sand); the tablets; the books
-	merge_display = "Merge '(Display)' variants",
+	merge_display = "Merge variants",
 }
 
 -- The panel's pages: the first thing under its title bar chooses one, and each changes all
@@ -48,21 +48,23 @@ T.panel = {
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes
 	-- leave nothing, the filter box's text does, or the cellar holds nothing the page lists
 	list_hidden = "All items hidden",
-	-- Store Items: "Store all:" on a line of its own, then the two buttons with {between}
-	-- between them: "Held item / All items"
-	store_all = "Store all:",
+	-- Store Items, under the containers' line: this label, then on the same line the two
+	-- buttons with {between} between them: "Store: Held item / All items"
+	store_all = "Store:",
 	held = "Held item",
 	between = "/",
 	all = "All items",
-	-- Store Items, under the buttons: how many empty flasks and pouches the cellar has: this
-	-- label, then a flask's picture with its number and a pouch's with its number. A Mix page
-	-- has the same line with its one kind
+	-- Store Items and the Mix pages, their first line: how many empty flasks and pouches the
+	-- cellar has: this label, then a flask's picture with its number and a pouch's with its
+	-- number (a Mix page has its one kind)
 	empties = "Containers:",
 	empty_count = "{n}",
-	-- on that line, the tooltip of a container that is only there while the cellar has one
-	-- (the game's other flasks): its name, and under it how much it holds when that isn't
-	-- what a flask holds ({percent}: of a flask's hundred)
+	-- on that line, a container's tooltip: its name (the flask's and the pouch's are the
+	-- game's own names for them), and under it how much it holds when that isn't what a
+	-- flask holds ({percent}: of a flask's hundred)
 	container = {
+		flask = "Potion",
+		pouch = "Powder pouch",
 		jar = "Jar",
 		bottle = "Beer bottle",
 		alchemist = "Alchemist's flask",

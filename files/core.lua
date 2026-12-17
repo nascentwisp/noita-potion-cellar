@@ -50,7 +50,7 @@ end
 -- ticked unless unticked: "Show gases", "Show liquids", "Show solids" (the powders: what has
 -- a pouch) and "Show misc items" (the stored items that aren't flasks or pouches) say what
 -- is listed; "Show unowned" (the substances there is none of are listed too, faded);
--- "Merge '(Display)' variants" (the things that are the same thing and only look or read
+-- "Merge variants" (the things that are the same thing and only look or read
 -- different are one line). A click on a box says so in a message.
 PC.BOXES = { "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_display" }
 function PC.box(id) return PC.setting(id) ~= false end

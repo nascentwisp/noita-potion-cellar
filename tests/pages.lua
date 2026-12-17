@@ -39,27 +39,32 @@ step(3)
 check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@0,10",
   "the usual width: the names on two lines, the first one marked: " .. names())
 local store, title = drawn("button", "(x) Store Items"), drawn("text", "POTION CELLAR")
-check(store[3] == title[3] and store[4] > title[4] and drawn("text", "Store all:")[4] == store[4] + 20, "under the title bar, at the panel's left, the page's own lines right under them")
+check(store[3] == title[3] and store[4] > title[4] and drawn("text", "Containers:")[4] == store[4] + 20 + 5, "under the title bar, at the panel's left, the page's own lines right under them (the first has the containers' pictures, its text 5 under their top)")
 check(hex(store.color) == "ffffff" and hex(drawn("button", "( ) Mix Potions").color) == "999999", "the one shown white, the others grey")
 wide(404)
 check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@249,0", "a panel wide enough: all four on one line: " .. names())
-check(drawn("text", "Store all:")[4] == drawn("button", "(x) Store Items")[4] + 10, "and the page's lines a line higher")
+check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 10 + 5, "and the page's lines a line higher")
 wide(171)
 check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@0,10 ( ) Retrieve Misc Items@0,20", "a narrow one: on three lines: " .. names())
-check(drawn("text", "Store all:")[4] == drawn("button", "(x) Store Items")[4] + 30, "and the page's lines under them")
+check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 30 + 5, "and the page's lines under them")
 settings["potion_cellar.panel_width"] = nil; step(3)
 
 -- Each page --------------------------------------------------------------------------------------
-check(boxes() == 6 and drawn("text", "Store all:") and drawn("text", "Containers:") and drawn("text", "Bone Dust") and drawn("text", "Oil"),
-  "Store Items: the Store all buttons, the empty ones, the six boxes, and the substances")
+check(boxes() == 6 and drawn("text", "Store:") and drawn("text", "Containers:") and drawn("text", "Bone Dust") and drawn("text", "Oil"),
+  "Store Items: the empty ones, the Store buttons, the six boxes, and the substances")
+-- (the containers' line is the first of the page's own on the three pages that have it,
+-- asked for in play: where it is on this one)
+local containers_at = drawn("text", "Containers:")
+check(containers_at[4] < drawn("text", "Store:")[4], "the containers' line is above the Store buttons'")
 printed = {}
 click = { match = "(x) Store Items" }; step(3); click = nil
 check(#printed == 0 and settings["potion_cellar.page"] == nil, "a click on the name of the page shown does nothing")
 click = { match = "( ) Mix Potions" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "mix_flask" and printed[#printed] == "Potion Cellar: Mix Potions selected", "a click on another: kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
 check(names():find("( ) Store Items@0,0 (x) Mix Potions@83,0", 1, true) and hex(drawn("button", "(x) Mix Potions").color) == "ffffff", "the mark has moved")
-check(boxes() == 0 and not drawn("text", "Store all:") and drawn("text", "Containers:") and drawn("text", "Mix") and drawn("text", "Oil") and drawn("text", "Water") and not drawn("text", "Sand") and not drawn("text", "Whiskey"),
+check(boxes() == 0 and not drawn("text", "Store:") and drawn("text", "Containers:") and drawn("text", "Mix") and drawn("text", "Oil") and drawn("text", "Water") and not drawn("text", "Sand") and not drawn("text", "Whiskey"),
   "Mix Potions: no boxes, the Mix button, and the liquids there is some of")
+check(drawn("text", "Containers:")[3] == containers_at[3] and drawn("text", "Containers:")[4] == containers_at[4], "the containers' line is where it is on the Store Items page")
 check(drawn("text", "Filter by name..."), "with the filter box")
 PC.set_filter("wa"); step(2)
 check(drawn("text", "Water") and not drawn("text", "Oil"), "whose text leaves the lines it names")
@@ -68,9 +73,10 @@ check(settings["potion_cellar.page"] == "mix_pouch" and PC.filter_text == "wa" a
   "Mix Powders: the filter box's text is still there, and leaves no powder: the list says all are hidden")
 PC.set_filter(""); step(2)
 check(boxes() == 0 and drawn("text", "Mix") and drawn("text", "Sand") and not drawn("text", "Oil") and not drawn("text", "Bone Dust"), "emptied: the powders there is some of")
+check(drawn("text", "Containers:")[3] == containers_at[3] and drawn("text", "Containers:")[4] == containers_at[4], "and the containers' line in the same place again")
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "retrieve" and printed[#printed] == "Potion Cellar: Retrieve Misc Items selected", "Retrieve Misc Items: " .. tostring(printed[#printed]))
-check(boxes() == 0 and not drawn("text", "Store all:") and not drawn("text", "Containers:") and not drawn("text", "Mix") and drawn("text", "Filter by name...") and not drawn("text", "Sand") and not drawn("text", "Oil"),
+check(boxes() == 0 and not drawn("text", "Store:") and not drawn("text", "Containers:") and not drawn("text", "Mix") and drawn("text", "Filter by name...") and not drawn("text", "Sand") and not drawn("text", "Oil"),
   "no lines of its own, no boxes, no substance; the filter box")
 check(drawn("text", "All items hidden"), "nothing stored: the list says all are hidden")
 local filter_y = drawn("text", "Filter by name...")[4]

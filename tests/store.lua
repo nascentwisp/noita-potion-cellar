@@ -60,25 +60,27 @@ tap(KEY_CELLAR)
 step(2)
 
 -- Under the title bar -------------------------------------------------------------------------
-local title, label, held, all = drawn("text", "POTION CELLAR"), drawn("text", "Store all:"), drawn("text", "Held item"), drawn("text", "All items")
+local title, label, held, all = drawn("text", "POTION CELLAR"), drawn("text", "Store:"), drawn("text", "Held item"), drawn("text", "All items")
 local slash, empties, filter = drawn("text", " / "), drawn("text", "Containers:"), drawn("text", "Filter by name...")
 local page = drawn("button", "(x) Store Items")
-check(label and held and all and slash and empties, "under the title bar: Store all:, the two buttons with a slash between them, and the empty flasks and pouches")
--- (the third line has the pictures, 16 tall, its text 5 under their top as a line of the list has its name)
-check(page and page[4] > title[4] and label[4] > page[4] and held[4] == label[4] + 10 and all[4] == held[4] and empties[4] == held[4] + 10 + 5 and filter[4] > empties[4] + 16 - 5,
-  "on three lines under the pages' names, the letters the padding apart, above the filter box")
+check(label and held and all and slash and empties, "under the title bar: the empty flasks and pouches, then Store: and the two buttons with a slash between them")
+-- (the first line has the pictures, 16 tall, its text 5 under their top as a line of the list
+-- has its name; the second line's letters are the padding under the pictures)
+check(page and page[4] > title[4] and empties[4] > page[4] and label[4] == empties[4] - 5 + 16 + 4 and held[4] == label[4] and all[4] == label[4] and filter[4] > label[4],
+  "on two lines under the pages' names, the containers first, then Store: with its buttons on its line, above the filter box")
 -- the empty ones: "Containers:", a flask's picture and its number, a pouch's and its number
 local function empties_drawn()
   local found, y = {}, drawn("text", "Containers:")[4] + 2 - 5
   for _, w in ipairs(gui_log) do
-    if w[4] == y and w[1] == "image" then found[#found + 1] = w[2]:match("([%w_]+)%.png$") .. "@" .. w[3] - empties[3]
+    if w[4] == y and w[1] == "image" and not w[2]:find("hit_area", 1, true) then found[#found + 1] = w[2]:match("([%w_]+)%.png$") .. "@" .. w[3] - empties[3]
     elseif w[4] == y - 2 + 5 and w[1] == "text" and w[2] ~= "Containers:" then found[#found + 1] = w[2] .. "@" .. w[3] - empties[3] end
   end
   return table.concat(found, " ")
 end
 -- ("Containers:" is 55 wide here, then 4; a picture 16, then 4, its number; then 8 to the next picture)
 check(empties_drawn() == "flask_outline@59 potion@59 0@79 pouch_outline@92 pouch@92 0@112", "Containers:, a flask with its number, a pouch with its number: " .. empties_drawn())
-check(held[3] == label[3] and slash[3] == held[3] + 45 and all[3] == slash[3] + 15, "the buttons one after the other, from the left")
+-- ("Store:" is 30 wide here, then the padding)
+check(held[3] == label[3] + 30 + 4 and slash[3] == held[3] + 45 and all[3] == slash[3] + 15, "the buttons one after the other, the padding after their label")
 check(hex(held.color) == "999999" and hex(all.color) == "999999" and not drawn("button", "Held item") and not drawn("button", "All items"),
   "with no item carried: both are grey text, not buttons")
 check(tip_of("text", "Held item") == "You have no held item. Equip one first" and tip_of("text", "All items") == "You have no items",
@@ -149,7 +151,10 @@ check(drawn("button", "[x] Show unowned") and drawn("button", "[x] Show unowned"
 check(drawn("text", "Whiskey") and drawn("text", "Whiskey").color[1] == 0.6, "ticked: the substances there is none of are listed, faded")
 click = { match = "[x] Show unowned" }; step(2)
 local names = {}
-for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 1 and w[2] ~= "POTION CELLAR" and not w[2]:match("^%d+$") then names[#names + 1] = w[2] end end
+for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 1 and w[2] ~= "POTION CELLAR" and not w[2]:match("^%d+$") then names[#names + 1] = w end end
+-- (as the list is read: down a column, then the next)
+table.sort(names, function(a, b) if a[3] ~= b[3] then return a[3] < b[3] end return a[4] < b[4] end)
+for i, w in ipairs(names) do names[i] = w[2] end
 check(settings["potion_cellar.show_unowned"] == false and table.concat(names, ", ") == "Bone Dust, Oil, Sand, Water" and not drawn("text", "Whiskey"),
   "unticked: only what the cellar has some of: " .. table.concat(names, ", "))
 PC.set_filter("zzz"); step()
@@ -168,7 +173,7 @@ click = { match = "Held item" }; step(2)
 check(drawn("text", "66%") and drawn("text", "50%") and pictures("Water (Temp)").fill, "another material of the same name, each on its own line: its own number")
 PC.set_box("merge_display", true); step(2)
 check(drawn("text", "116%") and not drawn("text", "66%") and pictures("Water").fill[2] == GFX .. "fill/flask_03_fill.png",
-  "Merge '(Display)' variants ticked: the one line of a material and its colour has all of both: 116%, its picture full")
+  "Merge variants ticked: the one line of a material and its colour has all of both: 116%, its picture full")
 PC.set_box("merge_display", false); step()
 
 -- What isn't the game's plain flask ------------------------------------------------------------
@@ -200,7 +205,7 @@ check(world_spills + world_shards + world_bursts == 0, "still nothing reached th
 
 -- The options hidden: the buttons stay ---------------------------------------------------------
 PC.set_show_options(PLAYER, false); step(2)
-check(drawn("button", "(x) Store Items") and drawn("text", "Store all:") and drawn("text", "Held item") and empties_drawn() == "flask_outline@59 potion@59 4@79 pouch_outline@92 pouch@92 1@112" and not drawn("text", "Filter by name..."),
+check(drawn("button", "(x) Store Items") and drawn("text", "Store:") and drawn("text", "Held item") and empties_drawn() == "flask_outline@59 potion@59 4@79 pouch_outline@92 pouch@92 1@112" and not drawn("text", "Filter by name..."),
   "the panel's options hidden: the pages' names and the Store all part are still there")
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(log:find("stored (held): flask", 1, true) and log:find("(water 658)", 1, true) and log:find("stored (all):", 1, true), "the log has what was stored")

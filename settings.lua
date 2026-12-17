@@ -41,7 +41,7 @@ local T = {
 		tip = "Also list the substances you have none of, faded.",
 	},
 	merge_display = {
-		name = "Merge '(Display)' variants",
+		name = "Merge variants",
 		tip = "List the things that only look or read different as one line.",
 	},
 	panel_pad = {

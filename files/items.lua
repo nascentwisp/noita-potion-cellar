@@ -1,5 +1,5 @@
 -- Potion Cellar: the player's items: reading what they are, taking them into the cellar (the
--- buttons "Store all: Held item / All items"), giving a stored one back, and making new flasks
+-- buttons "Store: Held item / All items"), giving a stored one back, and making new flasks
 -- and pouches from what the cellar holds. This is the one file that reads or changes the
 -- game's items.
 --
@@ -296,7 +296,7 @@ function PC.kept_items(player)
 	return groups
 end
 
--- Store all: Held item / All items: each flask and pouch it names is poured into the cellar
+-- Store: Held item / All items: each flask and pouch it names is poured into the cellar
 -- (what it held added to the amounts, itself to the empty ones); every other item is kept as
 -- it is, the one in the player's hand once the game has put it away (PC.store_pending).
 function PC.store(player, which)

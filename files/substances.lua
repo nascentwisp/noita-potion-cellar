@@ -148,7 +148,7 @@ end
 -- A powder's second line, the one with a flask: its own line as the text's form has it.
 local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { line = own }) end
 
--- The list with the display variants as one line ("Merge '(Display)' variants"): the
+-- The list with the display variants as one line ("Merge variants"): the
 -- materials that behave exactly alike by the game's material files and have the same picture
 -- (a flask or a pouch) are one line, whatever their names (chosen in play: Sand, Volcanic
 -- Sand and Blue Sand are one stuff in the game's files, and one line here). The line is the
@@ -288,7 +288,7 @@ function PC.substances()
 	return list
 end
 
--- The substances as the panel lists them: all of them; with "Merge '(Display)' variants"
+-- The substances as the panel lists them: all of them; with "Merge variants"
 -- ticked, the ones that behave alike as one. One that stands for several is as PC.substances
 -- has the first of them, with its line without its colour for its name, all of their
 -- materials in ids and all of their boxes in shows.

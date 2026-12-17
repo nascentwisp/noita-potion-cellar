@@ -117,7 +117,8 @@ local function mix_button()
   for i, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "Mix" then name, percent = w, gui_log[i + 1] end end
   return name, percent
 end
-local function tips() local t = {}; for _, w in ipairs(gui_log) do if w[1] == "tooltip" then t[#t + 1] = w[2] .. (w[3] ~= "" and (": " .. w[3]:gsub("\n", ", ")) or "") end end; return t end
+-- (the tooltips of the picture and the buttons: not the containers' own, their names)
+local function tips() local t = {}; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2] ~= "Potion" and w[2] ~= "Powder pouch" then t[#t + 1] = w[2] .. (w[3] ~= "" and (": " .. w[3]:gsub("\n", ", ")) or "") end end; return t end
 local function press_at(x, y)
   mouse_at_ui(x, y); step()
   mouse_down = true; step(); mouse_down = false; step()
@@ -130,16 +131,19 @@ local empties = drawn("text", "Containers:")
 local function empties_drawn()
   local found, y = {}, drawn("text", "Containers:")[4] + 2 - 5
   for _, w in ipairs(gui_log) do
-    if w[4] == y and w[1] == "image" then found[#found + 1] = w[2]:match("([%w_]+)%.png$") .. "@" .. w[3] - empties[3]
+    if w[4] == y and w[1] == "image" and not w[2]:find("hit_area", 1, true) then found[#found + 1] = w[2]:match("([%w_]+)%.png$") .. "@" .. w[3] - empties[3]
     elseif w[4] == y - 2 + 5 and w[1] == "text" and w[2] ~= "Containers:" then found[#found + 1] = w[2] .. "@" .. w[3] - empties[3] end
   end
   return table.concat(found, " ")
 end
 check(empties_drawn() == "flask_outline@59 potion@59 2@79", "Containers: the empty flasks alone, with their number: " .. empties_drawn())
-check(not drawn("text", "Store all:") and not drawn("button", "[x] Show unowned") and not drawn("button", "[x] Show liquids") and not drawn("text", "[x] Merge '(Display)' variants") and drawn("text", "Filter by name..."),
+check(not drawn("text", "Store:") and not drawn("button", "[x] Show unowned") and not drawn("button", "[x] Show liquids") and not drawn("text", "[x] Merge variants") and drawn("text", "Filter by name..."),
   "no Store all buttons and no boxes; the filter box is there")
 local names = {}
-for _, w in ipairs(gui_log) do if w[1] == "text" and w[6] == nil and w.z and w.z > -1100 and w.color and w.color[1] == 1 then names[#names + 1] = w[2] end end
+for _, w in ipairs(gui_log) do if w[1] == "text" and w[6] == nil and w.z and w.z > -1100 and w.color and w.color[1] == 1 then names[#names + 1] = w end end
+-- (as the list is read: down a column, then the next)
+table.sort(names, function(a, b) if a[3] ~= b[3] then return a[3] < b[3] end return a[4] < b[4] end)
+for i, w in ipairs(names) do names[i] = w[2] end
 check(table.concat(names, ", ") == "Oil, Water, Water (Temp)", "the list: the liquids there is some of, each material on its own line: " .. table.concat(names, ", "))
 check(not drawn("text", "Sand") and not drawn("text", "Whiskey"), "no powder, and nothing there is none of")
 

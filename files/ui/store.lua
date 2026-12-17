@@ -1,14 +1,15 @@
 -- Potion Cellar: the Store Items page's lines under the page names (the part of the panel
 -- between its title bar and its options is the mod's own: files/ui/pages.lua), there also
 -- while the panel's options are hidden:
---   Store all:
---   Held item / All items               the held item, or every one carried, is taken into the
---                                       cellar (asked for in play: as the sister mod's Store
---                                       all buttons are; for all items, not only flasks and
---                                       pouches)
 --   Containers: (flask) 2 (pouch) 1     how many empty flasks and pouches the cellar has (the
 --                                       pictures asked for in play), and how many empty jars
---                                       while it has one (asked for in play: not while none)
+--                                       while it has one (asked for in play: not while none).
+--                                       The first line, as on the Mix pages (asked for in
+--                                       play: in the same place on the three pages)
+--   Store: Held item / All items        the held item, or every one carried, is taken into the
+--                                       cellar (asked for in play: as the sister mod's Store
+--                                       all buttons are; for all items, not only flasks and
+--                                       pouches; on one line with their label)
 -- and what the Mix pages' lines share with them (files/ui/mix.lua): PC.part.
 --
 -- A button is white while it can be used, with no tooltip. Otherwise it is grey plain text
@@ -61,12 +62,11 @@ end
 -- container it is made in), pick(container) }. The chosen one's number is white and the
 -- others' grey; one of the others is lit while the mouse is on its picture or number, and a
 -- press there chooses it.
--- A container the cellar says nothing of while it has none has a tooltip, its name (the
+-- Every container has a tooltip (asked for in play: all of them alike), its name (the
 -- cocktail's picture is the flask's), and how much it holds when that isn't what a flask does.
 local EMPTY_ID = {}
 for i, c in ipairs(PC.CONTAINERS) do EMPTY_ID[c] = W.ID.EMPTY + 6 * (i - 1) end
 local function container_tip(kind)
-	if not PC.RARE[kind] then return nil end
 	local same = PC.CAPACITY[kind] == PC.CAPACITY[PC.FILLED_AS[kind]]
 	return { T.container[kind], same and "" or PC.fill(T.container_holds, { percent = math.floor(PC.CAPACITY[kind] * 100 / PC.CAPACITY[PC.FILLED_AS[kind]] + 0.5) }) }
 end
@@ -98,8 +98,8 @@ function Part.empties(gui, kinds, x, y, choose)
 	return at
 end
 
--- The two Store all buttons with the slash between them. Draws them when given a place, and
--- returns their width.
+-- The Store buttons' line: the label, the padding, then the two buttons with the slash
+-- between them. Draws it when given a place, and returns its width.
 local STORE = {}
 for i, which in ipairs({ "held", "all" }) do
 	STORE[i] = {
@@ -110,7 +110,8 @@ for i, which in ipairs({ "held", "all" }) do
 	}
 end
 local function buttons(gui, player, x, y, plain)
-	local at = 0
+	if y then W.text(gui, x, y, T.store_all, W.LABEL) end
+	local at = W.text_width(gui, T.store_all) + PC.list.padding()
 	for i, b in ipairs(STORE) do
 		if i > 1 then
 			if y then W.text(gui, x + at, y, BETWEEN, W.LABEL) end
@@ -125,26 +126,23 @@ end
 PC.store_lines = {}
 local Lines = PC.store_lines
 
--- Two lines of text and the pictures' line, the padding between what is seen of each: from
+-- The pictures' line and a line of text, the padding between what is seen of the two: from
 -- the first one's top to the last one's bottom.
 function Lines.height()
-	local pad = PC.list.padding()
-	return 2 * (TEXT_INK + pad) + PC.list.PICTURE_SIZE
+	return PC.list.PICTURE_SIZE + PC.list.padding() + TEXT_INK
 end
 
 function Lines.min_width(gui)
-	return math.max(W.text_width(gui, T.store_all), buttons(gui), Part.empties(gui, PC.containers_shown()))
+	return math.max(buttons(gui), Part.empties(gui, PC.containers_shown()))
 end
 
--- x, y: the left and top of the first line's letters; plain: the kit's, for a line of
--- buttons' rows (from the middle between its letters and the line above to the middle
--- between them and the line below, as the panel's boxes have theirs).
+-- x, y: the left and top of the pictures' line; plain: the kit's, for a line of buttons'
+-- rows (from the middle between its letters and the line above to the middle between them
+-- and the line below, as the panel's boxes have theirs).
 function Lines.draw(gui, player, x, y, w, plain)
 	local pad = PC.list.padding()
 	local pitch = TEXT_INK + pad
-	W.text(gui, x, y - TEXT_TOP, T.store_all, W.LABEL)
-	local at = y + pitch
+	Part.empties(gui, PC.containers_shown(), x, y)
+	local at = y + PC.list.PICTURE_SIZE + pad
 	buttons(gui, player, x, at - TEXT_TOP, plain(at - pad / 2, at - pad / 2 + pitch))
-	at = at + pitch
-	Part.empties(gui, PC.containers_shown(), x, at)
 end

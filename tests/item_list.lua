@@ -36,10 +36,17 @@ local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end i
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
 local function all(kind, key) local t = {}; for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then t[#t + 1] = w end end; return t end
+-- (as the list is read: down a column, then the next)
+local function as_read(t)
+  table.sort(t, function(a, b) if a[3] ~= b[3] then return a[3] < b[3] end return a[4] < b[4] end)
+  local s = {}
+  for i, w in ipairs(t) do s[i] = w[2] end
+  return table.concat(s, ", ")
+end
 local function listed(color)
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and w.color[1] == color and not w[2]:match("^%d+%.$") then t[#t + 1] = w[2] end end
-  return table.concat(t, ", ")
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and w.color[1] == color and not w[2]:match("^%d+%.$") then t[#t + 1] = w end end
+  return as_read(t)
 end
 
 -- The mod's own list of the game's files ---------------------------------------------------------
