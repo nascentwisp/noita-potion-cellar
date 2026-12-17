@@ -74,7 +74,7 @@ check(drawn("text", "Filter By Name..."), "with the filter box")
 PC.set_filter("wa"); step(2)
 check(drawn("text", "Water") and not drawn("text", "Oil"), "whose text leaves the lines it names")
 click = { match = "( ) Mix Powders" }; step(3); click = nil
-check(settings["potion_cellar.page"] == "mix_pouch" and PC.filter_text == "wa" and drawn("text", "All items hidden") and not drawn("text", "Sand"),
+check(settings["potion_cellar.page"] == "mix_pouch" and PC.filter_text == "wa" and drawn("text", "All Items Hidden") and not drawn("text", "Sand"),
   "Mix Powders: the filter box's text is still there, and leaves no powder: the list says all are hidden")
 PC.set_filter(""); step(2)
 check(boxes() == 0 and drawn("text", "Mix") and drawn("text", "Sand") and not drawn("text", "Oil") and not drawn("text", "Bone Dust"), "emptied: the powders there is some of")
@@ -83,14 +83,14 @@ click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "retrieve" and printed[#printed] == "Potion Cellar: Retrieve Misc Items selected", "Retrieve Misc Items: " .. tostring(printed[#printed]))
 check(boxes() == 0 and not drawn("text", "Store:") and not drawn("text", "Containers:") and not drawn("text", "Mix") and drawn("text", "Filter By Name...") and not drawn("text", "Sand") and not drawn("text", "Oil"),
   "no lines of its own, no boxes, no substance; the filter box")
-check(drawn("text", "All items hidden"), "nothing stored: the list says all are hidden")
+check(drawn("text", "All Items Hidden"), "nothing stored: the list says all are hidden")
 local filter_y = drawn("text", "Filter By Name...")[4]
 check(filter_y < drawn("button", "(x) Retrieve Misc Items")[4] + 20, "the filter box right under the names")
 
 -- The page is kept -------------------------------------------------------------------------------
 tap(KEY_CELLAR); step(2)
 tap(KEY_CELLAR); step(3)
-check(drawn("button", "(x) Retrieve Misc Items") and drawn("text", "All items hidden"), "the cellar closed and opened: the same page")
+check(drawn("button", "(x) Retrieve Misc Items") and drawn("text", "All Items Hidden"), "the cellar closed and opened: the same page")
 PC.set_show_options(PLAYER, false); step(2)
 check(drawn("button", "(x) Retrieve Misc Items") and not drawn("text", "Filter By Name..."), "the panel's options hidden: the names are still there")
 PC.set_page("mix_flask"); step(2)

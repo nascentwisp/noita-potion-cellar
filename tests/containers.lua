@@ -91,23 +91,23 @@ local cocktail = make_container("flask", { oil = 200 }, { name = "$item_cocktail
 check(empties_drawn() == "potion 2, pouch 1" and tips() == "Potion Flask, Powder Pouch", "none of them in the cellar: the flasks and the pouches alone, each with a tooltip, its name: " .. empties_drawn() .. "; " .. tips())
 step(2)
 printed = {}
-click = { match = "All items" }; step(3); click = nil
-check(not EntityGetIsAlive(bottle) and not EntityGetIsAlive(thrown) and not EntityGetIsAlive(cocktail), "All items: a beer bottle, an alchemist's flask and a cocktail are taken as the flask is")
+click = { match = "All Items" }; step(3); click = nil
+check(not EntityGetIsAlive(bottle) and not EntityGetIsAlive(thrown) and not EntityGetIsAlive(cocktail), "All Items: a beer bottle, an alchemist's flask and a cocktail are taken as the flask is")
 check(PC.amounts.water == 3500 and PC.amounts.oil == 1200, "what they held is added to the amounts")
 check(PC.empties.bottle == 1 and PC.empties.alchemist == 1 and PC.empties.cocktail == 1 and PC.empties.flask == 2 and PC.empties.jar == 0, "and each is one more empty one of its own")
 check(globals["potion_cellar_empties"] == "2,1,0,1,1,1", "saved with the run, in the containers' order: " .. tostring(globals["potion_cellar_empties"]))
 step(2)
 local line = empties_drawn()
 check(line == "potion 2, pouch 1, bottle 1, potion_alchemist 1, potion 1", "the count has them now, each with its picture (the cocktail's is the flask's, as in the game): " .. line)
-check(tips() == "Potion Flask, Powder Pouch, Beer bottle, Alchemist's flask / Holds 50% of a potion, Cocktail / Holds 40% of a potion", "each has a tooltip, its name, and how much it holds when that isn't a flask's: " .. tips())
+check(tips() == "Potion Flask, Powder Pouch, Beer Bottle, Alchemist's Flask / Holds 50% of a potion, Cocktail / Holds 40% of a potion", "each has a tooltip, its name, and how much it holds when that isn't a flask's: " .. tips())
 local one = make_container("flask", {}, { name = "$item_cocktail", no_tag = true })
 hold(one); step(2)
 printed = {}
-click = { match = "Held item" }; step(3); click = nil
-check(PC.empties.cocktail == 2 and printed[#printed] == "Potion Cellar: cocktail stored", "Held item, a cocktail held: one more, with a message of its own: " .. tostring(printed[#printed]))
+click = { match = "Held Item" }; step(3); click = nil
+check(PC.empties.cocktail == 2 and printed[#printed] == "Potion Cellar: cocktail stored", "Held Item, a cocktail held: one more, with a message of its own: " .. tostring(printed[#printed]))
 -- a plain flask without the flask's tag and without the cocktail's name is neither
 local odd = make_container("flask", { water = 10 }, { no_tag = true })
-step(2); click = { match = "All items" }; step(3); click = nil
+step(2); click = { match = "All Items" }; step(3); click = nil
 check(EntityGetIsAlive(odd) and not carried(odd) and PC.empties.flask == 2 and PC.empties.cocktail == 2, "a thing with the flask's picture that is neither the flask nor the cocktail is kept whole")
 
 -- Mix Potions: the alchemist's flask holds half -------------------------------------------------------

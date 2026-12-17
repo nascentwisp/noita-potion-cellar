@@ -108,7 +108,7 @@ end
 check(a and b and a.id == "gunpowder_explosive" and b.id == a.id and b.potion == true and not a.potion and a.n ~= b.n,
   "the two lines are one material, with the one id: what is kept by a material's id is kept once for both")
 PC.set_box("show_liquids", false); PC.set_box("show_gases", false); PC.set_box("show_solids", false); PC.set_filter(""); step(2)
-check(count(FLASK) + count(POUCH) == 0 and drawn("text", "All items hidden"), "both boxes unticked: nothing is listed")
+check(count(FLASK) + count(POUCH) == 0 and drawn("text", "All Items Hidden"), "both boxes unticked: nothing is listed")
 
 -- merged: the powders' lines are merged as any are (sand and the gunpowders are one stuff
 -- here: one line, Sand's), and the flask's lines among themselves

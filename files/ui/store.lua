@@ -6,7 +6,7 @@
 --                                       while it has one (asked for in play: not while none).
 --                                       The first line, as on the Mix pages (asked for in
 --                                       play: in the same place on the three pages)
---   Store: Held item / All items        the held item, or every one carried, is taken into the
+--   Store: Held Item / All Items        the held item, or every one carried, is taken into the
 --                                       cellar (asked for in play: as the sister mod's Store
 --                                       all buttons are; for all items, not only flasks and
 --                                       pouches; on one line with their label)

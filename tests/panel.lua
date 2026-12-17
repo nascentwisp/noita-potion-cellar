@@ -64,7 +64,7 @@ check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] 
 PC.set_box("merge_display", true); step()
 local function names_listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter By Name..." and w[2] ~= "Held item" and w[2] ~= "All items" then t[#t + 1] = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter By Name..." and w[2] ~= "Held Item" and w[2] ~= "All Items" then t[#t + 1] = w end end
   return t
 end
 -- (one column from here, as narrow as the panel's widest box lets it be, 171: the names have
@@ -106,7 +106,7 @@ PC.set_box("show_liquids", false); PC.set_box("show_gases", true); step()
 listed_are({ "Healium" }, "Show Gases alone: the gas")
 PC.set_box("show_gases", false); PC.set_box("show_solids", true); step()
 PC.set_box("show_solids", false); step()
-check(#names_listed() == 1 and drawn("text", "All items hidden"), "all three unticked: the list says all are hidden")
+check(#names_listed() == 1 and drawn("text", "All Items Hidden"), "all three unticked: the list says all are hidden")
 PC.set_box("show_solids", true); PC.set_box("show_gases", true); PC.set_box("show_liquids", true); step()
 check(printed[#printed] == "Potion Cellar: Show Liquids ticked", "ticked again: " .. tostring(printed[#printed]))
 -- a click on a box does the same
@@ -127,7 +127,7 @@ check(drawn("text", "Water") and drawn("text", "Water - Temp") and drawn("text",
 keys_down[41] = true; step(); keys_down[41] = nil   -- Escape
 check(PC.ui.search_focus == false and comps[CONTROLS].f.enabled == false and globals["potion_cellar_controls_off"] == "1", "Escape: the box gives the keyboard back, and the controls stay off: the cellar is open")
 PC.set_filter("zzz"); step()
-check(drawn("text", "All items hidden"), "text that names nothing: the list says all are hidden, as it does when the boxes leave none")
+check(drawn("text", "All Items Hidden"), "text that names nothing: the list says all are hidden, as it does when the boxes leave none")
 PC.set_filter(""); step()
 check(drawn("text", "Oil"), "emptied: all of them again")
 

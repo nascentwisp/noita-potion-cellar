@@ -105,6 +105,7 @@ local function with_player()
 		PC.read_mouse(gui)
 		PC.widgets.read_panel_z()
 		local sw, sh = GuiGetScreenDimensions(gui)
+		PC.list.measure(gui)
 		PC.draw_panel(gui, player, sw, sh)
 	elseif was_open then
 		-- (closed in the middle of a drag on a substance's line: what was picked is kept)

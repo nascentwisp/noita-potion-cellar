@@ -53,7 +53,7 @@ check(count()[2] == "9 Items:", "the filter box's text: the lines it leaves: " .
 PC.set_filter("liquid 05"); step(2)
 check(count()[2] == "1 Item:", "one line: " .. count()[2])
 PC.set_filter("zzz"); step(2)
-check(count()[2] == "0 Items:" and drawn("text", "All items hidden"), "none: " .. count()[2])
+check(count()[2] == "0 Items:" and drawn("text", "All Items Hidden"), "none: " .. count()[2])
 PC.set_filter(""); step(2)
 PC.set_box("show_unowned", false); step(2)
 check(count()[2] == "2 Items:", "Show Unowned unticked: what there is some of: " .. count()[2])

@@ -13,11 +13,11 @@ local mod_id = "potion_cellar"
 -- The menu's text: each setting's name and its tooltip.
 local T = {
 	panel_collapsed = {
-		name = "Collapse panel",
+		name = "Collapse Panel",
 		tip = "Whether the POTION CELLAR panel is expanded or collapsed\nto just a title bar.",
 	},
 	show_options = {
-		name = "Show panel options",
+		name = "Show Panel Options",
 		tip = "Show the options section of the POTION CELLAR panel",
 	},
 	show_gases = {
@@ -45,11 +45,11 @@ local T = {
 		tip = "List the things that only look or read different as one line.",
 	},
 	panel_pad = {
-		name = "Panel padding",
+		name = "Panel Padding",
 		tip = "The space around and between the things in the POTION CELLAR panel.",
 	},
 	keep_log = {
-		name = "Keep a log",
+		name = "Keep A Log",
 		tip = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
 	},
 	version = { name = "Version " .. VERSION, tip = "The version of Potion Cellar Inventory that is installed." },

@@ -74,8 +74,8 @@ local jar = make_container("flask", { oil = 250 }, { sprite = "data/ui_gfx/items
 local potion = make_container("flask", { water = 100 })
 step(2)
 printed = {}
-click = { match = "All items" }; step(3); click = nil
-check(not EntityGetIsAlive(jar) and not EntityGetIsAlive(potion), "All items: the jar is taken as the flask is, not kept whole")
+click = { match = "All Items" }; step(3); click = nil
+check(not EntityGetIsAlive(jar) and not EntityGetIsAlive(potion), "All Items: the jar is taken as the flask is, not kept whole")
 check(PC.amounts.oil == 1250 and PC.amounts.water == 758, "what it held is added to the amounts")
 check(PC.empties.jar == 1 and PC.empties.flask == 3, "and it is one more empty jar, not one more empty flask")
 check(globals["potion_cellar_empties"] == "3,1,1", "saved with the run, after the flasks and the pouches: " .. tostring(globals["potion_cellar_empties"]))
@@ -85,11 +85,11 @@ check(empties_drawn() == "flask_outline@59 potion@59 3@79 pouch_outline@92 pouch
 local held_jar = make_container("flask", {}, { sprite = "data/ui_gfx/items/jar.png" })
 hold(held_jar); step(2)
 printed = {}
-click = { match = "Held item" }; step(3); click = nil
-check(PC.empties.jar == 2 and printed[#printed] == "Potion Cellar: jar stored", "Held item, an empty jar held: one more, with a message of its own: " .. tostring(printed[#printed]))
+click = { match = "Held Item" }; step(3); click = nil
+check(PC.empties.jar == 2 and printed[#printed] == "Potion Cellar: jar stored", "Held Item, an empty jar held: one more, with a message of its own: " .. tostring(printed[#printed]))
 -- a jar holding a material the list hasn't is kept whole, as such a flask is
 local odd = make_container("flask", { fire = 5 }, { sprite = "data/ui_gfx/items/jar.png" })
-step(2); click = { match = "All items" }; step(3); click = nil
+step(2); click = { match = "All Items" }; step(3); click = nil
 check(EntityGetIsAlive(odd) and not carried(odd) and PC.empties.jar == 2 and PC.amounts.fire == nil, "a jar holding a material the list hasn't: kept whole, as such a flask is")
 
 -- The Mix Potions page -----------------------------------------------------------------------------

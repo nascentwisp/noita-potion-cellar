@@ -47,13 +47,13 @@ T.panel = {
 	filter_empty = "Filter By Name...",
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes
 	-- leave nothing, the filter box's text does, or the cellar holds nothing the page lists
-	list_hidden = "All items hidden",
+	list_hidden = "All Items Hidden",
 	-- Store Items, under the containers' line: this label, then on the same line the two
-	-- buttons with {between} between them: "Store: Held item / All items"
+	-- buttons with {between} between them: "Store: Held Item / All Items"
 	store_all = "Store:",
-	held = "Held item",
+	held = "Held Item",
 	between = "/",
-	all = "All items",
+	all = "All Items",
 	-- Store Items and the Mix pages, their first line: how many empty flasks and pouches the
 	-- cellar has: this label, then a flask's picture with its number and a pouch's with its
 	-- number (a Mix page has its one kind)
@@ -66,8 +66,8 @@ T.panel = {
 		flask = "Potion Flask",
 		pouch = "Powder Pouch",
 		jar = "Jar",
-		bottle = "Beer bottle",
-		alchemist = "Alchemist's flask",
+		bottle = "Beer Bottle",
+		alchemist = "Alchemist's Flask",
 		cocktail = "Cocktail",
 	},
 	container_holds = "Holds {percent}% of a potion",
@@ -90,15 +90,15 @@ T.panel = {
 -- Why a Store all button is grey: its tooltip, and nothing else (no full stop at the end; a
 -- second sentence would go on a line of its own).
 T.store = {
-	-- Held item: you hold no item (a wand isn't one)
+	-- Held Item: you hold no item (a wand isn't one)
 	no_held = "You have no held item. Equip one first",
-	-- All items: you carry no item
+	-- All Items: you carry no item
 	none = "You have no items",
-	-- Held item: another mod is still doing something with it ({mod}: that mod's name)
+	-- Held Item: another mod is still doing something with it ({mod}: that mod's name)
 	other_mod_held = "{mod} has not finished with your held item",
-	-- Held item: it is one the cellar never takes (the Sampo)
+	-- Held Item: it is one the cellar never takes (the Sampo)
 	fixed_held = "Your held item can't be stored",
-	-- All items: every one you carry is such a one
+	-- All Items: every one you carry is such a one
 	fixed_all = "None of your items can be stored",
 }
 

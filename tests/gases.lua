@@ -29,7 +29,7 @@ end
 local function names()
   local t = {}
   for _, w in ipairs(gui_log) do
-    if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter By Name..." and w[2] ~= "Held item" and w[2] ~= "All items" and not w[2]:match("^Po[tu][ic][oh]n?") then t[#t + 1] = w end
+    if w[1] == "text" and w.color and w.color[1] == 0.6 and w[2] ~= "Filter By Name..." and w[2] ~= "Held Item" and w[2] ~= "All Items" and not w[2]:match("^Po[tu][ic][oh]n?") then t[#t + 1] = w end
   end
   return as_read(t)
 end
@@ -51,5 +51,5 @@ check(names() == "Oil, Smoke - Liquid", "Show Liquids alone: the liquids: " .. n
 boxes(false, false, true)
 check(names() == "Sand", "Show Solids alone: neither: " .. names())
 boxes(false, false, false)
-check(names() == "All items hidden", "none of the three: the list says all are hidden")
+check(names() == "All Items Hidden", "none of the three: the list says all are hidden")
 io.write("\nall checks passed\n")

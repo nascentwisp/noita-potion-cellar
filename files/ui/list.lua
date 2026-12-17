@@ -13,8 +13,9 @@
 -- with lines between its rows and columns (asked for in play: see The grid, below), the
 -- same on every page (asked for in play), and above it how many lines it has (the count),
 -- in as many columns as the panel's width has room for (asked for in play), read down a
--- column and then down the next (asked for in play: it was across, then down). A line has no tooltip: one with the material's id covered the names under
--- it (taken out in play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
+-- column and then down the next (asked for in play: it was across, then down). A line has a tooltip only while its name is cut short: the whole name
+-- (asked for in play, as many names are longer than a column; one on every line, with the
+-- material's id, covered the names under it and was taken out in play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
 -- draws what is around it; what it uses from here is PC.list, which files/ui/panel.lua hands
 -- to it. The list's scrolling and its scroll bar are the kit's too (files/kit/list_view.lua).
 
@@ -28,10 +29,22 @@ local TEXT_TOP, TEXT_INK = W.TEXT_TOP, W.TEXT_INK
 local TEXT_SEEN = TEXT_INK + 2   -- what is seen of a line, from its letters' top: the letters and the tails of g and p
 local USUAL_TEXT_W = 56          -- the least width for the names
 -- A column: the list has as many as its width has room for with the names this wide in each
--- (the panel's usual width is one such column: files/ui/panel.lua), PAD between one column's
+-- (the panel's usual width is two such columns: files/ui/panel.lua), PAD between one column's
 -- names and the next one's pictures. The columns share the list's width alike, so the names
 -- have this much or more, but in a list narrower than one such column.
-List.COLUMN_TEXT_W = 110
+-- The width is that of the name WIDEST_NAME in the game's font (chosen in play: that name
+-- is to be whole in a column at its narrowest, and nothing longer; so that the widest panel
+-- has five columns): 87 there. It is measured once the mod has a GUI to ask (List.measure,
+-- before the panel is first drawn: files/game.lua), and is the number here until then.
+local WIDEST_NAME = "Unstable Teleportatium"
+List.COLUMN_TEXT_W = 87
+local measured = false
+function List.measure(gui)
+	if measured then return end
+	measured = true
+	List.COLUMN_TEXT_W = W.text_width(gui, WIDEST_NAME)
+	PC.usual_columns()
+end
 
 -- A line's picture. The game's flask and the mod's pouch are both 16 x 16 with clear edges:
 -- the pouch is the middle 14 x 14, the flask less (10 x 12, in the middle too). Around each
@@ -150,6 +163,15 @@ PC.count_line = {
 local GRID_TINT, GRID_ALPHA = W.PANEL_EDGE, 0.5
 W.ID.GRID_COLUMN = 7900   -- + 1..: the line after that column
 W.ID.GRID_ROW = 8000      -- + 1..: the line under that row
+
+-- A line's tooltip (asked for in play): the whole name, only while the name is cut short
+-- and the mouse is on the line (its picture and its name's room, in the list's view). The
+-- one line under the mouse has it, so it has the one set of IDs (the squares of its area).
+W.ID.LINE_TIP = 9000      -- + 0..63
+local function whole_name_tip(gui, name, shown, x, y, w, z)
+	if shown == name or not (View.mouse_in() and W.mouse_in(x, y, w, ICON_SEEN)) then return end
+	W.hit_area(gui, W.ID.LINE_TIP, x, y, w, ICON_SEEN, z - 1, { name, "" })
+end
 
 -- What depends on the panel's padding, PAD (a mod setting; the panel gives it here each frame).
 local PAD          -- the measure itself
@@ -360,6 +382,7 @@ function List.draw(gui, player, rows, area, focus)
 					local name = fit(gui, g.name, name_w)
 					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and W.DIM) or (on and W.VIEW) or W.WHITE, area.z)
 					if count then W.text(gui, cx + ICON_W + W.text_width(gui, name) + PAD, y + TEXT_DOWN - TEXT_TOP, count, W.LABEL, area.z) end
+					whole_name_tip(gui, g.name, name, cx, y, col_w, area.z)
 				end
 			else
 			local owned = cell.percent > 0
@@ -421,6 +444,7 @@ function List.draw(gui, player, rows, area, focus)
 				if owned then
 					W.text(gui, cx + ICON_W + W.text_width(gui, name) + PAD, y + TEXT_DOWN - TEXT_TOP, percent, W.LABEL, area.z)
 				end
+				whole_name_tip(gui, cell.name, name, cx, y, col_w, area.z)
 			end
 			end
 		end
