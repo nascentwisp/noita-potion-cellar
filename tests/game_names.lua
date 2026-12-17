@@ -14,7 +14,7 @@ function CellFactory_GetAllGases() return {} end
 function CellFactory_GetType(id) for n, m in ipairs(MATERIALS) do if m[1] == id then return n end end end
 function CellFactory_GetUIName(n) return MATERIALS[n][2] end
 function GameTextGetTranslatedOrNot(s) return s end
-dofile(MOD_ROOT .. "init.lua")
+load_mod()
 print = function() end
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 

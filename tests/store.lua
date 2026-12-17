@@ -14,7 +14,7 @@ MATERIAL_FILES["data/materials.xml"] = [[
   <CellData name="sand" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
 </Materials>
 ]]
-dofile(MOD_ROOT .. "init.lua")
+load_mod()
 print = function() end
 PC.text.substance.word, PC.text.substance.label = {}, {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end

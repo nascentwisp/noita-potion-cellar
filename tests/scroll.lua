@@ -9,7 +9,7 @@ function CellFactory_GetAllGases() return {} end
 function CellFactory_GetType(id) return tonumber(id:sub(2)) end
 function CellFactory_GetUIName(n) return string.format("Liquid %02d", n) end
 function GameTextGetTranslatedOrNot(s) return s end
-dofile(MOD_ROOT .. "init.lua")
+load_mod()
 print = function() end
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end

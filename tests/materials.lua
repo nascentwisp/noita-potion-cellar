@@ -84,7 +84,7 @@ function CellFactory_GetAllGases() return {} end
 function CellFactory_GetType(id) for n, m in ipairs(NAMES) do if m[1] == id then return n end end end
 function CellFactory_GetUIName(n) return NAMES[n][2] end
 function GameTextGetTranslatedOrNot(s) return s end
-dofile(MOD_ROOT .. "init.lua")
+load_mod()
 print = function() end
 PC.text.substance.word = {}
 PC.text.substance.label = { plastic_red = "" }

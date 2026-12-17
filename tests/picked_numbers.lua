@@ -5,7 +5,7 @@
 -- beside "Potion 100%", and the game's own list of what a flask holds adds up to over 100
 -- in the same way.
 dofile("tests/support/stubs.lua")
-dofile(MOD_ROOT .. "init.lua")
+load_mod()
 print = function() end
 PC.text.substance.word, PC.text.substance.label = {}, {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end

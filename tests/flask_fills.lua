@@ -45,7 +45,7 @@ end
 GAME_FILES["data/scripts/items/potion_secret.lua"] = [[
 potions = { { material="bone", cost=300, }, }
 ]]
-dofile(MOD_ROOT .. "init.lua")
+load_mod()
 print = function() end
 -- (the second lines are switched off for now: this test switches them on. Off: tests/flask_fills_off.lua)
 PC.POTION_LINES = true

@@ -19,7 +19,7 @@ MATERIAL_FILES["data/materials.xml"] = [[
   <CellData name="magic_liquid_teleportation" wang_color="not a colour" />
 </Materials>
 ]]
-dofile(MOD_ROOT .. "init.lua")
+load_mod()
 print = function() end
 -- (the labels made from the ids, whatever the mod's text gives in their place: tests/game_names.lua has those)
 PC.text.substance.word, PC.text.substance.label = {}, {}

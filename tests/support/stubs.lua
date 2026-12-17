@@ -503,3 +503,12 @@ end
 -- The game's other files a mod reads the text of: GAME_FILES = { [path] = the file's text }.
 GAME_FILES = {}
 function ModTextFileGetContent(path) return MATERIAL_FILES[path] or GAME_FILES[path] end
+
+-- Loads the mod. The panel's box then has its size from the first frame it is drawn in (the
+-- tests read where the panel is right after it opens); tests/open_key.lua puts the game's
+-- pace back to check the panel's appearing.
+function load_mod()
+  dofile(MOD_ROOT .. "init.lua")
+  APPEAR_STEP_GAME = PC.widgets.APPEAR_STEP
+  PC.widgets.APPEAR_STEP = 1
+end

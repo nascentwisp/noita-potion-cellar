@@ -5,7 +5,7 @@
 -- that comes with a taken slot is moved one along, whatever is there), so the mod gives the
 -- new one its slot before it hands it over.
 dofile("tests/support/stubs.lua")
-dofile(MOD_ROOT .. "init.lua")
+load_mod()
 print = function() end
 PC.text.substance.word, PC.text.substance.label = {}, {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end

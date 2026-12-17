@@ -5,7 +5,7 @@
 -- nothing picked, while the cellar has an empty one and the inventory a free slot for it; what
 -- is picked stays picked until "Reset: Potion / Pouch".
 dofile("tests/support/stubs.lua")
-dofile(MOD_ROOT .. "init.lua")
+load_mod()
 print = function() end
 PC.text.substance.word, PC.text.substance.label = {}, {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end

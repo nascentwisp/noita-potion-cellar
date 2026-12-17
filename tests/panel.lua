@@ -2,7 +2,7 @@
 -- the mod's title, the filter box and the game's substances by name; the filter box's text
 -- leaving the ones it names; collapsing; and what the mod keeps under its own name.
 dofile("tests/support/stubs.lua")
-dofile(MOD_ROOT .. "init.lua")
+load_mod()
 print = function() end
 -- (the labels made from the ids, whatever the mod's text gives in their place: tests/game_names.lua has those)
 PC.text.substance.word, PC.text.substance.label = {}, {}

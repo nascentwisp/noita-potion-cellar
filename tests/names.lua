@@ -29,7 +29,7 @@ function CellFactory_GetAllGases() return {} end
 function CellFactory_GetType(id) for n, m in ipairs(MATERIALS) do if m[1] == id then return n end end end
 function CellFactory_GetUIName(n) return MATERIALS[n][2] end
 function GameTextGetTranslatedOrNot(s) return s end
-dofile(MOD_ROOT .. "init.lua")
+load_mod()
 print = function() end
 PC.text.substance.word = { tnt = "TNT" }
 PC.text.substance.label = { steelmoss_static_molten = "Moss Static", plastic_grey = "", oil = "Crude" }
