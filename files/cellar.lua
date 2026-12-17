@@ -32,11 +32,11 @@ PC.CONTAINERS = { "flask", "pouch", "jar", "bottle", "alchemist", "cocktail" }
 PC.FILLED_AS = { flask = "flask", pouch = "pouch", jar = "flask", bottle = "flask", alchemist = "flask", cocktail = "flask" }
 -- The ones the cellar says nothing of while it has none.
 PC.RARE = { jar = true, bottle = true, alchemist = true, cocktail = true }
--- What a full one of each holds, the game's 100% (its MaterialSuckerComponent's barrel_size in
--- the game's files), and the most a new one takes: the same, but for the alchemist's flask,
--- which the game makes holding 1000 (its 200%).
-PC.FULL = { flask = 1000, pouch = 1500, jar = 1000, bottle = 1000, alchemist = 500, cocktail = 401 }
-PC.CAPACITY = { flask = 1000, pouch = 1500, jar = 1000, bottle = 1000, alchemist = 1000, cocktail = 401 }
+-- What each holds (its MaterialSuckerComponent's barrel_size in the game's files), and so the
+-- most a new one takes. The game makes an alchemist's flask holding 1000, twice what it holds
+-- (its 200%): a new one here still takes 500, as one that was poured out would (chosen in
+-- play); all that a stored one held is added to the amounts.
+PC.CAPACITY = { flask = 1000, pouch = 1500, jar = 1000, bottle = 1000, alchemist = 500, cocktail = 401 }
 
 -- The containers to show the count of: of one kind of filling (kind: "flask" or "pouch") or
 -- of all (nil); a rare one only while there is one.
@@ -57,14 +57,9 @@ function PC.container_for(kind)
 	if c and c ~= kind and PC.FILLED_AS[c] == kind and PC.empties[c] > 0 then return c end
 	return kind
 end
--- What a full one of a kind holds, which the numbers are of: on that kind's Mix page, what a
--- full one of the container chosen there holds (so 100% is the game's 100% of the new one);
--- anywhere else what the kind's own does. And the most a new one of the kind takes.
+-- What one of a kind holds: on that kind's Mix page, what the container chosen there holds
+-- (so a full one is a full one of those); anywhere else what the kind's own does.
 function PC.holds(kind)
-	if PC.view().pick == kind then return PC.FULL[PC.container_for(kind)] end
-	return PC.HOLDS[kind]
-end
-function PC.room(kind)
 	if PC.view().pick == kind then return PC.CAPACITY[PC.container_for(kind)] end
 	return PC.HOLDS[kind]
 end
@@ -183,7 +178,7 @@ end
 -- what the other lines leave of one flask (or pouch): all that is picked goes into one.
 function PC.pick_max(s)
 	local others = PC.picked_total(s.icon) - PC.picked_of(s)
-	return math.max(0, math.min(PC.amount(s), PC.room(s.icon) - others))
+	return math.max(0, math.min(PC.amount(s), PC.holds(s.icon) - others))
 end
 
 -- Picks that much of a line's substance (no more than PC.pick_max). A line that stands for

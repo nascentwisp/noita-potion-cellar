@@ -86,7 +86,7 @@ local UNOWNED_ALPHA = 0.3
 -- Picking (asked for in play: a slider for each substance). A line there is some of is a
 -- slider for how much of it goes into a new flask (or pouch: as its picture is), dragged
 -- sideways. Its track is the line beside the picture, from the name's left to the column's
--- right end, and stands for one flask's worth (the most the new one takes): behind the name a faint bar reaches as far as
+-- right end, and stands for one flask's worth: behind the name a faint bar reaches as far as
 -- there is of the substance, and an amber one as far as is picked. The mouse's place on the
 -- track is the amount, in whole hundredths of a flask, and no more than PC.pick_max allows
 -- (what there is, and what the other lines leave of the one flask); at that most it is all
@@ -102,9 +102,8 @@ local DRAG_START = 2
 
 -- The amount for the mouse at mx on a track from x, w wide, for a line's substance.
 local function amount_at(s, mx, x, w)
-	local room, hundredth = PC.room(s.icon), PC.holds(s.icon) / 100
-	local hundredths = math.floor(math.max(0, math.min((mx - x) / w, 1)) * room / hundredth + 0.5)
-	local amount, most = hundredths * hundredth, PC.pick_max(s)
+	local hundredths = math.floor(math.max(0, math.min((mx - x) / w, 1)) * 100 + 0.5)
+	local amount, most = hundredths * PC.holds(s.icon) / 100, PC.pick_max(s)
 	return amount >= most and most or amount
 end
 
@@ -344,7 +343,7 @@ function List.draw(gui, player, rows, area, focus)
 			local picked = picking and owned and PC.picked_of(cell.s) or 0
 			if picking and owned and bars then
 				-- (each bar on a layer of its own, behind the name)
-				local holds = PC.room(cell.icon)
+				local holds = PC.holds(cell.icon)
 				local id = W.ID.LINE_ICON + IDS * cell.n
 				local has_w = math.max(1, math.floor(track_w * math.min(PC.amount(cell.s) / holds, 1) + 0.5))
 				W.rect(gui, id + 3, track_x, y + BAR_TOP, has_w, BAR_H, BAR_HAS_ALPHA, area.z + 3, BAR_HAS)
