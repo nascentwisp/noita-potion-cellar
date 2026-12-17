@@ -7,7 +7,8 @@
 --                                       all buttons are; for all items, not only flasks and
 --                                       pouches)
 --   Containers: (flask) 2 (pouch) 1     how many empty flasks and pouches the cellar has (the
---                                       pictures asked for in play)
+--                                       pictures asked for in play), and how many empty jars
+--                                       while it has one (asked for in play: not while none)
 -- and what the Mix pages' lines share with them (files/ui/mix.lua): PC.part.
 --
 -- A button is white while it can be used, with no tooltip. Otherwise it is grey plain text
@@ -22,7 +23,7 @@ local TEXT_TOP, TEXT_INK = W.TEXT_TOP, W.TEXT_INK
 
 W.ID.STORE_HELD, W.ID.STORE_ALL = 2110, 2111
 -- (each of the two pictures has two: its outline's, then its own)
-W.ID.EMPTY_FLASK, W.ID.EMPTY_POUCH = 2112, 2114
+W.ID.EMPTY_FLASK, W.ID.EMPTY_POUCH, W.ID.EMPTY_JAR = 2112, 2114, 2116
 
 local BETWEEN = " " .. T.between .. " "
 
@@ -51,22 +52,36 @@ function Part.button(gui, player, b, x, y, plain)
 	if PC.ui.store_clicked == b.key and not hovered then PC.ui.store_clicked = nil end
 end
 
--- The count of empty ones: the label, then for each kind ("flask", "pouch": kinds) its
+-- The count of empty ones: the label, then for each container (kinds: of PC.CONTAINERS) its
 -- picture, the padding, and its number; the padding after the label, twice the padding
--- between two kinds. Draws it when given a place, and returns its width.
-local EMPTY_ID = { flask = W.ID.EMPTY_FLASK, pouch = W.ID.EMPTY_POUCH }
-function Part.empties(gui, kinds, x, y)
+-- between two containers. Draws it when given a place, and returns its width.
+-- choose (a Mix page with more than one container to make the new one in): { chosen (the
+-- container it is made in), pick(container) }. The chosen one's number is white and the
+-- others' grey; one of the others is lit while the mouse is on its picture or number, and a
+-- press there chooses it.
+local EMPTY_ID = { flask = W.ID.EMPTY_FLASK, pouch = W.ID.EMPTY_POUCH, jar = W.ID.EMPTY_JAR }
+function Part.empties(gui, kinds, x, y, choose)
 	local pad, at = PC.list.padding(), 0
 	local text_y = y and y + PC.list.PICTURE_TEXT_DOWN - TEXT_TOP
 	if y then W.text(gui, x, text_y, T.empties, W.LABEL) end
 	at = W.text_width(gui, T.empties)
 	for i, kind in ipairs(kinds) do
 		at = at + (i == 1 and pad or 2 * pad)
-		if y then PC.list.draw_empty(gui, EMPTY_ID[kind], x + at, y, kind) end
-		at = at + PC.list.PICTURE_SIZE + pad
 		local n = PC.fill(T.empty_count, { n = PC.empties[kind] })
-		if y then W.text(gui, x + at, text_y, n, W.WHITE) end
-		at = at + W.text_width(gui, n)
+		local width = PC.list.PICTURE_SIZE + pad + W.text_width(gui, n)
+		if y then
+			local color = W.WHITE
+			if choose and kind ~= choose.chosen then
+				color = W.DIM
+				if W.mouse_in(x + at, y, width, PC.list.PICTURE_SIZE) then
+					color = W.VIEW
+					if PC.buttons.pressed then choose.pick(kind) end
+				end
+			end
+			PC.list.draw_empty(gui, EMPTY_ID[kind], x + at, y, kind)
+			W.text(gui, x + at + PC.list.PICTURE_SIZE + pad, text_y, n, color)
+		end
+		at = at + width
 	end
 	return at
 end
@@ -97,7 +112,6 @@ end
 
 PC.store_lines = {}
 local Lines = PC.store_lines
-local BOTH = { "flask", "pouch" }
 
 -- Two lines of text and the pictures' line, the padding between what is seen of each: from
 -- the first one's top to the last one's bottom.
@@ -107,7 +121,7 @@ function Lines.height()
 end
 
 function Lines.min_width(gui)
-	return math.max(W.text_width(gui, T.store_all), buttons(gui), Part.empties(gui, BOTH))
+	return math.max(W.text_width(gui, T.store_all), buttons(gui), Part.empties(gui, PC.containers_shown()))
 end
 
 -- x, y: the left and top of the first line's letters; plain: the kit's, for a line of
@@ -120,5 +134,5 @@ function Lines.draw(gui, player, x, y, w, plain)
 	local at = y + pitch
 	buttons(gui, player, x, at - TEXT_TOP, plain(at - pad / 2, at - pad / 2 + pitch))
 	at = at + pitch
-	Part.empties(gui, BOTH, x, at)
+	Part.empties(gui, PC.containers_shown(), x, at)
 end

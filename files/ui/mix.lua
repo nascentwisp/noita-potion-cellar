@@ -1,6 +1,10 @@
 -- Potion Cellar: a Mix page's lines under the page names (Mix Potions: a new flask of the
 -- liquids and gases; Mix Powders: a new pouch of the powders), asked for in play:
---   Containers: (flask) 2      how many empty flasks (or pouches) the cellar has
+--   Containers: (flask) 2      how many empty flasks (or pouches) the cellar has; on the
+--                              Mix Potions page, while the cellar has an empty jar, the jars
+--                              too: a press on the one or the other chooses what the new
+--                              potion is made in (asked for in play), and the large picture
+--                              is that one
 --   (the new flask, large)  [ Mix ]     the flask filling up, in layers, with what is picked
 --                           [ 61% ]     on the list's lines (files/ui/list.lua), and the
 --                           Reset       button that makes it; under that, the one that
@@ -28,7 +32,7 @@ local TEXT_TOP, TEXT_INK = W.TEXT_TOP, W.TEXT_INK
 local BIG = 3                               -- how many times the list's picture
 local SIZE = 16 * BIG
 -- The rows of each picture that have a pixel (files/gfx/rows/, made by dev/game_looks.py).
-local ROWS = { flask = { 2, 13 }, pouch = { 1, 14 } }
+local ROWS = { flask = { 2, 13 }, pouch = { 1, 14 }, jar = { 2, 13 } }
 local RESTING, LIT = 0.7, 1                 -- how bright the picture is, and with the mouse on it or the button
 local BOX_EDGE, BOX_LIT = W.PANEL_EDGE, W.VIEW
 local BOX_BACK = 0.1                        -- the button's inside: white, this strong
@@ -76,11 +80,11 @@ end
 
 -- The tooltip's two parts: what the new one is and how full, then its layers; or why it can't
 -- be made, alone.
-local function tip(kind, layers, total, why)
+local function tip(container, layers, total, why)
 	if why then return why, "" end
 	local lines = {}
 	for i, layer in ipairs(layers) do lines[i] = PC.fill(T.tip_line, { name = layer.name, percent = layer.percent }) end
-	return T["tip_" .. kind], #lines > 0 and table.concat(lines, "\n") or T.tip_empty
+	return T["tip_" .. container], #lines > 0 and table.concat(lines, "\n") or T.tip_empty
 end
 
 local function button_size(gui)
@@ -96,14 +100,18 @@ end
 
 function Lines.min_width(gui)
 	local kind = PC.view().pick or "flask"
-	return math.max(PC.part.empties(gui, { kind }), SIZE + List.padding() + (button_size(gui)))
+	return math.max(PC.part.empties(gui, PC.containers_shown(kind)), SIZE + List.padding() + (button_size(gui)))
 end
 
 function Lines.draw(gui, player, x, y, w, plain)
 	local kind = PC.view().pick
 	if not kind then return end
 	local pad = List.padding()
-	PC.part.empties(gui, { kind }, x, y)
+	-- what the new one is made in: the kind's own container, or another the cellar has an
+	-- empty one of, chosen by a press on it
+	local containers = PC.containers_shown(kind)
+	PC.part.empties(gui, containers, x, y, #containers > 1 and { chosen = PC.container_for(kind), pick = function(c) PC.choose_container(kind, c) end } or nil)
+	local container = PC.container_for(kind)
 	local top = y + List.PICTURE_SIZE + pad
 	local bw, bh = button_size(gui)
 	local bx = x + SIZE + pad
@@ -120,20 +128,20 @@ function Lines.draw(gui, player, x, y, w, plain)
 	if PC.ui.store_clicked == "mix" then
 		if not on then PC.ui.store_clicked = nil elseif not can then why = nil end
 	end
-	local has_empty = PC.empties[kind] > 0
+	local has_empty = PC.empties[container] > 0
 	local layers, total = {}, 0
 	if has_empty then layers, total = PC.mix_layers(kind) end
 	local lit = on and can
-	local title, text = tip(kind, layers, total, not can and why or nil)
+	local title, text = tip(container, layers, total, not can and why or nil)
 	local tooltip = (can or why) and { title, text } or nil
 	-- the picture: its outline, then its rows, each run of rows of one colour as one picture
 	local bright = lit and LIT or RESTING
 	local alpha = has_empty and 1 or List.UNOWNED_ALPHA
 	local z = W.z
 	local edge = List.OUTLINE_TINT
-	W.image(gui, W.ID.MIX_OUTLINE, x, top, List.OUTLINE[kind], alpha, z, { edge[1] * bright, edge[2] * bright, edge[3] * bright }, BIG)
+	W.image(gui, W.ID.MIX_OUTLINE, x, top, List.OUTLINE[container], alpha, z, { edge[1] * bright, edge[2] * bright, edge[3] * bright }, BIG)
 	local glass = List.DIMMED * bright
-	for row = ROWS[kind][1], ROWS[kind][2] do
+	for row = ROWS[container][1], ROWS[container][2] do
 		local from, layer = 0, layer_at(layers, total, (row * BIG + 0.5) / SIZE)
 		for sub = 1, BIG do
 			-- (false after the row's last: never the same as a layer or as the glass, nil)
@@ -142,7 +150,7 @@ function Lines.draw(gui, player, x, y, w, plain)
 			if next_layer ~= layer then
 				local t = layer and layer.tint or W.WHITE
 				local color = layer and { t[1] * glass, t[2] * glass, t[3] * glass } or { glass, glass, glass }
-				W.image(gui, W.ID.MIX_ROW + row * BIG + from, x, top + row * BIG + from, row_file(kind, row), alpha, z, color, BIG, sub - from)
+				W.image(gui, W.ID.MIX_ROW + row * BIG + from, x, top + row * BIG + from, row_file(container, row), alpha, z, color, BIG, sub - from)
 				from, layer = sub, next_layer
 			end
 		end

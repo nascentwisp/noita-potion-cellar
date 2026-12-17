@@ -36,8 +36,9 @@
 -- Two ways of storing (the second asked for in play: the Store Items page is for all items):
 --   * The game's plain flask and pouch (by tag and inventory picture) are poured into the
 --     cellar: what one holds is added to the amounts by material, and it is one more empty
---     flask or pouch. The entity is removed.
---   * Any other item (a stone, a book, a jar, a flask of another make, a flask holding a
+--     flask or pouch. The entity is removed. So is the game's jar (asked for in play: a
+--     container too, the flask with another glass): one more empty jar.
+--   * Any other item (a stone, a book, a flask of another make, a flask or a jar holding a
 --     material the list hasn't) is kept as it is: the entity itself is moved from the
 --     inventory to a child of the player made for them ("potion_cellar_items"), so whatever
 --     it holds or remembers stays with it, and it is saved with the player. Nothing of it is
@@ -52,9 +53,12 @@
 -- are wands too, by their tag), an item another mod still manages (its tag), the Sampo, and a
 -- potion mimic that is carried (an enemy: its tag).
 
+-- (the jar: the game's flask with another glass and name, known by its picture alone; its
+-- file names fewer tags than the flask's, and whether it has the flask's isn't relied on)
 local KINDS = {
 	{ kind = "flask", tag = "potion", sprite = "data/ui_gfx/items/potion.png" },
 	{ kind = "pouch", tag = "powder_stash", sprite = "data/ui_gfx/items/material_pouch.png" },
+	{ kind = "jar", sprite = "data/ui_gfx/items/jar.png" },
 }
 -- Tags by which another mod marks an entity it still manages, and the mod's name.
 local OTHER_MODS = { { "ew_des", "Entangled Worlds" } }
@@ -125,7 +129,7 @@ local function item_of(item)
 	if not item or item == 0 or not EntityGetIsAlive(item) or EntityHasTag(item, "wand") then return nil end
 	local c = { entity = item, kind = "misc", other_mod = other_mod_has(item), fixed = fixed(item) or nil }
 	for _, k in ipairs(KINDS) do
-		if EntityHasTag(item, k.tag) and not EntityHasTag(item, MIMIC_TAG) then
+		if (not k.tag or EntityHasTag(item, k.tag)) and not EntityHasTag(item, MIMIC_TAG) then
 			local ic = EntityGetFirstComponentIncludingDisabled(item, "ItemComponent")
 			local mi = EntityGetFirstComponentIncludingDisabled(item, "MaterialInventoryComponent")
 			if ic and mi and ComponentGetValue2(ic, "ui_sprite") == k.sprite then
@@ -140,8 +144,8 @@ local function item_of(item)
 					end
 				end
 				if not unlisted then c.kind, c.contents, c.total = k.kind, contents, total end
+				break
 			end
-			break
 		end
 	end
 	if c.kind == "misc" then
@@ -374,6 +378,7 @@ end
 local EMPTY = {
 	flask = "data/entities/items/pickup/potion_empty.xml",
 	pouch = "mods/" .. PC.kit.mod .. "/files/entities/pouch_empty.xml",
+	jar = "mods/" .. PC.kit.mod .. "/files/entities/jar_empty.xml",
 }
 local ITEM_SLOTS = 4
 -- The scripts that fill a flask or a pouch as it is made: a new one must not run its own.
@@ -408,17 +413,19 @@ end
 -- inventory a free slot for it. Otherwise nil and why (for the button's tooltip).
 function PC.can_make(player, kind)
 	local S = PC.text.mix
-	if PC.empties[kind] < 1 then return nil, S["no_empty_" .. kind] end
+	if PC.empties[PC.container_for(kind)] < 1 then return nil, S["no_empty_" .. kind] end
 	if PC.free_item_slots(player) < 1 then return nil, S.no_slot end
 	return true
 end
 
 -- Mix: one of the cellar's empty flasks (or pouches) is given to the player, holding what is
 -- picked for it, which the cellar then has less of. With nothing picked it is given empty.
--- What is picked stays picked, as far as there is still that much.
+-- What is picked stays picked, as far as there is still that much. A new flask is one of the
+-- cellar's empty jars when that is chosen on the Mix page (PC.container_for).
 function PC.make(player, kind)
 	local ok, why = PC.can_make(player, kind)
 	if not ok then PC.message(why) return end
+	local container = PC.container_for(kind)
 	-- what goes in: what is picked, in the order it was added, no more of a material than
 	-- there is, no more in all than one holds
 	local contents, room = {}, PC.HOLDS[kind]
@@ -430,9 +437,9 @@ function PC.make(player, kind)
 		end
 	end
 	local x, y = EntityGetTransform(player)
-	local e = EntityLoad(EMPTY[kind], x, y)
+	local e = EntityLoad(EMPTY[container], x, y)
 	if not e or e == 0 then
-		PC.log("NOT made: the game gave no entity for " .. EMPTY[kind])
+		PC.log("NOT made: the game gave no entity for " .. EMPTY[container])
 		return
 	end
 	-- (it is to be empty, and to stay so: should it have come with a script that fills it
@@ -440,7 +447,7 @@ function PC.make(player, kind)
 	for _, lc in ipairs(EntityGetComponentIncludingDisabled(e, "LuaComponent") or {}) do
 		if FILLS[ComponentGetValue2(lc, "script_source_file") or ""] and ComponentGetIsEnabled(lc) then
 			EntitySetComponentIsEnabled(e, lc, false)
-			PC.log("the new " .. kind .. " " .. e .. " had its filling script switched on: switched off")
+			PC.log("the new " .. container .. " " .. e .. " had its filling script switched on: switched off")
 		end
 	end
 	local mi = EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")
@@ -448,7 +455,7 @@ function PC.make(player, kind)
 	for _, n in ipairs(mi and ComponentGetValue2(mi, "count_per_material_type") or {}) do came_with = came_with + n end
 	if came_with > 0 then
 		RemoveMaterialInventoryMaterial(e)
-		PC.log("the new " .. kind .. " " .. e .. " came holding " .. came_with .. ": emptied")
+		PC.log("the new " .. container .. " " .. e .. " came holding " .. came_with .. ": emptied")
 	end
 	local parts = {}
 	for _, c in ipairs(contents) do
@@ -456,7 +463,7 @@ function PC.make(player, kind)
 		PC.take_amount(c[1], c[2])
 		parts[#parts + 1] = c[1] .. " " .. tostring(c[2])
 	end
-	PC.take_empty(kind)
+	PC.take_empty(container)
 	-- (its slot: the game chooses none for it)
 	local slot = free_item_slot(player)
 	local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
@@ -464,8 +471,8 @@ function PC.make(player, kind)
 	GamePickUpInventoryItem(player, e, false)
 	PC.settle_picked()
 	PC.save_cellar()
-	PC.log("made: " .. kind .. " " .. e .. " (" .. (#parts > 0 and table.concat(parts, ", ") or "empty") .. "), item slot " .. tostring(slot))
-	PC.message(PC.text.message["made_" .. kind])
+	PC.log("made: " .. container .. " " .. e .. " (" .. (#parts > 0 and table.concat(parts, ", ") or "empty") .. "), item slot " .. tostring(slot))
+	PC.message(PC.text.message["made_" .. container])
 end
 
 -- Retrieve Misc Items: one of the kept items of a line (key: as PC.kept_items has it) is put

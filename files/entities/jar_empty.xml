@@ -1,0 +1,15 @@
+<Entity>
+	<!-- An empty jar: the game's jar (its flask with another glass and name) without the
+	     script that fills it as it is made, the first of its LuaComponents, as the game's own
+	     empty flask, data/entities/items/pickup/potion_empty.xml, is made from its flask; and
+	     without the sparks of an item not yet picked up, as the game's own jar is made
+	     (data/entities/items/pickup/jar_of_urine.xml). -->
+	<Base file="data/entities/items/pickup/jar.xml">
+		<LuaComponent
+			_enabled="0"
+		></LuaComponent>
+		<SpriteParticleEmitterComponent
+			_enabled="0"
+		></SpriteParticleEmitterComponent>
+	</Base>
+</Entity>

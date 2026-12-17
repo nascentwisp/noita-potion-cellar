@@ -171,11 +171,12 @@ check(drawn("text", "116%") and not drawn("text", "66%") and pictures("Water").f
 PC.set_box("merge_functional", false); step()
 
 -- What isn't the game's plain flask ------------------------------------------------------------
--- (a jar and a flask holding a material the list hasn't are each kept whole, as any other
--- item is: tests/misc_items.lua has those. None is poured into the amounts. A potion mimic
--- that is carried, an enemy, stays where it is.)
+-- (a flask of another look and a flask holding a material the list hasn't are each kept
+-- whole, as any other item is: tests/misc_items.lua has those. None is poured into the
+-- amounts. A potion mimic that is carried, an enemy, stays where it is. The game's jar is a
+-- container of its own: tests/jar.lua.)
 local before = PC.empties.flask
-local jar = make_container("flask", { water = 100 }, { sprite = "data/ui_gfx/items/jar.png" })
+local jar = make_container("flask", { water = 100 }, { sprite = "data/ui_gfx/items/beer_bottle.png" })
 local mimic = make_container("flask", { water = 100 }); add_tag(mimic, "mimic_potion")
 local fire = make_container("flask", { water = 100, fire = 5 })
 local other = make_container("flask", { oil = 10 }); add_tag(other, "ew_des")
@@ -185,7 +186,7 @@ printed = {}
 click = { match = "All items" }; step()
 local function whole(e) local c = comps[EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")].f.count_per_material_type; local n = 0; for _, v in ipairs(c) do n = n + v end; return EntityGetIsAlive(e) and n end
 check(whole(jar) == 100 and whole(fire) == 105 and EntityGetParent(jar) ~= INV_QUICK and EntityGetParent(fire) ~= INV_QUICK,
-  "All items: the jar and the flask with a material the list hasn't leave the inventory whole, holding what they held")
+  "All items: the flask of another look and the flask with a material the list hasn't leave the inventory whole, holding what they held")
 check(EntityGetParent(other) == INV_QUICK and EntityGetParent(mimic) == INV_QUICK and whole(mimic) == 100 and PC.empties.flask == before and PC.amounts.water == 658 and PC.amounts.fire == nil and printed[#printed] == "Potion Cellar: 2 items stored",
   "the other mod's and the potion mimic stay, and nothing is added to the amounts or the empty flasks")
 hold(mimic); step()

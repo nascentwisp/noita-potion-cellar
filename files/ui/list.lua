@@ -38,8 +38,10 @@ List.COLUMN_TEXT_W = 110
 -- picture of its own, of the same size, and with it the pouch fills the 16 x 16. So a line is
 -- 16 tall and its picture's column 16 wide, and the name's letters, 6 tall, are in the
 -- middle of the 16.
-local ICON = { flask = "data/ui_gfx/items/potion.png", pouch = PC.kit.gfx .. "pouch.png" }
-local OUTLINE = { flask = PC.kit.gfx .. "flask_outline.png", pouch = PC.kit.gfx .. "pouch_outline.png" }
+-- (the jar's, the game's own picture in greys as its flask's is, is for the count of empty
+-- ones and the Mix page's large picture: no line of the list has it)
+local ICON = { flask = "data/ui_gfx/items/potion.png", pouch = PC.kit.gfx .. "pouch.png", jar = "data/ui_gfx/items/jar.png" }
+local OUTLINE = { flask = PC.kit.gfx .. "flask_outline.png", pouch = PC.kit.gfx .. "pouch_outline.png", jar = PC.kit.gfx .. "jar_outline.png" }
 local OUTLINE_TINT = W.PANEL_EDGE
 local ICON_SEEN = 16
 local TEXT_DOWN = 5

@@ -19,7 +19,40 @@ local AMOUNTS_KEY, EMPTIES_KEY, PICKED_KEY = PC.kit.run .. "amounts", PC.kit.run
 
 PC.HOLDS = { flask = 1000, pouch = 1500 }   -- what the game's flask and pouch hold
 PC.amounts = {}                             -- by material id; only the ones there is some of
-PC.empties = { flask = 0, pouch = 0 }
+PC.empties = { flask = 0, pouch = 0, jar = 0 }
+-- The containers there are empty ones of, in the order they are saved and shown, and what
+-- each is filled as: a jar is the game's flask with another glass and name (asked for in
+-- play: it is kept with the empty flasks and pouches, shown only while there is one, and can
+-- be chosen for a new potion in place of the flask).
+PC.CONTAINERS = { "flask", "pouch", "jar" }
+PC.FILLED_AS = { flask = "flask", pouch = "pouch", jar = "flask" }
+-- The ones the cellar says nothing of while it has none.
+PC.RARE = { jar = true }
+
+-- The containers to show the count of: of one kind of filling (kind: "flask" or "pouch") or
+-- of all (nil); a rare one only while there is one.
+function PC.containers_shown(kind)
+	local shown = {}
+	for _, c in ipairs(PC.CONTAINERS) do
+		if (not kind or PC.FILLED_AS[c] == kind) and (not PC.RARE[c] or PC.empties[c] > 0) then shown[#shown + 1] = c end
+	end
+	return shown
+end
+
+-- The container a new one of a kind is made in: the one chosen on its Mix page while the
+-- cellar has an empty one of it, else the kind's own (the flask, the pouch). The choice is
+-- for the session: it isn't saved.
+PC.chosen_container = {}
+function PC.container_for(kind)
+	local c = PC.chosen_container[kind]
+	if c and c ~= kind and PC.FILLED_AS[c] == kind and PC.empties[c] > 0 then return c end
+	return kind
+end
+function PC.choose_container(kind, container)
+	if PC.FILLED_AS[container] ~= kind or PC.container_for(kind) == container then return end
+	PC.chosen_container[kind] = container
+	PC.log("a new " .. kind .. " is made in: " .. PC.container_for(kind))
+end
 PC.picked = { flask = {}, pouch = {} }     -- for one new flask, and one new pouch: by material id, how much
 PC.pick_order = { flask = {}, pouch = {} } -- and those materials in the order they were added
 
@@ -42,15 +75,18 @@ local function settle_order(kind)
 	PC.pick_order[kind] = kept
 end
 
--- Reads what the run has saved ("water=658;oil=300" and "3,1": flasks, pouches).
+-- Reads what the run has saved ("water=658;oil=300" and "3,1": flasks, pouches; "3,1,2" with
+-- two jars).
 function PC.load_cellar()
 	PC.amounts = {}
 	for id, n in string.gmatch(GlobalsGetValue(AMOUNTS_KEY, ""), "([^=;]+)=([%d%.]+)") do
 		n = tonumber(n)
 		if n and n > 0 then PC.amounts[id] = n end
 	end
-	local flasks, pouches = string.match(GlobalsGetValue(EMPTIES_KEY, ""), "^(%d+),(%d+)$")
-	PC.empties = { flask = tonumber(flasks) or 0, pouch = tonumber(pouches) or 0 }
+	local counts = {}
+	for n in string.gmatch(GlobalsGetValue(EMPTIES_KEY, ""), "%d+") do counts[#counts + 1] = tonumber(n) end
+	PC.empties = {}
+	for i, c in ipairs(PC.CONTAINERS) do PC.empties[c] = counts[i] or 0 end
 	-- ("flask:water=500;flask:oil=200;pouch:sand=300": each kind's in the order they were added)
 	PC.picked, PC.pick_order = { flask = {}, pouch = {} }, { flask = {}, pouch = {} }
 	for kind, id, n in string.gmatch(GlobalsGetValue(PICKED_KEY, ""), "(%a+):([^=;]+)=([%d%.]+)") do
@@ -62,7 +98,7 @@ function PC.load_cellar()
 	end
 	local kinds = 0
 	for _ in pairs(PC.amounts) do kinds = kinds + 1 end
-	PC.log("the cellar holds " .. kinds .. " materials, " .. PC.empties.flask .. " empty flasks and " .. PC.empties.pouch .. " empty pouches")
+	PC.log("the cellar holds " .. kinds .. " materials, " .. PC.empties.flask .. " empty flasks, " .. PC.empties.pouch .. " empty pouches and " .. PC.empties.jar .. " empty jars")
 end
 
 function PC.save_cellar()
@@ -70,7 +106,12 @@ function PC.save_cellar()
 	for id, n in pairs(PC.amounts) do parts[#parts + 1] = id .. "=" .. tostring(n) end
 	table.sort(parts)
 	PC.set_run_value(AMOUNTS_KEY, table.concat(parts, ";"))
-	PC.set_run_value(EMPTIES_KEY, PC.empties.flask .. "," .. PC.empties.pouch)
+	-- (the rare ones at the end are written only while there is one)
+	local last = #PC.CONTAINERS
+	while PC.RARE[PC.CONTAINERS[last]] and PC.empties[PC.CONTAINERS[last]] == 0 do last = last - 1 end
+	local counts = {}
+	for i = 1, last do counts[i] = tostring(PC.empties[PC.CONTAINERS[i]]) end
+	PC.set_run_value(EMPTIES_KEY, table.concat(counts, ","))
 	parts = {}
 	for _, kind in ipairs({ "flask", "pouch" }) do
 		settle_order(kind)
@@ -79,7 +120,7 @@ function PC.save_cellar()
 	PC.set_run_value(PICKED_KEY, table.concat(parts, ";"))
 end
 
--- More of a material; one more empty flask or pouch (kind: "flask" or "pouch").
+-- More of a material; one more empty container (kind: one of PC.CONTAINERS).
 function PC.add_amount(id, n)
 	if n > 0 then PC.amounts[id] = (PC.amounts[id] or 0) + n end
 end

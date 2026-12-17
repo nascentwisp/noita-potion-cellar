@@ -485,6 +485,8 @@ entities_loaded = {}
 local GAME_ENTITIES = {
   ["data/entities/items/pickup/potion.xml"] = { kind = "flask", fill_at = 1, fill = "water", amount = 1000, script = "data/scripts/items/potion.lua" },
   ["data/entities/items/pickup/powder_stash.xml"] = { kind = "pouch", fill_at = 2, fill = "sand", amount = 300, script = "data/scripts/items/powder_stash.lua" },
+  -- (the game's jar: its flask with another glass and picture)
+  ["data/entities/items/pickup/jar.xml"] = { kind = "flask", sprite = "data/ui_gfx/items/jar.png", fill_at = 1, fill = "water", amount = 1000, script = "data/scripts/items/potion.lua" },
 }
 local GAME_FILES_XML = {
   ["data/entities/items/pickup/potion_empty.xml"] = '<Entity><Base file="data/entities/items/pickup/potion.xml"><LuaComponent _enabled="0"></LuaComponent></Base></Entity>',
@@ -507,7 +509,7 @@ function EntityLoad(file, x, y)
       if attributes:find('_enabled="0"', 1, true) then switched_off[n] = true end
     end
   end
-  local e = make_container(base.kind, {}, { loose = true })
+  local e = make_container(base.kind, {}, { loose = true, sprite = base.sprite })
   ents[e].x, ents[e].y = x, y
   local script = add_comp(e, "LuaComponent", { script_source_file = base.script, execute_on_added = true })
   if switched_off[base.fill_at] then comps[script].enabled = false else AddMaterialInventoryMaterial(e, base.fill, base.amount) end

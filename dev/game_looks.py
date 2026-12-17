@@ -5,7 +5,7 @@
 #                              data/materials.xml), for a powder's pouch
 #   files/gfx/pouch.png        the game's pouch (data/ui_gfx/items/material_pouch.png) in
 #                              greys, so that it can be tinted as the game tints its flask
-#   files/gfx/flask_outline.png, files/gfx/pouch_outline.png
+#   files/gfx/flask_outline.png, files/gfx/pouch_outline.png, files/gfx/jar_outline.png
 #                              a line one pixel wide around the game's flask
 #                              (data/ui_gfx/items/potion.png) and around the pouch, in white,
 #                              for a dark picture to be seen by on the panel's black
@@ -14,7 +14,8 @@
 #                              flask_07_fill.png the rows from 7 down (the game draws a carried
 #                              flask's picture in its substance's colour from the fill level
 #                              down, and a mod can't draw part of a picture)
-#   files/gfx/rows/           each row of the flask and of the pouch as a picture of its own,
+#   files/gfx/rows/           each row of the flask, of the pouch and of the game's jar
+#                              (data/ui_gfx/items/jar.png) as a picture of its own,
 #                              16 wide and 1 tall (flask_07.png): a Mix page draws the new
 #                              flask large, row by row, each in the colour of the layer it
 #                              is in
@@ -92,6 +93,7 @@ def outline(im, name):
     out.save(os.path.join(mod, 'files', 'gfx', name))
 outline(picture('data/ui_gfx/items/potion.png'), 'flask_outline.png')
 outline(pouch, 'pouch_outline.png')
+outline(picture('data/ui_gfx/items/jar.png'), 'jar_outline.png')
 # The two cut in two at each row the fill level can start at (files/ui/list.lua has the game's
 # rule: rows 3 to 13 of the 16).
 os.makedirs(os.path.join(mod, 'files', 'gfx', 'fill'), exist_ok=True)
@@ -118,6 +120,8 @@ def rows(im, name):
     return made
 flask_rows = rows(picture('data/ui_gfx/items/potion.png'), 'flask')
 pouch_rows = rows(pouch, 'pouch')
+jar_rows = rows(picture('data/ui_gfx/items/jar.png'), 'jar')
+assert (jar_rows[0], jar_rows[-1]) == (2, 13), 'files/ui/mix.lua has the jar\'s rows as 2 to 13'
 print('files/gfx/rows: the flask\'s rows %d to %d, the pouch\'s %d to %d' % (flask_rows[0], flask_rows[-1], pouch_rows[0], pouch_rows[-1]))
 
 # The items a player carries in the inventory's slots for items, other than flasks and

@@ -99,6 +99,7 @@ T.mix = {
 	-- line for each substance in it, bottom layer first ({name}, and {percent} of one flask)
 	tip_flask = "New potion",
 	tip_pouch = "New pouch",
+	tip_jar = "New jar",
 	tip_line = "{name} {percent}%",
 	-- in place of those lines while nothing is picked (an empty one is then made)
 	tip_empty = "Empty",
@@ -240,11 +241,13 @@ T.message = {
 	-- or several items ({n}: how many)
 	stored_flask = "flask stored",
 	stored_pouch = "pouch stored",
+	stored_jar = "jar stored",
 	stored_item = "{name} stored",
 	stored_many = "{n} items stored",
 	-- the Mix button
 	made_flask = "potion made",
 	made_pouch = "pouch made",
+	made_jar = "jar made",
 	-- a click on an item of the Retrieve page
 	retrieved = "{name} retrieved",
 }
