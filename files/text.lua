@@ -75,7 +75,7 @@ T.panel = {
 		jar = "Jar",
 		bottle = "Beer Bottle",
 		alchemist = "Alchemist's Flask",
-		cocktail = "Cocktail",
+		cocktail = "Cocktail Flask",
 	},
 	container_holds = "Holds {percent}% of a potion",
 	-- right above the list, on every page: how many lines the list has ({n}), and the same
@@ -124,7 +124,7 @@ T.mix = {
 	tip_jar = "New jar",
 	tip_bottle = "New beer bottle",
 	tip_alchemist = "New alchemist's flask",
-	tip_cocktail = "New cocktail",
+	tip_cocktail = "New cocktail flask",
 	tip_line = "{name} {percent}%",
 	-- in place of those lines while nothing is picked (an empty one is then made)
 	tip_empty = "Empty",
@@ -215,7 +215,7 @@ T.message = {
 	stored_jar = "jar stored",
 	stored_bottle = "beer bottle stored",
 	stored_alchemist = "alchemist's flask stored",
-	stored_cocktail = "cocktail stored",
+	stored_cocktail = "cocktail flask stored",
 	stored_item = "{name} stored",
 	stored_many = "{n} items stored",
 	-- the Mix button
@@ -224,7 +224,7 @@ T.message = {
 	made_jar = "jar made",
 	made_bottle = "beer bottle made",
 	made_alchemist = "alchemist's flask made",
-	made_cocktail = "cocktail made",
+	made_cocktail = "cocktail flask made",
 	-- a click on an item of the Retrieve page
 	retrieved = "{name} retrieved",
 }

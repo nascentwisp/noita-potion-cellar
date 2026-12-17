@@ -22,7 +22,7 @@ local function panel() for _, w in ipairs(gui_log) do if w[1] == "panel" then re
 local function tips()
   local t, has = {}, {}
   for _, w in ipairs(gui_log) do
-    if w[1] == "tooltip" and not has[w[2]] and not ({ ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail"] = true })[w[2]] and not w[2]:find("^You have no ") and not w[2]:find("^New ") and not w[2]:find("^The cellar has no ") then
+    if w[1] == "tooltip" and not has[w[2]] and not ({ ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail Flask"] = true })[w[2]] and not w[2]:find("^You have no ") and not w[2]:find("^New ") and not w[2]:find("^The cellar has no ") then
       has[w[2]] = true
       t[#t + 1] = w[2]
     end

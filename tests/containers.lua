@@ -98,7 +98,7 @@ local thrown = make_container("flask", { water = 1000 }, { sprite = "data/ui_gfx
 local cocktail = make_container("flask", { oil = 200 }, { name = "$item_cocktail", no_tag = true })
 check(empties_drawn() == "potion 2, pouch 1, jar 0#" .. GREY .. ", bottle 0#" .. GREY .. ", potion_alchemist 0#" .. GREY .. ", potion 0#" .. GREY, "none of them in the cellar: every container is on the line all the same, the ones there is none of with a grey 0: " .. empties_drawn())
 check(faded() == "jar, bottle, potion_alchemist, potion", "and their pictures faded: " .. faded())
-check(tips() == "Potion Flask, Powder Pouch, Jar, Beer Bottle, Alchemist's Flask / Holds 50% of a potion, Cocktail / Holds 40% of a potion", "each with a tooltip, its name, and how much it holds when that isn't a flask's: " .. tips())
+check(tips() == "Potion Flask, Powder Pouch, Jar, Beer Bottle, Alchemist's Flask / Holds 50% of a potion, Cocktail Flask / Holds 40% of a potion", "each with a tooltip, its name, and how much it holds when that isn't a flask's: " .. tips())
 step(2)
 printed = {}
 click = { match = "All Items" }; step(3); click = nil
@@ -114,7 +114,7 @@ local one = make_container("flask", {}, { name = "$item_cocktail", no_tag = true
 hold(one); step(2)
 printed = {}
 click = { match = "Held Item" }; step(3); click = nil
-check(PC.empties.cocktail == 2 and printed[#printed] == "Potion Cellar: cocktail stored", "Held Item, a cocktail held: one more, with a message of its own: " .. tostring(printed[#printed]))
+check(PC.empties.cocktail == 2 and printed[#printed] == "Potion Cellar: cocktail flask stored", "Held Item, a cocktail held: one more, with a message of its own: " .. tostring(printed[#printed]))
 -- a plain flask without the flask's tag and without the cocktail's name is neither
 local odd = make_container("flask", { water = 10 }, { no_tag = true })
 step(2); click = { match = "All Items" }; step(3); click = nil
@@ -164,7 +164,7 @@ press_at(outline[3] + 20, outline[4] + 20)
 made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(entities_loaded[#entities_loaded] == "data/entities/projectiles/cocktail.xml" and item(made).item_name == "$item_cocktail" and not EntityHasTag(made, "potion"), "a press: the game's cocktail is made")
 check(contents(made) == "oil=101;water=300", "what it came holding is taken out, and it holds what was picked: " .. contents(made))
-check(PC.empties.cocktail == 1 and printed[#printed] == "Potion Cellar: cocktail made" and GlobalsGetValue("potion_cellar_debug_log", ""):find("came holding 401: emptied", 1, true), "one fewer, with its message; the log says what was taken out")
+check(PC.empties.cocktail == 1 and printed[#printed] == "Potion Cellar: cocktail flask made" and GlobalsGetValue("potion_cellar_debug_log", ""):find("came holding 401: emptied", 1, true), "one fewer, with its message; the log says what was taken out")
 EntityKill(made); step(2)
 
 -- The beer bottle: a flask's worth, in its own picture -------------------------------------------------

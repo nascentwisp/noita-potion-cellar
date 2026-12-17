@@ -118,7 +118,7 @@ local function mix_button()
   return name, percent
 end
 -- (the tooltips of the picture and the buttons: not the containers' own, their names)
-local function tips() local t = {}; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not ({ ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail"] = true })[w[2]] then t[#t + 1] = w[2] .. (w[3] ~= "" and (": " .. w[3]:gsub("\n", ", ")) or "") end end; return t end
+local function tips() local t = {}; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not ({ ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail Flask"] = true })[w[2]] then t[#t + 1] = w[2] .. (w[3] ~= "" and (": " .. w[3]:gsub("\n", ", ")) or "") end end; return t end
 local function press_at(x, y)
   mouse_at_ui(x, y); step()
   mouse_down = true; step(); mouse_down = false; step()

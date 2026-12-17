@@ -20,7 +20,7 @@ local function numbers()
   table.sort(parts)
   return table.concat(parts, " ") .. " Mix " .. tostring(button)
 end
-local function tip() for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not ({ ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail"] = true })[w[2]] then return (w[3]:gsub("\n", ", ")) end end end
+local function tip() for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not ({ ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail Flask"] = true })[w[2]] then return (w[3]:gsub("\n", ", ")) end end end
 local function substance(id)
   for _, s in ipairs(PC.substances_shown()) do if s.ids[1] == id then return s end end
   error("no line for " .. id)
