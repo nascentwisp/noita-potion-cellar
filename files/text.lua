@@ -158,12 +158,17 @@ T.item = {
 	},
 	-- One of a set on a line of its own, as a material's variants are. {name} is the
 	-- set's name above, {variant} the item's own name in the game without the set's name it
-	-- begins with ("Emerald Tablet - volume II": "Volume II"), or its whole name when it
+	-- begins with ("Emerald Tablet - volume II": "Vol. II"), or its whole name when it
 	-- doesn't begin so ("Tabula Smaragdina", "Research Notes").
 	form = {
-		-- one that only reads or looks different: "Emerald Tablet - Volume II", "Stone Tablet
-		-- - Volume II", "Book - The Key"
+		-- one that only reads or looks different: "Emerald Tablet - Vol. II", "Stone Tablet
+		-- - Vol. II", "Book - The Key"
 		display = "{name} - {variant}",
+	},
+	-- A word of a {variant} written another way (the word in small letters, then what the
+	-- list has for it): the tablets' "Volume II" is "Vol. II".
+	word = {
+		volume = "Vol.",
 	},
 	-- The words left out where a {variant} would begin with one, with a space between them
 	-- when there are several: "Emerald Tablet of Thoth" is "Emerald Tablet - Thoth", "Book of

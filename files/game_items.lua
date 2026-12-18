@@ -50,7 +50,8 @@ function PC.item_key(name, sprite) return name .. " | " .. (sprite or "") end
 
 -- What tells an item of a family apart: its name without the family's name it begins with and
 -- without the small words after it ("Emerald Tablet Of Thoth": "Thoth"); its whole name when
--- it doesn't begin so ("Tabula Smaragdina").
+-- it doesn't begin so ("Tabula Smaragdina"). A word the text has another way of writing is
+-- written so (asked for in play: a tablet's "Volume II" is "Vol. II").
 local function label_of(name, family)
 	local I = PC.text.item
 	local words, lead = {}, {}
@@ -65,6 +66,7 @@ local function label_of(name, family)
 	for w in string.gmatch(I.skip, "%S+") do skip[string.lower(w)] = true end
 	local at = #lead + 1
 	while words[at + 1] and skip[string.lower(words[at])] do at = at + 1 end
+	for i = at, #words do words[i] = I.word[string.lower(words[i])] or words[i] end
 	return table.concat(words, " ", at)
 end
 

@@ -3,7 +3,7 @@
 -- tablet has the name of the tablet it was. Each such set is listed as a substance's display
 -- variants are: on lines of their own with what tells one apart after a dash (asked for in
 -- play: it was in brackets, which the substances no longer have either) ("Emerald Tablet
--- - Volume II"), and as one line where variants are merged. The sets are known by the game's
+-- - Vol. II"), and as one line where variants are merged. The sets are known by the game's
 -- own tags, on a file and on a carried item alike. The runestones, which do another thing
 -- each, are no set: each is an item of its own, with the game's name for it (chosen in play).
 dofile("tests/support/stubs.lua")
@@ -75,10 +75,10 @@ tap(KEY_CELLAR)
 step(3)
 
 -- Each on a line of its own ----------------------------------------------------------------------
-check(listed(0.6) == "Book - A Cunning Contraption, Book - Notes On Grand Alchemy, Book - The Key, Emerald Tablet - Tabula Smaragdina, Emerald Tablet - Thoth, Emerald Tablet - Volume II, Emerald Tablet - Volume IV, Kuu, Runestone Of Edges, Runestone Of Weight, Stone Tablet - Volume II, Stone Tablet - Volume IV",
+check(listed(0.6) == "Book - A Cunning Contraption, Book - Notes On Grand Alchemy, Book - The Key, Emerald Tablet - Tabula Smaragdina, Emerald Tablet - Thoth, Emerald Tablet - Vol. II, Emerald Tablet - Vol. IV, Kuu, Runestone Of Edges, Runestone Of Weight, Stone Tablet - Vol. II, Stone Tablet - Vol. IV",
   "the merge box unticked: a tablet and a book have their set's name, with their own after a dash, without the set's name it begins with; a runestone the game's name for it: " .. listed(0.6))
 check(not drawn("text", "Stone Tablet - Thoth") and not drawn("text", "Stone Tablet - Tabula Smaragdina"), "a stone tablet is listed for each tablet the anvil reforges, and for no other")
-local stone_line = drawn("text", "Stone Tablet - Volume II")
+local stone_line = drawn("text", "Stone Tablet - Vol. II")
 local pictures = {}
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[4] == stone_line[4] - (drawn("text", "Kuu")[4] - drawn("image", "data/ui_gfx/items/moon.png")[4]) then pictures[#pictures + 1] = w[2] end end
 check(table.concat(pictures, ",") == "data/ui_gfx/items/laboratory_tablet.png", "with the picture of the anvil's file: " .. table.concat(pictures, ","))
@@ -114,23 +114,23 @@ printed = {}
 click = { match = "All Items" }; step(3); click = nil
 check(listed(1) == "Emerald Tablet, Runestone Of Edges, Stone Tablet" and listed(0.6) == "Book, Kuu, Runestone Of Weight" and drawn("text", "x2"), "two tablets, a stone tablet and a runestone stored, merged: the tablets' line is white with x2, the other two white: " .. listed(1))
 PC.set_box("merge_display", false); step(2)
-check(listed(1) == "Emerald Tablet - Thoth, Emerald Tablet - Volume II, Runestone Of Edges, Stone Tablet - Volume IV" and not drawn("text", "x2"),
+check(listed(1) == "Emerald Tablet - Thoth, Emerald Tablet - Vol. II, Runestone Of Edges, Stone Tablet - Vol. IV" and not drawn("text", "x2"),
   "not merged: each is the white line of its own name, taking its faded line's place: " .. listed(1))
-check(listed(0.6) == "Book - A Cunning Contraption, Book - Notes On Grand Alchemy, Book - The Key, Emerald Tablet - Tabula Smaragdina, Emerald Tablet - Volume IV, Kuu, Runestone Of Weight, Stone Tablet - Volume II",
+check(listed(0.6) == "Book - A Cunning Contraption, Book - Notes On Grand Alchemy, Book - The Key, Emerald Tablet - Tabula Smaragdina, Emerald Tablet - Vol. IV, Kuu, Runestone Of Weight, Stone Tablet - Vol. II",
   "the others still faded: " .. listed(0.6))
 
 -- The Retrieve page has every item on a line of its own -------------------------------------------
 PC.set_box("merge_display", true)
 PC.set_page("retrieve"); step(3)
-check(listed(1) == "Emerald Tablet - Thoth, Emerald Tablet - Volume II, Runestone Of Edges, Stone Tablet - Volume IV" and listed(0.6) == "",
+check(listed(1) == "Emerald Tablet - Thoth, Emerald Tablet - Vol. II, Runestone Of Edges, Stone Tablet - Vol. IV" and listed(0.6) == "",
   "the Retrieve page, the merge box ticked: each stored one on its own line, so that a click names one: " .. listed(1))
-local name = drawn("text", "Emerald Tablet - Volume II")
+local name = drawn("text", "Emerald Tablet - Vol. II")
 printed = {}
 press_at(name[3] + 5, name[4] + 3)
-check(carried(two) and not carried(thoth) and not carried(forged), "a press on Volume II gives that tablet back, not another of its set")
-check(printed[#printed] == "Potion Cellar: Emerald Tablet - Volume II retrieved", "the message names it as the list does: " .. tostring(printed[#printed]))
+check(carried(two) and not carried(thoth) and not carried(forged), "a press on Vol. II gives that tablet back, not another of its set")
+check(printed[#printed] == "Potion Cellar: Emerald Tablet - Vol. II retrieved", "the message names it as the list does: " .. tostring(printed[#printed]))
 step(2)
-check(listed(1) == "Emerald Tablet - Thoth, Runestone Of Edges, Stone Tablet - Volume IV", "the others are still kept: " .. listed(1))
+check(listed(1) == "Emerald Tablet - Thoth, Runestone Of Edges, Stone Tablet - Vol. IV", "the others are still kept: " .. listed(1))
 
 -- An item with a set's tag and the set's own name, and one of another mod -------------------------
 PC.set_page("store"); step(3)
