@@ -68,10 +68,11 @@ T.panel = {
 	-- cellar has: this label, then a flask's picture with its number and a pouch's with its
 	-- number (a Mix page has its one kind)
 	empties = "Containers:",
-	empty_count = "{n}",
-	-- with the mod setting "Infinite Cellar" on: in place of a container's number, and in
-	-- place of the number in how full a substance is and in how many of an item there are,
-	-- below: "∞%", "50/∞%", "x∞" (the game's font has the sign: it is 10 wide, a digit 6)
+	empty_count = "x{n}",
+	-- with the mod setting "Infinite Cellar" on: in place of the number in how many of a
+	-- container there are, above, and in how full a substance is and in how many of an item
+	-- there are, below: "x∞", "∞%", "50/∞%" (the game's font has the sign: it is 10 wide, a
+	-- digit 6)
 	infinite = "∞",
 	-- on that line, a container's tooltip: its name (the flask's and the pouch's are the
 	-- game's own names for them), and under it how much it holds when that isn't what a
@@ -89,13 +90,14 @@ T.panel = {
 	-- for one line
 	count = "{n} Items:",
 	count_one = "{n} Item:",
-	-- after a substance's name in the list: how full it is, of one flask (or one pouch)
+	-- after a substance's name in the list: how full it is, of one flask (or one pouch); 0
+	-- for one there is none of
 	percent = "{percent}%",
 	-- the same on a Mix page while some of it is picked for the new flask or pouch
 	-- ({picked}: how much, in the same measure): "50/66%"
 	percent_picked = "{picked}/{percent}%",
 	-- after a stored item's name in the list (one that isn't a flask or a pouch): how many
-	-- of it there are, for one too
+	-- of it there are, for one too, and 0 for one there is none of
 	item_count = "x{n}",
 	-- a stored item the game has no name for
 	item_unnamed = "Item",

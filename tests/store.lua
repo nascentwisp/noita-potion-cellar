@@ -77,8 +77,8 @@ local function empties_drawn()
   end
   return table.concat(found, " ")
 end
--- ("Containers:" is 55 wide here, then 4; a picture 16, then 4, its number; then 8 to the next picture)
-check(empties_drawn() == "flask_outline@59 potion@59 0@79 pouch_outline@92 pouch@92 0@112 jar_outline@125 jar@125 0@145 bottle_outline@158 bottle@158 0@178 alchemist_outline@191 potion_alchemist@191 0@211 flask_outline@224 potion@224 0@244",
+-- ("Containers:" is 55 wide here, then 4; a picture 16, then 4, its number, x0; then 8 to the next picture)
+check(empties_drawn() == "flask_outline@59 potion@59 x0@79 pouch_outline@97 pouch@97 x0@117 jar_outline@135 jar@135 x0@155 bottle_outline@173 bottle@173 x0@193 alchemist_outline@211 potion_alchemist@211 x0@231 flask_outline@249 potion@249 x0@269",
   "Containers:, a flask with its number, a pouch with its number, then the game's other flasks (tests/containers.lua): " .. empties_drawn())
 -- ("Store:" is 30 wide here, then the padding)
 check(held[3] == label[3] + 30 + 4 and slash[3] == held[3] + 45 and all[3] == slash[3] + 15, "the buttons one after the other, the padding after their label")
@@ -86,8 +86,8 @@ check(hex(held.color) == "999999" and hex(all.color) == "999999" and not drawn("
   "with no item carried: both are grey text, not buttons")
 check(tip_of("text", "Held Item") == "You have no held item. Equip one first" and tip_of("text", "All Items") == "You have no items",
   "each with a tooltip that says why")
-check(drawn("text", "Water").color[1] == 0.6 and pictures("Water").whole[5] == 0.3 and pictures("Water").outline[5] == 0.3 and not drawn("text", "0%"),
-  "nothing stored: every substance is faded, its name grey, with no number")
+check(drawn("text", "Water").color[1] == 0.6 and pictures("Water").whole[5] == 0.3 and pictures("Water").outline[5] == 0.3 and drawn("text", "0%") and drawn("text", "0%").color[1] == 0.6,
+  "nothing stored: every substance is faded, its name grey, and its number, 0%, grey too")
 
 -- Held Item ------------------------------------------------------------------------------
 local water = make_container("flask", { water = 658 })
@@ -105,7 +105,7 @@ check(PC.amounts.water == 658 and PC.empties.flask == 1 and PC.empties.pouch == 
 check(globals["potion_cellar_amounts"] == "water=658" and globals["potion_cellar_empties"] == "1,0", "saved with the run")
 check(printed[#printed] == "Potion Cellar: flask stored" and comps[inv2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again")
 step()
-check(empties_drawn():find("flask_outline@59 potion@59 1@79 pouch_outline@92 pouch@92 0@112 jar", 1, true) == 1, "the panel counts the empty flask: " .. empties_drawn())
+check(empties_drawn():find("flask_outline@59 potion@59 x1@79 pouch_outline@97 pouch@97 x0@117 jar", 1, true) == 1, "the panel counts the empty flask: " .. empties_drawn())
 check(not drawn("button", "Held Item") and tip_of("text", "Held Item") == nil, "the button is grey again, with no tooltip while the mouse hasn't left it")
 
 -- How full ------------------------------------------------------------------------------------
@@ -136,7 +136,7 @@ check(PC.empties.flask == 2 and PC.empties.pouch == 1 and globals["potion_cellar
   "the flask and the pouch are counted, and all of it saved: " .. tostring(globals["potion_cellar_amounts"]))
 check(printed[#printed] == "Potion Cellar: 2 items stored", "with a message that says how many")
 step()
-check(empties_drawn():find("flask_outline@59 potion@59 2@79 pouch_outline@92 pouch@92 1@112 jar", 1, true) == 1, "the panel counts them: " .. empties_drawn())
+check(empties_drawn():find("flask_outline@59 potion@59 x2@79 pouch_outline@97 pouch@97 x1@117 jar", 1, true) == 1, "the panel counts them: " .. empties_drawn())
 check(drawn("text", "100%") and pictures("Oil").fill[2] == GFX .. "fill/flask_03_fill.png" and pictures("Oil").top[2] == GFX .. "fill/flask_03_top.png",
   "a full flask's worth: 100%, the colour from row 3, the rim above it grey")
 -- (1307 of a pouch's 1500 is 87.2 in a hundred: 88; 30 is 2)
@@ -152,7 +152,7 @@ check(drawn("button", "[x] Show Unowned") and drawn("button", "[x] Show Unowned"
 check(drawn("text", "Whiskey") and drawn("text", "Whiskey").color[1] == 0.6, "ticked: the substances there is none of are listed, faded")
 click = { match = "[x] Show Unowned" }; step(2)
 local names = {}
-for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 1 and w[2] ~= "POTION CELLAR" and not w[2]:match("^%d+$") then names[#names + 1] = w end end
+for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 1 and w[2] ~= "POTION CELLAR" and not w[2]:match("^x?%d+%%?$") then names[#names + 1] = w end end
 -- (as the list is read: down a column, then the next)
 table.sort(names, function(a, b) if a[3] ~= b[3] then return a[3] < b[3] end return a[4] < b[4] end)
 for i, w in ipairs(names) do names[i] = w[2] end
@@ -206,7 +206,7 @@ check(world_spills + world_shards + world_bursts == 0, "still nothing reached th
 
 -- The options hidden: the buttons stay ---------------------------------------------------------
 PC.set_show_options(PLAYER, false); step(2)
-check(drawn("button", "(x) Store Items") and drawn("text", "Store:") and drawn("text", "Held Item") and empties_drawn():find("flask_outline@59 potion@59 4@79 pouch_outline@92 pouch@92 1@112 jar", 1, true) == 1 and not drawn("text", "Filter By Name..."),
+check(drawn("button", "(x) Store Items") and drawn("text", "Store:") and drawn("text", "Held Item") and empties_drawn():find("flask_outline@59 potion@59 x4@79 pouch_outline@97 pouch@97 x1@117 jar", 1, true) == 1 and not drawn("text", "Filter By Name..."),
   "the panel's options hidden: the pages' names and the Store all part are still there")
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(log:find("stored (held): flask", 1, true) and log:find("(water 658)", 1, true) and log:find("stored (all):", 1, true), "the log has what was stored")

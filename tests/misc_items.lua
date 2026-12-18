@@ -33,7 +33,7 @@ local function as_read(t)
 end
 local function listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and (w.color[1] == 1 or w.color[1] == 0.6) then t[#t + 1] = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and (w.color[1] == 1 or w.color[1] == 0.6) and not w[2]:match("^x?%d+%%?$") then t[#t + 1] = w end end
   return as_read(t)
 end
 -- (the mouse at a place of the interface, on this test's taller screen: the stand-in's own
@@ -73,7 +73,7 @@ for _, c in ipairs(ents[PLAYER].children) do if ents[c].name == "potion_cellar_i
 check(holders == 1 and #ents[holder()].comps == 0, "one child of the player holds them all, an entity with nothing of its own")
 
 -- In the list ------------------------------------------------------------------------------------
-check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unstable.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explosive, Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
+check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
   "the Store Items page lists them by name among the substances, a capital on each word, the two alike as one line: " .. listed())
 local function all_texts(s) local o = {}; for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == s then o[#o + 1] = w end end; return o end
 local name, count = drawn("text", "Kiuaskivi"), drawn("text", "x2")

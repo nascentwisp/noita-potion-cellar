@@ -69,7 +69,7 @@ check(count(FLASK) == 9 and count(POUCH) == 0, "Show Solids unticked: one flask 
 -- where: the pictures in one column at the list's left, the names beside them
 -- (the picture is 16 x 16, its outline at its edge; then 4, then the name)
 check(text[3] == w[3] + 16 + 4, "the name begins the padding after the picture: picture " .. w[3] .. ", name " .. text[3])
-check(w[3] == 202 + 3, "the picture begins at the list's left: " .. w[3])
+check(w[3] == 103 + 3, "the picture begins at the list's left: " .. w[3])
 check(icon("Healium")[3] == w[3], "every picture in the same column")
 local a, b = icon("Water"), icon("Water (Temp)")
 check(b[4] - a[4] == 16 + 4, "from one line to the next: a picture, 16, and the padding")
@@ -100,7 +100,7 @@ check(hex(icon("Chilly Water").color) == "80c0ff", "a child that gives one: its 
 check(icon("Greed Cursed Liquid").color == nil, "a material the files say nothing of: its picture with no tint")
 check(icon("Teleportatium").color == nil, "a colour that isn't one: no tint")
 -- a name too wide for what is left beside the picture is cut there
-check(drawn("text", "Exceedingly Unstable Telepo..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")
+check(drawn("text", "Exceedingly Unstable Tel..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")
 
 -- the powders
 PC.set_box("show_solids", true); PC.set_box("show_liquids", false); PC.set_box("show_gases", false); step(2)
@@ -125,9 +125,9 @@ check(count(POUCH) == 2 and hex(icon("Sand").color) == "bdab75" and not drawn("t
 PC.set_box("show_liquids", true); PC.set_box("show_gases", true)
 
 -- at the list's bottom edge a picture is drawn only once all of it is in view
--- (the game's screen and the panel's usual height again)
+-- (the game's screen again, and a panel with room for some of the lines: this narrow, the part above the list is tall)
 screen_ui = { 640, 360 }
-settings["potion_cellar.panel_height"] = nil
+settings["potion_cellar.panel_height"] = "312"
 PC.set_box("show_solids", true); PC.set_box("merge_display", false); step(2)
 local p; for _, g in ipairs(gui_log) do if g[1] == "panel" then p = g end end
 local bottom = p[3] + p[5]

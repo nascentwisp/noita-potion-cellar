@@ -55,16 +55,21 @@ check(liquid(31)[4] == y1 and liquid(31)[3] == x1 + 134, "room for two columns: 
 check(second()[3] == x1 and second()[4] == y1 + 20 and liquid(32)[3] == x1 + 134 and liquid(32)[4] == y1 + 20, "read down a column, then down the next: the second substance is under the first")
 check(liquid(6) and liquid(36) and not liquid(7) and not liquid(37) and flasks() == 12, "six lines of two in view")
 check(p[4] == 276, "thirty lines don't fit: the panel is wider by the scroll bar's gutter: " .. p[4])
--- (the name's room in a column 130 wide is 110: 22 of the stand-in's letters, two of them the dots)
-check(second()[2] == "Liquid 02 With A Ver..", "a name too long for its column is cut to it: " .. second()[2])
+-- (the name's room in a column 130 wide is 110 less its number's 10 and the padding: 19 of the
+-- stand-in's letters, two of them the dots)
+check(second()[2] == "Liquid 02 With A ..", "a name too long for its column is cut to it: " .. second()[2])
 local icon2
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == FLASK and w[4] == y1 + 2 - 5 and w[3] > x1 then icon2 = w end end
 check(icon2 and icon2[3] == x1 - 20 + 134, "each column has its pictures left of its names")
 
 -- wider than two columns need: they share the width alike
 wide(300)
-check(liquid(31)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Very L..", "a wider panel, not yet three columns' room: two wider columns, with more of the long name")
+check(liquid(31)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Ver..", "a wider panel, not yet three columns' room: two wider columns, with more of the long name")
+-- (the part above the list is a line shorter in a panel this wide, where the containers are
+-- on one line: the pages' names too: the panel is that much shorter here, for six lines in view as before)
+settings["potion_cellar.panel_height"] = "232"
 wide(404)
+settings["potion_cellar.panel_height"] = "272"
 check(liquid(21)[4] == y1 and liquid(21)[3] == x1 + 134 and liquid(41)[4] == y1 and liquid(41)[3] == x1 + 268 and second()[3] == x1 and second()[4] == y1 + 20 and flasks() == 18,
   "room for three columns: twenty lines, each column beginning where the one before ends")
 
@@ -100,6 +105,7 @@ wide(270)
 wheel = 1; step(); wheel = 0; step(12)
 check(liquid(22)[4] == y1 and liquid(22)[3] == x1, "two columns, a notch of the wheel: a line further")
 -- (three columns have twenty lines, six in view: the list can't be scrolled past its fifteenth)
+settings["potion_cellar.panel_height"] = "232"
 wide(404); step(20)
 check(liquid(15)[4] == y1 and liquid(15)[3] == x1 and liquid(20) and liquid(60) and not liquid(14),
   "made three columns wide, the list now shorter than it was scrolled: it is at its end")

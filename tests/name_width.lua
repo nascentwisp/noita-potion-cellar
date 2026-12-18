@@ -1,10 +1,11 @@
 -- How wide a column's names are, and the tooltip of a name that doesn't fit (both asked for in
--- play). A column at its narrowest has room for the name "Unstable Teleportatium" whole, and
--- for nothing longer: its width is that name's, measured in the game's font. A line whose
--- name is cut short has a tooltip while the mouse is on it, the whole name; a line whose name
--- is whole has none.
+-- play). A column at its narrowest is as wide as the name "Unstable Teleportatium", measured
+-- in the game's font. Every line has its number after its name (0% for a substance there is
+-- none of: asked for in play), which takes its width and the padding from the name's room. A
+-- line whose name is cut short has a tooltip while the mouse is on it, the whole name; a
+-- line whose name is whole has none.
 dofile("tests/support/stubs.lua")
-local NAMES = { "Unstable Teleportatium", "Unstable Teleportatiums", "Water", "Oil" }
+local NAMES = { "Unstable Teleportatium", "Unstable Teleportat", "Water", "Oil" }
 function CellFactory_GetAllLiquids() return { "m1", "m2", "m3", "m4" } end
 function CellFactory_GetAllSands() return {} end
 function CellFactory_GetAllGases() return {} end
@@ -36,32 +37,35 @@ step(2)
 
 -- (the stand-in's letters are 5 wide: the name is 110 there, 87 in the game's font)
 check(PC.list.COLUMN_TEXT_W == 110, "a column's names are as wide as the name Unstable Teleportatium, measured: " .. PC.list.COLUMN_TEXT_W)
--- (two columns of a picture's 20 and that, 4 between them, 3 at each side)
-check(panel()[4] == 2 * (20 + 110) + 4 + 6, "the panel's usual width is two such columns: " .. panel()[4])
-check(drawn("text", "Unstable Teleportatium"), "that name is whole in a column")
-check(drawn("text", "Unstable Teleportati..") and not drawn("text", "Unstable Teleportatiums"), "a name one letter longer is cut")
+-- (the tests' panel: two columns of a picture's 20 and that, 4 between them, 3 at each side)
+check(panel()[4] == 2 * (20 + 110) + 4 + 6, "the panel here is two such columns wide: " .. panel()[4])
+-- ("0%" is 10 wide here, and the padding 4: a name has 96 of the column's 110, nineteen letters)
+local function cut_name() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Unstable Tele") and w[2]:find("%.%.$") then return w end end end
+check(drawn("text", "Unstable Teleportat"), "a name that fits beside its number is whole")
+check(cut_name() and not drawn("text", "Unstable Teleportatium"), "the column's own name, three letters longer, is cut beside its 0%: " .. tostring(cut_name() and cut_name()[2]))
 check(tips() == "", "the mouse off the list: no line has a tooltip")
 
-mouse_on(drawn("text", "Unstable Teleportati.."))
-check(tips() == "Unstable Teleportatiums", "the mouse on a line whose name is cut: a tooltip, the whole name: " .. tips())
-mouse_on(drawn("text", "Unstable Teleportatium"))
+mouse_on(cut_name())
+check(tips() == "Unstable Teleportatium", "the mouse on a line whose name is cut: a tooltip, the whole name: " .. tips())
+mouse_on(drawn("text", "Unstable Teleportat"))
 check(tips() == "", "on a line whose name is whole: none: " .. tips())
 mouse_on(drawn("text", "Water"))
 check(tips() == "", "nor on a short one")
 
 -- A wider column: the longer name fits, and has no tooltip any more.
-settings["potion_cellar.panel_width"] = "290"; step(3)
-check(drawn("text", "Unstable Teleportatiums"), "a wider panel: the longer name is whole")
-mouse_on(drawn("text", "Unstable Teleportatiums"))
+settings["potion_cellar.panel_width"] = "300"; step(3)
+check(drawn("text", "Unstable Teleportatium"), "a wider panel: the longer name is whole")
+mouse_on(drawn("text", "Unstable Teleportatium"))
 check(tips() == "", "and has no tooltip")
-settings["potion_cellar.panel_width"] = nil; step(3)
+settings["potion_cellar.panel_width"] = "270"; step(3)
 
 -- One there is some of: how full it is takes some of the name's room, so its name is cut
 -- sooner, and the tooltip is still the name alone.
-PC.amounts.m1 = 500; step(2)
 local cut
+local was = cut_name()[2]
+PC.amounts.m1 = 500; step(2)
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Unstable Tele") and w[2]:find("%.%.$") and w.color[1] == 1 then cut = w end end
-check(cut and drawn("text", "50%"), "one there is some of: its name is cut to leave its number room: " .. tostring(cut and cut[2]))
+check(cut and drawn("text", "50%") and #cut[2] < #was, "one there is some of: its name is cut sooner, for its longer number: " .. tostring(cut and cut[2]) .. " for " .. was)
 mouse_on(cut)
 check(tips() == "Unstable Teleportatium", "its tooltip: the whole name: " .. tips())
 

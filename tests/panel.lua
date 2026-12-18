@@ -70,7 +70,7 @@ check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] 
 PC.set_box("merge_display", true); step()
 local function names_listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and not w[2]:match("^%d+$") and w[2] ~= "Filter By Name..." and w[2] ~= "Held Item" and w[2] ~= "All Items" then t[#t + 1] = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and not w[2]:match("^x?%d+%%?$") and w[2] ~= "Filter By Name..." and w[2] ~= "Held Item" and w[2] ~= "All Items" then t[#t + 1] = w end end
   return t
 end
 -- (one column from here, as narrow as the panel's widest box lets it be, 171: the names have
@@ -96,7 +96,7 @@ printed = {}
 PC.set_box("show_solids", false); step()
 check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Solids unticked" and drawn("button", "[ ] Solids"),
   "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
-listed_are({ "Chilly Water", "Exceedingly Unstable Telepo..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+listed_are({ "Chilly Water", "Exceedingly Unstable Tel..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
   "Show Solids unticked: the liquids and the gas, a line for each material (the two Waters apart), in the order of the names, whatever their case")
 check(panel()[4] == 171, "they all fit: no scroll bar")
 PC.set_box("show_solids", true); PC.set_box("show_liquids", false); step()
@@ -106,7 +106,7 @@ PC.set_box("show_gases", false); step()
 check(printed[#printed] == "Potion Cellar: Show Gases unticked" and settings["potion_cellar.show_gases"] == false, "Show Gases unticked: " .. tostring(printed[#printed]))
 listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Sand" }, "Show Gases unticked too: the powders")
 PC.set_box("show_liquids", true); PC.set_box("show_solids", false); step()
-listed_are({ "Chilly Water", "Exceedingly Unstable Telepo..", "Greed Cursed Liquid", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+listed_are({ "Chilly Water", "Exceedingly Unstable Tel..", "Greed Cursed Liquid", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
   "Show Liquids alone: the liquids, without the gas")
 PC.set_box("show_liquids", false); PC.set_box("show_gases", true); step()
 listed_are({ "Healium" }, "Show Gases alone: the gas")

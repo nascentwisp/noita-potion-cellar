@@ -29,7 +29,7 @@ end
 local function names()
   local t = {}
   for _, w in ipairs(gui_log) do
-    if w[1] == "text" and w.color and w.color[1] == 0.6 and not w[2]:match("^%d+$") and w[2] ~= "Filter By Name..." and w[2] ~= "Held Item" and w[2] ~= "All Items" and not w[2]:match("^Po[tu][ic][oh]n?") then t[#t + 1] = w end
+    if w[1] == "text" and w.color and w.color[1] == 0.6 and not w[2]:match("^x?%d+%%?$") and w[2] ~= "Filter By Name..." and w[2] ~= "Held Item" and w[2] ~= "All Items" and not w[2]:match("^Po[tu][ic][oh]n?") then t[#t + 1] = w end
   end
   return as_read(t)
 end

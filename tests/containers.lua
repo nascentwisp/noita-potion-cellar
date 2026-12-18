@@ -96,7 +96,7 @@ step(2)
 local bottle = make_container("flask", { water = 500 }, { sprite = "data/items_gfx/beer_bottle.png", no_tag = true })
 local thrown = make_container("flask", { water = 1000 }, { sprite = "data/ui_gfx/items/potion_alchemist.png" })
 local cocktail = make_container("flask", { oil = 200 }, { name = "$item_cocktail", no_tag = true })
-check(empties_drawn() == "potion 2, pouch 1, jar 0#" .. GREY .. ", bottle 0#" .. GREY .. ", potion_alchemist 0#" .. GREY .. ", potion 0#" .. GREY, "none of them in the cellar: every container is on the line all the same, the ones there is none of with a grey 0: " .. empties_drawn())
+check(empties_drawn() == "potion x2, pouch x1, jar x0#" .. GREY .. ", bottle x0#" .. GREY .. ", potion_alchemist x0#" .. GREY .. ", potion x0#" .. GREY, "none of them in the cellar: every container is on the line all the same, the ones there is none of with a grey x0: " .. empties_drawn())
 check(faded() == "jar, bottle, potion_alchemist, potion", "and their pictures faded: " .. faded())
 check(tips() == "Potion Flask, Powder Pouch, Jar, Beer Bottle, Alchemist's Flask / Holds 50% of a potion, Cocktail Flask / Holds 40% of a potion", "each with a tooltip, its name, and how much it holds when that isn't a flask's: " .. tips())
 step(2)
@@ -108,7 +108,7 @@ check(PC.empties.bottle == 1 and PC.empties.alchemist == 1 and PC.empties.cockta
 check(globals["potion_cellar_empties"] == "2,1,0,1,1,1", "saved with the run, in the containers' order: " .. tostring(globals["potion_cellar_empties"]))
 step(2)
 local line = empties_drawn()
-check(line == "potion 2, pouch 1, jar 0#" .. GREY .. ", bottle 1, potion_alchemist 1, potion 1", "the count has them now, each with its picture (the cocktail's is the flask's, as in the game): " .. line)
+check(line == "potion x2, pouch x1, jar x0#" .. GREY .. ", bottle x1, potion_alchemist x1, potion x1", "the count has them now, each with its picture (the cocktail's is the flask's, as in the game): " .. line)
 check(faded() == "jar", "only the jar is still faded: " .. faded())
 local one = make_container("flask", {}, { name = "$item_cocktail", no_tag = true })
 hold(one); step(2)
@@ -125,7 +125,7 @@ check(EntityGetIsAlive(odd) and not carried(odd) and PC.empties.flask == 2 and P
 PC.set_page("mix_flask"); step(3)
 local places
 line, places = empties_drawn()
-check(line == "potion 2, jar 0#" .. GREY .. ", bottle 1#" .. GREY .. ", potion_alchemist 1#" .. GREY .. ", potion 2#" .. GREY, "Mix Potions: the flask and the four, the flask chosen: " .. line)
+check(line == "potion x2, jar x0#" .. GREY .. ", bottle x1#" .. GREY .. ", potion_alchemist x1#" .. GREY .. ", potion x2#" .. GREY, "Mix Potions: the flask and the four, the flask chosen: " .. line)
 press_at(places[2][1], places[2][2])
 check(PC.container_for("flask") == "flask" and empties_drawn() == line, "a press on the jar, of which there is none: nothing is chosen")
 PC.set_picked(PC.substance_of("water"), 300)
@@ -134,7 +134,7 @@ step(2)
 check(mix_percent() == "100%", "(water 300 and oil 700 picked: a full flask)")
 press_at(places[4][1], places[4][2])
 line = empties_drawn()
-check(line == "potion 2#" .. GREY .. ", jar 0#" .. GREY .. ", bottle 1#" .. GREY .. ", potion_alchemist 1, potion 2#" .. GREY, "a press on the alchemist's flask: it is chosen: " .. line)
+check(line == "potion x2#" .. GREY .. ", jar x0#" .. GREY .. ", bottle x1#" .. GREY .. ", potion_alchemist x1, potion x2#" .. GREY, "a press on the alchemist's flask: it is chosen: " .. line)
 check(select(2, large()) == "alchemist_outline" and select(3, large()) == "alchemist", "the large picture is the alchemist's flask")
 check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 200, "what is picked is cut to the 500 it holds, the last added first: water " .. tostring(PC.picked.flask.water) .. ", oil " .. tostring(PC.picked.flask.oil))
 check(globals["potion_cellar_picked"] == "flask:water=300;flask:oil=200", "and saved so: " .. tostring(globals["potion_cellar_picked"]))
@@ -154,7 +154,7 @@ EntityKill(made); step(2)
 
 -- The cocktail: made from the game's own file, which comes holding something --------------------------
 line, places = empties_drawn()
-check(line == "potion 2, jar 0#" .. GREY .. ", bottle 1#" .. GREY .. ", potion_alchemist 0#" .. GREY .. ", potion 2#" .. GREY, "(the alchemist's flask has a 0 on the line now: " .. line .. ")")
+check(line == "potion x2, jar x0#" .. GREY .. ", bottle x1#" .. GREY .. ", potion_alchemist x0#" .. GREY .. ", potion x2#" .. GREY, "(the alchemist's flask has a 0 on the line now: " .. line .. ")")
 press_at(places[5][1], places[5][2])
 check(select(2, large()) == "flask_outline" and select(3, large()) == "flask" and PC.container_for("flask") == "cocktail", "the cocktail chosen: the large picture is the flask's, as the game shows a cocktail")
 check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 101, "what is picked is cut to its 401")
@@ -203,16 +203,16 @@ check(store_label[4] + 2 == wide[1][4] + 16 + 4, "and Store: the padding under t
 settings["potion_cellar.panel_width"] = "160"; step(3)
 local narrow, label_now = pictures(), drawn("text", "Containers:")
 local part_w = drawn("text", " / ") and (PC.ui.top_w or 0)
-check(part_w < 59 + 6 * 25 + 5 * 8, "(a panel whose part hasn't room for the six on a line: " .. tostring(part_w) .. ")")
+check(part_w < 59 + 6 * 30 + 5 * 8, "(a panel whose part hasn't room for the six on a line: " .. tostring(part_w) .. ")")
 local lines, fits = 1, true
 for i = 2, 6 do
   local same_line = narrow[i][4] == narrow[i - 1][4]
   if not same_line then
     lines = lines + 1
     -- a next line begins under the first container, 20 lower, and only where the next one had no room
-    fits = fits and narrow[i][3] == narrow[1][3] and narrow[i][4] == narrow[i - 1][4] + 20 and narrow[i - 1][3] + 25 + 8 + 25 > label_now[3] + part_w
+    fits = fits and narrow[i][3] == narrow[1][3] and narrow[i][4] == narrow[i - 1][4] + 20 and narrow[i - 1][3] + 30 + 8 + 30 > label_now[3] + part_w
   else
-    fits = fits and narrow[i][3] == narrow[i - 1][3] + 25 + 8 and narrow[i][3] + 25 <= label_now[3] + part_w
+    fits = fits and narrow[i][3] == narrow[i - 1][3] + 30 + 8 and narrow[i][3] + 30 <= label_now[3] + part_w
   end
 end
 check(lines > 1 and fits, "the ones that don't fit go on on a next line, from under the first, each line as full as the width allows: " .. lines .. " lines")

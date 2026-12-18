@@ -29,7 +29,7 @@ local TEXT_TOP, TEXT_INK = W.TEXT_TOP, W.TEXT_INK
 local TEXT_SEEN = TEXT_INK + 2   -- what is seen of a line, from its letters' top: the letters and the tails of g and p
 local USUAL_TEXT_W = 56          -- the least width for the names
 -- A column: the list has as many as its width has room for with the names this wide in each
--- (the panel's usual width is two such columns: files/ui/panel.lua), PAD between one column's
+-- (the panel's usual width has room for five of them on the game's screen), PAD between one column's
 -- names and the next one's pictures. The columns share the list's width alike, so the names
 -- have this much or more, but in a list narrower than one such column.
 -- The width is that of the name WIDEST_NAME in the game's font (chosen in play: that name
@@ -43,7 +43,6 @@ function List.measure(gui)
 	if measured then return end
 	measured = true
 	List.COLUMN_TEXT_W = W.text_width(gui, WIDEST_NAME)
-	PC.usual_columns()
 end
 
 -- A line's picture. The game's flask and the mod's pouch are both 16 x 16 with clear edges:
@@ -385,7 +384,7 @@ function List.draw(gui, player, rows, area, focus)
 			if cell.item then
 				-- an item: its picture as large as fits the 16 x 16, in their middle; its
 				-- name; how many there are, or the sign for no end of it; one there is none
-				-- of faded, its name grey, with no number. On the Retrieve page the line under the mouse is lit, and a press on
+				-- of faded, its name and its number, x0, grey. On the Retrieve page the line under the mouse is lit, and a press on
 				-- it gives one back
 				local g = cell.item
 				local owned = g.count > 0 or cell.unlimited
@@ -397,11 +396,11 @@ function List.draw(gui, player, rows, area, focus)
 					W.image(gui, item_id(g.key), cx + (ICON_SEEN - (w or 0) * scale) / 2, y + (ICON_SEEN - (h or 0) * scale) / 2, g.sprite, owned and 1 or UNOWNED_ALPHA, area.z, nil, scale)
 				end
 				if names then
-					local count = owned and PC.fill(PC.text.panel.item_count, { n = cell.unlimited and PC.text.panel.infinite or g.count }) or nil
-					local name_w = col_w - ICON_W - (count and W.text_width(gui, count) + PAD or 0)
+					local count = PC.fill(PC.text.panel.item_count, { n = cell.unlimited and PC.text.panel.infinite or g.count })
+					local name_w = col_w - ICON_W - W.text_width(gui, count) - PAD
 					local name = fit(gui, g.name, name_w)
 					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and W.DIM) or (on and W.VIEW) or W.WHITE, area.z)
-					if count then W.text(gui, cx + ICON_W + W.text_width(gui, name) + PAD, y + TEXT_DOWN - TEXT_TOP, count, W.LABEL, area.z) end
+					W.text(gui, cx + ICON_W + W.text_width(gui, name) + PAD, y + TEXT_DOWN - TEXT_TOP, count, owned and W.LABEL or W.DIM, area.z)
 					whole_name_tip(gui, g.name, name, cx, y, col_w, area.z)
 				end
 			else
@@ -446,26 +445,20 @@ function List.draw(gui, player, rows, area, focus)
 				end
 			end
 			if names then
-				local name_w = col_w - ICON_W
-				local percent, percent_w
-				if owned then
-					-- how full it is, the padding after the name, with how much is picked before it
-					-- if any is; the name is cut to leave it room
-					-- (with no end of it: the sign for that in place of the number)
-					local full = infinite and PC.text.panel.infinite or cell.percent
-					if picked > 0 then
-						percent = PC.fill(PC.text.panel.percent_picked, { picked = PC.percent_of(picked, cell.icon), percent = full })
-					else
-						percent = PC.fill(PC.text.panel.percent, { percent = full })
-					end
-					percent_w = W.text_width(gui, percent)
-					name_w = name_w - percent_w - PAD
+				-- how full it is, the padding after the name, with how much is picked before it
+				-- if any is; the name is cut to leave it room. One there is none of: 0%, grey
+				-- as its name is
+				-- (with no end of it: the sign for that in place of the number)
+				local full = infinite and PC.text.panel.infinite or cell.percent
+				local percent
+				if picked > 0 then
+					percent = PC.fill(PC.text.panel.percent_picked, { picked = PC.percent_of(picked, cell.icon), percent = full })
+				else
+					percent = PC.fill(PC.text.panel.percent, { percent = full })
 				end
-				local name = fit(gui, cell.name, name_w)
+				local name = fit(gui, cell.name, col_w - ICON_W - W.text_width(gui, percent) - PAD)
 				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, owned and W.WHITE or W.DIM, area.z)
-				if owned then
-					W.text(gui, cx + ICON_W + W.text_width(gui, name) + PAD, y + TEXT_DOWN - TEXT_TOP, percent, W.LABEL, area.z)
-				end
+				W.text(gui, cx + ICON_W + W.text_width(gui, name) + PAD, y + TEXT_DOWN - TEXT_TOP, percent, owned and W.LABEL or W.DIM, area.z)
 				whole_name_tip(gui, cell.name, name, cx, y, col_w, area.z)
 			end
 			end

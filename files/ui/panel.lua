@@ -8,27 +8,13 @@
 
 local W = PC.widgets
 
--- Its usual place and size, until they are chosen in play: left of where the sister mod's
--- panel begins in its usual place (x 385), and wide enough for two columns of the list (the
--- panel is at its best wide: said in play; the pages' names then take two lines). The game
--- has more substances than fit, so the list scrolls and the panel is wider by the scroll
--- bar's gutter, on its right: 6 at the usual padding, which puts its border's end at 381.
-local PANEL_RIGHT = 375    -- the right end of its border, in its usual place, without the scroll bar's gutter
-local PANEL_TOP = 30       -- its top, in its usual place
-local COLUMNS = 2
--- (how wide its usual width leaves the names, at the usual padding, 4: worked out again once
--- the list has measured its columns, PC.usual_columns)
-local usual = { right = PANEL_RIGHT, top = PANEL_TOP, text_w = 0, lines = 0 }
-function PC.usual_columns()
-	usual.text_w = COLUMNS * PC.list.COLUMN_TEXT_W + (COLUMNS - 1) * (PC.list.PICTURE_SIZE + 2 * 4)
-end
-PC.usual_columns()
--- Its usual height: room for this many lines of the list. On the Store Items page with its
--- options shown, the part above the list is about 150 tall at the usual padding (the title
--- bar, the pages' names, the two lines of store.lua, the filter box, three lines of boxes,
--- the count), and a line 20 (tests/scroll.lua checks the panel is on the screen).
-local PANEL_LINES = 6
-usual.lines = PANEL_LINES
+-- Its usual place and size, until they are chosen in play: over the screen (the panel is at
+-- its best wide: said in play), its border the same way from the screen's left, right and
+-- bottom edges, and its top under what the game has at the top of the screen, the money's
+-- line too (where it was put in play; the kit works the rest out from the screen's size).
+local PANEL_MARGIN = 12    -- from the screen's left, right and bottom edges to its border
+local PANEL_TOP = 59       -- its top, in its usual place
+local usual = { margin = PANEL_MARGIN, top = PANEL_TOP }
 
 -- Its usual layer: in front of the game's own tooltips, the one of a wand in the inventory
 -- among them (asked for in play: under the mouse on a wand, that tooltip covered the panel).
@@ -75,6 +61,8 @@ PC.page_boxes()
 
 PC.set_panel({
 	usual = usual,
+	-- (asked for in play: the options shown leave the panel as tall, the list is shorter)
+	options_inside = true,
 	filter = {
 		text = function() return PC.filter_text end,
 		set = function(player, text) PC.set_filter(text) end,

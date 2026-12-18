@@ -89,14 +89,14 @@ step(2)
 -- Off ----------------------------------------------------------------------------------------------
 check(PC.text.panel.infinite == INF, "(the sign is the infinity sign)")
 check(not PC.infinite() and settings["potion_cellar.infinite"] == nil, "the setting is off unless it is set")
-check(after("Water") == "50%" and hex(drawn("text", "Oil").color) == GREY and after("Oil") == nil, "off: the list has what the cellar holds: Water 50%, Oil none")
-check(empties_drawn() == "potion 1, pouch faded 0#" .. GREY .. ", jar faded 0#" .. GREY .. ", bottle faded 0#" .. GREY .. ", potion_alchemist faded 0#" .. GREY .. ", potion faded 0#" .. GREY,
+check(after("Water") == "50%" and hex(drawn("text", "Oil").color) == GREY and after("Oil") == "0%", "off: the list has what the cellar holds: Water 50%, Oil none, 0%")
+check(empties_drawn() == "potion x1, pouch faded x0#" .. GREY .. ", jar faded x0#" .. GREY .. ", bottle faded x0#" .. GREY .. ", potion_alchemist faded x0#" .. GREY .. ", potion faded x0#" .. GREY,
   "and the containers it has: " .. empties_drawn())
 
 -- On -----------------------------------------------------------------------------------------------
 settings["potion_cellar.infinite"] = true
 step(2)
-check(empties_drawn() == "potion " .. INF .. ", pouch " .. INF .. ", jar " .. INF .. ", bottle " .. INF .. ", potion_alchemist " .. INF .. ", potion " .. INF,
+check(empties_drawn() == "potion x" .. INF .. ", pouch x" .. INF .. ", jar x" .. INF .. ", bottle x" .. INF .. ", potion_alchemist x" .. INF .. ", potion x" .. INF,
   "on: every container's number is the sign, white, and no picture is faded: " .. empties_drawn())
 local INF_PERCENT, INF_TIMES = INF .. "%", "x" .. INF
 check(after("Water") == INF_PERCENT and after("Oil") == INF_PERCENT and after("Sand") == INF_PERCENT, "every substance has the sign as its percentage after its name, not how full it is: " .. tostring(after("Water")))
@@ -143,7 +143,7 @@ check(not EntityGetIsAlive(flask) and not EntityGetIsAlive(jar) and kept(odd), "
 check(PC.amounts.oil == 1400 and PC.amounts.water == 500 and PC.empties.flask == 2 and PC.empties.jar == 1, "what they held is added to what the cellar really holds, and they to its empty ones")
 check(globals["potion_cellar_amounts"] == "oil=1400;water=500" and globals["potion_cellar_empties"] == "2,0,1", "saved: " .. globals["potion_cellar_amounts"] .. " / " .. globals["potion_cellar_empties"])
 step(2)
-check(after("Oil") == INF_PERCENT and empties_drawn():find("^potion " .. INF), "the panel still reads the sign")
+check(after("Oil") == INF_PERCENT and empties_drawn():find("^potion x" .. INF), "the panel still reads the sign")
 
 -- Retrieve Misc Items: given new ------------------------------------------------------------------------
 PC.set_page("retrieve"); step(3)
@@ -179,7 +179,7 @@ check(PC.picked.flask.water == 500 and globals["potion_cellar_picked"] == "flask
 check(drawn("text", "Kiuaskivi") and after("Kiuaskivi") == "x1" and not drawn("text", "Emerald Tablet (Volume II)"), "the Retrieve page lists the kept items alone again, with how many there really are: " .. tostring(after("Kiuaskivi")))
 PC.set_page("store"); step(3)
 check(after("Water") == "50%" and after("Oil") == "140%" and hex(drawn("text", "Sand").color) == GREY, "the list has what the cellar really holds: Water 50%, Oil 140%, Sand none")
-check(empties_drawn() == "potion 2, pouch faded 0#" .. GREY .. ", jar 1, bottle faded 0#" .. GREY .. ", potion_alchemist faded 0#" .. GREY .. ", potion faded 0#" .. GREY,
+check(empties_drawn() == "potion x2, pouch faded x0#" .. GREY .. ", jar x1, bottle faded x0#" .. GREY .. ", potion_alchemist faded x0#" .. GREY .. ", potion faded x0#" .. GREY,
   "and the containers it really has: " .. empties_drawn())
 check(drawn("button", "[x] Show Unowned"), "the Show Unowned box can be changed again")
 check(GlobalsGetValue("potion_cellar_debug_log", ""):find("everything unlimited: off", 1, true), "the log has the setting going off")

@@ -91,7 +91,7 @@ mod_settings =
 		id = "show_gases",
 		ui_name = T.show_gases.name,
 		ui_description = T.show_gases.tip,
-		value_default = true,
+		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -105,14 +105,14 @@ mod_settings =
 		id = "show_solids",
 		ui_name = T.show_solids.name,
 		ui_description = T.show_solids.tip,
-		value_default = true,
+		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		id = "show_misc",
 		ui_name = T.show_misc.name,
 		ui_description = T.show_misc.tip,
-		value_default = true,
+		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{

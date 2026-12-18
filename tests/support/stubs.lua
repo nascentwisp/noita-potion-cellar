@@ -581,7 +581,15 @@ function ModTextFileGetContent(path) return MATERIAL_FILES[path] or GAME_FILES[p
 -- Loads the mod. The panel's box then has its size from the first frame it is drawn in (the
 -- tests read where the panel is right after it opens); tests/open_key.lua puts the game's
 -- pace back to check the panel's appearing.
-function load_mod()
+-- The tests' panel: narrow, with two columns of the list, at 103,30, and every box of the
+-- Store Items page ticked, so that the tests read every kind of line in a panel small enough
+-- to count in. The mod's own usual place, size and boxes are other ones (over the screen, the
+-- liquids alone): load_mod(true) leaves them, and tests/usual.lua checks them.
+TEST_PANEL = { panel_pos = "103,30", panel_width = "270", panel_height = "272", show_gases = true, show_solids = true, show_misc = true }
+function load_mod(usual)
+  for id, value in pairs(usual and {} or TEST_PANEL) do
+    if settings["potion_cellar." .. id] == nil then settings["potion_cellar." .. id] = value end
+  end
   dofile(MOD_ROOT .. "init.lua")
   APPEAR_STEP_GAME = PC.widgets.APPEAR_STEP
   PC.widgets.APPEAR_STEP = 1

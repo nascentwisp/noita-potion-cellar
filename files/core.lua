@@ -46,14 +46,21 @@ function PC.page_frame()
 	PC.message(PC.fill(PC.text.message.page, { page = PC.text.page[page] }))
 end
 
--- The Store Items page's boxes, each a mod setting of the same name (settings.lua), all
--- ticked unless unticked: "Show Gases", "Show Liquids", "Show Solids" (the powders: what has
+-- The Store Items page's boxes, each a mod setting of the same name (settings.lua), ticked
+-- or not as PC.BOX_USUAL has it until it is changed: "Show Gases", "Show Liquids", "Show Solids" (the powders: what has
 -- a pouch) and "Show Misc Items" (the stored items that aren't flasks or pouches) say what
 -- is listed; "Show Unowned" (the substances there is none of are listed too, faded);
 -- "Merge Variants" (the things that are the same thing and only look or read
 -- different are one line). A click on a box says so in a message.
 PC.BOXES = { "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_display" }
-function PC.box(id) return PC.setting(id) ~= false end
+-- (how each is until it is changed, as settings.lua has it: the liquids alone are listed,
+-- chosen in play)
+PC.BOX_USUAL = { show_gases = false, show_liquids = true, show_solids = false, show_misc = false, show_unowned = true, merge_display = true }
+function PC.box(id)
+	local on = PC.setting(id)
+	if on == nil then return PC.BOX_USUAL[id] end
+	return on == true
+end
 function PC.set_box(id, on)
 	PC.set_setting(id, on)
 	PC.log(PC.text.name[id] .. (on and " ticked" or " unticked"))
