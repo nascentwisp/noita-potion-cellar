@@ -119,8 +119,11 @@ local function held_fire_frame(player, open)
 	for _, line in ipairs(FIRE_LINES) do ComponentSetValue2(cc, line, 0) end
 end
 
+-- Opened, the panel has focus at once, as after a press on it (asked for in play: the wheel
+-- scrolled the list only after a click on the panel). A press elsewhere still takes it away.
 local function open_cellar(player)
 	PC.cellar_open = true
+	PC.ui.panel_focus = true
 	PC.log("cellar opened")
 	hold_fire_back(player)
 end

@@ -62,6 +62,10 @@ step(3)
 p = panel()
 local water_y = drawn("text", "Water")[4]
 local filter_y = drawn("text", "Filter By Name...")[4]
+-- (shown until the player hides them: chosen in play)
+check(settings["potion_cellar.show_options"] == nil and PC.show_options() == true and drawn("button", "[x] Liquids") ~= nil
+  and menu:match('id = "show_options",.-value_default = (%a+),') == "true",
+  "no setting set: the panel's options are shown, and settings.lua begins the setting ticked")
 PC.set_show_options(PLAYER, false); step(3)
 local hidden = panel()
 check(not drawn("text", "Filter By Name...") and not drawn("button", "[x] Liquids"), "(the options hidden)")

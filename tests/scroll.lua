@@ -1,6 +1,7 @@
 -- The list with as many substances as the game has: more than fit, so it scrolls. The mouse
--- wheel scrolls it while the panel has focus (from a press on it), and the game's change of
--- the held item on that wheel turn is undone.
+-- wheel scrolls it while the panel has focus, and the game's change of the held item on that
+-- wheel turn is undone. The panel has focus from the key that opens it (asked for in play: it
+-- needed a click first), until a press elsewhere; a press on it gives it back.
 dofile("tests/support/stubs.lua")
 -- (sixty liquids, m01 to m60, each with its own name)
 function CellFactory_GetAllLiquids() local o = {}; for i = 1, 60 do o[i] = string.format("m%02d", i) end; return o end
@@ -30,15 +31,8 @@ check(drawn("text", "Liquid 01") and drawn("text", "Liquid 06") and drawn("text"
 check(p[3] == 30 and p[3] + p[5] + 2 <= 360, "and the panel, on its Store Items page with its options shown, ends on the game's screen (360 tall): " .. p[3] + p[5] + 2)
 local first_y = drawn("text", "Liquid 01")[4]
 
--- the wheel does nothing to the list without focus
-wheel = 1; step(); wheel = 0; step(10)
-check(drawn("text", "Liquid 01")[4] == first_y, "the wheel with no focus: the list stays")
-
--- a press on the panel gives it focus; the wheel then scrolls a line a notch
-local mx, my = p[2] + 30, first_y + 30
-mouse_at_ui(mx, my); mouse_point = { mx, my }; step()
-mouse_down = true; step(); mouse_down = false; step()
-check(PC.ui.panel_focus == true, "a press on the panel: it has focus")
+-- opened by its key, the panel has focus: the wheel scrolls a line a notch, with no click before
+check(PC.ui.panel_focus == true, "opened by its key: the panel has focus")
 local inv2 = EntityGetFirstComponentIncludingDisabled(PLAYER, "Inventory2Component")
 comps[inv2].f.mActiveItem = WAND
 step()
@@ -52,8 +46,24 @@ step(20)
 check(drawn("text", "Liquid 60") and drawn("text", "Liquid 25")[4] == first_y and not drawn("text", "Liquid 24"),
   "scrolled to its end, and no further: the last six lines")
 
--- a press elsewhere takes the focus away
+-- a press elsewhere takes the focus away, and the wheel does nothing to the list then
 mouse_at_ui(20, 300); mouse_point = { 20, 300 }; step()
 mouse_down = true; step(); mouse_down = false; step()
 check(PC.ui.panel_focus == false, "a press elsewhere: no focus")
+wheel = -1; step(); wheel = 0; step(10)
+check(drawn("text", "Liquid 25")[4] == first_y, "the wheel with no focus: the list stays")
+-- a press on the panel gives it back
+local mx, my = p[2] + 30, first_y + 30
+mouse_at_ui(mx, my); mouse_point = { mx, my }; step()
+mouse_down = true; step(); mouse_down = false; step()
+check(PC.ui.panel_focus == true, "a press on the panel: it has focus again")
+wheel = -1; step(); wheel = 0; step(12)
+check(drawn("text", "Liquid 24")[4] == first_y, "and the wheel scrolls the list again")
+-- closed and opened again: focus again, whatever it was
+mouse_at_ui(20, 300); mouse_point = { 20, 300 }; step()
+mouse_down = true; step(); mouse_down = false; step()
+tap(KEY_CELLAR); step(2)
+check(panel() == nil and not PC.ui.panel_focus, "(closed: no focus)")
+tap(KEY_CELLAR); step(2)
+check(panel() and PC.ui.panel_focus == true, "closed and opened again: the panel has focus")
 io.write("\nall checks passed\n")
