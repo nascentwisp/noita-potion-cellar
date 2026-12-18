@@ -165,10 +165,11 @@ W.ID.GRID_ROW = 8000      -- + 1..: the line under that row
 --   * on the Retrieve Misc Items page, a stored item with something of its own that the line
 --     doesn't say (PC.retrieve_state: a runestone on or off, what a kept flask holds, ...):
 --     that of the one a click gives back.
--- Without either, only while the name is cut short. The one line under the mouse has it, so
--- it has the one set of IDs (the squares of its area). more() gives what is under the name
--- (asked only for that line).
-W.ID.LINE_TIP = 9000      -- + 0..63
+-- Without either, only while the name is cut short. It is the mod's own tooltip
+-- (files/ui/tooltip.lua: the game's aligns its lines to the right past the middle of the
+-- screen), at the square of the line's area the mouse is in, as the game's tooltip is at the
+-- widget the mouse is on (the line was squares of the game's, for its tooltip). more() gives
+-- what is under the name (asked only for the line under the mouse).
 local function under(head, lines)
 	if not lines then return nil end
 	local T = PC.text.panel
@@ -181,12 +182,19 @@ local function includes(name, members)
 	if not members or #members == 0 or (#members == 1 and members[1] == name) then return nil end
 	return under(PC.text.panel.includes, members)
 end
-local function line_tip(gui, name, shown, more, x, y, w, z)
+local function line_tip(key, name, shown, more, x, y, w)
 	if not (View.mouse_in() and W.mouse_in(x, y, w, ICON_SEEN)) then return end
 	local lines = more and more()
 	if shown == name and not lines then return end
-	W.hit_area(gui, W.ID.LINE_TIP, x, y, w, ICON_SEEN, z - 1, { name, lines and table.concat(lines, "\n") or "" })
+	local n = math.max(1, math.ceil(w / ICON_SEEN - 0.001))
+	local i = math.max(0, math.min(math.floor((PC.mouse[1] - x) / ICON_SEEN), n - 1))
+	PC.tooltip.show(key, name, lines, { x = math.min(x + i * ICON_SEEN, x + w - ICON_SEEN), y = y, w = ICON_SEEN, h = ICON_SEEN })
 end
+
+-- A line that is several things as one (it has Includes in its tooltip) has its name in a
+-- colour a little warmer than the other lines' (asked for in play: "subtly"): white with a
+-- touch of gold, and for one there is none of the grey with the same touch.
+local MERGED, MERGED_DIM = { 1, 0.9, 0.72 }, { 0.66, 0.6, 0.5 }
 
 -- What depends on the panel's padding, PAD (a mod setting; the panel gives it here each frame).
 local PAD          -- the measure itself
@@ -418,12 +426,13 @@ function List.draw(gui, player, rows, area, focus)
 					local count = PC.fill(PC.text.panel.item_count, { n = cell.unlimited and PC.text.panel.infinite or g.count })
 					local name_w = col_w - ICON_W - W.text_width(gui, count) - PAD
 					local name = fit(gui, g.name, name_w)
-					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and W.DIM) or (on and W.VIEW) or W.WHITE, area.z)
+					local merged = not retrieving and includes(g.name, g.members) ~= nil
+					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and (merged and MERGED_DIM or W.DIM)) or (on and W.VIEW) or (merged and MERGED) or W.WHITE, area.z)
 					W.text(gui, cx + col_w - W.text_width(gui, count), y + TEXT_DOWN - TEXT_TOP, count, owned and W.LABEL or W.DIM, area.z)
-					line_tip(gui, g.name, name, function()
+					line_tip(cell.key, g.name, name, function()
 						if retrieving then return owned and under(PC.text.panel.next_out, PC.retrieve_state(g)) or nil end
 						return includes(g.name, g.members)
-					end, cx, y, col_w, area.z)
+					end, cx, y, col_w)
 				end
 			else
 			local owned = cell.owned
@@ -480,9 +489,10 @@ function List.draw(gui, player, rows, area, focus)
 					percent = PC.fill(PC.text.panel.percent, { percent = full })
 				end
 				local name = fit(gui, cell.name, col_w - ICON_W - W.text_width(gui, percent) - PAD)
-				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, owned and W.WHITE or W.DIM, area.z)
+				local merged = includes(cell.name, cell.s.members) ~= nil
+				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, owned and (merged and MERGED or W.WHITE) or (merged and MERGED_DIM or W.DIM), area.z)
 				W.text(gui, cx + col_w - W.text_width(gui, percent), y + TEXT_DOWN - TEXT_TOP, percent, owned and W.LABEL or W.DIM, area.z)
-				line_tip(gui, cell.name, name, function() return includes(cell.name, cell.s.members) end, cx, y, col_w, area.z)
+				line_tip(cell.key, cell.name, name, function() return includes(cell.name, cell.s.members) end, cx, y, col_w)
 			end
 			end
 		end

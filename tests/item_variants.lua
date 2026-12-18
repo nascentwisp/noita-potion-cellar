@@ -53,7 +53,7 @@ local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind a
 local function listed(color)
   local t = {}
   for _, w in ipairs(gui_log) do
-    if w[1] == "text" and w.z and w.z > -1100 and w.color and w.color[1] == color and (w[2]:find("Tablet", 1, true) or w[2]:find("Book", 1, true) or w[2]:find("Kuu", 1, true) or w[2]:find("Notes", 1, true) or w[2]:find("Tabula", 1, true) or w[2]:find("Runestone", 1, true)) then t[#t + 1] = w[2] end
+    if w[1] == "text" and w.z and w.z > -1100 and w.color and (w.color[1] == color or (color == 0.6 and w.color[1] == 0.66)) and (w[2]:find("Tablet", 1, true) or w[2]:find("Book", 1, true) or w[2]:find("Kuu", 1, true) or w[2]:find("Notes", 1, true) or w[2]:find("Tabula", 1, true) or w[2]:find("Runestone", 1, true)) then t[#t + 1] = w[2] end
   end
   return table.concat(t, ", ")
 end

@@ -19,16 +19,10 @@ local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end i
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
 local function panel() for _, w in ipairs(gui_log) do if w[1] == "panel" then return w end end end
--- the tooltips of the list's lines: not the containers' own, a grey Store button's, or the new flask's
+-- the tooltip of the list's lines (the mod's own): its title, or "" for none
 local function tips()
-  local t, has = {}, {}
-  for _, w in ipairs(gui_log) do
-    if w[1] == "tooltip" and not has[w[2]] and not ({ ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail Flask"] = true })[w[2]] and not w[2]:find("^You have no ") and not w[2]:find("^New ") and not w[2]:find("^The cellar has no ") then
-      has[w[2]] = true
-      t[#t + 1] = w[2]
-    end
-  end
-  return table.concat(t, ", ")
+  local t = own_tip()
+  return t and t.title or ""
 end
 local function mouse_on(w) mouse_at_ui(w[3] + 10, w[4] + 3); mouse_point = { w[3] + 10, w[4] + 3 }; step(2) end
 

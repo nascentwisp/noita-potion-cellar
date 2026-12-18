@@ -600,6 +600,21 @@ function ModTextFileGetContent(path) return MATERIAL_FILES[path] or GAME_FILES[p
 -- and tests/usual.lua checks them.
 TEST_PANEL = { show_gases = true, show_solids = true, show_misc = true }
 TEST_PLACE = { x = 103, y = 30, w = 270, h = 257 }
+-- The mod's own tooltip for the list's lines (files/ui/tooltip.lua), as drawn this frame:
+-- { title, lines (the lines under it), texts (the text widgets, the title first), box (its
+-- nine-piece: { "panel", x, y, w, h, ... }) }, or nil for none. Its text is at the layer
+-- PC.tooltip.Z_TEXT.
+function own_tip()
+  local texts, box = {}, nil
+  for _, w in ipairs(gui_log) do
+    if w[1] == "text" and w.z == PC.tooltip.Z_TEXT then texts[#texts + 1] = w end
+    if w[1] == "panel" and w.sprite == "data/ui_gfx/decorations/9piece0_gray.png" and w.z == PC.tooltip.Z_TEXT + 1 then box = w end
+  end
+  if #texts == 0 then return nil end
+  local lines = {}
+  for i = 2, #texts do lines[#lines + 1] = texts[i][2] end
+  return { title = texts[1][2], lines = lines, texts = texts, box = box }
+end
 function load_mod(usual)
   for id, value in pairs(usual and {} or TEST_PANEL) do
     if settings["potion_cellar." .. id] == nil then settings["potion_cellar." .. id] = value end

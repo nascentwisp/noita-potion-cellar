@@ -250,6 +250,8 @@ local function with_player()
 		local sw, sh = GuiGetScreenDimensions(gui)
 		draw_cover(sw, sh)
 		PC.draw_panel(gui, player, sw, sh)
+		-- (a line's tooltip, which the list asked for: after the panel, outside its fade-in)
+		PC.tooltip.draw(gui, sw, sh)
 	elseif was_open then
 		-- (closed in the middle of a drag on a substance's line: what was picked is kept)
 		if PC.widgets.grabbed("pick") then PC.save_cellar() end

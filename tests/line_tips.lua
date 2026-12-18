@@ -49,16 +49,14 @@ local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end i
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
 local function mouse_at(x, y) mouse_at_ui(x, y * 360 / 480) end
--- the line's tooltip with the mouse on its name (titled with the name: the grey Store
--- buttons' tooltips are in the stand-in's log too): its two parts, "title|text", or nil
+-- the line's tooltip (the mod's own) with the mouse on its name: "title|lines", or nil
 local function tip_on(name)
   local w = drawn("text", name)
   assert(w, "no line " .. name)
   mouse_at(w[3] + 2, w[4] + 3); step(2)
-  local found = nil
-  for _, t in ipairs(gui_log) do if t[1] == "tooltip" and t[2] == name then found = t[2] .. "|" .. t[3] end end
+  local t = own_tip()
   mouse_at(20, 470); step()
-  return found
+  return t and (t.title .. "|" .. table.concat(t.lines, "\n")) or nil
 end
 local function holder() for _, c in ipairs(ents[PLAYER].children) do if ents[c].name == "potion_cellar_items" then return c end end end
 local function carried(e) return EntityGetParent(e) == INV_QUICK end
@@ -82,7 +80,50 @@ check(tip_on("Chilly Water") == nil, "a line that is one thing, its name whole, 
 check(tip_on("Emerald Tablet") == "Emerald Tablet|Includes:\n" .. I .. "Emerald Tablet - Thoth\n" .. I .. "Emerald Tablet - Vol. II",
   "a set of items that only read differently, as one line: the same, with each item's own line")
 check(tip_on("Kuu") == nil, "an item on its own has none")
+-- the colour: a merged line's name a little warmer than the others'
+local function color_of(name) local w = drawn("text", name); return w and w.color and table.concat(w.color, ",") end
+check(color_of("Water") == "0.66,0.6,0.5" and color_of("Emerald Tablet") == "0.66,0.6,0.5" and color_of("Chilly Water") == "0.6,0.6,0.6" and color_of("Kuu") == "0.6,0.6,0.6",
+  "a merged line there is none of: the grey with a touch of gold; a line of one thing the plain grey: " .. tostring(color_of("Water")))
+PC.amounts.water_temp, PC.amounts.water_ice = 300, 300; step(2)
+check(color_of("Water") == "1,0.9,0.72" and color_of("Chilly Water") == "1,1,1",
+  "with some of each: the merged line's name white with the touch of gold, the other white: " .. tostring(color_of("Water")))
+
+-- where it is: the mod's own, its lines aligned to the left, 10 right of the square of the
+-- line the mouse is in, in a box of the game's tooltip picture 5 larger than its text
+local water = drawn("text", "Water")
+mouse_at(water[3] + 2, water[4] + 3); step(2)
+local t = own_tip()
+local line_x = water[3] - 20      -- the line's area begins at its picture
+-- (the mouse 22 into the line: in its second square of 16)
+check(t.texts[1][3] == line_x + 16 + 16 + 10 and t.texts[2][3] == t.texts[1][3] and t.texts[3][3] == t.texts[1][3],
+  "right of the square under the mouse, 10 from it, every line beginning where the first does")
+check(t.texts[1][4] == water[4] - 5 + 2 and t.texts[2][4] == t.texts[1][4] + 11 + 2 and t.texts[3][4] == t.texts[2][4] + 13,
+  "level with the line's top; the lines under the name 2 under it and 13 apart, as the game has them")
+check(t.box and t.box[2] == t.texts[1][3] - 5 and t.box[4] == 5 * #(I .. "Water - Temp") + 10 and t.box.z == -10099,
+  "in a box of data/ui_gfx/decorations/9piece0_gray.png 5 larger on every side, behind the text: " .. tostring(t.box and t.box[4]))
+local function anim(kind) for i = #anim_log, 1, -1 do if anim_log[i][1] == kind then return anim_log[i] end end end
+check(anim("fade")[2] == PC.widgets.ID.TIP_FADE and anim("fade")[3] == 0.1 and anim("fade")[5] == false and anim("scale")[3] == 0.07,
+  "fading and growing in at the game's pace, not started anew while it stays")
+local tips = 0
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2] == "Water" then tips = tips + 1 end end
+check(tips == 0, "the game's own tooltip isn't used for it")
+local chilly = drawn("text", "Chilly Water")
+mouse_at(chilly[3] + 2, chilly[4] + 3); step(); mouse_at(water[3] + 2, water[4] + 3); step()
+check(anim("fade")[5] == true, "another line's: started anew")
+mouse_at(20, 470); step()
+-- near the screen's right edge: left of the square, its lines still aligned to the left
+PC.panel_parts.usual.x = 520; step(3)
+water = drawn("text", "Water")
+mouse_at(water[3] + 2, water[4] + 3); step(2)
+t = own_tip()
+local width = 5 * #(I .. "Water - Temp")
+check(t.texts[1][3] == water[3] - 20 + 16 - 10 - width and t.texts[2][3] == t.texts[1][3] and t.texts[3][3] == t.texts[1][3],
+  "with no room for it right of the square: left of it, 10 from it, its lines still aligned to the left: " .. t.texts[1][3])
+mouse_at(20, 470); step()
+PC.panel_parts.usual.x = TEST_PLACE.x; step(3)
+
 PC.set_box("merge_display", false); step(2)
+check(color_of("Water") == "0.6,0.6,0.6" and color_of("Water - Temp") == "1,1,1", "unmerged: no touch of gold, owned or not")
 check(tip_on("Water") == nil and tip_on("Emerald Tablet - Thoth") == nil, "Merge Visual Variants unticked: the lines are each one thing, with none")
 PC.set_box("merge_display", true); step(2)
 
