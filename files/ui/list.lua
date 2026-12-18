@@ -358,9 +358,10 @@ function List.padding() return PAD end
 List.ICON, List.OUTLINE, List.OUTLINE_TINT, List.DIMMED = ICON, OUTLINE, OUTLINE_TINT, DIMMED
 List.UNOWNED_ALPHA = UNOWNED_ALPHA
 List.PICTURE_SIZE, List.PICTURE_TEXT_DOWN = ICON_SEEN, TEXT_DOWN
--- (alpha: 1 unless given; one the cellar has none of is faded)
-function List.draw_empty(gui, id, x, y, kind, z, alpha, scale)
-	W.image(gui, id, x, y, OUTLINE[kind], alpha or 1, z, OUTLINE_TINT, scale)
+-- (alpha: 1 unless given; one the cellar has none of is faded. outline: the outline's tint, the
+-- list's unless given)
+function List.draw_empty(gui, id, x, y, kind, z, alpha, scale, outline)
+	W.image(gui, id, x, y, OUTLINE[kind], alpha or 1, z, outline or OUTLINE_TINT, scale)
 	W.image(gui, id + 1, x, y, ICON[kind], alpha or 1, z, GLASS, scale)
 end
 
@@ -389,6 +390,39 @@ function List.draw_container(gui, id, x, y, kind, contents, z, alpha, scale)
 		W.image(gui, id + 1, x, y, ICON[kind], alpha or 1, z, tint, scale)
 	end
 end
+
+-- A number with what something would change in it after it (asked for in play: more in
+-- green, less in red): template's {change} is where the changes go ("{percent}{change}%":
+-- "66-50%", "66-50+40%"), values fill the rest, changes is a list of signed numbers (0 left
+-- out). Returns its parts, each { text, color } (one part while nothing changes).
+List.ADDED, List.TAKEN = { 0.45, 1, 0.45 }, { 1, 0.45, 0.45 }
+function List.changed(template, values, changes, color)
+	local at = string.find(template, "{change}", 1, true)
+	if not at then return { { PC.fill(template, values), color } } end
+	local parts, after = { { PC.fill(string.sub(template, 1, at - 1), values), color } }, PC.fill(string.sub(template, at + #"{change}"), values)
+	for _, n in ipairs(changes or {}) do
+		if n > 0 then parts[#parts + 1] = { PC.fill(PC.text.panel.added, { n = n }), List.ADDED }
+		elseif n < 0 then parts[#parts + 1] = { PC.fill(PC.text.panel.taken, { n = -n }), List.TAKEN } end
+	end
+	if #parts == 1 then parts[1][1] = parts[1][1] .. after
+	elseif after ~= "" then parts[#parts + 1] = { after, color } end
+	return parts
+end
+function List.changed_width(gui, parts)
+	local w = 0
+	for _, p in ipairs(parts) do w = w + W.text_width(gui, p[1]) end
+	return w
+end
+function List.draw_changed(gui, x, y, parts, z)
+	for _, p in ipairs(parts) do
+		if p[1] ~= "" then W.text(gui, x, y, p[1], p[2], z) end
+		x = x + W.text_width(gui, p[1])
+	end
+end
+-- What a Store button under the mouse would add to the list's lines this frame (files/ui/
+-- store.lua sets it before the list is drawn): { materials (by id, how much), items (by a
+-- line's key, how many) }, or nil.
+PC.ui.store_adds = nil
 
 -- Draws the list: its lines and, when they don't all fit, its scroll bar (area: as the kit's
 -- View.set takes it). No line is selected, so the list never scrolls by itself.
@@ -423,6 +457,8 @@ function List.draw(gui, player, rows, area, focus)
 	-- would go in: files/ui/store.lua)
 	local retrieve_on = nil
 	local infinite = PC.infinite()
+	local adds = PC.ui.store_adds
+	PC.ui.store_adds = nil
 	local grid_at = math.floor((PAD - 1) / 2)   -- a grid line's place in the space between two rows or columns
 	if #rows > 0 then
 		local bottom = math.min(area.y + area.h, area.y + List.height(rows) - scroll)
@@ -457,12 +493,14 @@ function List.draw(gui, player, rows, area, focus)
 					W.image(gui, item_id(g.key), cx + (ICON_SEEN - (w or 0) * scale) / 2, y + (ICON_SEEN - (h or 0) * scale) / 2, g.sprite, owned and 1 or UNOWNED_ALPHA, area.z, nil, scale)
 				end
 				if names then
-					local count = PC.fill(PC.text.panel.item_count, { n = cell.unlimited and PC.text.panel.infinite or g.count })
-					local name_w = col_w - ICON_W - W.text_width(gui, count) - PAD
+					-- (with what storing would add, and the one a click on it would give back)
+					local changes = { adds and adds.items[g.key] or 0, on and -1 or 0 }
+					local count = List.changed(PC.text.panel.item_count, { n = cell.unlimited and PC.text.panel.infinite or g.count }, changes, owned and W.LABEL or W.DIM)
+					local name_w = col_w - ICON_W - List.changed_width(gui, count) - PAD
 					local name = fit(gui, g.name, name_w)
 					local merged = not retrieving and includes(g.name, g.members) ~= nil
 					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and (merged and MERGED_DIM or W.DIM)) or (on and W.VIEW) or (merged and MERGED) or W.WHITE, area.z)
-					W.text(gui, cx + col_w - W.text_width(gui, count), y + TEXT_DOWN - TEXT_TOP, count, owned and W.LABEL or W.DIM, area.z)
+					List.draw_changed(gui, cx + col_w - List.changed_width(gui, count), y + TEXT_DOWN - TEXT_TOP, count, area.z)
 					line_tip(cell.key, g.name, name, function()
 						if retrieving then return owned and under(PC.text.panel.next_out, PC.retrieve_state(g)) or nil end
 						return includes(g.name, g.members)
@@ -515,17 +553,18 @@ function List.draw(gui, player, rows, area, focus)
 				-- how much is picked before it if any is; the name is cut to leave it room and
 				-- the padding. One there is none of: 0%, grey as its name is
 				-- (with no end of it: the sign for that in place of the number)
+				-- (what is picked of it in red, what storing would add in green)
 				local full = infinite and PC.text.panel.infinite or cell.percent
-				local percent
-				if picked > 0 then
-					percent = PC.fill(PC.text.panel.percent_picked, { picked = PC.percent_of(picked, cell.icon), percent = full })
-				else
-					percent = PC.fill(PC.text.panel.percent, { percent = full })
+				local added = 0
+				if adds then
+					for _, id in ipairs(cell.s.ids) do added = added + (adds.materials[id] or 0) end
 				end
-				local name = fit(gui, cell.name, col_w - ICON_W - W.text_width(gui, percent) - PAD)
+				local changes = { picked > 0 and -PC.percent_of(picked, cell.icon) or 0, added > 0 and PC.percent_of(added, cell.icon) or 0 }
+				local percent = List.changed(PC.text.panel.percent, { percent = full }, changes, owned and W.LABEL or W.DIM)
+				local name = fit(gui, cell.name, col_w - ICON_W - List.changed_width(gui, percent) - PAD)
 				local merged = includes(cell.name, cell.s.members) ~= nil
 				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, owned and (merged and MERGED or W.WHITE) or (merged and MERGED_DIM or W.DIM), area.z)
-				W.text(gui, cx + col_w - W.text_width(gui, percent), y + TEXT_DOWN - TEXT_TOP, percent, owned and W.LABEL or W.DIM, area.z)
+				List.draw_changed(gui, cx + col_w - List.changed_width(gui, percent), y + TEXT_DOWN - TEXT_TOP, percent, area.z)
 				line_tip(cell.key, cell.name, name, function() return includes(cell.name, cell.s.members) end, cx, y, col_w)
 			end
 			end

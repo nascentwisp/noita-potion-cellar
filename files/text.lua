@@ -57,30 +57,33 @@ T.panel = {
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes
 	-- leave nothing, the filter box's text does, or the cellar holds nothing the page lists
 	list_hidden = "All Items Hidden",
-	-- The Mix pages and Retrieve Misc Items, under the containers: a large square button for
-	-- each of the inventory's four slots for items, its item's picture and under it this,
-	-- {name} the name the game gives the item while it is held ("Water Potion (100% Full)");
-	-- for a slot with nothing in it, the next one (white on the slot a new item goes in, grey
-	-- on the others); and last the button that stores every item
+	-- The Mix pages and Retrieve Misc Items, at their top: a button for each of the
+	-- inventory's four slots for items, drawn as the game's item slot, with its item's picture
+	-- in it and under it this, {name} the name the game gives the item while it is held
+	-- ("Water Potion (100% Full)"); for a slot with nothing in it, the next one (grey), and on
+	-- the slot a new item goes in the one after (gold); and last the button that stores every
+	-- item
 	store_item = "Store {name}",
 	empty_slot = "Empty Slot",
+	selected_slot = "Selected Empty Slot",
 	store_every = "Store All",
-	-- The same pages, while the mouse is on one of those buttons: in a container's number
-	-- ({added} in empty_count, below), in green, how many more empty ones storing would
-	-- give: "3+1x"
-	empty_added = "+{n}",
-	-- A Mix page, while the mouse is on the new flask or its Mix button: in the number of the
-	-- container it is made in, in red, the one it takes: "3-1x" (none with "Infinite
-	-- Cellar" on, which takes nothing)
-	empty_taken = "-{n}",
+	-- What something would change in a number ({change} in empty_count, percent and
+	-- item_count, below): more in green, less in red. While the mouse is on one of those
+	-- buttons, how many more empty containers storing would give ("3+1x") and how much more of
+	-- each substance and item that is listed ("66+40%", "2+1x"); on a Mix page, how much is
+	-- picked of each substance for the new one ("66-50%"), and while the mouse is on the new
+	-- one or its Mix button, the container it takes ("3-1x"); on Retrieve Misc Items, while the
+	-- mouse is on an item's line, the one a click gives back ("2-1x"). With "Infinite Cellar"
+	-- on too: "∞-1x"
+	added = "+{n}",
+	taken = "-{n}",
 	-- View Items, the first line of boxes: this label, then the two boxes that say how
 	-- things are listed: "Display Options: [x] Show Unowned  [x] Merge Visual Variants"
 	options = "Display Options:",
-	-- The Mix pages and Retrieve Misc Items, their first line: how many empty containers
-	-- the cellar has: this label, then each container's picture, its name, and under it its
-	-- number. {added}: what storing would add, or what mixing would take, above, or nothing
-	empties = "Containers:",
-	empty_count = "{n}{added}x",
+	-- The Mix pages, under the item slots: how many empty containers the cellar has: each
+	-- container's picture, its name, and under it its number (on Mix Potions the ones a potion
+	-- can be made in, on Mix Powders the pouch). {change}: above
+	empty_count = "{n}{change}x",
 	-- with the mod setting "Infinite Cellar" on: in place of the number in how many of a
 	-- container there are, above, and in how full a substance is and in how many of an item
 	-- there are, below: "∞x", "∞%", "50/∞%" (the game's font has the sign: it is 10 wide, a
@@ -99,19 +102,21 @@ T.panel = {
 		cocktail = "Cocktail Flask",
 	},
 	container_holds = "Holds {percent}% of a potion",
+	-- Mix Potions, a container's tooltip, after those: on one a potion can be made in, on the
+	-- one it is made in now, and on one the cellar has no empty one of
+	container_select = "Click to select",
+	container_selected = "Selected",
+	container_none = "The cellar has none",
 	-- at the right end of the pages' names' line, on every page: how many lines the list has
 	-- ({n}), and the same for one line
 	count = "{n} Items Displayed",
 	count_one = "{n} Item Displayed",
 	-- after a substance's name in the list: how full it is, of one flask (or one pouch); 0
-	-- for one there is none of
-	percent = "{percent}%",
-	-- the same on a Mix page while some of it is picked for the new flask or pouch
-	-- ({picked}: how much, in the same measure): "50/66%"
-	percent_picked = "{picked}/{percent}%",
+	-- for one there is none of. {change}: above
+	percent = "{percent}{change}%",
 	-- after a stored item's name in the list (one that isn't a flask or a pouch): how many
-	-- of it there are, for one too, and 0 for one there is none of
-	item_count = "{n}x",
+	-- of it there are, for one too, and 0 for one there is none of. {change}: above
+	item_count = "{n}{change}x",
 	-- a stored item the game has no name for
 	item_unnamed = "Item",
 	-- A line's tooltip, the mouse on its picture or its name: its whole name first (while the
@@ -146,8 +151,10 @@ T.store = {
 -- A Mix page: the new flask (or pouch) drawn large, the button beside it that makes it, and
 -- the one that un-picks everything.
 T.mix = {
-	-- the big button: its label, and under it how full the new one will be
-	button = "Mix",
+	-- the big button: its label on Mix Potions and on Mix Powders, and under it how full the
+	-- new one will be
+	button_flask = "Mix Potion",
+	button_pouch = "Mix Powder",
 	percent = "{percent}%",
 	-- the button under it
 	reset = "Reset",

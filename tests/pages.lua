@@ -32,7 +32,7 @@ local function boxes() local n = 0; for _, w in ipairs(gui_log) do if (w[1] == "
 
 globals["potion_cellar_amounts"] = "oil=1000;sand=1307;water=658"
 globals["potion_cellar_empties"] = "2,1"
--- (the names' lines measured on the Retrieve page, whose first line is the containers')
+-- (the names' lines measured on the Retrieve page, whose first line is the Store buttons')
 settings["potion_cellar.page"] = "retrieve"
 tap(KEY_CELLAR)
 step(3)
@@ -48,41 +48,38 @@ local shown, title = drawn("button", "(x) Retrieve Misc Items"), drawn("text", "
 local first = drawn("button", "( ) View Items")
 -- (under the names' last line: the title bar's line 5 under their letters, then the padding)
 local under_names = 10 + 1 + 4
-check(first[3] == title[3] + 65 + 8 and first[4] == title[4] and drawn("text", "Containers:")[4] == first[4] + 20 + under_names + 8,
-  "in the title bar, right of the title, on its line; the page's own lines under the bar (the first has the containers' pictures, 32 tall, a name and a number beside each in their middle)")
+-- (the top of the page's own lines: the Store buttons' boxes; the names' letters are 2 under the
+-- top of their text, the padding under the bar)
+local function lines_top() return store_buttons()[1].y end
+check(first[3] == title[3] + 65 + 8 and first[4] == title[4] and lines_top() == first[4] + 20 + under_names + 2,
+  "in the title bar, right of the title, on its line; the page's own lines under the bar (the Store buttons first)")
 check(hex(shown.color) == "ffffff" and hex(first.color) == "999999", "the one shown white, the others grey")
 wide(404)
 check(names() == "( ) View Items@0,0 ( ) Mix Potions@78,0 ( ) Mix Powders@161,0 (x) Retrieve Misc Items@0,10", "a wider panel: three on the first line: " .. names())
-check(drawn("text", "Containers:")[4] == first[4] + 10 + under_names + 8, "the page's lines under the bar, a line shorter")
+check(lines_top() == first[4] + 10 + under_names + 2, "the page's lines under the bar, a line shorter")
 -- (all four on one line from a panel 438 wide; the count's room, 103, beside them from 541)
 wide(500)
 check(names() == "( ) View Items@0,0 ( ) Mix Potions@78,0 ( ) Mix Powders@161,0 (x) Retrieve Misc Items@244,0"
-  and drawn("text", "Containers:")[4] == first[4] + 10 + under_names + 8, "a panel wide enough: all four on one line, the count's room on the next")
+  and lines_top() == first[4] + 10 + under_names + 2, "a panel wide enough: all four on one line, the count's room on the next")
 wide(640)
 check(names() == "( ) View Items@0,0 ( ) Mix Potions@78,0 ( ) Mix Powders@161,0 (x) Retrieve Misc Items@244,0"
-  and drawn("text", "Containers:")[4] == first[4] + under_names + 8, "wide enough for the count beside the names: the bar one line, the page's lines higher")
+  and lines_top() == first[4] + under_names + 2, "wide enough for the count beside the names: the bar one line, the page's lines higher")
 wide(171)
 check(names() == "( ) View Items@0,0 ( ) Mix Potions@0,10 ( ) Mix Powders@0,20 (x) Retrieve Misc Items@0,30", "a narrow one: one to a line: " .. names())
-check(drawn("text", "Containers:")[4] == first[4] + 40 + under_names + 8, "and the page's lines under them (the count's room on a line of its own)")
+check(lines_top() == first[4] + 40 + under_names + 2, "and the page's lines under them (the count's room on a line of its own)")
 PC.panel_parts.usual.w = nil; step(3)
 
 -- Each page --------------------------------------------------------------------------------------
--- (taller than the screen, so that the lists' lines are in view under the containers and the
--- Store buttons)
+-- (taller than the screen, so that the lists' lines are in view under the Store buttons and the
+-- containers)
 PC.panel_parts.usual.h = 600
 step(2)
 local filter = drawn("text", "Filter By Name...")
-check(boxes() == 0 and drawn("text", "Containers:") and store_button("Store All") and filter and filter[4] > store_button("Store All").y and not drawn("text", "Oil") and drawn("text", "All Items Hidden"),
-  "Retrieve Misc Items: the empty ones and the Store buttons, the filter box under them, no boxes; nothing stored: the list says all are hidden")
-local containers_at = drawn("text", "Containers:")
--- (where the containers' pictures begin: the first one's top)
-local function pictures_top()
-  local top
-  for _, w in ipairs(gui_log) do if w[1] == "image" and w[2]:find("_outline.png", 1, true) and w.sx ~= 3 then top = math.min(top or w[4], w[4]) end end
-  return top
-end
-local pictures_at = pictures_top()
-check(containers_at[4] < store_button("Store All").y, "the containers' line is above the Store buttons")
+check(boxes() == 0 and #store_containers() == 0 and store_button("Store All") and filter and filter[4] > store_button("Store All").y and not drawn("text", "Oil") and drawn("text", "All Items Hidden"),
+  "Retrieve Misc Items: the Store buttons and no containers (asked for in play), the filter box under them, no boxes; nothing stored: the list says all are hidden")
+-- (where the Store buttons are: the first one's box)
+local function slots_place() local b = store_buttons()[1]; return b.x .. "," .. b.y end
+local slots_at = slots_place()
 local count_shown = false
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("Displayed") then count_shown = true end end
 check(count_shown, "and the count of what is listed")
@@ -91,7 +88,7 @@ click = { match = "(x) Retrieve Misc Items" }; step(3); click = nil
 check(#printed == 0 and settings["potion_cellar.page"] == "retrieve", "a click on the name of the page shown does nothing")
 click = { match = "( ) View Items" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "view" and printed[#printed] == "Potion Cellar: View Items selected", "a click on another: kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
-check(boxes() == 6 and not drawn("text", "Containers:") and not drawn("text", "Store All") and drawn("text", "Bone Dust") and drawn("text", "Oil"),
+check(boxes() == 6 and #store_containers() == 0 and not drawn("text", "Store All") and drawn("text", "Bone Dust") and drawn("text", "Oil"),
   "View Items: no lines of its own, the six boxes, and the substances")
 -- (asked for in play: "Display Options:" and its two boxes, then "Filter By Type:" and its four, then
 -- the filter box)
@@ -108,9 +105,9 @@ check(not above_options, "no line above the options")
 click = { match = "( ) Mix Potions" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "mix_flask" and printed[#printed] == "Potion Cellar: Mix Potions selected", "Mix Potions: " .. tostring(printed[#printed]))
 check(names():find("(x) Mix Potions", 1, true) and hex(drawn("button", "(x) Mix Potions").color) == "ffffff", "the mark has moved")
-check(boxes() == 0 and store_button("Store All") and drawn("text", "Containers:") and drawn("text", "Mix") and drawn("text", "Oil") and drawn("text", "Water") and not drawn("text", "Sand") and not drawn("text", "Whiskey"),
+check(boxes() == 0 and store_button("Store All") and #store_containers() == 5 and drawn("text", "Mix Potion") and drawn("text", "Oil") and drawn("text", "Water") and not drawn("text", "Sand") and not drawn("text", "Whiskey"),
   "Mix Potions: no boxes, the containers, the Store buttons and the Mix button, and the liquids there is some of")
-check(drawn("text", "Containers:")[3] == containers_at[3] and pictures_top() == pictures_at, "the containers where they are on the Retrieve page")
+check(slots_place() == slots_at and store_containers()[1].picture[4] > store_buttons()[1].y + 40, "the Store buttons where they are on the Retrieve page (asked for in play), the containers under them")
 check(drawn("text", "Filter By Name..."), "with the filter box")
 PC.set_filter("wa"); step(2)
 check(drawn("text", "Water") and not drawn("text", "Oil"), "whose text leaves the lines it names")
@@ -118,11 +115,11 @@ click = { match = "( ) Mix Powders" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "mix_pouch" and PC.filter_text == "wa" and drawn("text", "All Items Hidden") and not drawn("text", "Sand"),
   "Mix Powders: the filter box's text is still there, and leaves no powder: the list says all are hidden")
 PC.set_filter(""); step(2)
-check(boxes() == 0 and drawn("text", "Mix") and drawn("text", "Sand") and not drawn("text", "Oil") and not drawn("text", "Bone Dust"), "emptied: the powders there is some of")
-check(drawn("text", "Containers:")[3] == containers_at[3] and pictures_top() == pictures_at, "and the containers in the same place again")
+check(boxes() == 0 and drawn("text", "Mix Powder") and #store_containers() == 1 and drawn("text", "Sand") and not drawn("text", "Oil") and not drawn("text", "Bone Dust"), "emptied: the powders there is some of")
+check(slots_place() == slots_at, "and the Store buttons in the same place again")
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "retrieve" and printed[#printed] == "Potion Cellar: Retrieve Misc Items selected", "Retrieve Misc Items: " .. tostring(printed[#printed]))
-check(boxes() == 0 and store_button("Store All") and not drawn("text", "Mix") and not drawn("text", "Sand") and not drawn("text", "Oil"),
+check(boxes() == 0 and store_button("Store All") and not drawn("text", "Mix Potion") and not drawn("text", "Mix Powder") and not drawn("text", "Sand") and not drawn("text", "Oil"),
   "no Mix button, no boxes, no substance")
 PC.panel_parts.usual.h = nil; step(2)
 
@@ -132,7 +129,7 @@ tap(KEY_CELLAR); step(3)
 check(drawn("button", "(x) Retrieve Misc Items") and drawn("text", "All Items Hidden"), "the cellar closed and opened: the same page")
 check(drawn("text", "Filter By Name..."), "the filter box on the Retrieve page too")
 PC.set_page("mix_flask"); step(2)
-check(drawn("text", "Mix") and drawn("text", "Containers:") and drawn("text", "Filter By Name..."), "and on a Mix page, with its flask and button")
+check(drawn("text", "Mix Potion") and #store_containers() > 0 and drawn("text", "Filter By Name..."), "and on a Mix page, with its flask and button")
 settings["potion_cellar.page"] = "cupboard"; step(3)
 check(drawn("button", "(x) View Items") and boxes() == 6, "a page the mod hasn't, in the setting: View Items")
 

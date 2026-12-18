@@ -115,7 +115,7 @@ local WATER, OIL, GLASS = { 0x37 / 255, 0x62 / 255, 0x59 / 255 }, { 0x3b / 255, 
 -- The Mix button: its two lines of text, and its box (the four edges' colour).
 local function mix_button()
   local name, percent
-  for i, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "Mix" then name, percent = w, gui_log[i + 1] end end
+  for i, w in ipairs(gui_log) do if w[1] == "text" and (w[2] == "Mix Potion" or w[2] == "Mix Powder") then name, percent = w, gui_log[i + 1] end end
   return name, percent
 end
 -- (the tooltips of the picture and the buttons: not the containers' own, their names, nor
@@ -131,12 +131,11 @@ end
 -- The page ---------------------------------------------------------------------------------------
 check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) View Items") and not drawn("button", "( ) Store Items") and drawn("button", "( ) Mix Powders") and drawn("button", "( ) Retrieve Misc Items"),
   "the pages' names, Mix Potions the one shown (no Store Items page: storing is on this one)")
-local empties = drawn("text", "Containers:")
 local function empties_drawn() return select(2, store_containers()) end
 local G = "#999999 faded"
-check(empties_drawn() == "potion 2x, pouch 1x, jar 0x" .. G .. ", bottle 0x" .. G .. ", potion_alchemist 0x" .. G .. ", potion 0x" .. G,
-  "Containers: every container with its number, the flask's white, the one a new potion is made in (tests/store.lua, tests/containers.lua): " .. empties_drawn())
-check(store_button("Store All") and store_button("Empty Slot") and not drawn("button", "[x] Show Unowned") and not drawn("button", "[x] Liquids") and not drawn("text", "Filter By Type:") and not drawn("text", "[x] Merge Visual Variants") and drawn("text", "Filter By Name..."),
+check(empties_drawn() == "potion 2x#ffd966, jar 0x" .. G .. ", bottle 0x" .. G .. ", potion_alchemist 0x" .. G .. ", potion 0x" .. G,
+  "the containers a potion is made in, with their numbers, no pouch (asked for in play), the flask gold: the one a new potion is made in (tests/store.lua, tests/containers.lua): " .. empties_drawn())
+check(store_button("Store All") and store_button("Selected Empty Slot") and not drawn("button", "[x] Show Unowned") and not drawn("button", "[x] Liquids") and not drawn("text", "Filter By Type:") and not drawn("text", "[x] Merge Visual Variants") and drawn("text", "Filter By Name..."),
   "the Store buttons and no boxes; the filter box is there")
 local names = {}
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[6] == nil and w.z and w.z > -1100 and w.color and w.color[1] == 1 then names[#names + 1] = w end end
@@ -149,12 +148,13 @@ check(not drawn("text", "Sand") and not drawn("text", "Whiskey"), "no powder, an
 -- The new flask, large ---------------------------------------------------------------------------
 local outline, rows = picture("flask")
 local every = store_button("Store All")
-check(outline and outline.sy == 3 and ((outline[4] == every.y and outline[3] == every.x + every.w + 16) or (outline[4] > every.y and outline[3] == store_buttons()[1].x)) and #rows == 12 and rows[1].sx == 3,
+-- (a button is 80 wide, its 40 wide box in its middle)
+check(outline and outline.sy == 3 and ((outline[4] == every.y and outline[3] == every.x - 20 + 80 + 16) or (outline[4] > every.y and outline[3] == store_buttons()[1].x - 20)) and #rows == 12 and rows[1].sx == 3,
   "after Store All, four times the padding apart, or on a next line under the first button: the flask's picture three times as large, in its rows")
 check(layers_drawn("flask") == shade(GLASS) .. "@6-41", "nothing picked: all of it in the glass's greys, darker than the list's pictures: " .. layers_drawn("flask"))
 local name, percent = mix_button()
-check(name and percent[2] == "0%" and name[3] > outline[3] + 48 and name[4] >= outline[4] and percent[4] == name[4] + 10 and hex(name.color) == "ffffff",
-  "beside it the Mix button, white, with how full the new flask will be: 0%")
+check(name and name[2] == "Mix Potion" and percent[2] == "0%" and name[3] > outline[3] + 48 and name[4] >= outline[4] and percent[4] == name[4] + 10 and hex(name.color) == "ffffff",
+  "beside it the button Mix Potion (asked for in play), white, with how full the new flask will be: 0%")
 local reset = drawn("text", "Reset")
 check(reset and hex(reset.color) == "999999" and tip_of("text", "Reset") == nil and reset[4] > percent[4] and reset[4] + 2 + 6 == outline[4] + 48,
   "under the button: Reset, grey with no tooltip while nothing is picked, its letters ending where the picture does")
@@ -166,12 +166,12 @@ check(bars("Water").has.z > line("Water").z and not bars("Water").picked, "behin
 
 -- A press alone picks nothing ------------------------------------------------------------------
 drag("Water", 0.5, 0.5)
-check(PC.picked_total("flask") == 0 and not drawn("text", "50/66%"), "a press on a line and letting go, the mouse not moved: nothing is picked")
+check(PC.picked_total("flask") == 0 and line_number("Water") == "66%", "a press on a line and letting go, the mouse not moved: nothing is picked")
 
 -- Dragging -------------------------------------------------------------------------------------
 drag("Water", 0.1, 0.5, true)
 check(PC.picked.flask.water == 500, "dragged to the middle of the track: half a flask of it is picked")
-check(drawn("text", "50/66%") and not drawn("text", "66%"), "the number reads what is picked of what there is: 50/66%")
+check(line_number("Water") == "66<-50>%" and hex(drawn("text", "-50").color) == "ff7373", "the number reads what there is, and in red what is picked of it (asked for in play): 66-50%")
 check(width(bars("Water").picked) == math.floor(track_w * 0.5 + 0.5) and hex(bars("Water").picked.color) == "ffb333" and bars("Water").picked.z < bars("Water").has.z,
   "an amber bar reaches as far as is picked, in front of the faint one")
 check(select(2, mix_button())[2] == "50%", "the Mix button reads how full the flask will be")
@@ -183,15 +183,15 @@ check(drawn("button", "Reset") and hex(drawn("button", "Reset").color) == "fffff
 check(layers_drawn("flask") == shade(GLASS) .. "@6-24 " .. shade(WATER) .. "@25-41", "the picture has the water in its lower part, in the water's colour: " .. layers_drawn("flask"))
 
 drag("Water", 0.5, 1.5)
-check(PC.picked.flask.water == 658 and drawn("text", "66/66%"), "dragged past the track's end: all there is of it, and no more")
+check(PC.picked.flask.water == 658 and line_number("Water") == "66<-66>%", "dragged past the track's end: all there is of it, and no more")
 drag("Oil", 0.2, 1)
-check(PC.picked.flask.oil == 342 and drawn("text", "35/100%") and select(2, mix_button())[2] == "100%", "another line: what is left of the one flask, and no more")
+check(PC.picked.flask.oil == 342 and line_number("Oil") == "100<-35>%" and select(2, mix_button())[2] == "100%", "another line: what is left of the one flask, and no more")
 drag("Water - Temp", 0, 1)
 check(PC.picked.flask.water_temp == nil, "the flask is full: nothing of a third can be picked")
 drag("Water", 0.9, 0.3)
-check(PC.picked.flask.water == 300 and drawn("text", "30/66%"), "dragged back: less of it")
+check(PC.picked.flask.water == 300 and line_number("Water") == "66<-30>%", "dragged back: less of it")
 drag("Oil", 0.2, 1)
-check(PC.picked.flask.oil == 700 and drawn("text", "70/100%") and select(2, mix_button())[2] == "100%", "the other line then has what is left of the flask: 70 hundredths")
+check(PC.picked.flask.oil == 700 and line_number("Oil") == "100<-70>%" and select(2, mix_button())[2] == "100%", "the other line then has what is left of the flask: 70 hundredths")
 
 -- In layers --------------------------------------------------------------------------------------
 -- (the water was added first: it is at the bottom, to 0.3 of the flask; the oil on it, to the
@@ -213,12 +213,12 @@ name = mix_button()
 mouse_at(name[3] + 2, name[4] + 3); step(2)
 check(hex(mix_button().color) == LIT and layers_drawn("flask"):find(shade(WATER, true), 1, true), "the mouse on the button: the same")
 -- what making it would change (asked for in play): the flask it takes, the slot it goes in
-check(empties_drawn():find("^potion 2<%-1>x, pouch 1x") ~= nil, "and -1 in red in the flasks' number: " .. empties_drawn())
+check(empties_drawn():find("^potion 2<%-1>x#ffd966, jar") ~= nil, "and -1 in red in the flasks' number: " .. empties_drawn())
 local minus
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "-1" then minus = w end end
 check(minus and hex(minus.color) == "ff7373", "(its red)")
 local slot = store_buttons()[1]
-check(slot.text == "Empty Slot" and #slot.pictures > 0 and slot.pictures[1][5] == 0.5 and slot.pictures[1].sx == 2, "the slot it goes in has its picture, faded, at twice the list's size")
+check(slot.text == "Selected Empty Slot" and #slot.pictures > 0 and slot.pictures[1][5] == 0.5 and slot.pictures[1].sx == 2, "the slot it goes in has its picture, faded, at twice the list's size")
 check(#store_buttons()[2].pictures == 0, "(the others none)")
 mouse_at(20, 300); step(2)
 check(hex(mix_button().color) == "ffffff" and layers_drawn("flask"):find(shade(WATER), 1, true), "the mouse elsewhere: the button white, the picture darker again")
@@ -235,21 +235,21 @@ check(PC.amounts.water == 358 and PC.amounts.oil == 300 and PC.empties.flask == 
 check(globals["potion_cellar_amounts"] == "bone=30;oil=300;sand=1307;water=358;water_temp=500" and globals["potion_cellar_empties"] == "1,1", "saved with the run")
 check(printed[#printed] == "Potion Cellar: potion made", "with a message: " .. tostring(printed[#printed]))
 mouse_at(20, 300); step(2)
-check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 300 and drawn("text", "30/36%") and drawn("text", "30/30%") and select(2, mix_button())[2] == "60%",
+check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 300 and line_number("Water") == "36<-30>%" and line_number("Oil") == "30<-30>%" and select(2, mix_button())[2] == "60%",
   "what was picked stays picked, as far as there is still that much: the oil's 70 is now 30")
 
 -- Mix Powders ------------------------------------------------------------------------------------
 click = { match = "( ) Mix Powders" }; step(3); click = nil
 check(drawn("button", "(x) Mix Powders") and settings["potion_cellar.page"] == "mix_pouch" and printed[#printed] == "Potion Cellar: Mix Powders selected",
   "a click on another page's name: that page is shown, kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
-check(empties_drawn() == "potion 1x, pouch 1x, jar 0x" .. G .. ", bottle 0x" .. G .. ", potion_alchemist 0x" .. G .. ", potion 0x" .. G, "Containers: every container, nothing to choose: " .. empties_drawn())
+check(empties_drawn() == "pouch 1x", "the pouch alone (asked for in play), nothing to choose: " .. empties_drawn())
 names = {}
 for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and w.color[1] == 1 then names[#names + 1] = w[2] end end
 check(table.concat(names, ", ") == "Bone Dust, Sand", "the list: the powders there is some of: " .. table.concat(names, ", "))
 outline, rows = picture("pouch")
 check(outline and #rows == 14 and not picture("flask"), "the pouch's picture, large")
 drag("Sand", 0, 1)
-check(PC.picked.pouch.sand == 1307 and drawn("text", "88/88%") and select(2, mix_button())[2] == "88%" and PC.picked_total("flask") == 600,
+check(PC.picked.pouch.sand == 1307 and line_number("Sand") == "88<-88>%" and select(2, mix_button())[2] == "88%" and PC.picked_total("flask") == 600,
   "a line is picked for a pouch, of its 1500: all the sand there is, the flask's as it was")
 check(tips()[1] == "New pouch: Sand 88%", "the tooltip: a new pouch: " .. tostring(tips()[1]))
 name = mix_button()
@@ -319,6 +319,6 @@ PC.picked, PC.pick_order = { flask = {}, pouch = {} }, { flask = {}, pouch = {} 
 PC.load_cellar(); step()
 local order = {}
 for i, p in ipairs(PC.picked_list("flask")) do order[i] = p.id .. "=" .. p.amount end
-check(table.concat(order, ";") == "water_temp=200;oil=100" and drawn("text", "10/30%") and drawn("text", "20/50%"), "after a save and quit: what was picked is picked still, in its order: " .. table.concat(order, ";"))
+check(table.concat(order, ";") == "water_temp=200;oil=100" and line_number("Oil") == "30<-10>%" and line_number("Water - Temp") == "50<-20>%", "after a save and quit: what was picked is picked still, in its order: " .. table.concat(order, ";"))
 check(world_spills + world_shards + world_bursts == 0, "nothing was spilled or broken in all of it")
 io.write("\nall checks passed\n")

@@ -4,13 +4,15 @@
 -- press on a container's cell choosing what the new potion is made in (the beer bottle, the
 -- alchemist's flask, the cocktail: a full one is what that one holds); after Store All, a
 -- little apart (on a next line where there isn't room):
---   (the new flask, large)  [ Mix ]     the flask filling up, in layers, with what is picked
---                           [ 61% ]     on the list's lines (files/ui/list.lua), and the
---                           Reset       button that makes it; under that, the one that
---                                       un-picks everything
--- While the mouse is on the new flask or its button and it can be made, the container it is
--- made in has "-1" in red in its number (none with everything unlimited), and the slot it
--- will go in has its picture, faded.
+--   (the new flask, large)  [ Mix Potion ]   the flask filling up, in layers, with what is
+--                           [    61%     ]   picked on the list's lines (files/ui/list.lua),
+--                           Reset            and the button that makes it ("Mix Powder" on
+--                                            Mix Powders); under that, the one that un-picks
+--                                            everything
+-- Under them the containers the page makes in (files/ui/store.lua). While the mouse is on the
+-- new flask or its button and it can be made, the container it is made in has "-1" in red in
+-- its number (with everything unlimited too: asked for in play), and the slot it will go in
+-- has its picture, faded.
 -- The picture is the list's own flask or pouch three times as large. What is picked is in it
 -- in layers, in the order it was added, the first at the bottom: each row of the picture is
 -- in the colour of the layer it is in, and in the glass's greys above them. Where the top
@@ -97,9 +99,10 @@ local function tip(container, layers, total, why)
 	return T["tip_" .. container], #lines > 0 and table.concat(lines, "\n") or T.tip_empty
 end
 
+local function label(kind) return T["button_" .. (kind or "flask")] end
 local function button_size(gui)
 	local pad = List.padding()
-	local w = math.max(W.text_width(gui, T.button), W.text_width(gui, PC.fill(T.percent, { percent = 100 })), W.text_width(gui, T.reset)) + 4 * pad
+	local w = math.max(W.text_width(gui, label(PC.view().pick)), W.text_width(gui, PC.fill(T.percent, { percent = 100 })), W.text_width(gui, T.reset)) + 4 * pad
 	return w, SIZE - pad - TEXT_INK
 end
 
@@ -114,11 +117,11 @@ end
 local laid_w = nil
 function Lines.height()
 	laid_w = PC.ui.top_w
-	return PC.carry.height(PC.gui_now, PC.player_now, laid_w, block(PC.gui_now))
+	return PC.carry.height(PC.gui_now, PC.player_now, laid_w, block(PC.gui_now), PC.view().pick)
 end
 
 function Lines.min_width(gui)
-	return PC.carry.min_width(gui, PC.player_now, block(gui))
+	return PC.carry.min_width(gui, PC.player_now, block(gui), PC.view().pick)
 end
 
 function Lines.draw(gui, player, x, y, w, plain)
@@ -139,9 +142,9 @@ function Lines.draw(gui, player, x, y, w, plain)
 	if has_empty then layers, total = PC.mix_layers(kind) end
 	-- what the inventory holds, with what making it would change: the container it takes, the
 	-- slot it goes in
-	local more = { beside = room }
+	local more = { kind = kind, beside = room }
 	if on and can then
-		if not PC.infinite() then more.taken = { [container] = 1 } end
+		more.taken = { [container] = 1 }
 		local contents = {}
 		for _, layer in ipairs(layers) do contents[layer.id] = (contents[layer.id] or 0) + layer.amount end
 		more.preview = function(gui, id, sx, sy, alpha)
@@ -149,10 +152,8 @@ function Lines.draw(gui, player, x, y, w, plain)
 		end
 	end
 	-- (on Mix Potions: what the new potion is made in, chosen by a press on a cell)
-	local kinds = {}
-	for _, c in ipairs(PC.containers_shown(kind)) do kinds[c] = true end
 	if #PC.containers_shown(kind) > 1 then
-		more.choose = { kinds = kinds, chosen = container, pick = function(c) PC.choose_container(kind, c); PC.save_cellar() end }
+		more.choose = { chosen = container, pick = function(c) PC.choose_container(kind, c); PC.save_cellar() end }
 	end
 	PC.carry.draw(gui, player, x, y, laid_w, more)
 	if on and can and PC.buttons.pressed then
@@ -204,7 +205,7 @@ function Lines.draw(gui, player, x, y, w, plain)
 	W.rect(gui, W.ID.MIX_EDGE + 3, bx + bw - 1, top + 1, 1, bh - 2, 1, z, line)
 	local percent = PC.fill(T.percent, { percent = PC.percent_of(PC.picked_total(kind), kind) })
 	local text_top = top + math.floor((bh - (2 * TEXT_INK + pad)) / 2)
-	W.text(gui, bx + math.floor((bw - W.text_width(gui, T.button)) / 2), text_top - TEXT_TOP, T.button, color, z - 1)
+	W.text(gui, bx + math.floor((bw - W.text_width(gui, label(kind))) / 2), text_top - TEXT_TOP, label(kind), color, z - 1)
 	W.text(gui, bx + math.floor((bw - W.text_width(gui, percent)) / 2), text_top + TEXT_INK + pad - TEXT_TOP, percent, color, z - 1)
 	W.hit_area(gui, W.ID.MIX_BUTTON_HIT, bx, top, bw, bh, z - 2, tooltip)
 	-- Reset, under the button: its rows are from the button's bottom to the picture's

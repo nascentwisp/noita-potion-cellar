@@ -93,6 +93,8 @@ end
 -- The lines with each family's as one: its name, the count of all its items, the
 -- picture most of its lines have (the first by path of several such), and members: the
 -- names of the lines it is, each once, by name (for its tooltip, files/ui/list.lua).
+-- The key of a family's merged line.
+function PC.family_key(family) return "family | " .. family end
 function PC.items_merged(lines)
 	local out, by_family = {}, {}
 	for _, l in ipairs(lines) do
@@ -102,7 +104,7 @@ function PC.items_merged(lines)
 			local m = by_family[l.family]
 			if not m then
 				local name = PC.text.item.family[l.family]
-				m = { key = "family | " .. l.family, name = name, lower = string.lower(name), game_name = name, family = l.family, count = 0, entities = {}, pictures = {}, members = {}, has_member = {} }
+				m = { key = PC.family_key(l.family), name = name, lower = string.lower(name), game_name = name, family = l.family, count = 0, entities = {}, pictures = {}, members = {}, has_member = {} }
 				by_family[l.family] = m
 				out[#out + 1] = m
 			end

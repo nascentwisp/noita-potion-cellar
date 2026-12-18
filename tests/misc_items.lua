@@ -58,26 +58,28 @@ hold(WAND)
 tap(KEY_CELLAR)
 step(3)
 
--- The Store Items page ---------------------------------------------------------------------------
+-- The Store buttons -------------------------------------------------------------------------------
 PC.set_page("retrieve"); step(2)
 local DIM, WHITE = "999999", "ffffff"
 local b1, b2, b3 = store_button("Store Kiuaskivi", 1), store_button("Store Kiuaskivi", 2), store_button("Store Emerald Tablet")
-local b4, every = store_button("Empty Slot"), store_button("Store All")
+local b4, every = store_button("Selected Empty Slot"), store_button("Store All")
 -- (read across, then down: the panel here is 270 wide, and they go on on the next line)
 local function before(a, b) return a.y < b.y or (a.y == b.y and a.x < b.x) end
 check(b1 and b2 and b3 and b4 and every and before(b1, b2) and before(b2, b3) and before(b3, b4) and before(b4, every) and b1.y == b2.y and every.y > b1.y,
-  "a large button for each of the four item slots, in their order, then Store All, on as many lines as the width needs")
-check(hex(b1.title.color) == WHITE and hex(every.title.color) == WHITE and hex(b4.title.color) == WHITE and b1.tip == nil and every.tip == nil and b4.tip == nil,
-  "the ones that can store white, with no tooltip; the empty slot white too, the one a new item goes in, with none either")
--- (the stand-in's pictures are 20 x 20: drawn at twice their size, 40 x 40)
-check(b1.picture and b1.picture[2] == "data/ui_gfx/items/kiuaskivi.png" and b1.picture.sx == 2 and b1.picture[5] == 1 and b3.picture[2] == "data/ui_gfx/items/emerald_tablet.png" and b4.picture == nil and every.picture == nil,
-  "each slot's button has its item's picture from the inventory, twice its size; the empty slot's and Store All have none")
+  "a button for each of the four item slots, in their order, then Store All, on as many lines as the width needs")
+check(hex(b1.title.color) == WHITE and hex(every.title.color) == WHITE and hex(b4.title.color) == "ffd966" and b1.tip == nil and every.tip == nil and b4.tip == nil,
+  "the ones that can store white, with no tooltip; the empty slot a new item goes in gold, with none either")
+-- (the stand-in's pictures are 20 x 20: drawn as large as fits the 32 x 32 in the box, 1.6 times)
+check(b1.picture and b1.picture[2] == "data/ui_gfx/items/kiuaskivi.png" and b1.picture.sx == 1.6 and b1.picture[5] == 1 and b3.picture[2] == "data/ui_gfx/items/emerald_tablet.png" and b4.picture == nil,
+  "each slot's button has its item's picture from the inventory in its box, at most twice its size; the empty slot's none")
+check(#every.pictures == 3 and every.pictures[1][2] == "data/ui_gfx/items/kiuaskivi.png" and every.pictures[1].sx == 0.8 and every.pictures[2][3] == every.pictures[1][3] + 16,
+  "Store All's box: the three items' pictures at the list's size (16), two by two in the slots' order")
 local inside = true
-for _, l in ipairs(b1.lines) do inside = inside and l[3] > b1.x and l[3] + 5 * #l[2] < b1.x + b1.w end
-check(b1.title[4] > b1.picture[4] and inside and b1.text == "Store Kiuaskivi", "the title under the picture, inside the button, on as many lines as it takes")
-check(hex(b1.edge) == "948064", "its edges in the tan of the panel's border")
+for _, l in ipairs(b1.lines) do inside = inside and l[3] >= b1.x - 20 and l[3] + 5 * #l[2] <= b1.x - 20 + 80 end
+check(b1.title[4] > b1.y + b1.h and inside and b1.text == "Store Kiuaskivi", "the title under the box, in the button's 80, on as many lines as it takes")
+check(b1.box[2] == "data/ui_gfx/inventory/full_inventory_box.png" and not b1.lit, "its box the game's item slot (asked for in play: the buttons look as the item slots)")
 hover_store("Store Kiuaskivi")
-check(hex(store_button("Store Kiuaskivi").edge) == "ffffb3" and hex(store_button("Store Kiuaskivi").title.color) == "ffffb3", "the mouse on one: lit, edges and title, in the game's yellow")
+check(store_button("Store Kiuaskivi").lit and hex(store_button("Store Kiuaskivi").title.color) == "ffffb3", "the mouse on one: lit, the game's picture for a slot under the mouse, its title in the game's yellow")
 mouse_at(20, 470); step()
 
 -- Store All --------------------------------------------------------------------------------
@@ -91,7 +93,7 @@ check(printed[#printed] == "Potion Cellar: 3 items stored" and comps[INV2].f.mFo
 check(next(PC.amounts) == nil and PC.empties.flask == 0 and PC.empties.pouch == 0, "nothing is added to the amounts or the empty flasks and pouches")
 step(2)
 every = store_button("Store All")
-check(hex(every.title.color) == DIM and every.tip == "You have no items" and store_button("Empty Slot", 4), "nothing left to store: four empty slots, Store All grey, its tooltip saying why")
+check(hex(every.title.color) == DIM and every.tip == "You have no items" and store_button("Selected Empty Slot") and store_button("Empty Slot", 3), "nothing left to store: four empty slots, Store All grey, its tooltip saying why")
 local holders = 0
 for _, c in ipairs(ents[PLAYER].children) do if ents[c].name == "potion_cellar_items" then holders = holders + 1 end end
 check(holders == 1 and #ents[holder()].comps == 0, "one child of the player holds them all, an entity with nothing of its own")
@@ -185,8 +187,8 @@ EntityKill(theirs); end_of_frame()
 hold(WAND); step(2)
 
 -- Retrieve Misc Items ----------------------------------------------------------------------------
--- (taller still: the page has the containers and the Store buttons above its list, which on
--- this narrow panel take seven lines)
+-- (taller still: the page has the Store buttons above its list, which on this narrow panel take
+-- two lines)
 screen_ui = { 640, 800 }
 PC.panel_parts.usual.h = 755
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
@@ -199,13 +201,14 @@ check(drawn("text", "2x") and drawn("image", "data/ui_gfx/items/kiuaskivi.png"),
 name = in_list("Kiuaskivi")
 mouse_at(name[3] + 5, name[4] + 3); step(2)
 check(hex(in_list("Kiuaskivi").color) == hex(PC.widgets.VIEW) and hex(in_list("Emerald Tablet").color) == "ffffff", "the line under the mouse is lit")
+check(line_number("Kiuaskivi") == "2<-1>x" and line_number("Emerald Tablet") == "1x", "with in red the one a click gives back: 2-1x")
 -- (the containers' and the grey Store buttons' tooltips are on areas of their own above)
 local tips = 0
 for _, w in ipairs(gui_log) do if w[1] == "tooltip" and (tostring(w[2]) .. tostring(w[3])):find("Kiuaskivi", 1, true) then tips = tips + 1 end end
 check(tips == 0 and own_tip() == nil, "with no tooltip")
 -- (the line under the mouse in the last frame: its picture faded in the slot it would go in)
 local target = store_buttons()[PC.target_slot(PLAYER) + 1]
-check(target.text == "Empty Slot" and target.picture and target.picture[2] == "data/ui_gfx/items/kiuaskivi.png" and target.picture[5] == 0.5 and target.picture.sx == 2,
+check(target.text == "Selected Empty Slot" and target.picture and target.picture[2] == "data/ui_gfx/items/kiuaskivi.png" and target.picture[5] == 0.5 and target.picture.sx == 1.6,
   "and its picture, faded, in the empty slot it would go in")
 -- (the Sampo is in the first slot for items: the first free one is the second)
 comps[EntityGetFirstComponentIncludingDisabled(sampo, "ItemComponent")].f.inventory_slot = { 0, 0 }
@@ -221,6 +224,10 @@ name = in_list("Kiuaskivi")
 local its_one = false
 for _, w in ipairs(all_texts("1x")) do if name and w[4] == name[4] and w[3] + 10 == name[3] - 20 + 130 then its_one = true end end
 check(name and not drawn("text", "2x") and its_one, "the line is still there for the other one, now with x1 at its cell's right end")
+hover_store("Store Kiuaskivi")
+check(line_number("Kiuaskivi") == "1<+1>x", "the mouse on its Store button: in green the one storing it gives back to the line: 1+1x")
+mouse_at_ui(20, 790); step(2)
+name = in_list("Kiuaskivi")
 press_at(name[3] + 5, name[4] + 3)
 check(carried(stone1) and carried(stone2) and item_slot(stone1)[1] ~= item_slot(stone2)[1], "a press again: the other one too, in a slot of its own")
 step(2)

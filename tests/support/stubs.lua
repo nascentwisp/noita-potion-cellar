@@ -673,22 +673,51 @@ function store_containers()
   return found, table.concat(parts, ", ")
 end
 -- Every button there is, in the order drawn.
+-- The number at the end of a list line whose name is name (drawn in the last frame), its parts
+-- joined, a part in green or red in <>: "66<-50>%", "2<+1>x"; nil for no such line.
+function line_number(name)
+  local at
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == name and w.z and w.z > -1100 then at = w end end
+  if not at then return nil end
+  local after = {}
+  for _, w in ipairs(gui_log) do
+    if w[1] == "text" and w[4] == at[4] and w[3] > at[3] and w.z == at.z then after[#after + 1] = w end
+  end
+  table.sort(after, function(a, b) return a[3] < b[3] end)
+  local text, last = "", nil
+  for _, w in ipairs(after) do
+    if last and w[3] ~= last[3] + 5 * #last[2] then break end
+    local c = w.color
+    local marked = c and ((c[1] < 0.5 and c[2] == 1) or (c[1] == 1 and c[2] < 0.5))
+    text, last = text .. (marked and ("<" .. w[2] .. ">") or w[2]), w
+  end
+  return text
+end
+
+-- The Store buttons drawn in the last frame, each { x, y, w, h (its box: the game's item slot
+-- picture), lit (the picture for one under the mouse), box (that image), lines (its title's
+-- texts, under the box), title (the first), color (the title's), text (the title's lines
+-- joined), pictures (the images in the box: an item's, or Store All's small ones), picture
+-- (the first), tip (the tooltip of its area, if any) }.
+local SLOT_PICTURES = { ["data/ui_gfx/inventory/full_inventory_box.png"] = "box", ["data/ui_gfx/inventory/full_inventory_box_highlight.png"] = "lit" }
 function store_buttons()
   local found = {}
   for i, w in ipairs(gui_log) do
-    if w[1] == "image" and w[2] == PC.widgets.WHITE_PIXEL and w[6] >= 2300 and w[6] < 2400 and (w[6] - 2300) % 20 == 0 then
-      local b = { x = w[3], y = w[4], w = w.sx * 20, h = w.sy * 20, edge = gui_log[i + 1] and gui_log[i + 1].color, lines = {}, pictures = {} }
-      local j = i + 5
+    if w[1] == "image" and SLOT_PICTURES[w[2]] and w[6] >= 2300 and w[6] < 2400 and (w[6] - 2300) % 20 == 0 then
+      local b = { x = w[3], y = w[4], w = 20 * (w.sx or 1), h = 20 * (w.sy or 1), lit = SLOT_PICTURES[w[2]] == "lit", box = w, lines = {}, pictures = {} }
+      local j = i + 1
       while gui_log[j] do
         local v = gui_log[j]
-        local inside = v[3] and v[4] and v[3] >= b.x and v[3] < b.x + b.w and v[4] >= b.y and v[4] < b.y + b.h
-        if v[1] == "tooltip" then b.tip = v[2] break end
-        if v[1] == "image" and v[2] == PC.widgets.WHITE_PIXEL then break end
-        if v[1] == "image" and v[6] and v[6] >= w[6] + 5 and v[6] < w[6] + 10 then b.pictures[#b.pictures + 1] = v end
-        if v[1] == "text" then if inside then b.lines[#b.lines + 1] = v else break end end
+        if v[1] == "image" and v[6] == w[6] + 10 then
+          if gui_log[j + 1] and gui_log[j + 1][1] == "tooltip" then b.tip = gui_log[j + 1][2] end
+          break
+        end
+        if v[1] == "image" and v[6] and ((v[6] >= w[6] + 5 and v[6] < w[6] + 10) or (v[6] >= 2470 and v[6] < 2482)) then b.pictures[#b.pictures + 1] = v end
+        if v[1] == "text" then b.lines[#b.lines + 1] = v end
         j = j + 1
       end
       b.picture, b.title = b.pictures[1], b.lines[1]
+      b.color = b.title and b.title.color
       local parts = {}
       for k, v in ipairs(b.lines) do parts[k] = v[2] end
       b.text = table.concat(parts, " ")
@@ -713,7 +742,7 @@ end
 -- it, pressed, let go, and moved off.
 local function run(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local function mouse_to(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
-local HAS_STORE = { mix_flask = true, mix_pouch = true, retrieve = true }
+local HAS_STORE = { mix_flask = true, mix_pouch = true, retrieve = true }   -- (the containers: the Mix pages only)
 function press_store(title, stay, n)
   local was = PC.page()
   if not HAS_STORE[was] then settings["potion_cellar.page"] = "retrieve"; run(2) end

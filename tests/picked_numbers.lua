@@ -10,12 +10,13 @@ print = function() end
 PC.text.substance.word = {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
--- the lines' numbers, in their order, then the Mix button's
+-- the numbers of the lines with something picked (how full, then in red what is picked:
+-- "66-40%"), in their order, then the Mix button's
 local function numbers()
   local parts, button = {}, nil
   for i, w in ipairs(gui_log) do
-    if w[1] == "text" and w[2]:find("^%d+/%d+%%$") then parts[#parts + 1] = w[2] end
-    if w[1] == "text" and w[2] == "Mix" then button = gui_log[i + 1][2] end
+    if w[1] == "text" and w[2]:find("^%-%d+$") and w.color[1] == 1 and w.color[2] < 0.5 then parts[#parts + 1] = gui_log[i - 1][2] .. w[2] .. gui_log[i + 1][2] end
+    if w[1] == "text" and (w[2] == "Mix Potion" or w[2] == "Mix Powder") then button = gui_log[i + 1][2] end
   end
   table.sort(parts)
   return table.concat(parts, " ") .. " Mix " .. tostring(button)
@@ -43,19 +44,19 @@ step(2)
 -- As in play: all of the one, and the flask filled up with the other.
 pick("alcohol", 609); pick("oil", 1000)
 check(PC.picked.flask.alcohol == 609 and PC.picked.flask.oil == 391, "(all 609 of the one picked, and 391 of the other: one flask's 1000)")
-check(numbers() == "40/66% 61/61% Mix 100%", "they read 61 and 40, each rounded up, beside the button's 100: " .. numbers())
+check(numbers() == "61-61% 66-40% Mix 100%", "they read 61 and 40, each rounded up, beside the button's 100: " .. numbers())
 check(tip() == "Whiskey 61%, Oil 40%", "and so does the new flask's tooltip: " .. tostring(tip()))
 
 -- A whole number of hundredths is shown as it is.
 PC.reset_picked("flask"); pick("water_temp", 600); pick("oil", 391)
-check(numbers() == "40/66% 60/60% Mix 100%", "600 and 391: 60 and 40: " .. numbers())
+check(numbers() == "60-60% 66-40% Mix 100%", "600 and 391: 60 and 40: " .. numbers())
 
 -- All of a substance picked reads as its line's own number.
 PC.reset_picked("flask"); pick("oil", 658); pick("water", 301)
-check(numbers() == "31/31% 66/66% Mix 96%", "all of 658 and of 301: 66 and 31, beside the button's 96: " .. numbers())
+check(numbers() == "31-31% 66-66% Mix 96%", "all of 658 and of 301: 66 and 31, beside the button's 96: " .. numbers())
 
 -- A pouch's numbers are of its 1500.
 PC.set_page("mix_pouch"); step(2)
 pick("sand", 658); pick("bone", 301)
-check(numbers() == "21/21% 44/44% Mix 64%", "a pouch of 658 and 301 (959 of 1500: 64): 44 and 21: " .. numbers())
+check(numbers() == "21-21% 44-44% Mix 64%", "a pouch of 658 and 301 (959 of 1500: 64): 44 and 21: " .. numbers())
 io.write("\nall checks passed\n")

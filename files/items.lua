@@ -176,7 +176,8 @@ end
 -- A carried item: { entity, kind, other_mod (the mod that still manages it, or nil), fixed
 -- (true for one that is never stored: the Sampo, a potion mimic), name and sprite (its name
 -- as the list has it and its picture in the inventory, or nil), held_name (the name the game
--- gives it while it is held: PC.game_item_name) }, and
+-- gives it while it is held: PC.game_item_name), key and family (its list line's: PC.item_line)
+-- }, and
 --   * kind "flask" or "pouch", the game's plain one holding only materials the list has:
 --     contents (by material id: how much) and total;
 --   * kind "misc", anything else.
@@ -205,7 +206,7 @@ local function item_of(item)
 		end
 	end
 	local line = line_of(item)
-	c.name, c.sprite = line.name, line.sprite
+	c.name, c.sprite, c.key, c.family = line.name, line.sprite, line.key, line.family
 	c.held_name = PC.game_item_name(item) or line.name
 	return c
 end
