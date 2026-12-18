@@ -41,8 +41,8 @@ check(settings["potion_cellar.panel_pos"] == nil and settings["potion_cellar.pan
 check(p[2] - 2 == 10 and 640 - (p[2] + p[4] + 2) == 10 and 360 - (p[3] + p[5] + 2) == 10,
   "its border is 10 from the screen's left, right and bottom edges: the area " .. p[2] .. "," .. p[3] .. ", " .. p[4] .. " x " .. p[5])
 -- (the height it was given in play, so that the last line in view is whole there)
-check(p[5] == 289, "on the game's screen it is 289 tall: " .. p[5])
-check(p[3] == 59, "its top is at 59, under the game's own lines at the top of the screen")
+check(p[5] == 279, "on the game's screen it is 279 tall: " .. p[5])
+check(p[3] == 69, "its top is at 69, under the game's own lines at the top of the screen")
 -- (the list in it is 610 wide, 604 beside a scroll bar: four columns at the usual column
 -- width, set in play)
 check(PC.list.rows(1, p[4] - 6).cols == 4 and PC.list.rows(1, p[4] - 6 - PC.list_view.gutter()).cols == 4, "its list has four columns, with a scroll bar too")
@@ -59,7 +59,7 @@ step(3)
 screen_ui = { 960, 405 }
 step(3)
 p = panel()
-check(p[2] - 2 == 10 and 960 - (p[2] + p[4] + 2) == 10 and 405 - (p[3] + p[5] + 2) == 10 and p[3] == 59, "on a screen 960 x 405: the same borders, the same top: " .. p[4] .. " x " .. p[5])
+check(p[2] - 2 == 10 and 960 - (p[2] + p[4] + 2) == 10 and 405 - (p[3] + p[5] + 2) == 10 and p[3] == 69, "on a screen 960 x 405: the same borders, the same top: " .. p[4] .. " x " .. p[5])
 screen_ui = { 640, 360 }
 step(3)
 

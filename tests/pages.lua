@@ -43,10 +43,15 @@ check(store[3] == title[3] and store[4] > title[4] and drawn("text", "Containers
 check(hex(store.color) == "ffffff" and hex(drawn("button", "( ) Mix Potions").color) == "999999", "the one shown white, the others grey")
 wide(404)
 check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@249,0", "a panel wide enough: all four on one line: " .. names())
-check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 10 + 5, "and the page's lines a line higher")
+-- (the count, at the names' right end, has a line of its own there: the four names leave 34
+-- of the 398 and it needs 103; tests/count.lua)
+check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 20 + 5, "the page's lines under the names and the count's line")
+wide(480)
+check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@249,0"
+  and drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 10 + 5, "wide enough for the count beside the names: the page's lines a line higher")
 wide(171)
 check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@0,10 ( ) Retrieve Misc Items@0,20", "a narrow one: on three lines: " .. names())
-check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 30 + 5, "and the page's lines under them")
+check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 40 + 5, "and the page's lines under them and the count's line (no line of the names has room for it there)")
 settings["potion_cellar.panel_width"] = nil; step(3)
 
 -- Each page --------------------------------------------------------------------------------------

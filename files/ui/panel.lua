@@ -15,7 +15,7 @@ local W = PC.widgets
 -- The margin is the one its bottom was given in play, so that on the game's own screen the
 -- list's last line in view is whole.
 local PANEL_MARGIN = 10    -- from the screen's left, right and bottom edges to its border
-local PANEL_TOP = 59       -- its top, in its usual place
+local PANEL_TOP = 69       -- its top, in its usual place
 local usual = { margin = PANEL_MARGIN, top = PANEL_TOP }
 
 -- Its usual layer: in front of the game's own tooltips, the one of a wand in the inventory
@@ -71,6 +71,5 @@ PC.set_panel({
 	},
 	top = PC.top_part,
 	boxes = boxes,
-	above_list = PC.count_line,
 	list = PC.list,
 })

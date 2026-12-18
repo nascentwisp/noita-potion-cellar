@@ -138,20 +138,13 @@ local function item_id(key)
 	return item_ids[key]
 end
 
--- The count (asked for in play: a line just above the list that says how many things the
--- page, its boxes and the filter box's text leave: "36 Items:"; the lines themselves had
--- numbers for a while, taken out in play). It is the panel's part right above the list
--- (the kit's above_list: files/ui/panel.lua hands it PC.count_line), there also while the
--- options are hidden; what it counts is the list's lines as List.rows last made them.
+-- The count (asked for in play): how many things the page, its boxes and the filter box's
+-- text leave, "36 Items Displayed", drawn at the right end of the pages' names' line
+-- (files/ui/pages.lua; it had a line of its own above the list, which took the list's room:
+-- moved in play. The lines themselves had numbers for a while, taken out in play). What it
+-- counts is the list's lines as List.rows last made them.
 local listed_now = 0
-PC.count_line = {
-	height = function() return TEXT_INK end,
-	min_width = function() return 0 end,
-	draw = function(gui, player, x, y, w)
-		local text = listed_now == 1 and PC.text.panel.count_one or PC.text.panel.count
-		W.text(gui, x, y - TEXT_TOP, PC.fill(text, { n = listed_now }), W.LABEL)
-	end,
-}
+function List.listed() return listed_now end
 
 -- The grid (asked for in play: lines that mark the list's rows and columns, on every page).
 -- A line one wide in the tan of the panel's border, faint, in the space between

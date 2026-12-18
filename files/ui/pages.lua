@@ -7,6 +7,11 @@
 -- few lines as the panel's width allows: one beside the other while they fit, twice the
 -- padding between them. Then the page's own lines: files/ui/store.lua, files/ui/mix.lua;
 -- the Retrieve page has none.
+-- At the right end of the names' line is the count (asked for in play: how many lines the
+-- list has, "36 Items Displayed"): of the first of the names' lines that has room for it
+-- after its names, twice the padding between; where none has, on a line of its own under
+-- them, its end at the right end too. Its room is that of a number of three figures,
+-- whatever the number is, so that the names' lines stay as they are while the list changes.
 --
 -- How many lines the names take depends on the panel's width, which the kit works out after
 -- it has asked for this part's height: so the names are laid out for the width the part was
@@ -40,15 +45,26 @@ local function layout(gui, w)
 		end
 		line[#line + 1] = { page = page, id = W.ID.PAGE + i - 1, x = at, label = text }
 		at = at + text_w
+		line.w = at
+	end
+	-- (the count's line: the first with room for it, or one more)
+	local room = gap + W.text_width(gui, PC.fill(T.count, { n = 999 }))
+	lines.count_at = #lines + 1
+	for i = #lines, 1, -1 do
+		if lines[i].w + room <= w then lines.count_at = i end
 	end
 	return lines
+end
+local function count_text()
+	local n = PC.list.listed()
+	return PC.fill(n == 1 and T.count_one or T.count, { n = n })
 end
 
 local laid_out = nil   -- this frame's lines of names (Part.height), which Part.draw draws
 function Part.height()
 	local pad = PC.list.padding()
 	laid_out = layout(PC.gui_now, PC.ui.top_w or 0)
-	local names = #laid_out * (TEXT_INK + pad) - pad
+	local names = math.max(#laid_out, laid_out.count_at) * (TEXT_INK + pad) - pad
 	local lines = LINES[PC.page()]
 	return names + (lines and pad + lines.height() or 0)
 end
@@ -56,6 +72,7 @@ end
 function Part.min_width(gui)
 	local w = 0
 	for _, page in ipairs(PC.PAGES) do w = math.max(w, W.text_width(gui, label(page))) end
+	w = math.max(w, W.text_width(gui, PC.fill(T.count, { n = 999 })))
 	local lines = LINES[PC.page()]
 	return math.max(w, lines and lines.min_width(gui) or 0)
 end
@@ -64,7 +81,10 @@ function Part.draw(gui, player, x, y, w, plain)
 	local pad = PC.list.padding()
 	local pitch = TEXT_INK + pad
 	local at = y
-	for _, line in ipairs(laid_out or layout(gui, w)) do
+	local lines = laid_out or layout(gui, w)
+	local count = count_text()
+	W.text(gui, x + w - W.text_width(gui, count), y + (lines.count_at - 1) * pitch - TEXT_TOP, count, W.LABEL)
+	for _, line in ipairs(lines) do
 		local as_text = plain(at - pad / 2, at - pad / 2 + pitch)
 		for _, name in ipairs(line) do
 			local shown = PC.page() == name.page
@@ -73,7 +93,8 @@ function Part.draw(gui, player, x, y, w, plain)
 		end
 		at = at + pitch
 	end
+	if lines.count_at > #lines then at = at + pitch end
 	PC.ui.top_w = w
-	local lines = LINES[PC.page()]
-	if lines then lines.draw(gui, player, x, at, w, plain) end
+	local own = LINES[PC.page()]
+	if own then own.draw(gui, player, x, at, w, plain) end
 end

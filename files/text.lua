@@ -85,10 +85,10 @@ T.panel = {
 		cocktail = "Cocktail Flask",
 	},
 	container_holds = "Holds {percent}% of a potion",
-	-- right above the list, on every page: how many lines the list has ({n}), and the same
-	-- for one line
-	count = "{n} Items:",
-	count_one = "{n} Item:",
+	-- at the right end of the pages' names' line, on every page: how many lines the list has
+	-- ({n}), and the same for one line
+	count = "{n} Items Displayed",
+	count_one = "{n} Item Displayed",
 	-- after a substance's name in the list: how full it is, of one flask (or one pouch); 0
 	-- for one there is none of
 	percent = "{percent}%",

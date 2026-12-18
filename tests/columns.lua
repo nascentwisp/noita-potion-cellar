@@ -68,7 +68,7 @@ check(liquid(4)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Ver..", "a w
 -- on one line: the pages' names too: the panel is that much shorter here, for six lines in view as before)
 settings["potion_cellar.panel_height"] = "232"
 wide(404)
-settings["potion_cellar.panel_height"] = "272"
+settings["potion_cellar.panel_height"] = "262"
 check(liquid(3)[4] == y1 and liquid(3)[3] == x1 + 268 and liquid(4)[3] == x1 and liquid(4)[4] == y1 + 20 and flasks() == 18,
   "room for three columns: three to a line")
 

@@ -79,7 +79,7 @@ PC.set_filter(""); step(2)
 settings["potion_cellar.panel_height"] = "332"
 wide(151)
 check(#columns() == 0 and #rows() == 6, "one column: no line beside it, the rows' lines as before")
-settings["potion_cellar.panel_height"] = "272"
+settings["potion_cellar.panel_height"] = "262"
 wide(404)
 left = panel()[2] + 3
 c = columns()
