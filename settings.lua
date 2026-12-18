@@ -52,6 +52,13 @@ local T = {
 		name = "Panel Padding",
 		tip = "The space around and between the things in the POTION CELLAR panel.",
 	},
+	-- (a button. While the panel is where it is to begin with, the button is grey and its
+	-- tooltip ends with at_default)
+	reset_panel = {
+		name = "Reset Panel Position And Size",
+		tip = "The POTION CELLAR panel can be dragged around by its title bar,\nand resized by dragging the bottom and right edges.\nThis button resets the size and position to the default.",
+		at_default = "(The panel is already at its default size and position.)",
+	},
 	keep_log = {
 		name = "Keep A Log",
 		tip = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
@@ -149,6 +156,36 @@ mod_settings =
 		value_max = 8,
 		value_display_formatting = " $0",
 		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- the panel back in its usual place, at its usual size (asked for in play): the three
+		-- hidden settings under this one emptied. A button while one of them holds something;
+		-- grey text otherwise
+		id = "reset_panel",
+		ui_name = T.reset_panel.name,
+		ui_description = T.reset_panel.tip,
+		not_setting = true,
+		ui_fn = function(_, gui, _, im_id, setting)
+			local keys = { mod_id .. ".panel_pos", mod_id .. ".panel_width", mod_id .. ".panel_height" }
+			local kept = false
+			for _, key in ipairs(keys) do
+				local v = ModSettingGetNextValue(key)
+				if v ~= nil and v ~= "" then kept = true end
+			end
+			if kept then
+				if GuiButton(gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name) then
+					for _, key in ipairs(keys) do
+						ModSettingSetNextValue(key, "", false)
+						ModSettingSet(key, "")
+					end
+				end
+				GuiTooltip(gui, setting.ui_description, "")
+			else
+				GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
+				GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
+				GuiTooltip(gui, setting.ui_description, T.reset_panel.at_default)
+			end
+		end,
 	},
 	{
 		-- (hidden: where the panel was dragged to, "x,y"; empty for its usual place)
