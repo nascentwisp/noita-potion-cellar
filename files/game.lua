@@ -143,11 +143,12 @@ local function with_player()
 		PC.load_cellar()
 		ready = true
 	end
-	-- the key, as it goes down; not while the filter box has the keyboard. It opens the
-	-- cellar only with the inventory closed (seen in play: opened over the inventory, the
-	-- inventory stayed open under it)
+	-- the key, as it goes down, also while the filter box has the keyboard (asked for in
+	-- play: it did nothing then; the box types nothing for this key, and gives the keyboard
+	-- back as the cellar closes, below). It opens the cellar only with the inventory closed
+	-- (seen in play: opened over the inventory, the inventory stayed open under it)
 	local key_down = InputIsKeyDown(PC.KEY_OPEN)
-	if key_down and not key_was_down and not (PC.ui and PC.ui.search_focus) then
+	if key_down and not key_was_down then
 		if PC.cellar_open then
 			close_cellar(player)
 		elseif not GameIsInventoryOpen() then
