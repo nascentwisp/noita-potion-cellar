@@ -193,6 +193,11 @@ check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 200, "what is pick
 check(globals["potion_cellar_picked"] == "flask:water=300;flask:oil=200", "and saved so: " .. tostring(globals["potion_cellar_picked"]))
 check(line_number("Water") == "350<-30>%" and line_number("Oil") == "120<-20>%", "the list's numbers are still of a flask, whatever the new one is made in (asked for in play): water 350%, 30 of it picked; oil 120%, 20: " .. line_number("Water") .. ", " .. line_number("Oil"))
 check(mix_percent() == "100%", "and half a flask's worth fills this one: the Mix button says 100% (asked for in play)")
+mouse_at_ui(large()[3] + 20, large()[4] + 20); step(2)
+local new_tip
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2] == "New alchemist's flask" then new_tip = w[3] end end
+check(new_tip == "Water 60%\nOil 40%", "the new flask's tooltip: of what it holds, as the Mix button (asked for in play): " .. tostring(new_tip))
+mouse_at_ui(20, 300); step(2)
 check(PC.pick_max(PC.substance_of("oil")) == 200, "no more can be picked than it holds")
 local outline = large()
 printed = {}
@@ -241,8 +246,8 @@ check(PC.holds("flask") == 1000 and PC.holds("pouch") == 1500, "(what a flask an
 
 -- A narrow panel: the containers go on on a next line ----------------------------------------------------
 -- (on Mix Potions each is a cell as wide as it needs: a picture's 32, 4, and its name (the
--- stand-in's letters 5 wide) or the widest its number could be, here 20 (the Jar's); 8 between
--- two; no label before them, asked for in play)
+-- stand-in's letters 5 wide) or the widest its number could be, here 20 (the Jar's); 4 between
+-- two; the first under the first button's box; no label before them, asked for in play)
 PC.set_page("mix_flask"); step(2)
 local function last_button_bottom()
   local y = 0
@@ -255,7 +260,7 @@ local function laid(w)
   local found = store_containers()
   -- (their room: the left part, from the first button to four times the padding before the
   -- new flask)
-  local left, part_w = store_buttons()[1].x - 20, 0
+  local left, part_w = store_buttons()[1].x, 0
   for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then part_w = w[3] - 16 - left end end
   local lines, fits = 1, found[1].picture[3] == left
   for i = 2, #found do
@@ -263,9 +268,9 @@ local function laid(w)
     if b[4] ~= a[4] then
       lines = lines + 1
       -- a next line begins under the first container, 36 lower, and only where the next one had no room
-      fits = fits and b[3] == found[1].picture[3] and b[4] == a[4] + 32 + 4 and a[3] + cell_w(found[i - 1]) + 8 + cell_w(found[i]) > left + part_w
+      fits = fits and b[3] == found[1].picture[3] and b[4] == a[4] + 32 + 4 and a[3] + cell_w(found[i - 1]) + 4 + cell_w(found[i]) > left + part_w
     else
-      fits = fits and b[3] == a[3] + cell_w(found[i - 1]) + 8 and b[3] + cell_w(found[i]) <= left + part_w
+      fits = fits and b[3] == a[3] + cell_w(found[i - 1]) + 4 and b[3] + cell_w(found[i]) <= left + part_w
     end
   end
   return lines, fits, found

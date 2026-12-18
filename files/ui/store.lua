@@ -7,9 +7,11 @@
 --   Store Empty Empty Empty   [Store ]  items, in their order, drawn as the game draws an item
 --   Water Slot  Slot  Slot    [ All  ]  slot, twice its size, with its item's picture in it,
 --   Potion                              and under it "Store" and the name the game gives the
---   (66%                                item while it is held (PC.game_item_name), on as many
---   Full)                               lines as it takes; all the buttons one size whatever
---                                       their names (asked for in play); and, a little apart,
+--   (66%                                item while it is held (PC.game_item_name), in three
+--   Full)                               lines at the most (asked for in play: nothing moves
+--                                       with a long name), cut short with "..." where it
+--                                       takes more, keeping "(66% Full)"; all the buttons one
+--                                       size whatever their names; and, a little apart,
 --                                       one that stores every item, a box button (asked for in
 --                                       play: not like a fifth slot) with the four items'
 --                                       pictures in a row at the list's size. A slot with
@@ -21,10 +23,11 @@
 --                                       is in that slot, faded. The slots are in one place on
 --                                       every page (a Mix page's new flask is right of this
 --                                       part: files/ui/mix.lua)
---   (flask) Potion Flask  (jar) Jar     on a Mix page, under them, in a row as tall as theirs
---           3x                  0x      (asked for in play): how many empty ones the
---                                       cellar has of each container the page makes in (Mix
---                                       Potions: the flask's kind, Mix Powders: the pouch),
+--     (flask) Potion Flask (jar) Jar    on a Mix page, under them, the padding apart, from
+--             3x               0x       the first slot's box (asked for in play): how many
+--                                       empty ones the cellar has of each container the page
+--                                       makes in (Mix Potions: the flask's kind, Mix
+--                                       Powders: the pouch),
 --                                       with its picture at twice the list's size and its name,
 --                                       each as wide as it needs, also of the ones it has none
 --                                       of, which are faded; on a next line where the part's
@@ -108,7 +111,8 @@ local function cell_layout(gui, kinds, w)
 	for i, kind in ipairs(kinds) do
 		local width = CELL_PICTURE + pad + math.max(W.text_width(gui, T.container[kind]), count_width(gui, kind, MOST_ADDED))
 		if i > 1 then
-			if w and at + 2 * pad + width > w then line, at = line + 1, 0 else at = at + 2 * pad end
+			-- (the padding between two: their pictures have room of their own at their sides)
+			if w and at + pad + width > w then line, at = line + 1, 0 else at = at + pad end
 		end
 		places[i] = { kind = kind, x = at, line = line, width = width }
 		at = at + width
@@ -168,18 +172,65 @@ local SMALL = 16                              -- Store All's pictures of the ite
 local EDGE, BACK = W.PANEL_EDGE, 0.1          -- a box button's edges, and its inside: white, this strong
 local UNUSABLE_ALPHA = PC.list.UNOWNED_ALPHA  -- the picture of an item that can't be stored
 local PREVIEW_ALPHA = 0.5                     -- the picture of what would come into an empty slot
-local LEAST_LINES = 2                         -- (the titles have room for two lines at the least)
+local TITLE_LINES = 3                         -- the titles' room: always three lines (asked for in play: no shifting)
+local MORE = "..."                            -- the end of a title cut short
 
--- A title's lines in a width: its words, as many on a line as fit (a word wider than that
--- on a line of its own).
+-- A word wider than the width in pieces that fit: after each "+" (the game joins a potion's
+-- materials with it), and where a piece is still too wide, letter by letter.
+local function pieces(gui, word, width)
+	local out = {}
+	for part in string.gmatch(word, "[^+]+%+?") do
+		local last = out[#out]
+		if last and W.text_width(gui, last .. part) <= width then out[#out] = last .. part
+		elseif W.text_width(gui, part) <= width then out[#out + 1] = part
+		else
+			for ch in string.gmatch(part, "[%z\1-\127\194-\244][\128-\191]*") do
+				last = out[#out]
+				if last and W.text_width(gui, last .. ch) <= width then out[#out] = last .. ch else out[#out + 1] = ch end
+			end
+		end
+	end
+	return out
+end
+-- A title's lines in a width: its words, as many on a line as fit (a word wider than that in
+-- pieces, each on a line of its own).
 local function wrap(gui, text, width)
 	local lines = {}
 	for word in string.gmatch(text, "%S+") do
 		local last = lines[#lines]
 		if last and W.text_width(gui, last .. " " .. word) <= width then lines[#lines] = last .. " " .. word
-		else lines[#lines + 1] = word end
+		elseif W.text_width(gui, word) <= width then lines[#lines + 1] = word
+		else for _, piece in ipairs(pieces(gui, word, width)) do lines[#lines + 1] = piece end end
 	end
 	return lines
+end
+-- A line cut short to fit with "..." after it.
+local function cut(gui, line, width)
+	while line ~= "" and W.text_width(gui, line .. MORE) > width do line = line:gsub("[%z\1-\127\194-\244][\128-\191]*$", "") end
+	return line .. MORE
+end
+-- A title in at most that many lines: as it wraps, or, when it takes more, cut short with
+-- "...", keeping the part in brackets at its end whole ("(66% Full)"): the whole name is in the
+-- button's tooltip.
+local function fit_title(gui, text, width, most)
+	local lines = wrap(gui, text, width)
+	if #lines <= most then return lines end
+	local head, tail = text:match("^(.-)%s*(%b())%s*$")
+	local tail_lines = tail and wrap(gui, tail, width) or {}
+	if not head or head == "" or #tail_lines >= most then head, tail_lines = text, {} end
+	local keep = most - #tail_lines
+	local head_lines = wrap(gui, head, width)
+	local out = {}
+	for i = 1, keep do out[i] = head_lines[i] end
+	if #head_lines > keep then
+		-- (the last line kept with as much of the rest as fits: the lines joined again, with no
+		-- space after a "+")
+		local rest = head_lines[keep]
+		for i = keep + 1, #head_lines do rest = rest .. (rest:sub(-1) == "+" and "" or " ") .. head_lines[i] end
+		out[keep] = cut(gui, rest, width)
+	end
+	for _, t in ipairs(tail_lines) do out[#out + 1] = t end
+	return out
 end
 local function line_pitch() return TEXT_INK + PC.list.padding() end
 
@@ -197,15 +248,14 @@ local function buttons_now(player)
 	found[#found + 1] = { key = "every", which = "all", title = T.store_every, items = items }
 	return found
 end
--- The buttons' one height: the box, the padding, and the lines of the title that has the
--- most. Each button's title lines are kept in it (b.lines).
+-- The buttons' one height: the box, the padding, and three lines of title, whatever the
+-- titles are (asked for in play: an item with a long name mustn't move what is under the
+-- buttons). Each button's title lines are kept in it (b.lines).
 local function lay_out(gui, found)
-	local most = LEAST_LINES
 	for _, b in ipairs(found) do
-		b.lines = b.items and { b.title } or wrap(gui, b.title, COLUMN)
-		if not b.items then most = math.max(most, #b.lines) end
+		b.lines = b.items and { b.title } or fit_title(gui, b.title, COLUMN, TITLE_LINES)
 	end
-	return BOX + PC.list.padding() + TEXT_INK + (most - 1) * line_pitch()
+	return BOX + PC.list.padding() + TEXT_INK + (TITLE_LINES - 1) * line_pitch()
 end
 -- Where each goes in a part w wide (nil: all on one line): x from the part's left, line from 0;
 -- the padding between two buttons, four times that before Store All (a little apart: asked for
@@ -321,41 +371,39 @@ local function draw_button(gui, b, id, x, y, look, preview)
 end
 
 -- The part ----------------------------------------------------------------------------------------
--- The buttons' lines, then on a Mix page (kind: the one it makes) twice the padding and the
--- containers' lines, the two as tall as each other (asked for in play: rows of one height,
--- the containers in the middle of theirs): from the first one's top to the last one's bottom.
+-- The buttons' lines, then on a Mix page (kind: the one it makes) the padding and the
+-- containers' lines, which begin under the first button's box (asked for in play: not further
+-- left than the item slots), each row as tall as it needs (asked for in play: less room
+-- between them): from the first one's top to the last one's bottom.
 PC.carry = {}
 local Carry = PC.carry
 
 local function containers(kind) return kind and PC.containers_shown(kind) or {} end
+local INDENT = (COLUMN - BOX) / 2               -- (the containers' left: the first box's)
 
--- The buttons' part's height, and the containers' part's (0 for none), each as tall as the
--- taller, in a part w wide.
+-- The buttons' part's height, and the containers' part's (0 for none), in a part w wide.
 local function rows(gui, found, w, kind)
 	local buttons = place_buttons(found, lay_out(gui, found), w)
-	local cells = cells_height(gui, containers(kind), w)
-	if cells == 0 then return buttons, 0 end
-	local h = math.max(buttons, cells)
-	return h, h
+	return buttons, cells_height(gui, containers(kind), w and w - INDENT)
 end
 
 function Carry.height(gui, player, w, kind)
 	local a, b = rows(gui, buttons_now(player), w, kind)
-	return a + (b > 0 and 2 * PC.list.padding() + b or 0)
+	return a + (b > 0 and PC.list.padding() + b or 0)
 end
 
 -- The least width, and the width it takes with nothing on a next line.
 function Carry.min_width(gui, player, kind)
 	local kinds = containers(kind)
 	local cell = 0
-	for _, p in ipairs((cell_layout(gui, kinds, 1))) do cell = math.max(cell, p.width) end
+	for _, p in ipairs((cell_layout(gui, kinds, 1))) do cell = math.max(cell, INDENT + p.width) end
 	return math.max(cell, COLUMN)
 end
 function Carry.full_width(gui, player, kind)
 	local found = buttons_now(player)
 	local _, buttons = place_buttons(found, lay_out(gui, found), nil)
 	local _, _, cells = cell_layout(gui, containers(kind), nil)
-	return math.max(buttons, cells)
+	return math.max(buttons, cells > 0 and INDENT + cells or 0)
 end
 
 -- x, y: the left and top of the buttons' first line. more: { kind (a Mix page's: the
@@ -367,7 +415,7 @@ function Carry.draw(gui, player, x, y, w, more)
 	local found = buttons_now(player)
 	local height = lay_out(gui, found)
 	place_buttons(found, height, w)
-	local row_a, row_b = rows(gui, found, w, more.kind)
+	local row_a = rows(gui, found, w, more.kind)
 	local target = player and PC.target_slot(player)
 	-- which button the mouse is on, and what it would store, before the containers and the
 	-- list are drawn with what that would add (Store All's area is its box)
@@ -388,10 +436,7 @@ function Carry.draw(gui, player, x, y, w, more)
 		for kind, n in pairs(more.taken) do changes[kind] = (changes[kind] or 0) - n end
 	end
 	local kinds = containers(more.kind)
-	if #kinds > 0 then
-		local cells = cells_height(gui, kinds, w)
-		draw_cells(gui, kinds, x, y + row_a + 2 * pad + math.floor((row_b - cells) / 2), w, changes, more.choose)
-	end
+	if #kinds > 0 then draw_cells(gui, kinds, x + INDENT, y + row_a + pad, w and w - INDENT, changes, more.choose) end
 	for i, b in ipairs(found) do
 		local id = W.ID.STORE_BUTTON + 20 * (i - 1)
 		local can = b.found ~= nil

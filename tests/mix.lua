@@ -161,19 +161,27 @@ for _, b in ipairs(store_buttons()) do left_right = math.max(left_right, b.x + (
 for _, c in ipairs(store_containers()) do left_right = math.max(left_right, c.picture[3] + 16) end
 local same_rows = true
 for _, r in ipairs(rows) do same_rows = same_rows and r.sx == scale and r.file:find(string.format("flask_%02d", math.floor(r.y / scale)), 1, true) ~= nil end
-check(outline and scale >= 3 and outline.sy == scale and outline[3] >= left_right + 16 and outline[4] == store_buttons()[1].y and #rows == 12 and same_rows,
-  "right of the Store buttons and the containers, at the top (asked for in play): the flask's picture whole times as large, at least three, in its rows: " .. tostring(scale))
+-- (the part: from the buttons' top to Reset Mixture's box's bottom edge)
+local function box_edge(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return w end end end
+local part_top = store_buttons()[1].y
+local part_bottom = box_edge(PC.widgets.ID.MIX_RESET + 2)[4] + 1
+local containers_bottom = 0
+for _, c in ipairs(store_containers()) do containers_bottom = math.max(containers_bottom, c.picture[4] + 32) end
+check(outline and scale >= 3 and outline.sy == scale and outline[3] >= left_right + 16 and #rows == 12 and same_rows,
+  "right of the Store buttons and the containers (asked for in play): the flask's picture whole times as large, at least three, in its rows: " .. tostring(scale))
+check(outline[4] == part_top + math.floor((part_bottom - part_top - size) / 2) and part_bottom == containers_bottom,
+  "in the middle of the part's height (asked for in play), the part ending with the containers: " .. outline[4] .. " in " .. part_top .. " to " .. part_bottom)
+check(box_edge(PC.widgets.ID.MIX_BACK + 1)[4] == part_top, "the Mix button's box from the part's top")
 check(layers_drawn("flask") == shade(GLASS) .. "@0-100", "nothing picked: all of it in the glass's greys, darker than the list's pictures: " .. layers_drawn("flask"))
 local name, percent = mix_button()
 check(name and name[2] == "Mix Potion" and percent[2] == "0%" and name[3] > outline[3] + size and name[4] >= outline[4] and percent[4] == name[4] + 10 and hex(name.color) == "ffffff",
   "beside it the button Mix Potion (asked for in play), white, with how full the new flask will be: 0%")
 local reset = drawn("text", "Reset Mixture")
 -- (its box: the padding above and below its letters, and its four edges)
-local function box_edge(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return w end end end
-check(reset and hex(reset.color) == "999999" and tip_of("text", "Reset Mixture") == nil and reset[4] > percent[4] and reset[4] + 2 + 6 + 4 == outline[4] + size
-  and box_edge(PC.widgets.ID.MIX_RESET + 2) and box_edge(PC.widgets.ID.MIX_RESET + 2)[4] == outline[4] + size - 1,
-  "under the button: Reset Mixture, a box button of its own (asked for in play), grey with no tooltip while nothing is picked, its box ending where the picture does")
-check(drawn("text", "Filter By Name...")[4] > outline[4] + size, "all of it above the filter box")
+check(reset and hex(reset.color) == "999999" and tip_of("text", "Reset Mixture") == nil and reset[4] > percent[4] and reset[4] + 2 + 6 + 4 == part_bottom,
+  "under the button: Reset Mixture, a box button of its own (asked for in play), grey with no tooltip while nothing is picked, its box ending where the part does")
+check(drawn("text", "Filter By Name...")[4] > part_bottom, "all of it above the filter box")
+local mix_box = { box_edge(PC.widgets.ID.MIX_BACK + 2)[4], box_edge(PC.widgets.ID.MIX_BACK + 4)[3], outline[3], outline[4], scale }
 check(tips()[1] == "New potion: Empty" and #tips() >= 2, "the picture and the button have one tooltip: a new potion, empty")
 check(line("Water") and drawn("text", "66%") and width(bars("Water").has) == math.floor(track_w * 0.658 + 0.5) and width(bars("Oil").has) == track_w,
   "a line has a faint bar as far as there is of it, of one flask")
@@ -217,7 +225,7 @@ check(tips()[1] == "New potion: Water 30%, Oil 70%", "the tooltip lists them, th
 check(globals["potion_cellar_picked"] == "flask:water=300;flask:oil=700", "saved in the order they were added: " .. tostring(globals["potion_cellar_picked"]))
 local ids, twice = {}, nil
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] >= 2200 and w[6] < 2300 then twice = twice or (ids[w[6]] and w[6]); ids[w[6]] = true end end
-check(twice == nil, "no two of the page's pictures with one widget ID")
+check(twice == nil, "no two of the page's pictures with one widget ID: " .. tostring(twice))
 
 -- The mouse on the picture, or on the button -----------------------------------------------------
 local LIT = hex(PC.widgets.VIEW)
@@ -263,6 +271,8 @@ for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.c
 check(table.concat(names, ", ") == "Bone Dust, Sand", "the list: the powders there is some of: " .. table.concat(names, ", "))
 outline, rows = picture("pouch")
 check(outline and #rows == 14 and not picture("flask"), "the pouch's picture, large")
+check(box_edge(PC.widgets.ID.MIX_BACK + 2)[4] == mix_box[1] and box_edge(PC.widgets.ID.MIX_BACK + 4)[3] == mix_box[2] and outline[3] == mix_box[3] and outline[4] == mix_box[4] and outline.sx == mix_box[5],
+  "the picture and the Mix button where and as large as on Mix Potions (asked for in play: the button as tall on both)")
 drag("Sand", 0, 1)
 check(PC.picked.pouch.sand == 1307 and line_number("Sand") == "88<-88>%" and select(2, mix_button())[2] == "88%" and PC.picked_total("flask") == 600,
   "a line is picked for a pouch, of its 1500: all the sand there is, the flask's as it was")

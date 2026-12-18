@@ -10,7 +10,9 @@
 --                                            Mix Powders); under that, the one that un-picks
 --                                            everything
 -- The picture is as large as it can be (whole times the list's), as tall as the left part at
--- the most, and leaving the left part room for its lines with nothing on a next line.
+-- the most, and leaving the left part room for its lines with nothing on a next line, in the
+-- middle of the part's height; the buttons are as tall as the part. All of it is laid out
+-- alike on both Mix pages.
 -- While the mouse is on the new flask or its button and it can be made, the container it is
 -- made in has "-1" in red in its number (with everything unlimited too: asked for in play),
 -- and the slot it will go in has its picture, faded.
@@ -40,12 +42,13 @@ local ROWS = { flask = { 2, 13 }, pouch = { 1, 14 }, jar = { 2, 13 }, alchemist 
 local ROW_FILES = { cocktail = "flask" }
 local RESTING, LIT = 0.7, 1                 -- how bright the picture is, and with the mouse on it or the button
 
--- The picture's outline, the two areas for the mouse (each up to four squares), the Mix
--- button's box (its inside and four edges), Reset Mixture's box and its area; the picture's
--- strips: 64 for each of its rows (MIX_STRIP + 64 * row + n: the glass's, then each layer's).
-W.ID.MIX_OUTLINE = 2260
-W.ID.MIX_PICTURE_HIT, W.ID.MIX_BUTTON_HIT = 2262, 2266
-W.ID.MIX_BACK, W.ID.MIX_RESET, W.ID.MIX_RESET_HIT = 2270, 2280, 2286
+-- The picture's outline and its area for the mouse (one square: the picture is square); the
+-- Mix button's box (its inside and four edges) and Reset Mixture's; the two buttons' areas
+-- (up to twenty squares each: the Mix button is as tall as the part); the picture's strips: 64
+-- for each of its rows (MIX_STRIP + 64 * row + n: the glass's, then each layer's).
+W.ID.MIX_OUTLINE, W.ID.MIX_PICTURE_HIT = 2260, 2262
+W.ID.MIX_BACK, W.ID.MIX_RESET = 2270, 2280
+W.ID.MIX_BUTTON_HIT, W.ID.MIX_RESET_HIT = 2200, 2220
 W.ID.MIX_STRIP = 10000
 local MOST_LAYERS = 63
 
@@ -55,15 +58,16 @@ local Lines = PC.mix_lines
 local function row_file(kind, row) return PC.kit.gfx .. string.format("rows/%s_%02d.png", ROW_FILES[kind] or kind, row) end
 
 -- What is picked for a new one of that kind, as the picture and the tooltip have it: the
--- layers from the bottom, { name, tint, amount, percent (of a flask: the list's), to (how full
--- the new one is up to and with this layer, of what it holds) }, and how full it is in all.
+-- layers from the bottom, { name, tint, amount, percent (of what the new one holds, as the
+-- Mix button's: asked for in play; the list's are of a flask), to (how full the new one is up
+-- to and with this layer, of what it holds) }, and how full it is in all.
 function PC.mix_layers(kind)
 	local layers, total = {}, 0
 	for _, p in ipairs(PC.picked_list(kind)) do
 		local s = PC.substance_of(p.id)
 		total = total + p.amount
 		layers[#layers + 1] = { id = p.id, name = s and s.name or p.id, tint = s and s.tint or W.WHITE, amount = p.amount,
-			percent = PC.percent_of(p.amount, kind), to = total / PC.room(kind) }
+			percent = math.ceil(p.amount * 100 / PC.room(kind)), to = total / PC.room(kind) }
 	end
 	return layers, total / PC.room(kind)
 end
@@ -86,12 +90,14 @@ end
 local function reset_h() return TEXT_INK + 2 * List.padding() end
 
 -- The part's layout in a width w: { scale (of the picture), size (its side), left_w (the left
--- part's width), right_x (the right part's left, from the part's), height }.
+-- part's width), right_x (the right part's left, from the part's), height }. The same on both
+-- Mix pages (asked for in play: the Mix button as tall on both), so the right part is laid out
+-- for the wider of the two left parts.
 local function lay_out(gui, player, kind, w)
 	local pad = List.padding()
-	local bw = button_w(gui, kind)
-	local left_need = PC.carry.full_width(gui, player, kind)
-	local left_h = PC.carry.height(gui, player, nil, kind)
+	local bw = math.max(button_w(gui, "flask"), button_w(gui, "pouch"))
+	local left_need = math.max(PC.carry.full_width(gui, player, "flask"), PC.carry.full_width(gui, player, "pouch"))
+	local left_h = math.max(PC.carry.height(gui, player, nil, "flask"), PC.carry.height(gui, player, nil, "pouch"))
 	-- (as large as fits beside the left part's lines and no taller than they are: the buttons
 	-- need their room beside it)
 	local scale = math.floor(left_h / 16)
@@ -99,9 +105,10 @@ local function lay_out(gui, player, kind, w)
 	scale = math.max(LEAST, scale)
 	local size = 16 * scale
 	local right_w = size + pad + bw
-	local left_w = w and math.max(PC.carry.min_width(gui, player, kind), w - right_w - 4 * pad) or left_need
-	local h = math.max(PC.carry.height(gui, player, left_w, kind), size)
-	return { scale = scale, size = size, left_w = left_w, right_x = left_w + 4 * pad, right_w = right_w, height = h }
+	local least = math.max(PC.carry.min_width(gui, player, "flask"), PC.carry.min_width(gui, player, "pouch"))
+	local left_w = w and math.max(least, w - right_w - 4 * pad) or left_need
+	local h = math.max(PC.carry.height(gui, player, left_w, "flask"), PC.carry.height(gui, player, left_w, "pouch"), size)
+	return { scale = scale, size = size, left_w = left_w, right_x = left_w + 4 * pad, right_w = right_w, bw = bw, height = h }
 end
 
 -- (laid out for the width the part was last drawn at, as the pages' names are:
@@ -113,8 +120,9 @@ function Lines.height()
 end
 
 function Lines.min_width(gui)
-	local kind = PC.view().pick
-	return PC.carry.min_width(gui, PC.player_now, kind) + 4 * List.padding() + 16 * LEAST + List.padding() + button_w(gui, kind)
+	local player = PC.player_now
+	return math.max(PC.carry.min_width(gui, player, "flask"), PC.carry.min_width(gui, player, "pouch")) + 4 * List.padding() + 16 * LEAST + List.padding()
+		+ math.max(button_w(gui, "flask"), button_w(gui, "pouch"))
 end
 
 -- The picture's strips: for each of its rows, the parts of it in each layer and in the glass
@@ -155,17 +163,19 @@ function Lines.draw(gui, player, x, y, w, plain)
 	local pad = List.padding()
 	local container = PC.container_for(kind)
 	local L = lay_out(gui, player, kind, laid_w)
-	local px, top = x + L.right_x, y
+	-- (the picture in the middle of the part's height, the buttons as tall as the part: asked
+	-- for in play)
 	local size, scale = L.size, L.scale
-	local bw = button_w(gui, kind)
+	local px, top, ptop = x + L.right_x, y, y + math.floor((L.height - size) / 2)
+	local bw = L.bw
 	local bx = px + size + pad
 	local rh = reset_h()
-	local bh = size - pad - rh
-	local reset_top = top + size - rh
+	local bh = L.height - pad - rh
+	local reset_top = top + L.height - rh
 	-- the mouse: on the picture or on the Mix button, they are as one; a press there makes the
 	-- new one
 	local can, why = PC.can_make(player, kind)
-	local on = W.mouse_in(px, top, size, size) or W.mouse_in(bx, top, bw, bh)
+	local on = W.mouse_in(px, ptop, size, size) or W.mouse_in(bx, top, bw, bh)
 	local has_empty = PC.has_empty(container)
 	local layers, total = {}, 0
 	if has_empty then layers, total = PC.mix_layers(kind) end
@@ -205,9 +215,9 @@ function Lines.draw(gui, player, x, y, w, plain)
 	local alpha = has_empty and 1 or List.UNOWNED_ALPHA
 	local z = W.z
 	local edge = List.OUTLINE_TINT
-	W.image(gui, W.ID.MIX_OUTLINE, px, top, List.OUTLINE[container], alpha, z, { edge[1] * bright, edge[2] * bright, edge[3] * bright }, scale)
-	draw_layers(gui, container, px, top, scale, layers, alpha, bright)
-	W.hit_area(gui, W.ID.MIX_PICTURE_HIT, px, top, size, size, z - 2, tooltip)
+	W.image(gui, W.ID.MIX_OUTLINE, px, ptop, List.OUTLINE[container], alpha, z, { edge[1] * bright, edge[2] * bright, edge[3] * bright }, scale)
+	draw_layers(gui, container, px, ptop, scale, layers, alpha, bright)
+	W.hit_area(gui, W.ID.MIX_PICTURE_HIT, px, ptop, size, size, z - 2, tooltip)
 	-- the Mix button: a box, its two lines of text in its middle
 	local color = PC.part.box(gui, W.ID.MIX_BACK, bx, top, bw, bh, (not can and "grey") or (lit and "lit") or "can")
 	local percent = PC.fill(T.percent, { percent = math.ceil(PC.picked_total(kind) * 100 / PC.room(kind)) })

@@ -140,8 +140,9 @@ local bottom, right = 0, 0
 for _, b in ipairs(store_buttons()) do bottom = math.max(bottom, b.y + 40 + 4 + 6 + 10); right = math.max(right, b.x + (b.w == 40 and 60 or 80)) end
 local new_flask
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then new_flask = w end end
-check(store_containers()[1].picture[4] >= bottom + 8, "the containers under the buttons, in a row as tall as theirs: " .. store_containers()[1].picture[4] .. " for " .. bottom)
-check(new_flask and new_flask[3] >= right + 16 and new_flask[4] == store_buttons()[1].y, "the new flask right of them, at the top (asked for in play)")
+check(store_containers()[1].picture[4] == bottom + 10 + 4, "the containers the padding under the buttons' three lines of title (asked for in play: less room between): " .. store_containers()[1].picture[4] .. " for " .. bottom)
+check(new_flask and new_flask[3] >= right + 16 and new_flask[4] >= store_buttons()[1].y, "the new flask right of them (asked for in play)")
+check(store_containers()[1].picture[3] == store_buttons()[1].x, "the containers begin under the first slot's box (asked for in play)")
 PC.set_page("retrieve"); step(2)
 check(hex(every.title.color) == "999999" and every.tip == "You have no items", "Store All grey, with a tooltip that says why")
 local function slot_colors()
