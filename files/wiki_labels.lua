@@ -2,7 +2,7 @@
 -- another: the material's id, then its label among the materials of that name ("" for
 -- the one that is the name alone). Made by dev/wiki_labels.py, which has the rule, from
 -- the wiki's material pages as they were on 2026-12-18: not edited by hand.
--- (ice, meat_slime_sand, mushroom, shock_powder: as the script's own list has them, chosen in play.)
+-- (ceiling_plant_material, ice, meat_slime_sand, mushroom, shock_powder, steel_static_molten: as the script's own list has them, chosen in play.)
 -- The labels are the wiki's (https://noita.wiki.gg, CC BY-NC-SA 3.0).
 PC.wiki_labels = {
 	-- molten metal
@@ -69,11 +69,11 @@ PC.wiki_labels = {
 	plastic_prop_molten = "Prop",
 	plastic_red_molten = "Red",
 	-- molten steel
+	steel_static_molten = "",
 	steelmoss_slanted_molten = "Mossy",
 	steel_rust_molten = "Prop",
 	steelmoss_static_molten = "Rusted",
 	steelsmoke_static_molten = "Smoking",
-	steel_static_molten = "Static",
 	-- plant material
 	plant_material = "",
 	plant_material_dark = "Dark",
@@ -88,7 +88,7 @@ PC.wiki_labels = {
 	sandstone = "",
 	sandstone_surface = "Surface",
 	-- seed
-	ceiling_plant_material = "Ceiling",
+	ceiling_plant_material = "",
 	plant_material_red = "Red",
 	spore = "Spore",
 	-- slime

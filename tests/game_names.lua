@@ -53,7 +53,9 @@ for _, s in ipairs(list) do
   if s.name:find("[()]") then off[#off + 1] = s.name .. " has brackets" end
 end
 check(#off == 0, "a line is the game's name with the wiki's label after a dash, the name alone where the label is empty; no brackets" .. (#off > 0 and (": " .. table.concat(off, "; ")) or ""))
-check(plain == 23, "23 of the 28 names have a line that is the name alone: " .. plain)
+check(plain == 25, "25 of the 28 names have a line that is the name alone: " .. plain)
+check(name_of["steel_static_molten"] == "Molten Steel" and name_of["steel_rust_molten"] == "Molten Steel - Prop" and name_of["ceiling_plant_material"] == "Seed" and name_of["spore"] == "Seed - Spore",
+  "the wiki's Static and Ceiling are the name alone (chosen in play): Molten Steel, Seed")
 check(name_of["mushroom"] == "Fungal Spore" and name_of["ice"] == "Ice" and name_of["grass_ice"] == "Ice - Frozen" and name_of["mushroom_seed"] == "Fungal Spore - Seed",
   "two the wiki labels (Normal, Powder) are the name alone (chosen in play): Fungal Spore, Ice")
 check(name_of["water"] == "Water" and name_of["water_temp"] == "Water - Temp" and name_of["gunpowder_tnt"] == "Gunpowder - TNT", "Water, Water - Temp, Gunpowder - TNT")

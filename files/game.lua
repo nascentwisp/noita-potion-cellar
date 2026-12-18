@@ -139,13 +139,19 @@ end
 -- when ControlsComponent.mButtonFrameInventory, which the controls set to the frame's number
 -- as the inventory's key goes down, is the frame's number (the counter GameGetFrameNum
 -- reads); closing, it also does what it does to a wand edited in the inventory. So the mod
--- writes the frame's number there, as a press of the inventory's key would, and the game
--- closes it its own way, in the same frame (the mod runs before the inventory's update,
--- the game being paused by it or not). The cellar opens once the game says the inventory
--- is closed; if it hasn't within a few frames the mod stops waiting, and the log says so.
--- Not while a mouse button is held: something may be being dragged in the inventory.
-local CLOSE_WAIT = 3
-local closing_inventory = nil   -- frames left to wait for the inventory to close
+-- writes a frame's number there, as a press of the inventory's key would, and the game
+-- closes it its own way. Which number: in play the frame's own did nothing (the log had it
+-- each time), so the inventory's update comes before the mod in a frame, and the mod writes
+-- the next frame's number, which the next update has whichever of the two comes first. A
+-- counter that has stood still since (as it might while the game is paused) gets its own
+-- number written instead. The cellar opens once the game says the inventory is closed; if
+-- it hasn't within a few frames the mod stops waiting, and the log says so, with the frame
+-- numbers. Either way the field then gets back what it held before (the frame of the
+-- inventory key's last real press), so that a counter standing still doesn't have the game
+-- open the inventory again. Not while a mouse button is held: something may be being
+-- dragged in the inventory.
+local CLOSE_WAIT = 4
+local closing_inventory = nil   -- { at: the frame's number when asked, left: frames to wait, again: asked anew, before: the field's value }
 local function close_inventory(player)
 	local cc = controls_of(player)
 	if not cc then return end
@@ -153,9 +159,36 @@ local function close_inventory(player)
 		PC.log("the key with the inventory open and a mouse button held: nothing done")
 		return
 	end
-	ComponentSetValue2(cc, "mButtonFrameInventory", GameGetFrameNum())
-	closing_inventory = CLOSE_WAIT
+	local now = GameGetFrameNum()
+	closing_inventory = { at = now, left = CLOSE_WAIT, before = ComponentGetValue2(cc, "mButtonFrameInventory") or 0 }
+	ComponentSetValue2(cc, "mButtonFrameInventory", now + 1)
 	PC.log("the key with the inventory open: the game told its inventory key was pressed, to close it")
+end
+-- Each frame while waiting (before the key is read, so not in the frame it was asked).
+local function wait_for_inventory(player)
+	local c = closing_inventory
+	if not c then return end
+	local cc = controls_of(player)
+	local function done()
+		closing_inventory = nil
+		if cc then ComponentSetValue2(cc, "mButtonFrameInventory", c.before) end
+	end
+	if PC.cellar_open then return done() end
+	if not GameIsInventoryOpen() then
+		done()
+		open_cellar(player)
+		return
+	end
+	if cc and not c.again and GameGetFrameNum() == c.at then
+		ComponentSetValue2(cc, "mButtonFrameInventory", c.at)
+		c.again = true
+	end
+	c.left = c.left - 1
+	if c.left <= 0 then
+		done()
+		PC.log("the inventory did not close after the key: the cellar stays closed (frame numbers: asked at " .. c.at
+			.. ", now " .. GameGetFrameNum() .. ")")
+	end
 end
 
 local function with_player()
@@ -169,10 +202,13 @@ local function with_player()
 		PC.load_cellar()
 		ready = true
 	end
+	-- (the inventory closing after the key: the cellar opens)
+	wait_for_inventory(player)
 	-- the key, as it goes down, also while the filter box has the keyboard (asked for in
 	-- play: it did nothing then; the box types nothing for this key, and gives the keyboard
 	-- back as the cellar closes, below). It opens the cellar only with the inventory closed
-	-- (seen in play: opened over the inventory, the inventory stayed open under it)
+	-- (seen in play: opened over the inventory, the inventory stayed open under it); with it
+	-- open it has the game close it first (Closing the inventory, above)
 	local key_down = InputIsKeyDown(PC.KEY_OPEN)
 	if key_down and not key_was_down then
 		if PC.cellar_open then
@@ -184,19 +220,6 @@ local function with_player()
 		end
 	end
 	key_was_down = key_down
-	-- (the inventory closed by the game, after the key: the cellar opens)
-	if closing_inventory and not PC.cellar_open then
-		if not GameIsInventoryOpen() then
-			closing_inventory = nil
-			open_cellar(player)
-		else
-			closing_inventory = closing_inventory - 1
-			if closing_inventory <= 0 then
-				closing_inventory = nil
-				PC.log("the inventory did not close after the key: the cellar stays closed")
-			end
-		end
-	end
 	-- (the controls are on while the cellar is open, so the inventory's key works: the
 	-- inventory takes the cellar's place)
 	if PC.cellar_open and GameIsInventoryOpen() then

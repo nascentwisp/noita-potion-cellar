@@ -44,7 +44,8 @@ persistent_flags = {}
 function HasFlagPersistent(f) return persistent_flags[f] == true end
 function GamePrint(s) printed[#printed+1] = s end
 frame_num = 0
-function GameGetFrameNum() return frame_num end
+-- (frozen_frame: the game's frame counter standing still at that number while it is set)
+function GameGetFrameNum() return frozen_frame or frame_num end
 inventory_open = false
 function GameIsInventoryOpen() return inventory_open end
 keys_down = {}
@@ -138,9 +139,14 @@ game_slots = {}
 -- The game's inventory opens and closes when ControlsComponent.mButtonFrameInventory is the
 -- frame's number as the inventory is updated (read in the game's program: it compares the
 -- field with the counter GameGetFrameNum reads, and toggles InventoryGuiComponent.mActive,
--- closing it its own way). inventory_stuck = true stands for a game that doesn't.
+-- closing it its own way). Here the update is after the mod's frame; with
+-- inventory_update_first = true it is before it, as seen in play (the next frame's update,
+-- before the mod: done here, with the next frame's number). inventory_stuck = true stands for
+-- a game that doesn't close it.
 function end_of_frame()
-  if comps[CONTROLS].f.mButtonFrameInventory == frame_num and not inventory_stuck then inventory_open = not inventory_open end
+  local counter = GameGetFrameNum()
+  if inventory_update_first and not frozen_frame then counter = counter + 1 end
+  if comps[CONTROLS].f.mButtonFrameInventory == counter and not inventory_stuck then inventory_open = not inventory_open end
   -- (the game's darkening of its world: each frame a part of the way to half strength with
   -- the inventory open and to none with it closed, as read in the game's program)
   do

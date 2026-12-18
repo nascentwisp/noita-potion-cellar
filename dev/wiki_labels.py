@@ -43,6 +43,8 @@ BY_HAND = {
     "ice": ("Powder", ""),                     # Ice: the name alone
     "shock_powder": ("Shock Powder", "Shock"), # Fungal Soil - Shock: every soil is a powder
     "meat_slime_sand": ("Sand", ""),           # Slimy Meat: the name alone (the other is Unstable)
+    "steel_static_molten": ("Static", ""),     # Molten Steel: the name alone (its solid is the game's "steel")
+    "ceiling_plant_material": ("Ceiling", ""), # Seed: the name alone (the vines, met in most biomes)
 }
 
 

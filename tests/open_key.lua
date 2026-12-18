@@ -138,14 +138,39 @@ check(PC.cellar_open == false and controls() == true, "closed: the controls on")
 -- already did the other way round). The inventory is closed the game's own way: the game is
 -- told its inventory key was pressed this frame, as a press of that key would tell it (read
 -- in the game's program: closing, it also does what it does to a wand edited in it). The
--- cellar opens once the game says the inventory is closed.
+-- cellar opens once the game says the inventory is closed. In play the game's inventory
+-- update came before the mod in each frame, so the mod writes the next frame's number: then
+-- the next update closes it whichever comes first.
+inventory_update_first = true
 inventory_open = true; step(2)
 tap(KEY_CELLAR); step()
-check(comps[CONTROLS].f.mButtonFrameInventory == frame_num and inventory_open == false and not PC.cellar_open,
-  "the key with the inventory open: the game told its inventory key was pressed this frame, and it closes the inventory")
+check(comps[CONTROLS].f.mButtonFrameInventory == frame_num + 1 and inventory_open == false and not PC.cellar_open,
+  "the key with the inventory open: the game told its inventory key was pressed, for the next frame, and its next update closes the inventory")
 step()
 check(PC.cellar_open and panel() ~= nil and controls() == true, "the next frame, the inventory closed: the cellar opens")
 check(log():find("the key with the inventory open", 1, true), "the log says so")
+tap(KEY_CELLAR); step(2)
+check(not PC.cellar_open, "(closed again)")
+-- (the update after the mod in the frame: it closes the next frame)
+inventory_update_first = nil
+inventory_open = true; step(2)
+tap(KEY_CELLAR); step()
+check(inventory_open and not PC.cellar_open, "the game's update after the mod's frame: not closed this frame")
+step()
+check(not inventory_open, "closed the next frame")
+step()
+check(PC.cellar_open, "and the cellar opens")
+tap(KEY_CELLAR); step(2)
+-- (a counter standing still, as it might while the game is paused: the mod writes it as it is)
+inventory_open = true; step(2)
+comps[CONTROLS].f.mButtonFrameInventory = 5   -- (the inventory key's last real press)
+frozen_frame = frame_num
+tap(KEY_CELLAR); step(2)
+check(not inventory_open and comps[CONTROLS].f.mButtonFrameInventory == frozen_frame, "the game's frame counter not moving: the mod writes its number as it is, and the inventory closes")
+step(3)
+check(PC.cellar_open and not inventory_open and comps[CONTROLS].f.mButtonFrameInventory == 5,
+  "the cellar opens, and the field gets back what it held, so the game doesn't open the inventory again")
+frozen_frame = nil
 tap(KEY_CELLAR); step(2)
 check(not PC.cellar_open, "(closed again)")
 -- a mouse button held (a drag in the inventory): the key does nothing
@@ -156,7 +181,7 @@ check(inventory_open and not PC.cellar_open and comps[CONTROLS].f.mButtonFrameIn
 -- a game that doesn't close it: the cellar isn't opened over the inventory, and the mod asks once
 inventory_stuck = true
 tap(KEY_CELLAR); step(10)
-check(inventory_open and not PC.cellar_open and log():find("the inventory did not close", 1, true), "the inventory not closed: the cellar stays closed, and the log says so")
+check(inventory_open and not PC.cellar_open and log():find("the inventory did not close", 1, true) and log():find("frame numbers", 1, true), "the inventory not closed: the cellar stays closed, and the log says so, with the frame numbers")
 inventory_stuck = nil
 step(5)
 check(inventory_open and not PC.cellar_open, "(and nothing more is asked of the game)")
