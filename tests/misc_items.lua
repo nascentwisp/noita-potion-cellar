@@ -48,7 +48,7 @@ local function fields(e) local f = comps[EntityGetFirstComponentIncludingDisable
 
 -- (a taller screen and panel than the game's, so that every line is in view)
 screen_ui = { 640, 480 }
-PC.panel_parts.usual.h = 420
+PC.panel_parts.usual.h = 435
 local stone1 = make_item("kiuaskivi", { fields = { custom = "a" } })
 local stone2 = make_item("kiuaskivi", { fields = { custom = "b" } })
 local tablet = make_item("emerald tablet")

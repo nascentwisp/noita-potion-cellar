@@ -71,7 +71,7 @@ PC.item_files = {
 }
 -- (a taller screen and panel than the game's, so that every line is in view)
 screen_ui = { 640, 480 }
-PC.panel_parts.usual.h = 420
+PC.panel_parts.usual.h = 435
 tap(KEY_CELLAR)
 step(3)
 

@@ -38,35 +38,38 @@ globals["potion_cellar_amounts"] = "m03=500;m12=1000"
 tap(KEY_CELLAR)
 step(2)
 
--- Store Items. (The panel here is 270 wide, its parts 264: three of the pages' names are on
--- the first line, 241 of it, and the fourth, 115 wide, on the second. The count is given
--- the room of a number of three figures, 95 here, and the padding twice before it, as the
--- names have between them: the second line has that. The right end is the panel's, 3 inside
--- its area, the scroll bar's gutter with it.)
+-- Store Items. (The panel here is 270 wide, its parts 264. The pages' names and the count
+-- are in the title bar, after the title, 65 wide here, and twice the padding: 191 for them.
+-- Two names are on the first line, 158 of it, the third on the second and the fourth, 115
+-- wide, on the third. The count is given the room of a number of three figures, 95 here,
+-- and the padding twice before it, as the names have between them: the second line has
+-- that. The right end is the panel's, 3 inside its area, the scroll bar's gutter with it.)
 local function name(page) return drawn("button", "(x) " .. page) or drawn("button", "( ) " .. page) end
 local function panel() for _, w in ipairs(gui_log) do if w[1] == "panel" then return w end end end
 local function right_end() return panel()[2] + panel()[4] - 3 end
 local c = count()
 check(c and c[2] == "60 Items Displayed", "the Store Items page: how many lines the list has: " .. tostring(c and c[2]))
-check(name("Retrieve Misc Items")[4] == name("Store Items")[4] + 10, "(the pages' names are on two lines here)")
-check(c[4] == name("Retrieve Misc Items")[4] and c[3] + 5 * #c[2] == right_end(), "it is on the names' second line, the first with room for it, its end at the line's right end")
+check(name("Mix Powders")[4] == name("Store Items")[4] + 10 and name("Retrieve Misc Items")[4] == name("Store Items")[4] + 20, "(the pages' names are on three lines here)")
+check(c[4] == name("Mix Powders")[4] and c[3] + 5 * #c[2] == right_end(), "it is on the names' second line, the first with room for it, its end at the line's right end")
+check(name("Store Items")[3] == drawn("text", "POTION CELLAR")[3] + 65 + 8 and name("Store Items")[4] == drawn("text", "POTION CELLAR")[4] and drawn("text", "Store:")[4] > name("Retrieve Misc Items")[4] + 10,
+  "the names and the count in the title bar, right of the title, the page's own lines under them")
 -- (the list's divider is the padding under the last line of boxes, whose letters are 6
 -- tall and 2 under where the text is drawn: nothing is between the boxes and the list)
 check(divider()[4] == box("Merge Functionally Identical Items")[4] + 2 + 6 + 4 and liquid(1)[4] > divider()[4], "the list's divider is the padding under the boxes: the count has no line of its own")
 check(math.abs(c.color[1] - 0.8) < 0.001, "in the grey of the panel's other labels")
 -- a wider panel: the four names are one line, with room after them
-local names_h = name("Retrieve Misc Items")[4] - name("Store Items")[4]
-PC.panel_parts.usual.w = 500; step(3)
+PC.panel_parts.usual.w = 560; step(3)
 c = count()
 check(name("Retrieve Misc Items")[4] == name("Store Items")[4] and c[4] == name("Store Items")[4] and c[3] + 5 * #c[2] == right_end(),
   "a wider panel: on the line of Store Items, at its right end")
--- the panel at its least width (its widest box's, 190 for the parts): the names are on three
--- lines, and the second, with one name, is the first with room for the count
+-- the panel at its least width (its widest box's, 190 for the parts): the names are one to a
+-- line, 117 for them, and none has room for the count: it has a line of its own under them
 PC.panel_parts.usual.w = 151; step(3)
 c = count()
-check(name("Retrieve Misc Items")[4] == name("Store Items")[4] + 20 and c[4] == name("Mix Powders")[4] and name("Mix Powders")[4] == name("Store Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(),
-  "a narrow panel: on the names' second line, the first with room for it, at its right end")
+check(name("Mix Potions")[4] == name("Store Items")[4] + 10 and name("Retrieve Misc Items")[4] == name("Store Items")[4] + 30 and c[4] == name("Retrieve Misc Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(),
+  "a narrow panel: the names one to a line, the count under them, at its right end")
 -- a count too wide for any of the names' lines has a line of its own under them
+PC.panel_parts.usual.w = 270
 local count_text = PC.text.panel.count
 PC.text.panel.count = "{n} Items Displayed In The List"
 step(3)

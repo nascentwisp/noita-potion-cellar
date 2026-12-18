@@ -59,7 +59,7 @@ settings["potion_cellar.show_liquids"] = false
 settings["potion_cellar.show_gases"] = false
 -- (a taller screen and panel than the game's, so that every line of this test's list is in view)
 screen_ui = { 640, 480 }
-PC.panel_parts.usual.h = 420
+PC.panel_parts.usual.h = 435
 tap(KEY_CELLAR)
 step(2)
 check(count(POUCH) == 4 and count(FLASK) == 0, "Show Powders alone: the four powders, each with a pouch")

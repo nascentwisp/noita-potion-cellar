@@ -1,20 +1,17 @@
 -- Potion Cellar: what its panel holds. The panel itself is the panel kit's
 -- (files/kit/panel.lua: its place and size, its title, the background, and the drawing of the
--- search box and the boxes); this file tells it the cellar's part: at its top the pages'
--- names and the page's own lines (pages.lua), the filter box, the Store Items page's boxes (asked for in play: "Show Gases", "Show
+-- search box and the boxes); this file tells it the cellar's part: in the title bar the
+-- pages' names and the count, under it the page's own lines (pages.lua), the filter box, the Store Items page's boxes (asked for in play: "Show Gases", "Show
 -- liquids", "Show Powders", "Show Misc Items", "Show Unowned", "Merge Functionally Identical Items";
 -- the other pages have none), and the list (list.lua).
 
 local W = PC.widgets
 
--- Its place and size, which don't change (the panel is fixed): over the screen (the panel is
--- at its best wide: said in play), its border the same way from the screen's left, right and
--- bottom edges, and its top under what the game has at the top of the screen, the money's
--- line too, with its title above it clear of that line (where it was put in play; the kit
--- works the rest out from the screen's size). The margin is the one its bottom was given in
--- play, so that on the game's own screen the list's last line in view is whole.
-local PANEL_MARGIN = 10    -- from the screen's left, right and bottom edges to its border
-local PANEL_TOP = 69       -- its top, in its usual place
+-- Its place and size, which don't change (the panel is fixed): the whole screen (asked for
+-- in play), its border on the screen's edges (the kit draws it 2 outside the panel's area;
+-- the kit works the rest out from the screen's size).
+local PANEL_MARGIN = 0     -- from the screen's left, right and bottom edges to its border
+local PANEL_TOP = 2        -- its area's top: its border at the screen's top
 local usual = { margin = PANEL_MARGIN, top = PANEL_TOP }
 
 -- Its usual layer: in front of the game's own tooltips, the one of a wand in the inventory
@@ -62,14 +59,15 @@ PC.page_boxes()
 
 PC.set_panel({
 	usual = usual,
-	-- (asked for in play: no title bar, the panel's title above it as the inventory's WANDS
-	-- and ITEMS are; not moved, resized or collapsed; the filter box and the boxes always
-	-- shown, with no line between them and the pages' part)
+	-- (asked for in play: not moved, resized or collapsed, with no buttons on its title bar;
+	-- the filter box and the boxes always shown, with no line between them and the page's
+	-- own lines)
 	fixed = true,
 	filter = {
 		text = function() return PC.filter_text end,
 		set = function(player, text) PC.set_filter(text) end,
 	},
+	bar = PC.bar_part,
 	top = PC.top_part,
 	boxes = boxes,
 	list = PC.list,

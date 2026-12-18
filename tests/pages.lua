@@ -35,26 +35,33 @@ step(3)
 
 -- The names ------------------------------------------------------------------------------------
 -- (the stand-in's letters are 5 wide: a name with its mark is 75, the last one 115; twice the
--- padding, 8, between two on a line. The usual panel has 264 for them: three, then the fourth)
-check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@0,10",
-  "the usual width: the names on two lines, the first one marked: " .. names())
+-- padding, 8, between two on a line. They are in the title bar, after the title, 65 wide here,
+-- and twice the padding: the usual panel, 264 for its parts, has 191 for them: two, then the
+-- third, then the fourth; the count is beside the third, tests/count.lua)
+check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@0,10 ( ) Retrieve Misc Items@0,20",
+  "the usual width: the names on three lines, the first one marked: " .. names())
 local store, title = drawn("button", "(x) Store Items"), drawn("text", "POTION CELLAR")
--- (the title stands above the panel, its letters 1 left of what the panel holds: tests/usual.lua)
-check(store[3] == title[3] + 1 and store[4] > title[4] and drawn("text", "Containers:")[4] == store[4] + 20 + 5, "at the panel's top, under its title, at the panel's left, the page's own lines right under them (the first has the containers' pictures, its text 5 under their top)")
+-- (under the names' last line: the title bar's line 5 under their letters, then the padding)
+local under_names = 10 + 1 + 4
+check(store[3] == title[3] + 65 + 8 and store[4] == title[4] and drawn("text", "Containers:")[4] == store[4] + 20 + under_names + 5,
+  "in the title bar, right of the title, on its line; the page's own lines under the bar (the first has the containers' pictures, its text 5 under their top)")
 check(hex(store.color) == "ffffff" and hex(drawn("button", "( ) Mix Potions").color) == "999999", "the one shown white, the others grey")
 wide(404)
-check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@249,0", "a panel wide enough: all four on one line: " .. names())
--- (the count, at the names' right end, has a line of its own there: the four names leave 34
--- of the 398 and it needs 103; tests/count.lua)
-check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 20 + 5, "the page's lines under the names and the count's line")
+check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@0,10", "a wider panel: three on the first line: " .. names())
+check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 10 + under_names + 5, "the page's lines under the bar, a line shorter")
+-- (the count, at the names' right end, has a line of its own there: the four names leave 37
+-- of the 401 and it needs 103; tests/count.lua)
 wide(480)
 check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@249,0"
-  and drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 10 + 5, "wide enough for the count beside the names: the page's lines a line higher")
+  and drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 10 + under_names + 5, "a panel wide enough: all four on one line, the count on the next")
+wide(560)
+check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@249,0"
+  and drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + under_names + 5, "wide enough for the count beside the names: the bar one line, the page's lines higher")
 -- (the panel's least width is its widest box's, 190 and 3 at each side: a narrower one asked
--- for is that)
+-- for is that, 117 for the names)
 wide(171)
-check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@0,10 ( ) Retrieve Misc Items@0,20", "a narrow one: on three lines: " .. names())
-check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 30 + 5, "and the page's lines under them (the count is beside the second line's name)")
+check(names() == "(x) Store Items@0,0 ( ) Mix Potions@0,10 ( ) Mix Powders@0,20 ( ) Retrieve Misc Items@0,30", "a narrow one: one to a line: " .. names())
+check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 40 + under_names + 5, "and the page's lines under them (the count on a line of its own)")
 PC.panel_parts.usual.w = nil; step(3)
 
 -- Each page --------------------------------------------------------------------------------------

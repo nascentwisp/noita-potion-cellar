@@ -54,7 +54,7 @@ settings["potion_cellar.merge_display"] = false
 PC.panel_parts.usual.w = 300
 -- (and a taller screen and panel than the game's)
 screen_ui = { 640, 480 }
-PC.panel_parts.usual.h = 420
+PC.panel_parts.usual.h = 435
 hold(WAND)
 tap(KEY_CELLAR)
 step(2)
@@ -66,8 +66,8 @@ local page = drawn("button", "(x) Store Items")
 check(label and held and all and slash and empties, "under the title bar: the empty flasks and pouches, then Store: and the two buttons with a slash between them")
 -- (the first line has the pictures, 16 tall, its text 5 under their top as a line of the list
 -- has its name; the second line's letters are the padding under the pictures)
-check(page and page[4] > title[4] and empties[4] > page[4] and label[4] == empties[4] - 5 + 16 + 4 and held[4] == label[4] and all[4] == label[4] and filter[4] > label[4],
-  "on two lines under the pages' names, the containers first, then Store: with its buttons on its line, above the filter box")
+check(page and page[4] == title[4] and empties[4] > page[4] and label[4] == empties[4] - 5 + 16 + 4 and held[4] == label[4] and all[4] == label[4] and filter[4] > label[4],
+  "on two lines under the title bar with the pages' names, the containers first, then Store: with its buttons on its line, above the filter box")
 -- the empty ones: "Containers:", a flask's picture and its number, a pouch's and its number
 local function empties_drawn()
   local found, y = {}, drawn("text", "Containers:")[4] + 2 - 5

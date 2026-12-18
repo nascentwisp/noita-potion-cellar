@@ -66,9 +66,9 @@ wide(300)
 check(liquid(4)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Ver..", "a wider panel, not yet three columns' room: two wider columns, with more of the long name")
 -- (the part above the list is a line shorter in a panel this wide, where the containers are
 -- on one line: the pages' names too: the panel is that much shorter here, for six lines in view as before)
-PC.panel_parts.usual.h = 212
+PC.panel_parts.usual.h = 227
 wide(404)
-PC.panel_parts.usual.h = 252
+PC.panel_parts.usual.h = 267
 check(liquid(3)[4] == y1 and liquid(3)[3] == x1 + 268 and liquid(4)[3] == x1 and liquid(4)[4] == y1 + 20 and flasks() == 18,
   "room for three columns: three to a line")
 
@@ -103,7 +103,7 @@ check(liquid(21)[4] == y1 and not liquid(20), "and one column again: still there
 wide(270)
 wheel = 1; step(); wheel = 0; step(12)
 check(liquid(23)[4] == y1 and liquid(23)[3] == x1, "two columns, a notch of the wheel: a line of two further")
-PC.panel_parts.usual.h = 212
+PC.panel_parts.usual.h = 227
 wide(404)
 check(liquid(22)[4] == y1 and liquid(22)[3] == x1 and liquid(23)[4] == y1 and liquid(24)[4] == y1 and not liquid(21),
   "made three columns wide: the line the twenty-third is in now is the top one")

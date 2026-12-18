@@ -92,7 +92,7 @@ local function listed_are(names, what)
 end
 -- (from here a taller screen and panel than the game's, so that every line of the list is in view)
 screen_ui = { 640, 480 }
-PC.panel_parts.usual.h = 420
+PC.panel_parts.usual.h = 435
 printed = {}
 PC.set_box("show_solids", false); step()
 check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Powders unticked" and drawn("button", "[ ] Powders"),

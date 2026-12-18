@@ -76,10 +76,10 @@ PC.set_filter(""); step(2)
 
 -- As many lines as there are spaces between columns.
 -- (taller here: the pages' names, the containers and the boxes take more lines in a panel this narrow)
-PC.panel_parts.usual.h = 262
+PC.panel_parts.usual.h = 292
 wide(151)
 check(#columns() == 0 and #rows() == 6, "one column: no line beside it, the rows' lines as before")
-PC.panel_parts.usual.h = 252
+PC.panel_parts.usual.h = 267
 wide(404)
 left = panel()[2] + 3
 c = columns()
