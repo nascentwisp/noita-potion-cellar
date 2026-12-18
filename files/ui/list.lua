@@ -269,6 +269,21 @@ end
 -- PC.substances), percent (how full it is: PC.percent; 0 for one there is none of), owned
 -- (whether the cellar has some: PC.owned), s (the substance itself) }; a stored item's
 -- { name, item (its line: PC.kept_items), unlimited (there is no end of it) }.
+-- The cells are read down the first column, then down the next. The columns are `lines`
+-- long but the last ones, which are shorter or empty, so a line's cells are its first ones.
+local function lay_out(rows, lines)
+	for r = #rows, 1, -1 do rows[r] = nil end
+	local cells = rows.all
+	for r = 1, lines do
+		local row = { key = cells[r].key, height = LINE_H, cells = {} }
+		for c = 1, rows.cols do
+			local cell = cells[(c - 1) * lines + r]
+			if cell then row.cells[#row.cells + 1] = cell end
+		end
+		rows[r] = row
+	end
+	return rows
+end
 function List.rows(gui, width)
 	local cols = math.max(1, math.floor((width + PAD) / (ICON_W + List.COLUMN_TEXT_W + PAD)))
 	local rows = { cols = cols, col_w = math.floor((width - (cols - 1) * PAD) / cols) }
@@ -291,18 +306,23 @@ function List.rows(gui, width)
 	end
 	for i = at, #items do merged[#merged + 1] = item_cell(items[i]) end
 	listed_now = #merged
-	-- (down the first column, then the next: the columns are as long as each other but the
-	-- last ones, which are shorter or empty, so a line's cells are its first ones)
-	local lines = math.ceil(#merged / cols)
-	for r = 1, lines do
-		local row = { key = merged[r].key, height = LINE_H, cells = {} }
-		for c = 1, cols do
-			local cell = merged[(c - 1) * lines + r]
-			if cell then row.cells[#row.cells + 1] = cell end
-		end
-		rows[r] = row
-	end
-	return rows
+	-- (as long as each other, until the list's height is known: List.fit)
+	rows.all = merged
+	return lay_out(rows, math.ceil(#merged / cols))
+end
+
+-- The same lines for a list avail tall (the kit calls this once it knows the height). While
+-- they all fit, a column is filled down to the list's bottom before the next one begins
+-- (seen in play, with the filter box leaving a few: spread over the columns' tops they read
+-- as filled across, and the last column could be empty beside half-full ones). When they
+-- don't all fit the columns are as long as each other, as List.rows left them, and the list
+-- scrolls.
+function List.fit(gui, rows, avail)
+	local n = #rows.all
+	local fit = math.max(1, math.floor((avail - PAD) / LINE_H))
+	local lines = math.max(math.ceil(n / rows.cols), math.min(n, fit))
+	if lines == #rows then return rows end
+	return lay_out(rows, lines)
 end
 
 -- The list's least width: room for a picture and the names' least, and for the panel's title beside the

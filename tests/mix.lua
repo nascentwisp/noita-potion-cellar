@@ -49,14 +49,9 @@ tap(KEY_CELLAR)
 step(2)
 
 -- A line's track: from its name's left to its column's right end. The bars drawn on it.
-local col_w
-do
-  local xs = {}
-  for _, w in ipairs(gui_log) do if w[1] == "image" and w[2]:find("_outline", 1, true) and w[6] >= 3000 then xs[w[3]] = true end end
-  local left, right
-  for x in pairs(xs) do left, right = math.min(left or x, x), math.max(right or x, x) end
-  col_w = right - left - 4
-end
+-- (the panel is 300 wide here: its list 294, two columns of 145 with 4 between them; the few
+-- lines of this test are all in the first, which is filled down before the second begins)
+local col_w = 145
 local track_w = col_w - 20
 local function line(name)
   for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == name and w.color and w.color[1] == 1 then return w end end

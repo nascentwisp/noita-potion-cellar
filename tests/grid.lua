@@ -68,8 +68,9 @@ check(r[1].widget.z > p.z and c[1].widget.z > p.z and liquid(1).z <= p.z and r[1
 PC.set_filter("liquid 0"); step(2)
 top = picture(1)[4] - 4
 c, r = columns(), rows()
-check(#r == 4 and r[4].y == top + 4 + 3 * 20 + 16 + 1, "nine lines in five rows: a line under each row but the last: " .. #r)
-check(#c == 1 and c[1].y == top and c[1].h == 5 * 20 + 4, "the columns' line goes to the list's end: " .. c[1].h)
+-- (six rows fit: the first column is filled down, six, and the second has the other three)
+check(#r == 5 and r[5].y == top + 4 + 4 * 20 + 16 + 1, "nine lines in six rows: a line under each row but the last: " .. #r)
+check(#c == 1 and c[1].y == top and c[1].h == 6 * 20 + 4, "the columns' line goes to the list's end: " .. c[1].h)
 PC.set_filter("liquid 05"); step(2)
 check(#rows() == 0, "one row: no line under it")
 PC.set_filter(""); step(2)
@@ -99,9 +100,9 @@ settings["potion_cellar.panel_pad"] = "4"; step(3)
 
 -- The other pages have the same grid.
 PC.set_page("mix_flask"); step(3)
-check(liquid(3) and liquid(12) and #columns() == 1 and #rows() == 0, "the Mix Potions page, its two lines side by side: the line between the two columns")
+check(liquid(3) and liquid(12) and #columns() == 1 and #rows() == 1, "the Mix Potions page, its two lines one under the other in the first column: the line between the two columns, and one under the first row")
 PC.amounts.m07 = 300; step(2)
-check(#columns() == 1 and #rows() == 1, "a third line there: a line under the first row too")
+check(#columns() == 1 and #rows() == 2, "a third line there: a line under the second row too")
 PC.set_page("retrieve"); step(3)
 check(#columns() == 0 and #rows() == 0, "the Retrieve page, nothing stored: no line to mark")
 PC.set_page("store"); step(3)

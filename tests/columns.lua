@@ -1,7 +1,8 @@
 -- The list in columns: as many as the panel's width has room for, each with the names 110 wide
 -- or wider (the panel's usual width has two). The substances are read down a column and then
 -- down the next (asked for in play; it was across, then down): the columns are as long as
--- each other but the last. A name is cut to its column; and when the number of columns
+-- each other but the last while the list scrolls, and filled down one after the other
+-- while it all fits (tests/column_fill.lua). A name is cut to its column; and when the number of columns
 -- changes, the list stays at the substance that was at its top left.
 dofile("tests/support/stubs.lua")
 -- (sixty liquids, m01 to m60, each with its own name; the second one's is long)
@@ -76,8 +77,9 @@ check(liquid(21)[4] == y1 and liquid(21)[3] == x1 + 134 and liquid(41)[4] == y1 
 -- columns that aren't as long as each other, and a list that fits
 wide(270)
 PC.set_filter("liquid 0"); step(2)
-check(flasks() == 9 and liquid(5)[3] == x1 and liquid(5)[4] == y1 + 80 and liquid(6)[3] == x1 + 134 and liquid(6)[4] == y1 and liquid(9)[4] == y1 + 60 and not liquid(10),
-  "nine left by the filter box, in two columns: five in the first, four in the second")
+-- (six lines fit: the first column is filled down before the second begins: tests/column_fill.lua)
+check(flasks() == 9 and liquid(6)[3] == x1 and liquid(6)[4] == y1 + 100 and liquid(7)[3] == x1 + 134 and liquid(7)[4] == y1 and liquid(9)[4] == y1 + 40 and not liquid(10),
+  "nine left by the filter box, in two columns: six in the first, three in the second")
 check(panel()[4] == 270, "they all fit: no scroll bar's gutter")
 PC.set_filter("liquid 01"); step(2)
 check(flasks() == 1 and liquid(1)[4] == y1, "one left: the first column's one line")
