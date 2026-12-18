@@ -6,7 +6,7 @@
 -- the cellar's empty ones holding what is picked, also with nothing picked, while the cellar
 -- has an empty one and the inventory a free slot for it. The picture is darker until the mouse
 -- is on it or on the button; the button is lit then; both have the one tooltip, what goes in.
--- What is picked stays picked until Reset.
+-- What is picked stays picked until Reset Mixture.
 dofile("tests/support/stubs.lua")
 -- (each material has a density of its own, so that none is the same stuff as another by
 -- accident)
@@ -46,9 +46,9 @@ local function mouse_at(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
 -- (two columns, so every line is in view; the stand-in's letters are 5 wide)
 PC.panel_parts.usual.w = 300
 -- (and a taller screen and panel than the game's: the page has the containers and the Store
--- buttons above its list, on this narrow panel on many lines)
-screen_ui = { 640, 800 }
-PC.panel_parts.usual.h = 755
+-- buttons above its list, on this narrow panel one to a line beside the new flask)
+screen_ui = { 640, 1400 }
+PC.panel_parts.usual.h = 1355
 settings["potion_cellar.page"] = "mix_flask"
 globals["potion_cellar_amounts"] = "bone=30;oil=1000;sand=1307;water=658;water_temp=500"
 globals["potion_cellar_empties"] = "2,1"
@@ -83,29 +83,36 @@ local function drag(name, from, to, hold)
   -- (and off the panel again, and a few frames on: a click just after a drag is let go doesn't count)
   if not hold then mouse_down = false; step(); mouse_at(20, 300); step(3) end
 end
--- The large picture: its outline (three times the list's), and its rows from the top, each
--- { y (under the picture's top), h, colour }.
+-- The large picture: its outline (whole times the list's: its scale), and its strips from the
+-- top, each { y (under the picture's top), h, colour, the row's file }.
 local function picture(kind)
   local outline
-  for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == GFX .. kind .. "_outline.png" and w.sx == 3 then outline = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE and w[2] == GFX .. kind .. "_outline.png" then outline = w end end
   if not outline then return nil end
   local rows = {}
   for _, w in ipairs(gui_log) do
     if w[1] == "image" and w[2]:find(GFX .. "rows/" .. kind .. "_", 1, true) then rows[#rows + 1] = { y = w[4] - outline[4], h = w.sy, color = hex(w.color), alpha = w[5], sx = w.sx, file = w[2] } end
   end
   table.sort(rows, function(a, b) return a.y < b.y end)
-  return outline, rows
+  return outline, rows, outline.sx
 end
--- The runs of one colour down the picture: "colour@first row-last row", from the top.
+-- The rows of each picture with a pixel: its inside, which the layers fill.
+local INSIDE = { flask = { 2, 13 }, pouch = { 1, 14 } }
+-- The runs of one colour down the picture's inside, from the top: "colour@from-to", in
+-- hundredths of the inside's height from its bottom (rounded to a hundredth of that).
 local function layers_drawn(kind)
-  local _, rows = picture(kind)
+  local outline, rows, scale = picture(kind)
+  local bottom = outline[4] + (INSIDE[kind][2] + 1) * scale
+  local height = (INSIDE[kind][2] - INSIDE[kind][1] + 1) * scale
   local runs = {}
   for _, r in ipairs(rows) do
     local last = runs[#runs]
-    if last and last.color == r.color and last.to == r.y then last.to = r.y + r.h else runs[#runs + 1] = { color = r.color, from = r.y, to = r.y + r.h } end
+    local y = outline[4] + r.y
+    if last and last.color == r.color and math.abs(last.bottom - y) < 1e-6 then last.bottom = y + r.h else runs[#runs + 1] = { color = r.color, top = y, bottom = y + r.h } end
   end
   local parts = {}
-  for i, r in ipairs(runs) do parts[i] = r.color .. "@" .. r.from .. "-" .. r.to - 1 end
+  local function at(y) return string.format("%g", math.floor((bottom - y) / height * 10000 + 0.5) / 100) end
+  for i, r in ipairs(runs) do parts[i] = r.color .. "@" .. at(r.bottom) .. "-" .. at(r.top) end
   return table.concat(parts, " ")
 end
 -- A colour as the picture has it: at 0.85 of its brightness as the list's pictures, and at
@@ -146,19 +153,27 @@ check(table.concat(names, ", ") == "Oil, Water, Water - Temp", "the list: the li
 check(not drawn("text", "Sand") and not drawn("text", "Whiskey"), "no powder, and nothing there is none of")
 
 -- The new flask, large ---------------------------------------------------------------------------
-local outline, rows = picture("flask")
-local every = store_button("Store All")
--- (a button is 80 wide, its 40 wide box in its middle)
-check(outline and outline.sy == 3 and ((outline[4] == every.y and outline[3] == every.x - 20 + 80 + 16) or (outline[4] > every.y and outline[3] == store_buttons()[1].x - 20)) and #rows == 12 and rows[1].sx == 3,
-  "after Store All, four times the padding apart, or on a next line under the first button: the flask's picture three times as large, in its rows")
-check(layers_drawn("flask") == shade(GLASS) .. "@6-41", "nothing picked: all of it in the glass's greys, darker than the list's pictures: " .. layers_drawn("flask"))
+local outline, rows, scale = picture("flask")
+local size = 16 * scale
+-- (the left part: the Store buttons, 80 wide each, with the containers under them)
+local left_right = 0
+for _, b in ipairs(store_buttons()) do left_right = math.max(left_right, b.x + (b.w == 40 and 60 or 80)) end
+for _, c in ipairs(store_containers()) do left_right = math.max(left_right, c.picture[3] + 16) end
+local same_rows = true
+for _, r in ipairs(rows) do same_rows = same_rows and r.sx == scale and r.file:find(string.format("flask_%02d", math.floor(r.y / scale)), 1, true) ~= nil end
+check(outline and scale >= 3 and outline.sy == scale and outline[3] >= left_right + 16 and outline[4] == store_buttons()[1].y and #rows == 12 and same_rows,
+  "right of the Store buttons and the containers, at the top (asked for in play): the flask's picture whole times as large, at least three, in its rows: " .. tostring(scale))
+check(layers_drawn("flask") == shade(GLASS) .. "@0-100", "nothing picked: all of it in the glass's greys, darker than the list's pictures: " .. layers_drawn("flask"))
 local name, percent = mix_button()
-check(name and name[2] == "Mix Potion" and percent[2] == "0%" and name[3] > outline[3] + 48 and name[4] >= outline[4] and percent[4] == name[4] + 10 and hex(name.color) == "ffffff",
+check(name and name[2] == "Mix Potion" and percent[2] == "0%" and name[3] > outline[3] + size and name[4] >= outline[4] and percent[4] == name[4] + 10 and hex(name.color) == "ffffff",
   "beside it the button Mix Potion (asked for in play), white, with how full the new flask will be: 0%")
-local reset = drawn("text", "Reset")
-check(reset and hex(reset.color) == "999999" and tip_of("text", "Reset") == nil and reset[4] > percent[4] and reset[4] + 2 + 6 == outline[4] + 48,
-  "under the button: Reset, grey with no tooltip while nothing is picked, its letters ending where the picture does")
-check(drawn("text", "Filter By Name...")[4] > outline[4] + 48, "all of it above the filter box")
+local reset = drawn("text", "Reset Mixture")
+-- (its box: the padding above and below its letters, and its four edges)
+local function box_edge(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return w end end end
+check(reset and hex(reset.color) == "999999" and tip_of("text", "Reset Mixture") == nil and reset[4] > percent[4] and reset[4] + 2 + 6 + 4 == outline[4] + size
+  and box_edge(PC.widgets.ID.MIX_RESET + 2) and box_edge(PC.widgets.ID.MIX_RESET + 2)[4] == outline[4] + size - 1,
+  "under the button: Reset Mixture, a box button of its own (asked for in play), grey with no tooltip while nothing is picked, its box ending where the picture does")
+check(drawn("text", "Filter By Name...")[4] > outline[4] + size, "all of it above the filter box")
 check(tips()[1] == "New potion: Empty" and #tips() >= 2, "the picture and the button have one tooltip: a new potion, empty")
 check(line("Water") and drawn("text", "66%") and width(bars("Water").has) == math.floor(track_w * 0.658 + 0.5) and width(bars("Oil").has) == track_w,
   "a line has a faint bar as far as there is of it, of one flask")
@@ -178,9 +193,9 @@ check(select(2, mix_button())[2] == "50%", "the Mix button reads how full the fl
 check(globals["potion_cellar_picked"] == nil or globals["potion_cellar_picked"] == "", "not saved while the mouse is held")
 mouse_down = false; step(); mouse_at(20, 300); step()
 check(globals["potion_cellar_picked"] == "flask:water=500", "let go: saved with the run: " .. tostring(globals["potion_cellar_picked"]))
-check(drawn("button", "Reset") and hex(drawn("button", "Reset").color) == "ffffff", "Reset is a button now")
--- (half a flask: the game's rule puts the top of it at 0.18 + 0.5 * 0.67 of the height, row 25 of the 48)
-check(layers_drawn("flask") == shade(GLASS) .. "@6-24 " .. shade(WATER) .. "@25-41", "the picture has the water in its lower part, in the water's colour: " .. layers_drawn("flask"))
+check(hex(drawn("text", "Reset Mixture").color) == "ffffff", "Reset Mixture can be pressed now: white")
+-- (half a flask: half the inside's height, exactly: asked for in play)
+check(layers_drawn("flask") == shade(GLASS) .. "@50-100 " .. shade(WATER) .. "@0-50", "the picture has the water in its lower half, in the water's colour: " .. layers_drawn("flask"))
 
 drag("Water", 0.5, 1.5)
 check(PC.picked.flask.water == 658 and line_number("Water") == "66<-66>%", "dragged past the track's end: all there is of it, and no more")
@@ -194,9 +209,9 @@ drag("Oil", 0.2, 1)
 check(PC.picked.flask.oil == 700 and line_number("Oil") == "100<-70>%" and select(2, mix_button())[2] == "100%", "the other line then has what is left of the flask: 70 hundredths")
 
 -- In layers --------------------------------------------------------------------------------------
--- (the water was added first: it is at the bottom, to 0.3 of the flask; the oil on it, to the
--- flask's full mark, 0.18 of the height; the rim above that is glass)
-check(layers_drawn("flask") == shade(GLASS) .. "@6-8 " .. shade(OIL) .. "@9-30 " .. shade(WATER) .. "@31-41",
+-- (the water was added first: it is at the bottom, to 0.3 of the inside; the oil on it, to
+-- the top)
+check(layers_drawn("flask") == shade(OIL) .. "@30-100 " .. shade(WATER) .. "@0-30",
   "the picture in layers, the first added at the bottom: " .. layers_drawn("flask"))
 check(tips()[1] == "New potion: Water 30%, Oil 70%", "the tooltip lists them, the bottom layer first: " .. tostring(tips()[1]))
 check(globals["potion_cellar_picked"] == "flask:water=300;flask:oil=700", "saved in the order they were added: " .. tostring(globals["potion_cellar_picked"]))
@@ -207,7 +222,7 @@ check(twice == nil, "no two of the page's pictures with one widget ID")
 -- The mouse on the picture, or on the button -----------------------------------------------------
 local LIT = hex(PC.widgets.VIEW)
 mouse_at(outline[3] + 20, outline[4] + 20); step(2)
-check(layers_drawn("flask") == shade(GLASS, true) .. "@6-8 " .. shade(OIL, true) .. "@9-30 " .. shade(WATER, true) .. "@31-41", "the mouse on the picture: it is at full brightness")
+check(layers_drawn("flask") == shade(OIL, true) .. "@30-100 " .. shade(WATER, true) .. "@0-30", "the mouse on the picture: it is at full brightness")
 check(hex(mix_button().color) == LIT, "and the Mix button is lit as if the mouse were on it")
 name = mix_button()
 mouse_at(name[3] + 2, name[4] + 3); step(2)
@@ -265,7 +280,7 @@ mouse_at(20, 300); step(2)
 mouse_at(name[3] + 2, name[4] + 3); step(2)
 check(hex(mix_button().color) == "999999" and tips()[1] == "The cellar has no empty pouch" and #tips() >= 2, "the mouse back on it: still grey, the tooltip of the button and of the picture saying only why")
 outline, rows = picture("pouch")
-check(outline[5] == 0.3 and rows[1].alpha == 0.3 and layers_drawn("pouch") == shade(GLASS) .. "@3-44", "and the picture is faded and empty: " .. layers_drawn("pouch"))
+check(outline[5] == 0.3 and rows[1].alpha == 0.3 and layers_drawn("pouch") == shade(GLASS) .. "@0-100", "and the picture is faded and empty: " .. layers_drawn("pouch"))
 press_at(outline[3] + 20, outline[4] + 20)
 check(#entities_loaded == 2, "a press on it makes nothing")
 mouse_at(20, 300); step(2)
@@ -274,12 +289,30 @@ check(not drawn("text", "Sand") and line("Bone Dust"), "Sand has left the list: 
 check(contents(EntityLoad("data/entities/items/pickup/powder_stash.xml", 0, 0)) == "sand=300", "(the game's own pouch comes filled: the mod's file is what keeps a new one empty)")
 entities_loaded = {}
 
--- Reset ----------------------------------------------------------------------------------------
+-- Reset Mixture ----------------------------------------------------------------------------------
 PC.set_page("mix_flask"); step(2)
-click = { match = "Reset" }; step(2); click = nil
+reset = drawn("text", "Reset Mixture")
+mouse_at(reset[3] + 2, reset[4] + 3); step(2)
+check(hex(drawn("text", "Reset Mixture").color) == LIT, "the mouse on Reset Mixture: lit")
+press_at(reset[3] + 2, reset[4] + 3)
+mouse_at(20, 300); step(2)
 check(PC.picked_total("flask") == 0 and select(2, mix_button())[2] == "0%" and drawn("text", "36%") and not bars("Water").picked and globals["potion_cellar_picked"] == "",
-  "a click on Reset: nothing is picked for a flask any more")
-check(drawn("text", "Reset") and not drawn("button", "Reset") and layers_drawn("flask") == shade(GLASS) .. "@6-41", "it is grey again, and the picture empty")
+  "a press on Reset Mixture: nothing is picked for a flask any more")
+check(hex(drawn("text", "Reset Mixture").color) == "999999" and layers_drawn("flask") == shade(GLASS) .. "@0-100", "it is grey again, and the picture empty")
+
+-- Exactly as much -------------------------------------------------------------------------------
+-- (asked for in play: 1 hundredth of a flask is 1 hundredth of the inside's height, from the
+-- first: layers of one hundredth each, one on another, each as tall)
+local function of(name) for _, s in ipairs(PC.substances()) do if s.name == name and not s.potion then return s end end end
+PC.set_picked(of("Water"), 10); PC.set_picked(of("Oil"), 10); PC.set_picked(of("Water - Temp"), 10); PC.set_picked(of("Oil"), 20)
+step(2)
+-- (Water - Temp is drawn in the water's colour: a child of it, with no Graphics of its own)
+local TEMP = WATER
+check(layers_drawn("flask") == shade(GLASS) .. "@4-100 " .. shade(TEMP) .. "@3-4 " .. shade(OIL) .. "@1-3 " .. shade(WATER) .. "@0-1",
+  "1, then 1 (then 2), then 1 hundredth: each layer exactly its share of the height: " .. layers_drawn("flask"))
+PC.reset_picked("flask"); PC.set_picked(of("Water"), 1); step(2)
+check(layers_drawn("flask") == shade(GLASS) .. "@0.1-100 " .. shade(WATER) .. "@0-0.1", "a thousandth: a thousandth of the height: " .. layers_drawn("flask"))
+PC.reset_picked("flask"); PC.save_cellar(); step(2)
 
 -- An empty one ---------------------------------------------------------------------------------
 name = mix_button()

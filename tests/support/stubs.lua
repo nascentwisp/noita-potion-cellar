@@ -695,7 +695,8 @@ function line_number(name)
 end
 
 -- The Store buttons drawn in the last frame, each { x, y, w, h (its box: the game's item slot
--- picture), lit (the picture for one under the mouse), box (that image), lines (its title's
+-- picture; Store All's a box button of its own), lit (the picture for one under the mouse;
+-- Store All's edges in the game's yellow), box (that image), edge (Store All's edges' colour), lines (its title's
 -- texts, under the box), title (the first), color (the title's), text (the title's lines
 -- joined), pictures (the images in the box: an item's, or Store All's small ones), picture
 -- (the first), tip (the tooltip of its area, if any) }.
@@ -703,8 +704,13 @@ local SLOT_PICTURES = { ["data/ui_gfx/inventory/full_inventory_box.png"] = "box"
 function store_buttons()
   local found = {}
   for i, w in ipairs(gui_log) do
-    if w[1] == "image" and SLOT_PICTURES[w[2]] and w[6] >= 2300 and w[6] < 2400 and (w[6] - 2300) % 20 == 0 then
+    local every = w[1] == "image" and w[2] == PC.widgets.WHITE_PIXEL and w[6] == 2380
+    if every or (w[1] == "image" and SLOT_PICTURES[w[2]] and w[6] >= 2300 and w[6] < 2400 and (w[6] - 2300) % 20 == 0) then
       local b = { x = w[3], y = w[4], w = 20 * (w.sx or 1), h = 20 * (w.sy or 1), lit = SLOT_PICTURES[w[2]] == "lit", box = w, lines = {}, pictures = {} }
+      if every then
+        b.edge = gui_log[i + 1] and gui_log[i + 1].color
+        b.lit = b.edge ~= nil and b.edge[2] == 1 and b.edge[3] < 0.8
+      end
       local j = i + 1
       while gui_log[j] do
         local v = gui_log[j]
@@ -712,7 +718,7 @@ function store_buttons()
           if gui_log[j + 1] and gui_log[j + 1][1] == "tooltip" then b.tip = gui_log[j + 1][2] end
           break
         end
-        if v[1] == "image" and v[6] and ((v[6] >= w[6] + 5 and v[6] < w[6] + 10) or (v[6] >= 2470 and v[6] < 2482)) then b.pictures[#b.pictures + 1] = v end
+        if v[1] == "image" and v[6] and ((not every and v[6] >= w[6] + 5 and v[6] < w[6] + 10) or (v[6] >= 2470 and v[6] < 2482)) then b.pictures[#b.pictures + 1] = v end
         if v[1] == "text" then b.lines[#b.lines + 1] = v end
         j = j + 1
       end

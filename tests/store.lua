@@ -113,8 +113,9 @@ local function big(b)
   return found
 end
 local G = "#999999 faded"
--- (on Mix Potions the flask is gold: what a new potion is made in, chosen there)
-check(empties_drawn() == "potion 0x#ffd966 faded, jar 0x" .. G .. ", bottle 0x" .. G .. ", potion_alchemist 0x" .. G .. ", potion 0x" .. G .. ", pouch 0x" .. G,
+-- (none of the flask either: it isn't gold, chosen, as a new potion can't be made in it; asked
+-- for in play)
+check(empties_drawn() == "potion 0x" .. G .. ", jar 0x" .. G .. ", bottle 0x" .. G .. ", potion_alchemist 0x" .. G .. ", potion 0x" .. G .. ", pouch 0x" .. G,
   "Mix Potions: a flask with its number, then the game's other flasks (tests/containers.lua); Mix Powders: the pouch alone; none of each: " .. empties_drawn())
 PC.set_page("mix_flask"); step(2)
 check(not drawn("text", "Containers:"), "no label before the containers (asked for in play)")
@@ -124,20 +125,23 @@ check(titles() == "Selected Empty Slot, Empty Slot, Empty Slot, Empty Slot, Stor
 local buttons = store_buttons()
 local every, first = store_button("Store All"), store_button("Selected Empty Slot")
 local same = true
-for _, b in ipairs(buttons) do same = same and b.w == 40 and b.h == 40 and b.box[2] and b.box.sx == 2 end
-check(same, "all five the game's item slot picture at twice its size, 40 x 40 (asked for in play: one size, as the item slots)")
+for i = 1, 4 do local b = buttons[i]; same = same and b.w == 40 and b.h == 40 and b.box[2] and b.box.sx == 2 end
+check(same, "the four slots' buttons the game's item slot picture at twice its size, 40 x 40 (asked for in play: one size, as the item slots)")
+check(every.w == 80 and every.h == 40 and hex(every.edge) == "999999" and not every.lit, "Store All a box button of its own, 80 x 40 (asked for in play: not like a fifth slot), grey with nothing to store")
 check(first.title[4] + 2 == first.y + 40 + 4, "the title under the box, the padding between them")
 -- (a button is 80 wide, its box in its middle: the padding between two, four times that before Store All)
 -- (the tests' panel is 300 wide: three to a line)
-check(buttons[2].x == buttons[1].x + 80 + 4 and buttons[3].x == buttons[2].x + 84 and buttons[4].x == buttons[1].x and buttons[4].y > buttons[1].y and every.x == buttons[4].x + 80 + 16,
+check(buttons[2].x == buttons[1].x + 80 + 4 and buttons[3].x == buttons[2].x + 84 and buttons[4].x == buttons[1].x and buttons[4].y > buttons[1].y and every.x == buttons[4].x - 20 + 80 + 16,
   "the padding between two buttons, and four times before Store All, a little apart (asked for in play), or on the next line")
 PC.set_page("mix_flask"); step(2)
--- (the buttons are as tall as the box, the padding, and two lines of title at the least)
--- (and the new flask, 48 tall, on a line of its own on the tests' narrow panel)
-local bottom = 0
-for _, b in ipairs(store_buttons()) do bottom = math.max(bottom, b.y + 40 + 4 + 6 + 10) end
-for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then bottom = math.max(bottom, w[4] + 48) end end
-check(store_containers()[1].picture[4] == bottom + 8, "the containers twice the padding under the buttons and the new flask: " .. store_containers()[1].picture[4] .. " for " .. bottom)
+-- (the buttons are as tall as the box, the padding, and two lines of title at the least; the
+-- tests' narrow panel leaves the left part room for one on a line)
+local bottom, right = 0, 0
+for _, b in ipairs(store_buttons()) do bottom = math.max(bottom, b.y + 40 + 4 + 6 + 10); right = math.max(right, b.x + (b.w == 40 and 60 or 80)) end
+local new_flask
+for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then new_flask = w end end
+check(store_containers()[1].picture[4] >= bottom + 8, "the containers under the buttons, in a row as tall as theirs: " .. store_containers()[1].picture[4] .. " for " .. bottom)
+check(new_flask and new_flask[3] >= right + 16 and new_flask[4] == store_buttons()[1].y, "the new flask right of them, at the top (asked for in play)")
 PC.set_page("retrieve"); step(2)
 check(hex(every.title.color) == "999999" and every.tip == "You have no items", "Store All grey, with a tooltip that says why")
 local function slot_colors()
@@ -177,7 +181,7 @@ check(b.pictures[1][2]:find("flask_outline", 1, true) and b.pictures[1].sx == 2 
   "its picture: the flask at twice the list's size, filled as the list draws it, in the water's colour: " .. tostring(fill and fill[2]))
 PC.set_page("mix_flask"); step(2)
 hover_store("Store Water Potion (66% Full)")
-check(select(2, store_containers()):find("^potion 0<%+1>x#ffd966 faded, jar 0x") ~= nil, "the mouse on it: a green +1 in the flasks' number")
+check(select(2, store_containers()):find("^potion 0<%+1>x#999999 faded, jar 0x") ~= nil, "the mouse on it: a green +1 in the flasks' number")
 -- (what it holds: the mod's own tooltip, its lines at the game's tooltips' layer)
 local function tip_lines()
   local t = {}
@@ -190,7 +194,7 @@ check(tip_lines() == "Sand+Bone Dust Pouch (90% Full) /     Sand 87% /     Bone 
 mouse_at_ui(20, 300); step(2)
 check(not select(2, store_containers()):find("<", 1, true) and tip_lines() == "", "and none of it once the mouse has left it")
 hover_store("Store All")
-check(select(2, store_containers()):find("^potion 0<%+2>x#ffd966 faded, jar") ~= nil and tip_lines() == "",
+check(select(2, store_containers()):find("^potion 0<%+2>x#999999 faded, jar") ~= nil and tip_lines() == "",
   "on Store All: +2 flasks, and no tooltip: " .. select(2, store_containers()) .. " | " .. tip_lines())
 mouse_at_ui(20, 300); step(2)
 PC.set_page("mix_pouch"); step(2)

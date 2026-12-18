@@ -68,9 +68,13 @@ function PC.container_for(kind)
 	if c and c ~= kind and PC.FILLED_AS[c] == kind and PC.has_empty(c) then return c end
 	return kind
 end
--- What one of a kind holds: on that kind's Mix page, what the container chosen there holds
--- (so a full one is a full one of those); anywhere else what the kind's own does.
-function PC.holds(kind)
+-- What the numbers of a kind are of: one flask, one pouch (PC.HOLDS), whatever container is
+-- chosen (asked for in play: choosing the alchemist's flask changed every number; now 50% of a
+-- flask fills one).
+function PC.holds(kind) return PC.HOLDS[kind] end
+-- What a new one of a kind holds: on that kind's Mix page, what the container chosen there
+-- holds; anywhere else what the kind's own does.
+function PC.room(kind)
 	if PC.view().pick == kind then return PC.CAPACITY[PC.container_for(kind)] end
 	return PC.HOLDS[kind]
 end
@@ -192,7 +196,7 @@ end
 -- (With everything unlimited: what the other lines leave.)
 function PC.pick_max(s)
 	local others = PC.picked_total(s.icon) - PC.picked_of(s)
-	return math.max(0, math.min(PC.infinite() and math.huge or PC.amount(s), PC.holds(s.icon) - others))
+	return math.max(0, math.min(PC.infinite() and math.huge or PC.amount(s), PC.room(s.icon) - others))
 end
 
 -- Picks that much of a line's substance (no more than PC.pick_max). A line that stands for

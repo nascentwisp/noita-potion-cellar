@@ -156,8 +156,8 @@ T.mix = {
 	button_flask = "Mix Potion",
 	button_pouch = "Mix Powder",
 	percent = "{percent}%",
-	-- the button under it
-	reset = "Reset",
+	-- the button under it, which un-picks everything
+	reset = "Reset Mixture",
 	-- the tooltip of the new flask's picture and of the Mix button: its first line, then a
 	-- line for each substance in it, bottom layer first ({name}, and {percent} of one flask)
 	tip_flask = "New potion",

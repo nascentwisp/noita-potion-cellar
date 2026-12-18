@@ -3,30 +3,32 @@
 -- of its own for storing wasn't needed then): Mix Potions, Mix Powders, Retrieve Misc Items.
 -- Their lines under the page names (the part of the panel between its title bar and its
 -- options is the mod's own: files/ui/pages.lua) begin with this part (PC.carry):
---   [box] [box] [box] [box]   [box]     a button for each of the inventory's four slots for
---   Store Empty Empty Empty   Store     items, in their order, drawn as the game draws an item
---   Water Slot  Slot  Slot    All       slot, twice its size, with its item's picture in it,
+--   [box] [box] [box] [box]   [ooo o ]  a button for each of the inventory's four slots for
+--   Store Empty Empty Empty   [Store ]  items, in their order, drawn as the game draws an item
+--   Water Slot  Slot  Slot    [ All  ]  slot, twice its size, with its item's picture in it,
 --   Potion                              and under it "Store" and the name the game gives the
 --   (66%                                item while it is held (PC.game_item_name), on as many
 --   Full)                               lines as it takes; all the buttons one size whatever
 --                                       their names (asked for in play); and, a little apart,
---                                       one that stores every item, its box holding the four
---                                       items' pictures at the list's size. A slot with
+--                                       one that stores every item, a box button (asked for in
+--                                       play: not like a fifth slot) with the four items'
+--                                       pictures in a row at the list's size. A slot with
 --                                       nothing in it is "Empty Slot", grey; the one a new
 --                                       item goes in (PC.target_slot) is "Selected Empty
 --                                       Slot", in gold, and a click on another chooses it
 --                                       (asked for in play: choosing where a new item goes);
 --                                       while the mouse is on what would give one, its picture
---                                       is in that slot, faded. A page's own part goes on
---                                       after Store All, a little apart (beside: a Mix page's
---                                       new flask and its button), so the slots are in one
---                                       place on every page
---   (flask) Potion Flask  (jar) Jar     on a Mix page, under them: how many empty ones the
---           3x                  0x      cellar has of each container the page makes in (Mix
+--                                       is in that slot, faded. The slots are in one place on
+--                                       every page (a Mix page's new flask is right of this
+--                                       part: files/ui/mix.lua)
+--   (flask) Potion Flask  (jar) Jar     on a Mix page, under them, in a row as tall as theirs
+--           3x                  0x      (asked for in play): how many empty ones the
+--                                       cellar has of each container the page makes in (Mix
 --                                       Potions: the flask's kind, Mix Powders: the pouch),
 --                                       with its picture at twice the list's size and its name,
---                                       also of the ones it has none of, which are faded; on a
---                                       next line where the panel's width hasn't room. While
+--                                       each as wide as it needs, also of the ones it has none
+--                                       of, which are faded; on a next line where the part's
+--                                       width hasn't room. While
 --                                       the mouse is on a Store button, each number has in
 --                                       green how many more empty ones storing would give,
 --                                       "3+1x"; while it is on what makes a new one, in red
@@ -34,7 +36,8 @@
 --                                       unlimited, asked for in play: "∞-1x"). On Mix Potions
 --                                       a press on another container chooses what the new
 --                                       potion is made in: the one it is made in is gold (its
---                                       name and its picture's outline), the others it can be
+--                                       name and its picture's outline) while the cellar has
+--                                       one of it (asked for in play), the others it can be
 --                                       made in half dimmed and lit under the mouse, the ones
 --                                       the cellar has none of dimmed more; each has a
 --                                       tooltip, its name and whether a click chooses it
@@ -47,7 +50,7 @@
 -- tooltip of what its item holds (or has of its own) when there is any. Otherwise its title
 -- is grey with the game's tooltip that says why it can't be used: only that. A button that a
 -- click on it has just greyed out doesn't show that tooltip until the mouse has moved off it
--- (PC.ui.store_clicked: which one), as the Mix page's text button Reset (Part.button).
+-- (PC.ui.store_clicked: which one), as the Mix page's Mix button.
 
 local W = PC.widgets
 local T = PC.text.panel
@@ -60,28 +63,6 @@ W.ID.STORE_BUTTON, W.ID.STORE_ALL_PICTURES = 2300, 2470
 
 PC.part = {}
 local Part = PC.part
-
--- A text button (the Mix page's Reset): { id, key (its name in PC.ui.store_clicked), label(),
--- can(player): true, or nil and why (nil for no tooltip), act(player) }.
-function Part.button(gui, player, b, x, y, plain)
-	local can, why = b.can(player)
-	local label, hovered = b.label(), nil
-	if can then
-		local clicked
-		clicked, hovered = W.button(gui, b.id, x, y, label, W.WHITE, plain)
-		if clicked then
-			b.act(player)
-			PC.ui.store_clicked = b.key
-			return
-		end
-		-- (plain text has no mouse on it as far as the game says: the note is kept meanwhile)
-		if plain then return end
-	else
-		hovered = W.label(gui, x, y, label, W.DIM)
-		if why and PC.ui.store_clicked ~= b.key then W.tooltip(gui, why) end
-	end
-	if PC.ui.store_clicked == b.key and not hovered then PC.ui.store_clicked = nil end
-end
 
 -- How many of a container the cellar has, as a number with its change (PC.list.changed): what
 -- storing would add, "+1", or making would take, "-1". With everything unlimited
@@ -109,9 +90,8 @@ end
 -- The containers ---------------------------------------------------------------------------------
 -- For each container a cell: its picture at twice the list's size, the padding, and beside it
 -- its name and under that its number (with room for what storing would add, so nothing moves
--- when it is shown). Every cell is as wide as the widest; twice the padding between two, and
--- where the part hasn't room for the next one it goes on on a next line, under the first, the
--- padding between two lines.
+-- when it is shown), as wide as those need; twice the padding between two, and where the part
+-- hasn't room for the next one it goes on on a next line, the padding between two lines.
 -- choose (Mix Potions: what the new potion is made in): { chosen, pick(container) }.
 local BIG = 2                                   -- the pictures here: twice the list's
 local CELL_PICTURE = 16 * BIG
@@ -121,23 +101,20 @@ local HALF = { 0.8, 0.8, 0.8 }                  -- and its name, half dimmed
 W.ID.STORE_EMPTY = 2400
 local CELL_ID = {}
 for i, c in ipairs(PC.CONTAINERS) do CELL_ID[c] = W.ID.STORE_EMPTY + 10 * (i - 1) end
--- Returns the cells' places, how many lines they take, and one cell's width.
+-- Returns the cells' places, how many lines they take, and the widest line's width.
 local function cell_layout(gui, kinds, w)
 	local pad = PC.list.padding()
-	local text_w = 0
-	for _, kind in ipairs(kinds) do
-		text_w = math.max(text_w, W.text_width(gui, T.container[kind]), count_width(gui, kind, MOST_ADDED))
-	end
-	local width = CELL_PICTURE + pad + text_w
-	local places, at, line = {}, 0, 0
+	local places, at, line, widest = {}, 0, 0, 0
 	for i, kind in ipairs(kinds) do
+		local width = CELL_PICTURE + pad + math.max(W.text_width(gui, T.container[kind]), count_width(gui, kind, MOST_ADDED))
 		if i > 1 then
 			if w and at + 2 * pad + width > w then line, at = line + 1, 0 else at = at + 2 * pad end
 		end
 		places[i] = { kind = kind, x = at, line = line, width = width }
 		at = at + width
+		widest = math.max(widest, at)
 	end
-	return places, #kinds > 0 and line + 1 or 0, width
+	return places, #kinds > 0 and line + 1 or 0, widest
 end
 local function cells_height(gui, kinds, w)
 	local _, lines = cell_layout(gui, kinds, w)
@@ -157,7 +134,8 @@ local function draw_cells(gui, kinds, x, y, w, changes, choose)
 		local color, alpha, outline = has and W.WHITE or W.DIM, has and 1 or PC.list.UNOWNED_ALPHA, nil
 		local tip = container_tip(kind)
 		if choose then
-			if kind == choose.chosen then
+			-- (the one chosen, while there is one of it: with none, a new potion isn't made in it)
+			if kind == choose.chosen and has then
 				color, outline = W.GOLD, W.GOLD
 				tip = container_tip(kind, T.container_selected)
 			elseif has then
@@ -187,6 +165,7 @@ local BOX = 20 * BIG                          -- that picture (20 x 20), twice i
 local PICTURE = 16 * BIG                      -- the item's picture: twice the list's
 local COLUMN = 2 * BOX                        -- a button's width: its box in its middle, its title wrapped to it
 local SMALL = 16                              -- Store All's pictures of the items: the list's size
+local EDGE, BACK = W.PANEL_EDGE, 0.1          -- a box button's edges, and its inside: white, this strong
 local UNUSABLE_ALPHA = PC.list.UNOWNED_ALPHA  -- the picture of an item that can't be stored
 local PREVIEW_ALPHA = 0.5                     -- the picture of what would come into an empty slot
 local LEAST_LINES = 2                         -- (the titles have room for two lines at the least)
@@ -223,43 +202,28 @@ end
 local function lay_out(gui, found)
 	local most = LEAST_LINES
 	for _, b in ipairs(found) do
-		b.lines = wrap(gui, b.title, COLUMN)
-		most = math.max(most, #b.lines)
+		b.lines = b.items and { b.title } or wrap(gui, b.title, COLUMN)
+		if not b.items then most = math.max(most, #b.lines) end
 	end
 	return BOX + PC.list.padding() + TEXT_INK + (most - 1) * line_pitch()
 end
--- Where each goes in a part w wide (nil: all on one line), and a page's own part after them
--- (beside: { w, h }, or nil): x from the part's left, line from 0; the padding between two
--- buttons, four times that before Store All and before the page's part (a little apart: asked
--- for in play). Each line is as tall as the tallest thing on it, the padding between two.
--- Returns the lines' tops (from the first's, 0) and the height of them all; the page's part's
--- place is in beside (beside.x, beside.y).
-local function place_buttons(found, height, w, beside)
-	local pad, at, line = PC.list.padding(), 0, 0
-	local heights = { 0 }
-	local function put(thing, width, h, gap, first)
-		if not first then
-			if w and at + gap + width > w then
-				line, at = line + 1, 0
-				heights[line + 1] = 0
-			else
-				at = at + gap
-			end
+-- Where each goes in a part w wide (nil: all on one line): x from the part's left, line from 0;
+-- the padding between two buttons, four times that before Store All (a little apart: asked for
+-- in play). Each line is as tall as a button, the padding between two. Returns the height of
+-- them all and the width of the widest line.
+local function place_buttons(found, height, w)
+	local pad, at, line, widest = PC.list.padding(), 0, 0, 0
+	for i, b in ipairs(found) do
+		local gap = (b.key == "every" and 4 or 1) * pad
+		if i > 1 then
+			if w and at + gap + COLUMN > w then line, at = line + 1, 0 else at = at + gap end
 		end
-		thing.x, thing.line = at, line
-		heights[line + 1] = math.max(heights[line + 1], h)
-		at = at + width
+		b.x, b.line = at, line
+		b.y = line * (height + pad)
+		at = at + COLUMN
+		widest = math.max(widest, at)
 	end
-	for i, b in ipairs(found) do put(b, COLUMN, height, (b.key == "every" and 4 or 1) * pad, i == 1) end
-	if beside then put(beside, beside.w, beside.h, 4 * pad, false) end
-	local tops, y = {}, 0
-	for i, h in ipairs(heights) do
-		tops[i] = y
-		y = y + h + pad
-	end
-	for _, b in ipairs(found) do b.y = tops[b.line + 1] end
-	if beside then beside.y = tops[beside.line + 1] end
-	return tops, y - pad
+	return (line + 1) * height + line * pad, widest
 end
 
 -- How many more empty ones of each container a button's items would give.
@@ -283,6 +247,20 @@ local function adds_listed(found)
 		end
 	end
 	return adds
+end
+
+-- A button drawn as a box (Store All, the Mix page's two): its inside, its four edges (id + 1 to
+-- + 4), in the tan of the panel's border, the game's yellow while lit, grey while it can't be
+-- used. look: "can", "lit", "grey". Returns the colour for its text.
+function Part.box(gui, id, x, y, w, h, look)
+	local z = W.z
+	local line = (look == "grey" and W.DIM) or (look == "lit" and W.VIEW) or EDGE
+	W.rect(gui, id, x, y, w, h, BACK, z + 1, W.WHITE)
+	W.rect(gui, id + 1, x, y, w, 1, 1, z, line)
+	W.rect(gui, id + 2, x, y + h - 1, w, 1, 1, z, line)
+	W.rect(gui, id + 3, x, y + 1, 1, h - 2, 1, z, line)
+	W.rect(gui, id + 4, x + w - 1, y + 1, 1, h - 2, 1, z, line)
+	return (look == "grey" and W.DIM) or (look == "lit" and W.VIEW) or W.WHITE
 end
 
 -- An item's picture from the inventory, as large as fits a square size wide (at most scale
@@ -309,6 +287,22 @@ end
 local function draw_button(gui, b, id, x, y, look, preview)
 	local pad = PC.list.padding()
 	local z = W.z
+	if b.items then
+		-- Store All: a box button as wide as a button and as tall as a box (asked for in play: not
+		-- an item slot), the four items' pictures in a row, its name under them
+		local color = Part.box(gui, id, x, y, COLUMN, BOX, look == "chosen" and "can" or look)
+		local faded = look == "grey" and UNUSABLE_ALPHA or 1
+		local top = y + math.floor((BOX - (SMALL + pad + TEXT_INK)) / 2)
+		local left = x + math.floor((COLUMN - 4 * SMALL) / 2)
+		for slot = 1, 4 do
+			local c = b.items[slot]
+			if c then item_picture(gui, W.ID.STORE_ALL_PICTURES + 3 * (slot - 1), left + (slot - 1) * SMALL, top, c, (c.fixed or c.other_mod) and UNUSABLE_ALPHA or faded, SMALL, 1) end
+		end
+		for _, text in ipairs(b.lines) do
+			W.text(gui, x + math.floor((COLUMN - W.text_width(gui, text)) / 2), top + SMALL + pad - TEXT_TOP, text, color, z - 1)
+		end
+		return
+	end
 	local bx = x + math.floor((COLUMN - BOX) / 2)
 	W.image(gui, id, bx, y, (look == "lit" or look == "chosen") and SLOT_LIT or SLOT, 1, z + 1, nil, BIG)
 	local px, py = bx + math.floor((BOX - PICTURE) / 2), y + math.floor((BOX - PICTURE) / 2)
@@ -317,15 +311,6 @@ local function draw_button(gui, b, id, x, y, look, preview)
 		preview(gui, id + 5, px, py, PREVIEW_ALPHA)
 	elseif b.item then
 		item_picture(gui, id + 5, px, py, b.item, faded, PICTURE, BIG)
-	elseif b.items then
-		-- Store All: the four items' pictures, two by two in the slots' order
-		for slot = 1, 4 do
-			local c = b.items[slot]
-			if c then
-				local sx, sy = px + ((slot - 1) % 2) * SMALL, py + math.floor((slot - 1) / 2) * SMALL
-				item_picture(gui, W.ID.STORE_ALL_PICTURES + 3 * (slot - 1), sx, sy, c, (c.fixed or c.other_mod) and UNUSABLE_ALPHA or faded, SMALL, 1)
-			end
-		end
 	end
 	local color = (look == "grey" and W.DIM) or (look == "lit" and W.VIEW) or (look == "chosen" and W.GOLD) or W.WHITE
 	local top = y + BOX + pad
@@ -336,53 +321,62 @@ local function draw_button(gui, b, id, x, y, look, preview)
 end
 
 -- The part ----------------------------------------------------------------------------------------
--- The buttons' lines (with a page's own part: beside { w, h }), then on a Mix page (kind: the
--- one it makes) twice the padding and the containers' lines: from the first one's top to the
--- last one's bottom.
+-- The buttons' lines, then on a Mix page (kind: the one it makes) twice the padding and the
+-- containers' lines, the two as tall as each other (asked for in play: rows of one height,
+-- the containers in the middle of theirs): from the first one's top to the last one's bottom.
 PC.carry = {}
 local Carry = PC.carry
 
 local function containers(kind) return kind and PC.containers_shown(kind) or {} end
 
-function Carry.height(gui, player, w, beside, kind)
-	local found = buttons_now(player)
-	local _, h = place_buttons(found, lay_out(gui, found), w, beside and { w = beside.w, h = beside.h })
+-- The buttons' part's height, and the containers' part's (0 for none), each as tall as the
+-- taller, in a part w wide.
+local function rows(gui, found, w, kind)
+	local buttons = place_buttons(found, lay_out(gui, found), w)
 	local cells = cells_height(gui, containers(kind), w)
-	return h + (cells > 0 and 2 * PC.list.padding() + cells or 0)
+	if cells == 0 then return buttons, 0 end
+	local h = math.max(buttons, cells)
+	return h, h
 end
 
-function Carry.min_width(gui, player, beside, kind)
+function Carry.height(gui, player, w, kind)
+	local a, b = rows(gui, buttons_now(player), w, kind)
+	return a + (b > 0 and 2 * PC.list.padding() + b or 0)
+end
+
+-- The least width, and the width it takes with nothing on a next line.
+function Carry.min_width(gui, player, kind)
 	local kinds = containers(kind)
-	local _, _, cell = cell_layout(gui, kinds, nil)
-	return math.max(#kinds > 0 and cell or 0, COLUMN, beside and beside.w or 0)
+	local cell = 0
+	for _, p in ipairs((cell_layout(gui, kinds, 1))) do cell = math.max(cell, p.width) end
+	return math.max(cell, COLUMN)
 end
-
--- Where a page's own part goes (beside: { w, h }) when the part is drawn at x, y, w wide: its
--- left and top.
-function Carry.beside_at(gui, player, x, y, w, beside)
+function Carry.full_width(gui, player, kind)
 	local found = buttons_now(player)
-	local place = { w = beside.w, h = beside.h }
-	place_buttons(found, lay_out(gui, found), w, place)
-	return x + place.x, y + place.y
+	local _, buttons = place_buttons(found, lay_out(gui, found), nil)
+	local _, _, cells = cell_layout(gui, containers(kind), nil)
+	return math.max(buttons, cells)
 end
 
 -- x, y: the left and top of the buttons' first line. more: { kind (a Mix page's: the
--- containers shown), beside, taken (by container, how many making would take), preview (as
+-- containers shown), taken (by container, how many making would take), preview (as
 -- draw_button's), choose (as draw_cells') }, or nil.
 function Carry.draw(gui, player, x, y, w, more)
 	more = more or {}
 	local pad = PC.list.padding()
 	local found = buttons_now(player)
 	local height = lay_out(gui, found)
-	local _, h = place_buttons(found, height, w, more.beside and { w = more.beside.w, h = more.beside.h })
+	place_buttons(found, height, w)
+	local row_a, row_b = rows(gui, found, w, more.kind)
 	local target = player and PC.target_slot(player)
 	-- which button the mouse is on, and what it would store, before the containers and the
-	-- list are drawn with what that would add
+	-- list are drawn with what that would add (Store All's area is its box)
 	local on, changes = nil, nil
 	for i, b in ipairs(found) do
 		b.y = y + b.y
+		b.h = b.items and BOX or height
 		if b.which then b.found, b.why = PC.to_store(player, b.which) end
-		if W.mouse_in(x + b.x, b.y, COLUMN, height) then on = i end
+		if W.mouse_in(x + b.x, b.y, COLUMN, b.h) then on = i end
 	end
 	local pressed = on and PC.buttons.pressed
 	if on and found[on].found then
@@ -394,7 +388,10 @@ function Carry.draw(gui, player, x, y, w, more)
 		for kind, n in pairs(more.taken) do changes[kind] = (changes[kind] or 0) - n end
 	end
 	local kinds = containers(more.kind)
-	if #kinds > 0 then draw_cells(gui, kinds, x, y + h + 2 * pad, w, changes, more.choose) end
+	if #kinds > 0 then
+		local cells = cells_height(gui, kinds, w)
+		draw_cells(gui, kinds, x, y + row_a + 2 * pad + math.floor((row_b - cells) / 2), w, changes, more.choose)
+	end
 	for i, b in ipairs(found) do
 		local id = W.ID.STORE_BUTTON + 20 * (i - 1)
 		local can = b.found ~= nil
@@ -419,14 +416,14 @@ function Carry.draw(gui, player, x, y, w, more)
 			end
 		end
 		draw_button(gui, b, id, x + b.x, b.y, look, preview)
-		W.hit_area(gui, id + 10, x + b.x, b.y, COLUMN, height, W.z - 2, why and { why } or nil)
+		W.hit_area(gui, id + 10, x + b.x, b.y, COLUMN, b.h, W.z - 2, why and { why } or nil)
 		-- what its item holds, in the mod's own tooltip (its lines aligned to the left)
 		if on == i and can and b.item and not pressed then
 			local state = PC.carried_state(b.item.entity)
 			if state then
 				local lines = {}
 				for n, text in ipairs(state) do lines[n] = T.tip_indent .. text end
-				PC.tooltip.show("store " .. b.item.entity, b.item.held_name, lines, { x = x + b.x, y = b.y, w = COLUMN, h = height })
+				PC.tooltip.show("store " .. b.item.entity, b.item.held_name, lines, { x = x + b.x, y = b.y, w = COLUMN, h = b.h })
 			end
 		end
 	end
