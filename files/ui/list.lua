@@ -12,8 +12,8 @@
 -- list by name,
 -- with lines between its rows and columns (asked for in play: see The grid, below), the
 -- same on every page (asked for in play), and above it how many lines it has (the count),
--- in as many columns as the panel's width has room for (asked for in play), read down a
--- column and then down the next (asked for in play: it was across, then down). A line has a tooltip only while its name is cut short: the whole name
+-- in as many columns as the panel's width has room for (asked for in play), read across a
+-- line and then across the next (chosen in play, after a try at reading down the columns). A line has a tooltip only while its name is cut short: the whole name
 -- (asked for in play, as many names are longer than a column; one on every line, with the
 -- material's id, covered the names under it and was taken out in play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
 -- draws what is around it; what it uses from here is PC.list, which files/ui/panel.lua hands
@@ -269,21 +269,9 @@ end
 -- PC.substances), percent (how full it is: PC.percent; 0 for one there is none of), owned
 -- (whether the cellar has some: PC.owned), s (the substance itself) }; a stored item's
 -- { name, item (its line: PC.kept_items), unlimited (there is no end of it) }.
--- The cells are read down the first column, then down the next. The columns are `lines`
--- long but the last ones, which are shorter or empty, so a line's cells are its first ones.
-local function lay_out(rows, lines)
-	for r = #rows, 1, -1 do rows[r] = nil end
-	local cells = rows.all
-	for r = 1, lines do
-		local row = { key = cells[r].key, height = LINE_H, cells = {} }
-		for c = 1, rows.cols do
-			local cell = cells[(c - 1) * lines + r]
-			if cell then row.cells[#row.cells + 1] = cell end
-		end
-		rows[r] = row
-	end
-	return rows
-end
+-- The cells are read across a line, then across the next (chosen in play: read down the
+-- columns, a list that scrolls up and down had to be scrolled to its end and back to its top
+-- for each column).
 function List.rows(gui, width)
 	local cols = math.max(1, math.floor((width + PAD) / (ICON_W + List.COLUMN_TEXT_W + PAD)))
 	local rows = { cols = cols, col_w = math.floor((width - (cols - 1) * PAD) / cols) }
@@ -306,23 +294,15 @@ function List.rows(gui, width)
 	end
 	for i = at, #items do merged[#merged + 1] = item_cell(items[i]) end
 	listed_now = #merged
-	-- (as long as each other, until the list's height is known: List.fit)
-	rows.all = merged
-	return lay_out(rows, math.ceil(#merged / cols))
-end
-
--- The same lines for a list avail tall (the kit calls this once it knows the height). While
--- they all fit, a column is filled down to the list's bottom before the next one begins
--- (seen in play, with the filter box leaving a few: spread over the columns' tops they read
--- as filled across, and the last column could be empty beside half-full ones). When they
--- don't all fit the columns are as long as each other, as List.rows left them, and the list
--- scrolls.
-function List.fit(gui, rows, avail)
-	local n = #rows.all
-	local fit = math.max(1, math.floor((avail - PAD) / LINE_H))
-	local lines = math.max(math.ceil(n / rows.cols), math.min(n, fit))
-	if lines == #rows then return rows end
-	return lay_out(rows, lines)
+	local row
+	for _, cell in ipairs(merged) do
+		if not row or #row.cells == cols then
+			row = { key = cell.key, height = LINE_H, cells = {} }
+			rows[#rows + 1] = row
+		end
+		row.cells[#row.cells + 1] = cell
+	end
+	return rows
 end
 
 -- The list's least width: room for a picture and the names' least, and for the panel's title beside the
@@ -367,12 +347,18 @@ end
 -- list's bottom edge (the kit's rule: nothing is under the list to hide the rest).
 -- With no line, the list says so, in the one way whatever left none (chosen in play).
 -- When the panel is made wider or narrower and the number of columns changes, the list stays
--- at the substance that was at its top left: that one is in the first column's same line
--- whatever the number of columns, so the list is scrolled as far as it was (the kit keeps
--- how far, and brings it back to the list's end when the list is shorter than that).
+-- at the substance that was at its top left: the line that one is in now is the top one (the
+-- kit keeps how far the list is scrolled in PC.ui.list_goal and PC.ui.list_scroll).
 function List.draw(gui, player, rows, area, focus)
 	View.set(area)
 	local x = area.x + area.inset
+	local was = PC.ui.list_cols
+	if was and was ~= rows.cols and PC.ui.list_goal then
+		local first = math.floor(PC.ui.list_goal / LINE_H + 0.5) * was   -- how many substances are above the top line
+		local to = math.floor(first / rows.cols) * LINE_H
+		PC.ui.list_goal, PC.ui.list_scroll = to, to
+	end
+	PC.ui.list_cols = rows.cols
 	if #rows == 0 then
 		W.text(gui, x, area.y + PAD - TEXT_TOP, PC.text.panel.list_hidden, W.DIM, area.z)
 	end

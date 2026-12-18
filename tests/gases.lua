@@ -19,9 +19,9 @@ print = function() end
 PC.text.substance.word = {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
--- (as the list is read: down a column, then the next)
+-- (as the list is read: across a line, then the next)
 local function as_read(t)
-  table.sort(t, function(a, b) if a[3] ~= b[3] then return a[3] < b[3] end return a[4] < b[4] end)
+  table.sort(t, function(a, b) if a[4] ~= b[4] then return a[4] < b[4] end return a[3] < b[3] end)
   local s = {}
   for i, w in ipairs(t) do s[i] = w[2] end
   return table.concat(s, ", ")

@@ -49,8 +49,7 @@ tap(KEY_CELLAR)
 step(2)
 
 -- A line's track: from its name's left to its column's right end. The bars drawn on it.
--- (the panel is 300 wide here: its list 294, two columns of 145 with 4 between them; the few
--- lines of this test are all in the first, which is filled down before the second begins)
+-- (the panel is 300 wide here: its list 294, two columns of 145 with 4 between them)
 local col_w = 145
 local track_w = col_w - 20
 local function line(name)
@@ -137,8 +136,8 @@ check(not drawn("text", "Store:") and not drawn("button", "[x] Show Unowned") an
   "no Store all buttons and no boxes; the filter box is there")
 local names = {}
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[6] == nil and w.z and w.z > -1100 and w.color and w.color[1] == 1 then names[#names + 1] = w end end
--- (as the list is read: down a column, then the next)
-table.sort(names, function(a, b) if a[3] ~= b[3] then return a[3] < b[3] end return a[4] < b[4] end)
+-- (as the list is read: across a line, then the next)
+table.sort(names, function(a, b) if a[4] ~= b[4] then return a[4] < b[4] end return a[3] < b[3] end)
 for i, w in ipairs(names) do names[i] = w[2] end
 check(table.concat(names, ", ") == "Oil, Water, Water - Temp", "the list: the liquids there is some of, each material on its own line: " .. table.concat(names, ", "))
 check(not drawn("text", "Sand") and not drawn("text", "Whiskey"), "no powder, and nothing there is none of")

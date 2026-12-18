@@ -25,9 +25,8 @@ local p = panel()
 -- panel 6 wider)
 check(p[2] == 103 and p[4] == 276 and p[2] + p[4] + 2 == 381,
   "more lines than fit: the panel is wider by the scroll bar's gutter, its border ending at 381, left of the sister mod's panel: " .. p[4])
--- (two columns of thirty: the first column's first six, and the second's)
-check(drawn("text", "Liquid 01") and drawn("text", "Liquid 06") and drawn("text", "Liquid 36") and not drawn("text", "Liquid 07") and not drawn("text", "Liquid 37") and not drawn("text", "Liquid 60"),
-  "its usual size has room for six lines of two: each column's first six are drawn")
+check(drawn("text", "Liquid 01") and drawn("text", "Liquid 12") and not drawn("text", "Liquid 13") and not drawn("text", "Liquid 60"),
+  "its usual size has room for six lines of two: the first twelve are drawn")
 check(p[3] == 30 and p[3] + p[5] + 2 <= 360, "and the panel, on its Store Items page with its options shown, ends on the game's screen (360 tall): " .. p[3] + p[5] + 2)
 local first_y = drawn("text", "Liquid 01")[4]
 
@@ -38,12 +37,12 @@ comps[inv2].f.mActiveItem = WAND
 step()
 local other = new_entity("flask", INV_QUICK)
 wheel = 1; comps[inv2].f.mActiveItem = other; step(); wheel = 0; step(12)
-check(drawn("text", "Liquid 02")[4] == first_y and drawn("text", "Liquid 07") and drawn("text", "Liquid 37") and not drawn("text", "Liquid 08"),
+check(drawn("text", "Liquid 03")[4] == first_y and drawn("text", "Liquid 14") and not drawn("text", "Liquid 15"),
   "a notch of the wheel: the list is a line further (the second line where the first was, the seventh in view)")
 check(comps[inv2].f.mActiveItem == WAND, "and the item held before the wheel turned is held again")
 for _ = 1, 70 do wheel = 1; step(); wheel = 0; step() end
 step(20)
-check(drawn("text", "Liquid 60") and drawn("text", "Liquid 25")[4] == first_y and not drawn("text", "Liquid 24"),
+check(drawn("text", "Liquid 60") and drawn("text", "Liquid 49")[4] == first_y and not drawn("text", "Liquid 48"),
   "scrolled to its end, and no further: the last six lines")
 
 -- a press elsewhere takes the focus away, and the wheel does nothing to the list then
@@ -51,14 +50,14 @@ mouse_at_ui(20, 300); mouse_point = { 20, 300 }; step()
 mouse_down = true; step(); mouse_down = false; step()
 check(PC.ui.panel_focus == false, "a press elsewhere: no focus")
 wheel = -1; step(); wheel = 0; step(10)
-check(drawn("text", "Liquid 25")[4] == first_y, "the wheel with no focus: the list stays")
+check(drawn("text", "Liquid 49")[4] == first_y, "the wheel with no focus: the list stays")
 -- a press on the panel gives it back
 local mx, my = p[2] + 30, first_y + 30
 mouse_at_ui(mx, my); mouse_point = { mx, my }; step()
 mouse_down = true; step(); mouse_down = false; step()
 check(PC.ui.panel_focus == true, "a press on the panel: it has focus again")
 wheel = -1; step(); wheel = 0; step(12)
-check(drawn("text", "Liquid 24")[4] == first_y, "and the wheel scrolls the list again")
+check(drawn("text", "Liquid 47")[4] == first_y, "and the wheel scrolls the list again")
 -- closed and opened again: focus again, whatever it was
 mouse_at_ui(20, 300); mouse_point = { 20, 300 }; step()
 mouse_down = true; step(); mouse_down = false; step()
