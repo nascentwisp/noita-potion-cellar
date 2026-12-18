@@ -62,7 +62,7 @@ step(3)
 -- names on its line (all on one line on the game's screen), and the count at its right end.
 p = panel()
 local W = PC.widgets
-local title, view = drawn("text", "POTION CELLAR"), drawn("button", "(x) View Items")
+local title, view = drawn("text", "POTION CELLAR"), drawn("button", "(x) View Collection")
 local count
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:match("^%d+ Items Displayed$") then count = w end end
 local bar, buttons

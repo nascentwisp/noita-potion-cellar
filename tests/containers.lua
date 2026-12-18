@@ -199,6 +199,18 @@ for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2] == "New alchemist's
 check(new_tip == "Water 60%\nOil 40%", "the new flask's tooltip: of what it holds, as the Mix button (asked for in play): " .. tostring(new_tip))
 mouse_at_ui(20, 300); step(2)
 check(PC.pick_max(PC.substance_of("oil")) == 200, "no more can be picked than it holds")
+-- (nothing picked: the Mix button says an empty one of it comes out, on as many lines as it
+-- takes: the stand-in's letters are 5 wide)
+PC.reset_picked("flask"); step(2)
+local function button_lines()
+  local t, box = {}, nil
+  for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_BACK + 3 then box = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and box and w[3] > box[3] and w[4] < box[4] + 400 and w.z and w.z < -1000 and w[2] ~= "Reset Mixture" and w[3] < box[3] + 100 then t[#t + 1] = w[2] end end
+  return table.concat(t, " / ")
+end
+check(button_lines() == "Retrieve / Empty / Alchemist's / Flask", "nothing picked: the button reads Retrieve Empty Alchemist's Flask (asked for in play): " .. button_lines())
+PC.set_picked(PC.substance_of("water"), 300); PC.set_picked(PC.substance_of("oil"), 200); step(2)
+check(button_lines() == "Mix Potion / 100%", "picked again: Mix Potion and how full: " .. button_lines())
 local outline = large()
 printed = {}
 press_at(outline[3] + 20, outline[4] + 20)
@@ -241,7 +253,7 @@ check(globals["potion_cellar_empties"] == "2,1,0,0,0,1", "saved: the cocktail le
 PC.empties.alchemist = 1; PC.choose_container("flask", "alchemist"); step(2)
 PC.set_page("view"); PC.set_box("show_unowned", false); step(3)
 check(PC.amounts.water == 2600 and PC.amounts.oil == 199 and drawn("text", "260%") and drawn("text", "20%") and not drawn("text", "520%"),
-  "the View Items page with the alchemist's flask chosen on Mix Potions: the substances' numbers are of a flask (water 2600: 260%, oil 199: 20%)")
+  "the View Collection page with the alchemist's flask chosen on Mix Potions: the substances' numbers are of a flask (water 2600: 260%, oil 199: 20%)")
 check(PC.holds("flask") == 1000 and PC.holds("pouch") == 1500, "(what a flask and a pouch hold, off the Mix pages)")
 
 -- A narrow panel: the containers go on on a next line ----------------------------------------------------

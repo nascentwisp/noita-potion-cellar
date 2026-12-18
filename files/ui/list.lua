@@ -160,7 +160,7 @@ W.ID.GRID_ROW = 8000      -- + 1..: the line under that row
 
 -- A line's tooltip, while the mouse is on the line (its picture and its name's room, in the
 -- list's view): the whole name, and under it (each asked for in play):
---   * a line that is several things as one (Merge Visual Variants: only the View Items page
+--   * a line that is several things as one (Merge Visual Variants: only the View Collection page
 --     merges): "Includes:" and each of them, by name;
 --   * on the Retrieve Misc Items page, a stored item with something of its own that the line
 --     doesn't say (PC.retrieve_state: a runestone on or off, what a kept flask holds, ...):

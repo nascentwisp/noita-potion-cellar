@@ -19,7 +19,7 @@ end
 
 -- The panel's pages (asked for in play: the first thing in the panel chooses one, and each
 -- changes all the rest of it):
---   view        "View Items": the boxes, and the list of everything
+--   view        "View Collection": the boxes, and the list of everything
 --   mix_flask   "Mix Potions": what there is of the liquids and gases, each line a slider, and
 --               the new flask filling up with what is picked
 --   mix_pouch   "Mix Powders": the same for the powders and a new pouch
@@ -29,7 +29,7 @@ end
 -- for in play: the panel covers the game's inventory, and a page of its own for storing
 -- wasn't needed then): how many empty containers the cellar has, a large button for each of
 -- the inventory's four item slots and one for all of them (files/ui/store.lua). A Store
--- Items page of its own was there before: a page setting that names it shows View Items.
+-- Items page of its own was there before: a page setting that names it shows View Collection.
 -- Which one is shown is a mod setting (hidden: it has no line in the menu), so it is kept. A
 -- click on another page is taken at the start of the next frame (PC.page_frame), so that a
 -- frame's drawing is all of one page.
@@ -51,7 +51,7 @@ function PC.page_frame()
 	PC.message(PC.fill(PC.text.message.page, { page = PC.text.page[page] }))
 end
 
--- The View Items page's boxes, each a mod setting of the same name (settings.lua), ticked
+-- The View Collection page's boxes, each a mod setting of the same name (settings.lua), ticked
 -- or not as PC.BOX_USUAL has it until it is changed: "Show Gases", "Show Liquids", "Show Powders" (the powders: what has
 -- a pouch) and "Show Misc Items" (the stored items that aren't flasks or pouches) say what
 -- is listed; "Show Unowned" (the substances there is none of are listed too, faded);
@@ -72,7 +72,7 @@ function PC.set_box(id, on)
 	PC.message(PC.fill(on and PC.text.message.ticked or PC.text.message.unticked, { box = PC.text.name[id] }))
 end
 
--- What the page shown lists, in the boxes' terms: on the View Items page, as its boxes say.
+-- What the page shown lists, in the boxes' terms: on the View Collection page, as its boxes say.
 -- Every page has a list (none: false; a page with none would say so, as the Store Items
 -- page did).
 -- A Mix page lists as if "Show Unowned" and the Merge box were unticked, with the liquids

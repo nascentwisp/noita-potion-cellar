@@ -67,8 +67,8 @@ step(2)
 -- (the ones that put items in the inventory show what it holds and store it: no page of its
 -- own for storing, asked for in play)
 local title, filter = drawn("text", "POTION CELLAR"), drawn("text", "Filter By Name...")
-check(drawn("button", "(x) View Items") and filter and not drawn("button", "( ) Store Items") and #store_containers() == 0 and not drawn("text", "Store All"),
-  "the View Items page, the first: its list and filter box, no containers and no Store buttons, and no Store Items page")
+check(drawn("button", "(x) View Collection") and filter and not drawn("button", "( ) Store Items") and #store_containers() == 0 and not drawn("text", "Store All"),
+  "the View Collection page, the first: its list and filter box, no containers and no Store buttons, and no Store Items page")
 local slots_at = nil
 for _, page in ipairs({ "mix_flask", "mix_pouch", "retrieve" }) do
   PC.set_page(page); step(2)

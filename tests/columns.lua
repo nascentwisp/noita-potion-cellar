@@ -33,7 +33,7 @@ local FLASK = "data/ui_gfx/items/potion.png"
 local function flasks() local n = 0; for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == FLASK and w[6] >= 3000 then n = n + 1 end end; return n end
 
 -- (a panel 40 shorter than the tests' usual one, for six lines in view at the usual width: the
--- View Items page has nothing of its own above the boxes)
+-- View Collection page has nothing of its own above the boxes)
 PC.panel_parts.usual.h = 227
 tap(KEY_CELLAR)
 step(2)

@@ -11,7 +11,7 @@ function CellFactory_GetType(id) return tonumber(id:sub(2)) end
 function CellFactory_GetUIName(n) return string.format("Liquid %02d", n) end
 function GameTextGetTranslatedOrNot(s) return s end
 load_mod()
--- (a panel 50 shorter than the tests' usual one, for six lines in view: the View Items page
+-- (a panel 50 shorter than the tests' usual one, for six lines in view: the View Collection page
 -- has nothing of its own above the boxes, and the title bar's count is on its pages' second
 -- line)
 PC.panel_parts.usual.h = 217
@@ -31,7 +31,7 @@ check(p[2] == 103 and p[4] == 276 and p[2] + p[4] + 2 == 381,
   "more lines than fit: the panel is wider by the scroll bar's gutter, its border ending at 381, left of the sister mod's panel: " .. p[4])
 check(drawn("text", "Liquid 01") and drawn("text", "Liquid 12") and not drawn("text", "Liquid 13") and not drawn("text", "Liquid 60"),
   "its usual size has room for six lines of two: the first twelve are drawn")
-check(p[3] == 30 and p[3] + p[5] + 2 <= 360, "and the panel, on its View Items page with its options shown, ends on the game's screen (360 tall): " .. p[3] + p[5] + 2)
+check(p[3] == 30 and p[3] + p[5] + 2 <= 360, "and the panel, on its View Collection page with its options shown, ends on the game's screen (360 tall): " .. p[3] + p[5] + 2)
 local first_y = drawn("text", "Liquid 01")[4]
 
 -- opened by its key, the panel has focus: the wheel scrolls a line a notch, with no click before

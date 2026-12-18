@@ -1,7 +1,7 @@
 -- Potion Cellar: what its panel holds. The panel itself is the panel kit's
 -- (files/kit/panel.lua: its place and size, its title, the background, and the drawing of the
 -- search box and the boxes); this file tells it the cellar's part: in the title bar the
--- pages' names and the count, under it the page's own lines (pages.lua), the View Items
+-- pages' names and the count, under it the page's own lines (pages.lua), the View Collection
 -- page's boxes (asked for in play: "Show Unowned", "Merge Visual Variants", then "Show Gases",
 -- "Show Liquids", "Show Powders", "Show Misc Items"; the other pages have none), the filter
 -- box under them (on every page but Store Items, which has no list), and the list (list.lua).
@@ -31,7 +31,7 @@ local function a_box(id, setting, group, disabled)
 		set = function(player, on) PC.set_box(setting, on) end, disabled = disabled }
 end
 
--- The View Items page's boxes, in the order asked for in play: how things are listed, then
+-- The View Collection page's boxes, in the order asked for in play: how things are listed, then
 -- what is listed, then the filter box:
 --   Display Options: [x] Show Unowned  [x] Merge Visual Variants
 --   Filter By Type: [x] Gases  [x] Liquids  [x] Powders  [x] Misc

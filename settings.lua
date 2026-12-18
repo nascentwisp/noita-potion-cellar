@@ -66,7 +66,7 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		-- the boxes of the panel's View Items page, in their order (files/core.lua: PC.box): a
+		-- the boxes of the panel's View Collection page, in their order (files/core.lua: PC.box): a
 		-- click on a box changes its setting too
 		id = "show_unowned",
 		ui_name = T.show_unowned.name,

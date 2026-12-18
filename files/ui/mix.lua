@@ -7,8 +7,10 @@
 --   (the new flask, large)  [ Mix Potion ]   the flask filling up, in layers, with what is
 --                           [    61%     ]   picked on the list's lines (files/ui/list.lua),
 --                           [Reset Mixture]  and the button that makes it ("Mix Powder" on
---                                            Mix Powders); under that, the one that un-picks
---                                            everything
+--                                            Mix Powders; with nothing picked "Retrieve Empty
+--                                            Flask", or of the container chosen, on as many
+--                                            lines as it takes: asked for in play); under that,
+--                                            the one that un-picks everything
 -- The picture is as large as it can be (whole times the list's), as tall as the left part at
 -- the most, and leaving the left part room for its lines with nothing on a next line, in the
 -- middle of the part's height; the buttons are as tall as the part. All of it is laid out
@@ -220,10 +222,18 @@ function Lines.draw(gui, player, x, y, w, plain)
 	W.hit_area(gui, W.ID.MIX_PICTURE_HIT, px, ptop, size, size, z - 2, tooltip)
 	-- the Mix button: a box, its two lines of text in its middle
 	local color = PC.part.box(gui, W.ID.MIX_BACK, bx, top, bw, bh, (not can and "grey") or (lit and "lit") or "can")
-	local percent = PC.fill(T.percent, { percent = math.ceil(PC.picked_total(kind) * 100 / PC.room(kind)) })
-	local text_top = top + math.floor((bh - (2 * TEXT_INK + pad)) / 2)
-	W.text(gui, bx + math.floor((bw - W.text_width(gui, label(kind))) / 2), text_top - TEXT_TOP, label(kind), color, z - 1)
-	W.text(gui, bx + math.floor((bw - W.text_width(gui, percent)) / 2), text_top + TEXT_INK + pad - TEXT_TOP, percent, color, z - 1)
+	-- (its lines: its label and how full the new one will be; with nothing picked, that an
+	-- empty one comes out, asked for in play)
+	local lines
+	if PC.picked_total(kind) > 0 then
+		lines = { label(kind), PC.fill(T.percent, { percent = math.ceil(PC.picked_total(kind) * 100 / PC.room(kind)) }) }
+	else
+		lines = PC.part.wrap(gui, T["retrieve_" .. container], bw - 4 * pad)
+	end
+	local text_top = top + math.floor((bh - (#lines * TEXT_INK + (#lines - 1) * pad)) / 2)
+	for i, text in ipairs(lines) do
+		W.text(gui, bx + math.floor((bw - W.text_width(gui, text)) / 2), text_top + (i - 1) * (TEXT_INK + pad) - TEXT_TOP, text, color, z - 1)
+	end
 	W.hit_area(gui, W.ID.MIX_BUTTON_HIT, bx, top, bw, bh, z - 2, tooltip)
 	-- Reset Mixture: a box under it, grey while nothing is picked
 	local can_reset = PC.picked_total(kind) > 0

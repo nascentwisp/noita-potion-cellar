@@ -5,7 +5,7 @@
 -- Such an item is kept whole: the entity itself is moved from the inventory to a child of the
 -- player made for the kept ones, nothing of it changed, and moved back the same way. The one
 -- in the player's hand is put away by the game first. They are listed by name, with their
--- inventory picture and how many, among the substances on the View Items page while "Show
+-- inventory picture and how many, among the substances on the View Collection page while "Show
 -- misc items" is ticked, and alone on the Retrieve page. A wand, an item another mod still
 -- manages and the Sampo are never taken.
 dofile("tests/support/stubs.lua")
@@ -100,9 +100,9 @@ check(holders == 1 and #ents[holder()].comps == 0, "one child of the player hold
 PC.set_page("view"); step(2)
 
 -- In the list ------------------------------------------------------------------------------------
-check(not drawn("text", "Store All") and not drawn("text", "Containers:"), "(the View Items page: no Store buttons, no containers)")
+check(not drawn("text", "Store All") and not drawn("text", "Containers:"), "(the View Collection page: no Store buttons, no containers)")
 check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
-  "the View Items page lists them by name among the substances, a capital on each word, the two alike as one line: " .. listed())
+  "the View Collection page lists them by name among the substances, a capital on each word, the two alike as one line: " .. listed())
 local function all_texts(s) local o = {}; for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == s then o[#o + 1] = w end end; return o end
 local name, count = drawn("text", "Kiuaskivi"), drawn("text", "2x")
 check(hex(name.color) == "ffffff" and count and count[4] == name[4] and count[3] + 10 == name[3] - 20 + 130 and #all_texts("1x") == 1, "white, with how many at the cell's right end (the cell is 130 wide here, from its picture's left): x2, and x1 on the one tablet's line")
@@ -122,7 +122,7 @@ PC.set_filter(""); PC.set_box("show_unowned", true); step(2)
 -- a press on an item's line here does nothing
 name = drawn("text", "Kiuaskivi")
 press_at(name[3] + 5, name[4] + 3)
-check(kept(stone1) and kept(stone2), "on the View Items page a press on an item's line does nothing")
+check(kept(stone1) and kept(stone2), "on the View Collection page a press on an item's line does nothing")
 PC.set_page("mix_flask"); step(3)
 check(listed() == "All Items Hidden", "a Mix page lists no item: " .. listed())
 PC.set_page("retrieve"); step(3)

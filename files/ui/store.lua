@@ -204,6 +204,8 @@ local function wrap(gui, text, width)
 	end
 	return lines
 end
+PC.part.wrap = wrap
+
 -- A line cut short to fit with "..." after it.
 local function cut(gui, line, width)
 	while line ~= "" and W.text_width(gui, line .. MORE) > width do line = line:gsub("[%z\1-\127\194-\244][\128-\191]*$", "") end
