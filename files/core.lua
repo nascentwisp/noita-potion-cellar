@@ -47,7 +47,7 @@ function PC.page_frame()
 end
 
 -- The Store Items page's boxes, each a mod setting of the same name (settings.lua), ticked
--- or not as PC.BOX_USUAL has it until it is changed: "Show Gases", "Show Liquids", "Show Solids" (the powders: what has
+-- or not as PC.BOX_USUAL has it until it is changed: "Show Gases", "Show Liquids", "Show Powders" (the powders: what has
 -- a pouch) and "Show Misc Items" (the stored items that aren't flasks or pouches) say what
 -- is listed; "Show Unowned" (the substances there is none of are listed too, faded);
 -- "Merge Variants" (the things that are the same thing and only look or read

@@ -29,7 +29,7 @@ local T = {
 		tip = "List the liquids.",
 	},
 	show_solids = {
-		name = "Show Solids",
+		name = "Show Powders",
 		tip = "List the powders: what a pouch can hold.",
 	},
 	show_misc = {

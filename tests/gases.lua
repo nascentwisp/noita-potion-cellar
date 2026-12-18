@@ -49,7 +49,7 @@ check(names() == "Oil, Smoke - Liquid", "Show Liquids alone: the liquids: " .. n
 
 -- (a name's gas and its liquid are two substances, each with its own box)
 boxes(false, false, true)
-check(names() == "Sand", "Show Solids alone: neither: " .. names())
+check(names() == "Sand", "Show Powders alone: neither: " .. names())
 boxes(false, false, false)
 check(names() == "All Items Hidden", "none of the three: the list says all are hidden")
 io.write("\nall checks passed\n")

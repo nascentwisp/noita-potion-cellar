@@ -1,5 +1,5 @@
 -- A powder the game itself fills flasks with is in the list twice: its own line, with the
--- pouch, listed by "Show Solids", and a second line ("Gold Potion": no dash, so that the
+-- pouch, listed by "Show Powders", and a second line ("Gold Potion": no dash, so that the
 -- merged list has none), with the flask,
 -- tinted as the game tints a flask of it and listed by "Show Liquids" (asked for in play:
 -- there is a gold potion in the game, and one put away has to come out as a potion again).
@@ -79,7 +79,7 @@ settings["potion_cellar.show_gases"] = false
 settings["potion_cellar.panel_width"] = "240"
 tap(KEY_CELLAR)
 step(2)
-check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show Solids alone: all four powders, each with a pouch, and no flask")
+check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show Powders alone: all four powders, each with a pouch, and no flask")
 check(icon("Bone Dust")[2] == POUCH and icon("Gunpowder - Explosive")[2] == POUCH, "the ones the scripts name among them, as any powder")
 check(not drawn("text", "Bone Dust Potion") and not drawn("text", "Gunpowder - Explosive Potion"), "their lines with a flask aren't there")
 

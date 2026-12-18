@@ -14,7 +14,7 @@ T.name = {
 	-- lists the liquids
 	show_liquids = "Show Liquids",
 	-- lists the powders: what has a pouch
-	show_solids = "Show Solids",
+	show_solids = "Show Powders",
 	-- lists the stored items that aren't flasks or pouches
 	show_misc = "Show Misc Items",
 	-- lists the substances you have none of too, faded
@@ -45,13 +45,13 @@ T.panel = {
 	-- the filter box while it is empty
 	filter_empty = "Filter By Name...",
 	-- Store Items, the first line of boxes: this label, then the four boxes that say what is
-	-- listed, each with its short name here: "Show: [x] Gases  [x] Liquids  [x] Solids
+	-- listed, each with its short name here: "Show: [x] Gases  [x] Liquids  [x] Powders
 	-- [x] Misc Items" (their messages and settings have the whole names, T.name above)
 	show = "Show:",
 	show_box = {
 		show_gases = "Gases",
 		show_liquids = "Liquids",
-		show_solids = "Solids",
+		show_solids = "Powders",
 		show_misc = "Misc Items",
 	},
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes

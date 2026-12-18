@@ -3,7 +3,7 @@
 -- background, and the drawing of the search box and the boxes); this file tells it the
 -- cellar's part: under the title bar the pages' names and the page's own lines (pages.lua),
 -- the filter box, the Store Items page's boxes (asked for in play: "Show Gases", "Show
--- liquids", "Show Solids", "Show Misc Items", "Show Unowned", "Merge Variants";
+-- liquids", "Show Powders", "Show Misc Items", "Show Unowned", "Merge Variants";
 -- the other pages have none), and the list (list.lua).
 
 local W = PC.widgets
@@ -37,7 +37,7 @@ end
 -- The Store Items page's boxes, in the order asked for in play: what is listed, then how.
 -- The four that say what is listed share a line, and the other two another (asked for in
 -- play), each going on on the next line where the panel's width hasn't room (the kit's
--- groups of boxes). The first line reads "Show: [x] Gases  [x] Liquids  [x] Solids  [x] Misc
+-- groups of boxes). The first line reads "Show: [x] Gases  [x] Liquids  [x] Powders  [x] Misc
 -- Items" (asked for in play: the kit's label of a group).
 local STORE_BOXES = {
 	a_box(W.ID.SHOW_GASES, "show_gases", "what"),

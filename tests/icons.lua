@@ -64,7 +64,7 @@ step(2)
 local w, text = icon("Water")
 check(w and w[2] == FLASK, "a liquid: the game's flask")
 check(icon("Healium") and icon("Healium")[2] == FLASK, "a gas: the flask too")
-check(count(FLASK) == 9 and count(POUCH) == 0, "Show Solids unticked: one flask for each liquid and gas, no pouch: " .. count(FLASK))
+check(count(FLASK) == 9 and count(POUCH) == 0, "Show Powders unticked: one flask for each liquid and gas, no pouch: " .. count(FLASK))
 
 -- where: the pictures in one column at the list's left, the names beside them
 -- (the picture is 16 x 16, its outline at its edge; then 4, then the name)

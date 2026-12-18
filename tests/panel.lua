@@ -33,7 +33,7 @@ check(drawn("text", "POTION CELLAR"), "its title")
 check(drawn("text", "Filter By Name..."), "its filter box, empty")
 
 -- The boxes, all ticked to begin with, in the order asked for in play: "Show Gases", "Show
--- liquids" and "Show Solids" list the gases, the liquids and the powders, "Show Misc Items"
+-- liquids" and "Show Powders" list the gases, the liquids and the powders, "Show Misc Items"
 -- the stored items that are neither a flask nor a pouch, "Show Unowned" what there is none of;
 -- "Merge Variants" makes one line of the things that only look or read different.
 -- The four that say what is listed share a line, and the other two another (asked for in
@@ -41,7 +41,7 @@ check(drawn("text", "Filter By Name..."), "its filter box, empty")
 -- width hasn't room.
 -- The first line has a label, "Show:", and its four boxes their short names after it (asked
 -- for in play: "Show: [ ] Gases  [ ] Liquids  ...").
-local boxes, last, in_order = { "Gases", "Liquids", "Solids", "Misc Items", "Show Unowned", "Merge Variants" }, nil, true
+local boxes, last, in_order = { "Gases", "Liquids", "Powders", "Misc Items", "Show Unowned", "Merge Variants" }, nil, true
 local function box(name) return drawn("button", "[x] " .. name) or drawn("button", "[ ] " .. name) end
 for _, name in ipairs(boxes) do
   local w = drawn("button", "[x] " .. name)
@@ -52,7 +52,7 @@ check(in_order, "the six boxes, ticked, in their order, read across and then dow
 -- (the stand-in's letters are 5 wide: "Show:" is 25, then the padding, 4; the first three
 -- boxes are 45, 55 and 50, with 8 between two; the fourth, 70, doesn't fit in the usual
 -- panel's 264 with them)
-local gases, liquids, solids, misc, unowned, merge = box("Gases"), box("Liquids"), box("Solids"), box("Misc Items"), box("Show Unowned"), box("Merge Variants")
+local gases, liquids, solids, misc, unowned, merge = box("Gases"), box("Liquids"), box("Powders"), box("Misc Items"), box("Show Unowned"), box("Merge Variants")
 local show = drawn("text", "Show:")
 check(show and show[4] == gases[4] and gases[3] == show[3] + 25 + 4 and math.abs(show.color[1] - 0.8) < 0.001, "the label Show: before the first box, the padding between them, in the grey of the panel's labels")
 check(not drawn("button", "[x] Show Gases") and not drawn("text", "[x] Show Gases"), "the boxes after it don't say Show again")
@@ -94,10 +94,10 @@ screen_ui = { 640, 480 }
 PC.set_setting("panel_height", "440")
 printed = {}
 PC.set_box("show_solids", false); step()
-check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Solids unticked" and drawn("button", "[ ] Solids"),
+check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Powders unticked" and drawn("button", "[ ] Powders"),
   "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
 listed_are({ "Chilly Water", "Exceedingly Unstable Tel..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
-  "Show Solids unticked: the liquids and the gas, a line for each material (the two Waters apart), in the order of the names, whatever their case")
+  "Show Powders unticked: the liquids and the gas, a line for each material (the two Waters apart), in the order of the names, whatever their case")
 check(panel()[4] == 171, "they all fit: no scroll bar")
 PC.set_box("show_solids", true); PC.set_box("show_liquids", false); step()
 check(printed[#printed] == "Potion Cellar: Show Liquids unticked", "the other box unticked: " .. tostring(printed[#printed]))
@@ -116,7 +116,7 @@ check(#names_listed() == 1 and drawn("text", "All Items Hidden"), "all three unt
 PC.set_box("show_solids", true); PC.set_box("show_gases", true); PC.set_box("show_liquids", true); step()
 check(printed[#printed] == "Potion Cellar: Show Liquids ticked", "ticked again: " .. tostring(printed[#printed]))
 -- a click on a box does the same
-click = { match = "[x] Solids" }; step(2)
+click = { match = "[x] Powders" }; step(2)
 check(settings["potion_cellar.show_solids"] == false, "a click on a box unticks it")
 PC.set_box("show_solids", true); step()
 check(not drawn("text", "oil") and not drawn("text", "bone dust") and not drawn("text", "Bone dust"), "no name is listed as the game has it, with a word without a capital")
