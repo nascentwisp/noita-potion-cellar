@@ -53,9 +53,9 @@ end
 -- "Merge Variants" (the things that are the same thing and only look or read
 -- different are one line). A click on a box says so in a message.
 PC.BOXES = { "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_display" }
--- (how each is until it is changed, as settings.lua has it: the liquids alone are listed,
--- chosen in play)
-PC.BOX_USUAL = { show_gases = false, show_liquids = true, show_solids = false, show_misc = false, show_unowned = true, merge_display = true }
+-- (how each is until it is changed, as settings.lua has it: the gases and the liquids are
+-- listed, chosen in play)
+PC.BOX_USUAL = { show_gases = true, show_liquids = true, show_solids = false, show_misc = false, show_unowned = true, merge_display = true }
 function PC.box(id)
 	local on = PC.setting(id)
 	if on == nil then return PC.BOX_USUAL[id] end

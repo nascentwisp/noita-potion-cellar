@@ -102,7 +102,7 @@ mod_settings =
 		id = "show_gases",
 		ui_name = T.show_gases.name,
 		ui_description = T.show_gases.tip,
-		value_default = false,
+		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
