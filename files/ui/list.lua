@@ -384,8 +384,8 @@ function List.draw(gui, player, rows, area, focus)
 			local cx = x + (i - 1) * (rows.col_w + PAD)
 			if cell.item then
 				-- an item: its picture as large as fits the 16 x 16, in their middle; its
-				-- name; how many when there are several; one there is none of faded, its name
-				-- grey. On the Retrieve page the line under the mouse is lit, and a press on
+				-- name; how many there are, or the sign for no end of it; one there is none
+				-- of faded, its name grey, with no number. On the Retrieve page the line under the mouse is lit, and a press on
 				-- it gives one back
 				local g = cell.item
 				local owned = g.count > 0 or cell.unlimited
@@ -397,7 +397,7 @@ function List.draw(gui, player, rows, area, focus)
 					W.image(gui, item_id(g.key), cx + (ICON_SEEN - (w or 0) * scale) / 2, y + (ICON_SEEN - (h or 0) * scale) / 2, g.sprite, owned and 1 or UNOWNED_ALPHA, area.z, nil, scale)
 				end
 				if names then
-					local count = (cell.unlimited and PC.text.panel.infinite) or (g.count > 1 and PC.fill(PC.text.panel.item_count, { n = g.count })) or nil
+					local count = owned and PC.fill(PC.text.panel.item_count, { n = cell.unlimited and PC.text.panel.infinite or g.count }) or nil
 					local name_w = col_w - ICON_W - (count and W.text_width(gui, count) + PAD or 0)
 					local name = fit(gui, g.name, name_w)
 					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and W.DIM) or (on and W.VIEW) or W.WHITE, area.z)
@@ -451,13 +451,12 @@ function List.draw(gui, player, rows, area, focus)
 				if owned then
 					-- how full it is, the padding after the name, with how much is picked before it
 					-- if any is; the name is cut to leave it room
-					if infinite then
-						-- (no end of it: the sign for that in place of the number)
-						percent = picked > 0 and PC.fill(PC.text.panel.infinite_picked, { picked = PC.percent_of(picked, cell.icon) }) or PC.text.panel.infinite
-					elseif picked > 0 then
-						percent = PC.fill(PC.text.panel.percent_picked, { picked = PC.percent_of(picked, cell.icon), percent = cell.percent })
+					-- (with no end of it: the sign for that in place of the number)
+					local full = infinite and PC.text.panel.infinite or cell.percent
+					if picked > 0 then
+						percent = PC.fill(PC.text.panel.percent_picked, { picked = PC.percent_of(picked, cell.icon), percent = full })
 					else
-						percent = PC.fill(PC.text.panel.percent, { percent = cell.percent })
+						percent = PC.fill(PC.text.panel.percent, { percent = full })
 					end
 					percent_w = W.text_width(gui, percent)
 					name_w = name_w - percent_w - PAD

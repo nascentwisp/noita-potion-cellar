@@ -98,9 +98,10 @@ settings["potion_cellar.infinite"] = true
 step(2)
 check(empties_drawn() == "potion " .. INF .. ", pouch " .. INF .. ", jar " .. INF .. ", bottle " .. INF .. ", potion_alchemist " .. INF .. ", potion " .. INF,
   "on: every container's number is the sign, white, and no picture is faded: " .. empties_drawn())
-check(after("Water") == INF and after("Oil") == INF and after("Sand") == INF, "every substance has the sign after its name, not how full it is")
+local INF_PERCENT, INF_TIMES = INF .. "%", "x" .. INF
+check(after("Water") == INF_PERCENT and after("Oil") == INF_PERCENT and after("Sand") == INF_PERCENT, "every substance has the sign as its percentage after its name, not how full it is: " .. tostring(after("Water")))
 check(hex(drawn("text", "Oil").color) == "ffffff" and hex(drawn("text", "Sand").color) == "ffffff", "the ones the cellar really has none of are white as the others")
-check(after("Kiuaskivi") == INF and hex(drawn("text", "Kiuaskivi").color) == "ffffff" and after("Emerald Tablet (Volume II)") == INF and after("Stone Tablet (Volume II)") == INF,
+check(after("Kiuaskivi") == INF_TIMES and hex(drawn("text", "Kiuaskivi").color) == "ffffff" and after("Emerald Tablet (Volume II)") == INF_TIMES and after("Stone Tablet (Volume II)") == INF_TIMES,
   "the game's items too, none of which is stored: " .. tostring(after("Kiuaskivi")) .. ", " .. tostring(after("Emerald Tablet (Volume II)")) .. ", " .. tostring(after("Stone Tablet (Volume II)")))
 check(PC.amounts.water == 500 and PC.amounts.oil == nil and PC.empties.flask == 1 and PC.empties.jar == 0, "what the cellar really holds is as it was")
 check(not drawn("button", "[x] Show Unowned") and drawn("text", "[x] Show Unowned"), "the Show Unowned box can't be changed meanwhile (nothing is unowned), and keeps its tick")
@@ -110,11 +111,11 @@ settings["potion_cellar.show_unowned"] = nil; step(2)
 
 -- Mix Potions: made of nothing the cellar holds --------------------------------------------------------
 PC.set_page("mix_flask"); step(3)
-check(after("Oil") == INF and after("Water") == INF and not drawn("text", "Sand"), "Mix Potions: every liquid has a line")
+check(after("Oil") == INF_PERCENT and after("Water") == INF_PERCENT and not drawn("text", "Sand"), "Mix Potions: every liquid has a line")
 local oil, water = PC.substance_of("oil"), PC.substance_of("water")
 check(PC.pick_max(oil) == 1000, "as much of one as a flask holds can be picked, of what the cellar has none of too")
 PC.set_picked(oil, 700); step(2)
-check(PC.picked.flask.oil == 700 and after("Oil") == "70%/" .. INF, "700 of Oil picked: its line says so: " .. tostring(after("Oil")))
+check(PC.picked.flask.oil == 700 and after("Oil") == "70/" .. INF_PERCENT, "700 of Oil picked: its line says so: " .. tostring(after("Oil")))
 local picture = large()
 printed = {}
 press_at(picture[3] + 20, picture[4] + 20)
@@ -142,11 +143,11 @@ check(not EntityGetIsAlive(flask) and not EntityGetIsAlive(jar) and kept(odd), "
 check(PC.amounts.oil == 1400 and PC.amounts.water == 500 and PC.empties.flask == 2 and PC.empties.jar == 1, "what they held is added to what the cellar really holds, and they to its empty ones")
 check(globals["potion_cellar_amounts"] == "oil=1400;water=500" and globals["potion_cellar_empties"] == "2,0,1", "saved: " .. globals["potion_cellar_amounts"] .. " / " .. globals["potion_cellar_empties"])
 step(2)
-check(after("Oil") == INF and empties_drawn():find("^potion " .. INF), "the panel still reads the sign")
+check(after("Oil") == INF_PERCENT and empties_drawn():find("^potion " .. INF), "the panel still reads the sign")
 
 -- Retrieve Misc Items: given new ------------------------------------------------------------------------
 PC.set_page("retrieve"); step(3)
-check(after("Kiuaskivi") == INF and after("Stone Tablet (Volume II)") == INF and drawn("text", "Odd Thing") and after("Odd Thing") == nil,
+check(after("Kiuaskivi") == INF_TIMES and after("Stone Tablet (Volume II)") == INF_TIMES and drawn("text", "Odd Thing") and after("Odd Thing") == "x1",
   "Retrieve Misc Items: the game's items, each with the sign; an item the game's files here don't have is as it is, the one that is kept")
 printed = {}
 press_on("Kiuaskivi")
@@ -164,7 +165,7 @@ check(carried(odd) and #entities_loaded == loaded, "a press on the other item: t
 -- a kept one of the game's stays kept
 PC.store(PLAYER, "all"); step(3)
 check(kept(brimstone) and kept(stone) and kept(odd), "(the three stored)")
-check(after("Kiuaskivi") == INF, "a kept one of the game's items: its line still has the sign")
+check(after("Kiuaskivi") == INF_TIMES, "a kept one of the game's items: its line still has the sign")
 press_on("Kiuaskivi")
 check(newest() ~= brimstone and carried(newest()) and kept(brimstone) and entities_loaded[#entities_loaded] == BRIMSTONE, "a press: a new one again, and the kept one stays kept")
 
@@ -175,7 +176,7 @@ check(PC.picked.flask.water == 600, "(600 of Water picked, of which the cellar r
 settings["potion_cellar.infinite"] = false
 step(3)
 check(PC.picked.flask.water == 500 and globals["potion_cellar_picked"] == "flask:water=500", "off: what is picked is cut to what the cellar really holds: " .. tostring(globals["potion_cellar_picked"]))
-check(drawn("text", "Kiuaskivi") and after("Kiuaskivi") == nil and not drawn("text", "Emerald Tablet (Volume II)"), "the Retrieve page lists the kept items alone again")
+check(drawn("text", "Kiuaskivi") and after("Kiuaskivi") == "x1" and not drawn("text", "Emerald Tablet (Volume II)"), "the Retrieve page lists the kept items alone again, with how many there really are: " .. tostring(after("Kiuaskivi")))
 PC.set_page("store"); step(3)
 check(after("Water") == "50%" and after("Oil") == "140%" and hex(drawn("text", "Sand").color) == GREY, "the list has what the cellar really holds: Water 50%, Oil 140%, Sand none")
 check(empties_drawn() == "potion 2, pouch faded 0#" .. GREY .. ", jar 1, bottle faded 0#" .. GREY .. ", potion_alchemist faded 0#" .. GREY .. ", potion faded 0#" .. GREY,

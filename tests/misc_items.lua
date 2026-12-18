@@ -75,8 +75,9 @@ check(holders == 1 and #ents[holder()].comps == 0, "one child of the player hold
 -- In the list ------------------------------------------------------------------------------------
 check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unstable.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explosive, Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
   "the Store Items page lists them by name among the substances, a capital on each word, the two alike as one line: " .. listed())
+local function all_texts(s) local o = {}; for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == s then o[#o + 1] = w end end; return o end
 local name, count = drawn("text", "Kiuaskivi"), drawn("text", "x2")
-check(hex(name.color) == "ffffff" and count and count[4] == name[4] and count[3] == name[3] + 45 + 4 and not drawn("text", "x1"), "white, with how many right after the name when there are several: x2")
+check(hex(name.color) == "ffffff" and count and count[4] == name[4] and count[3] == name[3] + 45 + 4 and #all_texts("x1") == 1, "white, with how many right after the name: x2, and x1 on the one tablet's line")
 local icon = drawn("image", "data/ui_gfx/items/kiuaskivi.png")
 -- (the stand-in's pictures are 20 x 20: drawn at 0.8, 16 x 16, where a substance's picture is)
 check(icon and icon[3] == name[3] - 20 and icon[4] == name[4] + 2 - 5 and icon.sx == 0.8 and icon[5] == 1, "its picture from the inventory at the line's left, made to fit a line's picture")
@@ -166,8 +167,10 @@ check(carried(back) and (kept(stone1) or kept(stone2)) and item_slot(back)[1] ==
 check(fields(back):find("^kiuaskivi data/ui_gfx/items/kiuaskivi.png [ab]$") and #ents[back].comps == 1, "as it was when it was stored")
 check(printed[#printed] == "Potion Cellar: Kiuaskivi retrieved" and comps[INV2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again: " .. tostring(printed[#printed]))
 step(2)
-check(drawn("text", "Kiuaskivi") and not drawn("text", "x2"), "the line is still there for the other one, with no number")
 name = drawn("text", "Kiuaskivi")
+local its_one = false
+for _, w in ipairs(all_texts("x1")) do if name and w[4] == name[4] and w[3] == name[3] + 45 + 4 then its_one = true end end
+check(name and not drawn("text", "x2") and its_one, "the line is still there for the other one, now with x1 after its name")
 press_at(name[3] + 5, name[4] + 3)
 check(carried(stone1) and carried(stone2) and item_slot(stone1)[1] ~= item_slot(stone2)[1], "a press again: the other one too, in a slot of its own")
 step(2)
