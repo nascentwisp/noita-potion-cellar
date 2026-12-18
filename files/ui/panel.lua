@@ -28,7 +28,7 @@ W.Z_PANEL_USUAL = -1100
 -- The boxes' widget IDs (the kit's are below 800; the list's are from 3000).
 W.ID.SHOW_LIQUIDS, W.ID.SHOW_SOLIDS, W.ID.MERGE_DISPLAY, W.ID.SHOW_UNOWNED = 2100, 2101, 2102, 2104
 W.ID.SHOW_GASES, W.ID.SHOW_MISC = 2105, 2106
--- (a box that says what is listed has its short name, after the line's label "Show:")
+-- (a box that says what is listed has its short name, after the line's label "Filter By Type:")
 local function a_box(id, setting, group, disabled)
 	return { id = id, name = PC.text.panel.show_box[setting] or PC.text.name[setting], group = group, on = function() return PC.box(setting) end,
 		set = function(player, on) PC.set_box(setting, on) end, disabled = disabled }
@@ -37,7 +37,7 @@ end
 -- The Store Items page's boxes, in the order asked for in play: what is listed, then how.
 -- The four that say what is listed share a line, and the other two another (asked for in
 -- play), each going on on the next line where the panel's width hasn't room (the kit's
--- groups of boxes). The first line reads "Show: [x] Gases  [x] Liquids  [x] Powders  [x] Misc
+-- groups of boxes). The first line reads "Filter By Type: [x] Gases  [x] Liquids  [x] Powders  [x] Misc
 -- Items" (asked for in play: the kit's label of a group).
 local STORE_BOXES = {
 	a_box(W.ID.SHOW_GASES, "show_gases", "what"),

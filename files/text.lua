@@ -45,9 +45,9 @@ T.panel = {
 	-- the filter box while it is empty
 	filter_empty = "Filter By Name...",
 	-- Store Items, the first line of boxes: this label, then the four boxes that say what is
-	-- listed, each with its short name here: "Show: [x] Gases  [x] Liquids  [x] Powders
+	-- listed, each with its short name here: "Filter By Type: [x] Gases  [x] Liquids  [x] Powders
 	-- [x] Misc Items" (their messages and settings have the whole names, T.name above)
-	show = "Show:",
+	show = "Filter By Type:",
 	show_box = {
 		show_gases = "Gases",
 		show_liquids = "Liquids",
