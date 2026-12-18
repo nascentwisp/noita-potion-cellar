@@ -46,13 +46,13 @@ T.panel = {
 	filter_empty = "Filter By Name...",
 	-- Store Items, the first line of boxes: this label, then the four boxes that say what is
 	-- listed, each with its short name here: "Filter By Type: [x] Gases  [x] Liquids  [x] Powders
-	-- [x] Misc Items" (their messages and settings have the whole names, T.name above)
+	-- [x] Misc" (their messages and settings have the whole names, T.name above)
 	show = "Filter By Type:",
 	show_box = {
 		show_gases = "Gases",
 		show_liquids = "Liquids",
 		show_solids = "Powders",
-		show_misc = "Misc Items",
+		show_misc = "Misc",
 	},
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes
 	-- leave nothing, the filter box's text does, or the cellar holds nothing the page lists

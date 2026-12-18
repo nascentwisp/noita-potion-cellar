@@ -76,7 +76,7 @@ PC.set_filter(""); step(2)
 
 -- As many lines as there are spaces between columns.
 -- (taller here: the pages' names, the containers and the boxes take more lines in a panel this narrow)
-settings["potion_cellar.panel_height"] = "302"
+settings["potion_cellar.panel_height"] = "282"
 wide(151)
 check(#columns() == 0 and #rows() == 6, "one column: no line beside it, the rows' lines as before")
 settings["potion_cellar.panel_height"] = "272"

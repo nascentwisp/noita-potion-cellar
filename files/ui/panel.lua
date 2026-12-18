@@ -37,8 +37,8 @@ end
 -- The Store Items page's boxes, in the order asked for in play: what is listed, then how.
 -- The four that say what is listed share a line, and the other two another (asked for in
 -- play), each going on on the next line where the panel's width hasn't room (the kit's
--- groups of boxes). The first line reads "Filter By Type: [x] Gases  [x] Liquids  [x] Powders  [x] Misc
--- Items" (asked for in play: the kit's label of a group).
+-- groups of boxes). The first line reads "Filter By Type: [x] Gases  [x] Liquids  [x] Powders  [x] Misc"
+-- (asked for in play: the kit's label of a group).
 local STORE_BOXES = {
 	a_box(W.ID.SHOW_GASES, "show_gases", "what"),
 	a_box(W.ID.SHOW_LIQUIDS, "show_liquids", "what"),

@@ -30,7 +30,7 @@ end
 check(same, "settings.lua gives each box the same value to begin with")
 tap(KEY_CELLAR)
 step(3)
-check(drawn("button", "[x] Gases") and drawn("button", "[x] Liquids") and drawn("button", "[ ] Powders") and drawn("button", "[ ] Misc Items")
+check(drawn("button", "[x] Gases") and drawn("button", "[x] Liquids") and drawn("button", "[ ] Powders") and drawn("button", "[ ] Misc")
   and drawn("button", "[x] Show Unowned") and drawn("button", "[x] Merge Functionally Identical Items"), "the boxes are drawn so")
 check(drawn("text", "Water") and drawn("text", "Oil") and drawn("text", "Healium") and not drawn("text", "Sand"), "and the list has the gases and the liquids, no powder")
 

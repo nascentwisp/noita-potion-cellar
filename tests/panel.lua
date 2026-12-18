@@ -41,7 +41,7 @@ check(drawn("text", "Filter By Name..."), "its filter box, empty")
 -- width hasn't room.
 -- The first line has a label, "Filter By Type:" (asked for in play; it was "Show:"), and
 -- its four boxes their short names after it: "Filter By Type: [ ] Gases  [ ] Liquids  ...".
-local boxes, last, in_order = { "Gases", "Liquids", "Powders", "Misc Items", "Show Unowned", "Merge Functionally Identical Items" }, nil, true
+local boxes, last, in_order = { "Gases", "Liquids", "Powders", "Misc", "Show Unowned", "Merge Functionally Identical Items" }, nil, true
 local function box(name) return drawn("button", "[x] " .. name) or drawn("button", "[ ] " .. name) end
 for _, name in ipairs(boxes) do
   local w = drawn("button", "[x] " .. name)
@@ -50,9 +50,9 @@ for _, name in ipairs(boxes) do
 end
 check(in_order, "the six boxes, ticked, in their order, read across and then down")
 -- (the stand-in's letters are 5 wide: the label is 75, then the padding, 4; the first three
--- boxes are 45, 55 and 55, with 8 between two; the fourth, 70, doesn't fit in the usual
+-- boxes are 45, 55 and 55, with 8 between two; the fourth, 40, doesn't fit in the usual
 -- panel's 264 with them)
-local gases, liquids, solids, misc, unowned, merge = box("Gases"), box("Liquids"), box("Powders"), box("Misc Items"), box("Show Unowned"), box("Merge Functionally Identical Items")
+local gases, liquids, solids, misc, unowned, merge = box("Gases"), box("Liquids"), box("Powders"), box("Misc"), box("Show Unowned"), box("Merge Functionally Identical Items")
 local show = drawn("text", "Filter By Type:")
 check(show and show[4] == gases[4] and gases[3] == show[3] + 75 + 4 and math.abs(show.color[1] - 0.8) < 0.001, "the label Filter By Type: before the first box, the padding between them, in the grey of the panel's labels")
 check(not drawn("button", "[x] Show Gases") and not drawn("text", "[x] Show Gases"), "the boxes after it are their short names, with no Show before them")
@@ -63,7 +63,7 @@ check(misc[4] == gases[4] + 10 and misc[3] == gases[3], "the fourth, which doesn
 check(unowned[4] == misc[4] + 10 and unowned[3] == show[3] and merge[4] == unowned[4] + 10 and merge[3] == unowned[3], "Show Unowned on the line after, from the panel's left, and Merge Functionally Identical Items, which doesn't fit beside it, under it")
 local list_y = drawn("text", "Water")[4]
 settings["potion_cellar.panel_width"] = "404"; step(3)
-gases, misc, unowned, merge = box("Gases"), box("Misc Items"), box("Show Unowned"), box("Merge Functionally Identical Items")
+gases, misc, unowned, merge = box("Gases"), box("Misc"), box("Show Unowned"), box("Merge Functionally Identical Items")
 check(misc[4] == gases[4] and unowned[4] == gases[4] + 10 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "a wider panel: the label's four boxes on one line, the other two on the next")
 settings["potion_cellar.panel_width"] = nil; step(3)
 click = { match = "[x] Merge Functionally Identical Items" }; step(2); click = nil
