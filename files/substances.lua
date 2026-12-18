@@ -113,9 +113,13 @@ local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { 
 -- Sand and Blue Sand are one stuff in the game's files, and one line here). The line is the
 -- first of them by first_of_set: one whose name is the game's alone before one with something
 -- to tell it apart, then the shortest line, so "Sand" of those three and "Molten Metal" of
--- the molten metals that are alike. It reads as that one's line, with that one's picture
--- (no name is made for a set: chosen in play); ids has all of their materials, that one's
--- first. A material the files don't have is a line by itself.
+-- the molten metals that are alike. It reads as that one's line, with that one's picture;
+-- ids has all of their materials, that one's first. One case reads otherwise (asked for in
+-- play): several materials of one name, none of them the name alone, are the name alone
+-- when no other line reads so ("Fungus" for Fungus - Green and Fungus - Yellow, beside
+-- Fungus - Secret); where the name alone is another line's ("Magical Liquid"), or two such
+-- sets of one name would both read it, the set keeps its first one's line. A material the
+-- files don't have is a line by itself.
 -- The box that lists a material: "Show powders" for a powder (its line with the pouch),
 -- "Show Gases" for a gas, "Show potions" for a liquid and for the flask's line of a powder
 -- the game fills flasks with.
@@ -146,12 +150,31 @@ local function merge(found)
 		end
 		table.insert(by_key[key], s)
 	end
-	local merged = {}
+	-- the lines that read as a name alone, and how many sets would like to (see above)
+	local taken, wanted = {}, {}
+	local function alone(s) return s.potion and potion_line(s.material) or s.material end
+	local function wants(set)
+		if #set < 2 or set[1].form == nil then return nil end
+		for _, s in ipairs(set) do
+			if s.material ~= set[1].material then return nil end
+		end
+		return alone(set[1])
+	end
 	for _, set in ipairs(sets) do
 		table.sort(set, first_of_set)
+		if set[1].form == nil then taken[merged_line(set[1])] = true end
+		local name = wants(set)
+		if name then wanted[name] = (wanted[name] or 0) + 1 end
+	end
+	local merged = {}
+	for _, set in ipairs(sets) do
 		local m = {}
 		for k, v in pairs(set[1]) do m[k] = v end
 		m.name = merged_line(set[1])
+		local name = wants(set)
+		if name and not taken[name] and wanted[name] == 1 then
+			m.name, m.form, m.variant, m.label = name, nil, nil, ""
+		end
 		m.lower, m.ids, m.shows = string.lower(m.name), {}, {}
 		for _, s in ipairs(set) do
 			m.ids[#m.ids + 1] = s.id

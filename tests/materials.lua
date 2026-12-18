@@ -53,6 +53,8 @@ MATERIAL_FILES["data/materials.xml"] = [[
   <CellData name="wax_pale" tags="[b],[a]" />
   <CellData name="wax_heavy" density="2" tags="[a],[b]" />
   <CellData name="wax_loud" tags="[a],[b]" audio_physics_material_wall="wood" />
+  <CellData name="wax_soft_red" density="3" tags="[a],[b]" />
+  <CellData name="wax_soft_blue" density="3" tags="[a],[b]" />
 
   <CellData name="water" density="4" />
   <CellData name="water_temp" density="4" />
@@ -81,7 +83,7 @@ local NAMES = {
   { "boom", "boom" }, { "boom_big", "boom" }, { "boom_small", "boom" },
   { "water", "water" }, { "water_temp", "water" }, { "water_cold", "water" },
   { "ash_grey", "cinder" }, { "ash_white", "cinder" }, { "ash_hot", "cinder" },
-  { "wax", "wax" }, { "wax_pale", "wax" }, { "wax_heavy", "wax" }, { "wax_loud", "wax" },
+  { "wax", "wax" }, { "wax_pale", "wax" }, { "wax_heavy", "wax" }, { "wax_loud", "wax" }, { "wax_soft_red", "wax" }, { "wax_soft_blue", "wax" },
   { "ghost", "ghost" }, { "ghost_pale", "ghost" },
 }
 function CellFactory_GetAllLiquids() local o = {}; for i, m in ipairs(NAMES) do o[i] = m[1] end; return o end
@@ -139,27 +141,32 @@ named("ghost_pale", "Ghost - Pale", "and another that is not known to be alike")
 -- "Merge Variants" (ticked unless unticked): the materials that behave alike are
 -- one line, with all of their materials, of whatever names. The line is the one whose
 -- name is the game's alone, the shortest of several such; with none, the shortest line, then
--- the first by the alphabet. No name is made for a set.
+-- the first by the alphabet. Several of one name with none the name alone read as the name
+-- alone, when no other line does (asked for in play).
 local shown = {}
 for _, s in ipairs(PC.substances_shown()) do shown[s.name] = table.concat(s.ids, " ") end
 local function merged(name, ids, why) check(shown[name] == ids, name .. " is " .. ids .. ": " .. why .. (shown[name] ~= ids and (" (not " .. tostring(shown[name]) .. ")") or "")) end
-check(#PC.substances_shown() == 21 and #PC.substances() == 34, "Merge Variants ticked: 21 lines for the 34 materials: " .. #PC.substances_shown())
+check(#PC.substances_shown() == 22 and #PC.substances() == 36, "Merge Variants ticked: 22 lines for the 36 materials: " .. #PC.substances_shown())
 merged("Molten Metal", "metal_molten metal_prop_molten metal_rust_molten", "the plain one with the two that are the same stuff")
 check(shown["Molten Metal - Rust"] == nil and shown["Molten Metal - Prop"] == nil, "and no line for those two")
 merged("Molten Metal - Steel", "steel_molten", "another material keeps its line")
 merged("Sand", "sand sand_blue lavasand sand_surface", "the plain one with the one of its name and the two of other names that are the same stuff: its own material first")
 check(shown["Volcanic Sand"] == nil and shown["Blue Sand"] == nil, "and no line for those two, though their names are their own")
 merged("Sand - Quiet", "sand_quiet", "the same")
-merged("Molten Steel - Moss", "steel_moss_molten steel_rust_molten steel_static_molten", "three alike, none the name alone: the shortest line, the first by the alphabet of two as short")
-merged("Magical Liquid - Plasma Fading", "plasma_fading plasma_fading_bright", "the same")
+merged("Molten Steel", "steel_moss_molten steel_rust_molten steel_static_molten", "three alike of one name, none the name alone, and no other line reads so: the name alone, the materials in the order of their lines")
+check(shown["Molten Steel - Moss"] == nil, "and no line with one of their own labels")
+merged("Magical Liquid - Plasma Fading", "plasma_fading plasma_fading_bright", "two sets of one name, neither with the name alone: both can't read so, and each keeps its first one's line")
 merged("Magical Liquid - Plasma Fading Pink", "plasma_fading_pink plasma_fading_green", "another two of the name that are alike: the shorter line")
-merged("Cinder - Ash Grey", "ash_grey ash_white", "the same")
-merged("Cinder - Ash Hot", "ash_hot", "beside the material that isn't one of them")
+merged("Cinder", "ash_grey ash_white", "two alike beside one that isn't, none the name alone: the two are the name alone")
+merged("Cinder - Ash Hot", "ash_hot", "and the material that isn't one of them keeps its line")
+merged("Plastic - Red", "plastic_red", "one material alone is never the name alone, though no line reads so")
 merged("Boom", "boom boom_small", "one from another mod's file with the game's")
+merged("Wax - Soft Red", "wax_soft_red wax_soft_blue", "two alike of a name whose name alone is another line's (Wax): they keep the shorter one's line")
+merged("Wax", "wax wax_pale", "which is the plain one's still")
 merged("Ghost", "ghost", "a material the files don't have is merged with nothing")
 merged("Ghost - Pale", "ghost_pale", "the same")
 PC.set_box("merge_display", false)
-check(#PC.substances_shown() == 34 and PC.substances_shown() == PC.substances(), "unticked: every material has its line")
+check(#PC.substances_shown() == 36 and PC.substances_shown() == PC.substances(), "unticked: every material has its line")
 check(name_of.lavasand == "Volcanic Sand" and name_of.steel_molten == "Molten Metal - Steel", "(no box makes one line of a name's materials that aren't the same stuff)")
 PC.set_filter("rust")
 local left = 0
@@ -173,7 +180,7 @@ PC.set_filter("")
 
 PC.flush_log()
 local log = globals["potion_cellar_debug_log"] or ""
-check(log:find("the game's material files read: 2 files, 34 materials, 5 reactions", 1, true), "the log says what was read")
-check(log:find("the game has 34 substances (liquids, powders and gases), 21 with the ones that behave alike as one", 1, true),
+check(log:find("the game's material files read: 2 files, 36 materials, 5 reactions", 1, true), "the log says what was read")
+check(log:find("the game has 36 substances (liquids, powders and gases), 22 with the ones that behave alike as one", 1, true),
   "and how many lines there are with the ones that are alike merged")
 io.write("\nall checks passed\n")
