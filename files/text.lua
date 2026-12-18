@@ -157,9 +157,10 @@ T.mix = {
 	button_pouch = "Mix Powder",
 	percent = "{percent}%",
 	-- the big button while nothing is picked, in place of those two lines (on as many lines as
-	-- it takes in the button): an empty one of the container it is made in comes out
-	retrieve_flask = "Retrieve Empty Flask",
-	retrieve_pouch = "Retrieve Empty Pouch",
+	-- it takes in the button): an empty one of the container it is made in comes out, by the
+	-- container's name
+	retrieve_flask = "Retrieve Empty Potion Flask",
+	retrieve_pouch = "Retrieve Empty Powder Pouch",
 	retrieve_jar = "Retrieve Empty Jar",
 	retrieve_bottle = "Retrieve Empty Beer Bottle",
 	retrieve_alchemist = "Retrieve Empty Alchemist's Flask",

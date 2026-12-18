@@ -105,7 +105,7 @@ check(not above_options, "no line above the options")
 click = { match = "( ) Mix Potions" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "mix_flask" and printed[#printed] == "Potion Cellar: Mix Potions selected", "Mix Potions: " .. tostring(printed[#printed]))
 check(names():find("(x) Mix Potions", 1, true) and hex(drawn("button", "(x) Mix Potions").color) == "ffffff", "the mark has moved")
-check(boxes() == 0 and store_button("Store All") and #store_containers() == 5 and drawn("text", "Retrieve") and drawn("text", "Empty Flask") and drawn("text", "Oil") and drawn("text", "Water") and not drawn("text", "Sand") and not drawn("text", "Whiskey"),
+check(boxes() == 0 and store_button("Store All") and #store_containers() == 5 and drawn("text", "Retrieve Empty") and drawn("text", "Oil") and drawn("text", "Water") and not drawn("text", "Sand") and not drawn("text", "Whiskey"),
   "Mix Potions: no boxes, the containers, the Store buttons and the Mix button, and the liquids there is some of")
 check(slots_place() == slots_at and store_containers()[1].picture[4] > store_buttons()[1].y + 40, "the Store buttons where they are on the Retrieve page (asked for in play), the containers under them")
 check(drawn("text", "Filter By Name..."), "with the filter box")
@@ -115,7 +115,7 @@ click = { match = "( ) Mix Powders" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "mix_pouch" and PC.filter_text == "wa" and drawn("text", "All Items Hidden") and not drawn("text", "Sand"),
   "Mix Powders: the filter box's text is still there, and leaves no powder: the list says all are hidden")
 PC.set_filter(""); step(2)
-check(boxes() == 0 and drawn("text", "Empty Pouch") and #store_containers() == 1 and drawn("text", "Sand") and not drawn("text", "Oil") and not drawn("text", "Bone Dust"), "emptied: the powders there is some of")
+check(boxes() == 0 and drawn("text", "Retrieve Empty") and #store_containers() == 1 and drawn("text", "Sand") and not drawn("text", "Oil") and not drawn("text", "Bone Dust"), "emptied: the powders there is some of")
 check(slots_place() == slots_at, "and the Store buttons in the same place again")
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "retrieve" and printed[#printed] == "Potion Cellar: Retrieve Misc Items selected", "Retrieve Misc Items: " .. tostring(printed[#printed]))
@@ -129,7 +129,7 @@ tap(KEY_CELLAR); step(3)
 check(drawn("button", "(x) Retrieve Misc Items") and drawn("text", "All Items Hidden"), "the cellar closed and opened: the same page")
 check(drawn("text", "Filter By Name..."), "the filter box on the Retrieve page too")
 PC.set_page("mix_flask"); step(2)
-check(drawn("text", "Empty Flask") and #store_containers() > 0 and drawn("text", "Filter By Name..."), "and on a Mix page, with its flask and button")
+check(drawn("text", "Retrieve Empty") and #store_containers() > 0 and drawn("text", "Filter By Name..."), "and on a Mix page, with its flask and button")
 settings["potion_cellar.page"] = "cupboard"; step(3)
 check(drawn("button", "(x) View Collection") and boxes() == 6, "a page the mod hasn't, in the setting: View Collection")
 

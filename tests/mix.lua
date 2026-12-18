@@ -120,10 +120,10 @@ end
 local function shade(rgb, lit) local k = 0.85 * (lit and 1 or 0.7); return hex({ rgb[1] * k, rgb[2] * k, rgb[3] * k }) end
 local WATER, OIL, GLASS = { 0x37 / 255, 0x62 / 255, 0x59 / 255 }, { 0x3b / 255, 0x3b / 255, 0x3c / 255 }, { 1, 1, 1 }
 -- The Mix button: its two lines of text ("Mix Potion" and how full; with nothing picked
--- "Retrieve" and "Empty Flask", the stand-in's letters being 5 wide).
+-- "Retrieve Empty" and "Potion Flask", the stand-in's letters being 5 wide).
 local function mix_button()
   local name, percent
-  for i, w in ipairs(gui_log) do if w[1] == "text" and (w[2] == "Mix Potion" or w[2] == "Mix Powder" or w[2] == "Retrieve") then name, percent = w, gui_log[i + 1] end end
+  for i, w in ipairs(gui_log) do if w[1] == "text" and (w[2] == "Mix Potion" or w[2] == "Mix Powder" or w[2] == "Retrieve Empty") then name, percent = w, gui_log[i + 1] end end
   return name, percent
 end
 -- (the tooltips of the picture and the buttons: not the containers' own, their names, nor
@@ -175,8 +175,8 @@ check(outline[4] == part_top + math.floor((part_bottom - part_top - size) / 2) a
 check(box_edge(PC.widgets.ID.MIX_BACK + 1)[4] == part_top, "the Mix button's box from the part's top")
 check(layers_drawn("flask") == shade(GLASS) .. "@0-100", "nothing picked: all of it in the glass's greys, darker than the list's pictures: " .. layers_drawn("flask"))
 local name, percent = mix_button()
-check(name and name[2] == "Retrieve" and percent[2] == "Empty Flask" and name[3] > outline[3] + size and percent[4] == name[4] + 10 and hex(name.color) == "ffffff",
-  "beside it the Mix button, white; with nothing picked it reads Retrieve Empty Flask, on two lines here (asked for in play): " .. tostring(name and name[2]) .. " / " .. tostring(percent and percent[2]))
+check(name and name[2] == "Retrieve Empty" and percent[2] == "Potion Flask" and name[3] > outline[3] + size and percent[4] == name[4] + 10 and hex(name.color) == "ffffff",
+  "beside it the Mix button, white; with nothing picked it reads Retrieve Empty Potion Flask, on two lines here (asked for in play): " .. tostring(name and name[2]) .. " / " .. tostring(percent and percent[2]))
 local reset = drawn("text", "Reset Mixture")
 -- (its box: the padding above and below its letters, and its four edges)
 check(reset and hex(reset.color) == "999999" and tip_of("text", "Reset Mixture") == nil and reset[4] > percent[4] and reset[4] + 2 + 6 + 4 == part_bottom,
@@ -307,7 +307,7 @@ mouse_at(reset[3] + 2, reset[4] + 3); step(2)
 check(hex(drawn("text", "Reset Mixture").color) == LIT, "the mouse on Reset Mixture: lit")
 press_at(reset[3] + 2, reset[4] + 3)
 mouse_at(20, 300); step(2)
-check(PC.picked_total("flask") == 0 and select(2, mix_button())[2] == "Empty Flask" and drawn("text", "36%") and not bars("Water").picked and globals["potion_cellar_picked"] == "",
+check(PC.picked_total("flask") == 0 and select(2, mix_button())[2] == "Potion Flask" and drawn("text", "36%") and not bars("Water").picked and globals["potion_cellar_picked"] == "",
   "a press on Reset Mixture: nothing is picked for a flask any more")
 check(hex(drawn("text", "Reset Mixture").color) == "999999" and layers_drawn("flask") == shade(GLASS) .. "@0-100", "it is grey again, and the picture empty")
 

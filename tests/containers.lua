@@ -208,7 +208,7 @@ local function button_lines()
   for _, w in ipairs(gui_log) do if w[1] == "text" and box and w[3] > box[3] and w[4] < box[4] + 400 and w.z and w.z < -1000 and w[2] ~= "Reset Mixture" and w[3] < box[3] + 100 then t[#t + 1] = w[2] end end
   return table.concat(t, " / ")
 end
-check(button_lines() == "Retrieve / Empty / Alchemist's / Flask", "nothing picked: the button reads Retrieve Empty Alchemist's Flask (asked for in play): " .. button_lines())
+check(button_lines() == "Retrieve Empty / Alchemist's / Flask", "nothing picked: the button reads Retrieve Empty Alchemist's Flask (asked for in play): " .. button_lines())
 PC.set_picked(PC.substance_of("water"), 300); PC.set_picked(PC.substance_of("oil"), 200); step(2)
 check(button_lines() == "Mix Potion / 100%", "picked again: Mix Potion and how full: " .. button_lines())
 local outline = large()

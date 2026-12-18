@@ -228,7 +228,7 @@ function Lines.draw(gui, player, x, y, w, plain)
 	if PC.picked_total(kind) > 0 then
 		lines = { label(kind), PC.fill(T.percent, { percent = math.ceil(PC.picked_total(kind) * 100 / PC.room(kind)) }) }
 	else
-		lines = PC.part.wrap(gui, T["retrieve_" .. container], bw - 4 * pad)
+		lines = PC.part.wrap(gui, T["retrieve_" .. container], bw - 2 * pad)
 	end
 	local text_top = top + math.floor((bh - (#lines * TEXT_INK + (#lines - 1) * pad)) / 2)
 	for i, text in ipairs(lines) do
