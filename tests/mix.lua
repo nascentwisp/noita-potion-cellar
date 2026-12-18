@@ -39,9 +39,16 @@ local function contents(e)
 end
 local function carried(e) return EntityGetParent(e) == INV_QUICK end
 local GFX = "mods/potion_cellar/files/gfx/"
+-- (the mouse at a place of the interface, on this test's taller screen: the stand-in's own
+-- helper is for the game's 360)
+local function mouse_at(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
 
 -- (two columns, so every line is in view; the stand-in's letters are 5 wide)
 PC.panel_parts.usual.w = 300
+-- (and a taller screen and panel than the game's: the page has the containers and the Store
+-- buttons above its list, on this narrow panel on many lines)
+screen_ui = { 640, 800 }
+PC.panel_parts.usual.h = 755
 settings["potion_cellar.page"] = "mix_flask"
 globals["potion_cellar_amounts"] = "bone=30;oil=1000;sand=1307;water=658;water_temp=500"
 globals["potion_cellar_empties"] = "2,1"
@@ -70,11 +77,11 @@ local function width(bar) return bar and math.floor(bar.sx * 20 + 0.5) or 0 end
 local function drag(name, from, to, hold)
   local t = line(name)
   local y = t[4] + 3
-  mouse_at_ui(t[3] + from * track_w, y); step()
+  mouse_at(t[3] + from * track_w, y); step()
   mouse_down = true; step()
-  mouse_at_ui(t[3] + to * track_w, y); step(2)
+  mouse_at(t[3] + to * track_w, y); step(2)
   -- (and off the panel again, and a few frames on: a click just after a drag is let go doesn't count)
-  if not hold then mouse_down = false; step(); mouse_at_ui(20, 300); step(3) end
+  if not hold then mouse_down = false; step(); mouse_at(20, 300); step(3) end
 end
 -- The large picture: its outline (three times the list's), and its rows from the top, each
 -- { y (under the picture's top), h, colour }.
@@ -111,29 +118,26 @@ local function mix_button()
   for i, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "Mix" then name, percent = w, gui_log[i + 1] end end
   return name, percent
 end
--- (the tooltips of the picture and the buttons: not the containers' own, their names)
-local function tips() local t = {}; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not ({ ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail Flask"] = true })[w[2]] then t[#t + 1] = w[2] .. (w[3] ~= "" and (": " .. w[3]:gsub("\n", ", ")) or "") end end; return t end
+-- (the tooltips of the picture and the buttons: not the containers' own, their names, nor
+-- the Store buttons')
+local OTHERS = { ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail Flask"] = true }
+for _, why in pairs(PC.text.store) do OTHERS[why] = true end
+local function tips() local t = {}; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not OTHERS[w[2]] then t[#t + 1] = w[2] .. (w[3] ~= "" and (": " .. w[3]:gsub("\n", ", ")) or "") end end; return t end
 local function press_at(x, y)
-  mouse_at_ui(x, y); step()
+  mouse_at(x, y); step()
   mouse_down = true; step(); mouse_down = false; step()
 end
 
 -- The page ---------------------------------------------------------------------------------------
-check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) View Items") and drawn("button", "( ) Store Items") and drawn("button", "( ) Mix Powders") and drawn("button", "( ) Retrieve Misc Items"),
-  "the pages' names, Mix Potions the one shown")
+check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) View Items") and not drawn("button", "( ) Store Items") and drawn("button", "( ) Mix Powders") and drawn("button", "( ) Retrieve Misc Items"),
+  "the pages' names, Mix Potions the one shown (no Store Items page: storing is on this one)")
 local empties = drawn("text", "Containers:")
-local function empties_drawn()
-  local found, y = {}, drawn("text", "Containers:")[4] + 2 - 5
-  for _, w in ipairs(gui_log) do
-    if w[4] == y and w[1] == "image" and not w[2]:find("hit_area", 1, true) then found[#found + 1] = w[2]:match("([%w_]+)%.png$") .. "@" .. w[3] - empties[3]
-    elseif w[4] == y - 2 + 5 and w[1] == "text" and w[2] ~= "Containers:" then found[#found + 1] = w[2] .. "@" .. w[3] - empties[3] end
-  end
-  return table.concat(found, " ")
-end
-check(empties_drawn() == "flask_outline@59 potion@59 2x@79 jar_outline@97 jar@97 0x@117 bottle_outline@135 bottle@135 0x@155 alchemist_outline@173 potion_alchemist@173 0x@193 flask_outline@211 potion@211 0x@231",
-  "Containers: the empty flasks with their number, then the game's other flasks, none of each (tests/containers.lua), and no pouch: " .. empties_drawn())
-check(not drawn("text", "Store:") and not drawn("button", "[x] Show Unowned") and not drawn("button", "[x] Liquids") and not drawn("text", "Filter By Type:") and not drawn("text", "[x] Merge Visual Variants") and drawn("text", "Filter By Name..."),
-  "no Store all buttons and no boxes; the filter box is there")
+local function empties_drawn() return select(2, store_containers()) end
+local G = "#999999 faded"
+check(empties_drawn() == "potion 2x, pouch 1x, jar 0x" .. G .. ", bottle 0x" .. G .. ", potion_alchemist 0x" .. G .. ", potion 0x" .. G,
+  "Containers: every container with its number, the flask's white, the one a new potion is made in (tests/store.lua, tests/containers.lua): " .. empties_drawn())
+check(store_button("Store All") and store_button("Empty Slot") and not drawn("button", "[x] Show Unowned") and not drawn("button", "[x] Liquids") and not drawn("text", "Filter By Type:") and not drawn("text", "[x] Merge Visual Variants") and drawn("text", "Filter By Name..."),
+  "the Store buttons and no boxes; the filter box is there")
 local names = {}
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[6] == nil and w.z and w.z > -1100 and w.color and w.color[1] == 1 then names[#names + 1] = w end end
 -- (as the list is read: across a line, then the next)
@@ -144,8 +148,9 @@ check(not drawn("text", "Sand") and not drawn("text", "Whiskey"), "no powder, an
 
 -- The new flask, large ---------------------------------------------------------------------------
 local outline, rows = picture("flask")
-check(outline and outline.sy == 3 and outline[3] == empties[3] and outline[4] > empties[4] and #rows == 12 and rows[1].sx == 3,
-  "under that line: the flask's picture three times as large, in its rows")
+local every = store_button("Store All")
+check(outline and outline.sy == 3 and ((outline[4] == every.y and outline[3] == every.x + every.w + 16) or (outline[4] > every.y and outline[3] == store_buttons()[1].x)) and #rows == 12 and rows[1].sx == 3,
+  "after Store All, four times the padding apart, or on a next line under the first button: the flask's picture three times as large, in its rows")
 check(layers_drawn("flask") == shade(GLASS) .. "@6-41", "nothing picked: all of it in the glass's greys, darker than the list's pictures: " .. layers_drawn("flask"))
 local name, percent = mix_button()
 check(name and percent[2] == "0%" and name[3] > outline[3] + 48 and name[4] >= outline[4] and percent[4] == name[4] + 10 and hex(name.color) == "ffffff",
@@ -171,7 +176,7 @@ check(width(bars("Water").picked) == math.floor(track_w * 0.5 + 0.5) and hex(bar
   "an amber bar reaches as far as is picked, in front of the faint one")
 check(select(2, mix_button())[2] == "50%", "the Mix button reads how full the flask will be")
 check(globals["potion_cellar_picked"] == nil or globals["potion_cellar_picked"] == "", "not saved while the mouse is held")
-mouse_down = false; step(); mouse_at_ui(20, 300); step()
+mouse_down = false; step(); mouse_at(20, 300); step()
 check(globals["potion_cellar_picked"] == "flask:water=500", "let go: saved with the run: " .. tostring(globals["potion_cellar_picked"]))
 check(drawn("button", "Reset") and hex(drawn("button", "Reset").color) == "ffffff", "Reset is a button now")
 -- (half a flask: the game's rule puts the top of it at 0.18 + 0.5 * 0.67 of the height, row 25 of the 48)
@@ -201,14 +206,23 @@ check(twice == nil, "no two of the page's pictures with one widget ID")
 
 -- The mouse on the picture, or on the button -----------------------------------------------------
 local LIT = hex(PC.widgets.VIEW)
-mouse_at_ui(outline[3] + 20, outline[4] + 20); step(2)
+mouse_at(outline[3] + 20, outline[4] + 20); step(2)
 check(layers_drawn("flask") == shade(GLASS, true) .. "@6-8 " .. shade(OIL, true) .. "@9-30 " .. shade(WATER, true) .. "@31-41", "the mouse on the picture: it is at full brightness")
 check(hex(mix_button().color) == LIT, "and the Mix button is lit as if the mouse were on it")
 name = mix_button()
-mouse_at_ui(name[3] + 2, name[4] + 3); step(2)
+mouse_at(name[3] + 2, name[4] + 3); step(2)
 check(hex(mix_button().color) == LIT and layers_drawn("flask"):find(shade(WATER, true), 1, true), "the mouse on the button: the same")
-mouse_at_ui(20, 300); step(2)
+-- what making it would change (asked for in play): the flask it takes, the slot it goes in
+check(empties_drawn():find("^potion 2<%-1>x, pouch 1x") ~= nil, "and -1 in red in the flasks' number: " .. empties_drawn())
+local minus
+for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "-1" then minus = w end end
+check(minus and hex(minus.color) == "ff7373", "(its red)")
+local slot = store_buttons()[1]
+check(slot.text == "Empty Slot" and #slot.pictures > 0 and slot.pictures[1][5] == 0.5 and slot.pictures[1].sx == 2, "the slot it goes in has its picture, faded, at twice the list's size")
+check(#store_buttons()[2].pictures == 0, "(the others none)")
+mouse_at(20, 300); step(2)
 check(hex(mix_button().color) == "ffffff" and layers_drawn("flask"):find(shade(WATER), 1, true), "the mouse elsewhere: the button white, the picture darker again")
+check(not empties_drawn():find("<", 1, true) and #store_buttons()[1].pictures == 0, "and no -1, no picture in the slot")
 
 -- A press on the picture -------------------------------------------------------------------------
 printed = {}
@@ -220,7 +234,7 @@ check(contents(flask) == "oil=700;water=300", "holding what was picked: " .. con
 check(PC.amounts.water == 358 and PC.amounts.oil == 300 and PC.empties.flask == 1, "the cellar has that much less, and one empty flask fewer")
 check(globals["potion_cellar_amounts"] == "bone=30;oil=300;sand=1307;water=358;water_temp=500" and globals["potion_cellar_empties"] == "1,1", "saved with the run")
 check(printed[#printed] == "Potion Cellar: potion made", "with a message: " .. tostring(printed[#printed]))
-mouse_at_ui(20, 300); step(2)
+mouse_at(20, 300); step(2)
 check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 300 and drawn("text", "30/36%") and drawn("text", "30/30%") and select(2, mix_button())[2] == "60%",
   "what was picked stays picked, as far as there is still that much: the oil's 70 is now 30")
 
@@ -228,8 +242,7 @@ check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 300 and drawn("tex
 click = { match = "( ) Mix Powders" }; step(3); click = nil
 check(drawn("button", "(x) Mix Powders") and settings["potion_cellar.page"] == "mix_pouch" and printed[#printed] == "Potion Cellar: Mix Powders selected",
   "a click on another page's name: that page is shown, kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
-empties = drawn("text", "Containers:")
-check(empties_drawn() == "pouch_outline@59 pouch@59 1x@79", "Containers: the empty pouches alone: " .. empties_drawn())
+check(empties_drawn() == "potion 1x, pouch 1x, jar 0x" .. G .. ", bottle 0x" .. G .. ", potion_alchemist 0x" .. G .. ", potion 0x" .. G, "Containers: every container, nothing to choose: " .. empties_drawn())
 names = {}
 for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and w.color[1] == 1 then names[#names + 1] = w[2] end end
 check(table.concat(names, ", ") == "Bone Dust, Sand", "the list: the powders there is some of: " .. table.concat(names, ", "))
@@ -248,14 +261,14 @@ local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(not log:find("came holding", 1, true) and not log:find("switched off", 1, true), "it came empty, its filling script off: nothing had to be undone")
 check(PC.amounts.sand == nil and PC.empties.pouch == 0 and PC.picked.pouch.sand == nil and printed[#printed] == "Potion Cellar: pouch made", "the cellar has no sand left, no empty pouch, and nothing of it picked")
 check(hex(mix_button().color) == "999999" and #tips() == 0, "no empty pouch left: the button is grey, with no tooltip while the mouse hasn't left it")
-mouse_at_ui(20, 300); step(2)
-mouse_at_ui(name[3] + 2, name[4] + 3); step(2)
+mouse_at(20, 300); step(2)
+mouse_at(name[3] + 2, name[4] + 3); step(2)
 check(hex(mix_button().color) == "999999" and tips()[1] == "The cellar has no empty pouch" and #tips() >= 2, "the mouse back on it: still grey, the tooltip of the button and of the picture saying only why")
 outline, rows = picture("pouch")
 check(outline[5] == 0.3 and rows[1].alpha == 0.3 and layers_drawn("pouch") == shade(GLASS) .. "@3-44", "and the picture is faded and empty: " .. layers_drawn("pouch"))
 press_at(outline[3] + 20, outline[4] + 20)
 check(#entities_loaded == 2, "a press on it makes nothing")
-mouse_at_ui(20, 300); step(2)
+mouse_at(20, 300); step(2)
 check(not drawn("text", "Sand") and line("Bone Dust"), "Sand has left the list: there is none of it")
 -- (what the stand-in gives for the game's own pouch file: one that has filled itself)
 check(contents(EntityLoad("data/entities/items/pickup/powder_stash.xml", 0, 0)) == "sand=300", "(the game's own pouch comes filled: the mod's file is what keeps a new one empty)")
@@ -273,7 +286,7 @@ name = mix_button()
 press_at(name[3] + 2, name[4] + 3)
 local empty = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(empty ~= pouch and carried(empty) and contents(empty) == "" and PC.empties.flask == 0, "Mix with nothing picked: an empty flask, out of the cellar")
-mouse_at_ui(20, 300); step(2)
+mouse_at(20, 300); step(2)
 check(tips()[1] == "The cellar has no empty flask" and hex(mix_button().color) == "999999", "no empty flask left: grey, the tooltip saying why")
 
 -- No free slot ---------------------------------------------------------------------------------

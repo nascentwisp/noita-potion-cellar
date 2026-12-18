@@ -48,7 +48,7 @@ PC.item_files = {
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
-local function mouse_at(x, y) mouse_at_ui(x, y * 360 / 480) end
+local function mouse_at(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
 -- the line's tooltip (the mod's own) with the mouse on its name: "title|lines", or nil
 local function tip_on(name)
   local w = drawn("text", name)
@@ -63,9 +63,10 @@ local function carried(e) return EntityGetParent(e) == INV_QUICK end
 local function hold(e) comps[INV2].f.mActiveItem = e end
 local I = "    "
 
--- (a taller screen and panel than the game's, with one wide column, so that no name is cut)
-screen_ui = { 640, 480 }
-PC.panel_parts.usual.h = 435
+-- (a taller screen and panel than the game's (the pages with Store buttons have them and
+-- the containers above their list), with one wide column, so that no name is cut)
+screen_ui = { 640, 800 }
+PC.panel_parts.usual.h = 755
 PC.panel_parts.usual.w = 260
 PC.set_box("show_gases", false); PC.set_box("show_solids", false)
 PC.set_box("show_liquids", true); PC.set_box("show_misc", true); PC.set_box("show_unowned", true)

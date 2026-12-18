@@ -365,9 +365,25 @@ function PC.store(player, which)
 	local held = inv2 and ComponentGetValue2(inv2, "mActiveItem")
 	local going = {}
 	for _, c in ipairs(found) do going[c.entity] = true end
+	-- (what the game is to hold in place of a held item that goes: a wand, else an item that
+	-- stays, else none)
+	local function instead(e)
+		local other = 0
+		for _, o in ipairs(EntityGetAllChildren(quick) or {}) do
+			if o ~= e and not going[o] and EntityGetIsAlive(o) and (other == 0 or (EntityHasTag(o, "wand") and not EntityHasTag(other, "wand"))) then other = o end
+		end
+		return other
+	end
 	local stored, last, parts = 0, nil, {}
 	for _, c in ipairs(found) do
 		if c.kind ~= "misc" then
+			-- (a held flask or pouch: the game is to hold another item, or it goes on naming the
+			-- one taken as the one in hand: seen in play)
+			local other = c.entity == held and inv2 and instead(c.entity)
+			if other then
+				ComponentSetValue2(inv2, "mActiveItem", other)
+				PC.kept = nil
+			end
 			if take(c) then
 				for id, n in pairs(c.contents) do PC.add_amount(id, n) end
 				PC.add_empty(c.kind)
@@ -375,15 +391,11 @@ function PC.store(player, which)
 				local has = {}
 				for id, n in pairs(c.contents) do has[#has + 1] = id .. " " .. tostring(n) end
 				table.sort(has)
-				parts[#parts + 1] = c.kind .. " " .. c.entity .. " (" .. (#has > 0 and table.concat(has, ", ") or "empty") .. ")"
+				parts[#parts + 1] = c.kind .. " " .. c.entity .. " (" .. (#has > 0 and table.concat(has, ", ") or "empty") .. ")" .. (other and (", held: held instead: " .. tostring(other)) or "")
 			end
 		elseif c.entity == held and inv2 then
-			-- the held one: the game is to hold another item first (a wand, else an item that
-			-- stays, else none) and put this one away
-			local other = 0
-			for _, e in ipairs(EntityGetAllChildren(quick) or {}) do
-				if e ~= c.entity and not going[e] and EntityGetIsAlive(e) and (other == 0 or (EntityHasTag(e, "wand") and not EntityHasTag(other, "wand"))) then other = e end
-			end
+			-- the held one: the game is to hold another item first and put this one away
+			local other = instead(c.entity)
 			ComponentSetValue2(inv2, "mActiveItem", other)
 			-- (the kit's note of the held item, for a turn of the wheel: it is to follow this)
 			PC.kept = nil
@@ -464,7 +476,10 @@ function PC.free_item_slots(player)
 	return math.max(0, ITEM_SLOTS - items)
 end
 
--- The first of the slots for items that no carried item is in (counted from 0), or nil.
+-- The slot a new item goes in (a made flask or pouch, a retrieved item): the one chosen on
+-- the page (a click on an empty slot's button: PC.chosen_slot, counted from 0, for the
+-- session) while no carried item is in it, else the first that none is in; nil for none.
+PC.chosen_slot = nil
 local function free_item_slot(player)
 	local taken = {}
 	for _, item in ipairs(EntityGetAllChildren(quick_inventory(player)) or {}) do
@@ -473,10 +488,12 @@ local function free_item_slot(player)
 			taken[(ComponentGetValue2(ic, "inventory_slot"))] = true
 		end
 	end
+	if PC.chosen_slot and not taken[PC.chosen_slot] then return PC.chosen_slot end
 	for slot = 0, ITEM_SLOTS - 1 do
 		if not taken[slot] then return slot end
 	end
 end
+PC.target_slot = free_item_slot
 
 -- Whether a new flask or pouch (kind) can be made now: the cellar has an empty one, and the
 -- inventory a free slot for it. Otherwise nil and why (for the button's tooltip).

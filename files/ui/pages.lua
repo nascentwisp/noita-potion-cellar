@@ -1,7 +1,7 @@
 -- Potion Cellar: the pages, in two parts of the panel the panel kit gives a mod
 -- (files/kit/panel.lua).
 -- In the title bar, right of the title (asked for in play), the pages' names: "(x) View
--- Items  ( ) Store Items  ( ) Mix Potions  ( ) Mix Powders  ( ) Retrieve Misc Items", the one shown marked
+-- Items  ( ) Mix Potions  ( ) Mix Powders  ( ) Retrieve Misc Items", the one shown marked
 -- and white, the others grey; a click on another shows that page (PC.set_page:
 -- files/core.lua). They are on as few lines as the bar's width allows: one beside the other
 -- while they fit, twice the padding between them (on the game's screen all on one line).
@@ -10,9 +10,10 @@
 -- that has room for it after its names, twice the padding between; where none has, on a
 -- line of its own under them, its end at the right end too. Its room is that of a number of
 -- three figures, whatever the number is, so that the names' lines stay as they are while
--- the list changes. The Store Items page has no list, and no count (its room is kept).
--- Under the title bar, the page's own lines: files/ui/store.lua, files/ui/mix.lua; the
--- View Items and Retrieve pages have none.
+-- the list changes.
+-- Under the title bar, the page's own lines: on the pages that put items in the inventory,
+-- what it holds and storing it (files/ui/store.lua), with a Mix page's new flask
+-- (files/ui/mix.lua); the View Items page has none.
 
 local W = PC.widgets
 local T = PC.text.panel
@@ -22,7 +23,7 @@ W.ID.PAGE = 2130   -- + 0..4: the pages' names
 
 PC.bar_part, PC.top_part = {}, {}
 local Bar, Part = PC.bar_part, PC.top_part
-local LINES = { store = PC.store_lines, mix_flask = PC.mix_lines, mix_pouch = PC.mix_lines }
+local LINES = { mix_flask = PC.mix_lines, mix_pouch = PC.mix_lines, retrieve = PC.retrieve_lines }
 
 local function label(page)
 	return PC.fill(PC.page() == page and T.page_shown or T.page_other, { page = PC.text.page[page] })

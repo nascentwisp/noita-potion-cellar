@@ -57,17 +57,18 @@ local function listed(color)
   end
   return table.concat(t, ", ")
 end
-local function mouse_at(x, y) mouse_at_ui(x, y * 360 / 480) end
+local function mouse_at(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
 local function press_at(x, y)
   mouse_at(x, y); step()
   mouse_down = true; step(); mouse_down = false; step()
   mouse_at(20, 400); step()
 end
 local function carried(e) return EntityGetParent(e) == INV_QUICK end
--- (a taller screen and panel than the game's, so that every line is in view, and a panel
+-- (a taller screen and panel than the game's (the pages with Store buttons have them and
+-- the containers above their list), so that every line is in view, and a panel
 -- with one wide column, so that no name is cut)
-screen_ui = { 640, 480 }
-PC.panel_parts.usual.h = 435
+screen_ui = { 640, 800 }
+PC.panel_parts.usual.h = 755
 PC.panel_parts.usual.w = 260
 PC.set_box("show_gases", false); PC.set_box("show_liquids", false); PC.set_box("show_solids", false)
 PC.set_box("merge_display", false)

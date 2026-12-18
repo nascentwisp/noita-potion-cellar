@@ -20,7 +20,10 @@ local function numbers()
   table.sort(parts)
   return table.concat(parts, " ") .. " Mix " .. tostring(button)
 end
-local function tip() for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not ({ ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail Flask"] = true })[w[2]] then return (w[3]:gsub("\n", ", ")) end end end
+-- (the new flask's: not the containers' own, nor the Store buttons')
+local OTHERS = { ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail Flask"] = true }
+for _, why in pairs(PC.text.store) do OTHERS[why] = true end
+local function tip() for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not OTHERS[w[2]] then return (w[3]:gsub("\n", ", ")) end end end
 local function substance(id)
   for _, s in ipairs(PC.substances_shown()) do if s.ids[1] == id then return s end end
   error("no line for " .. id)
@@ -28,6 +31,9 @@ end
 local function pick(id, amount) PC.set_picked(substance(id), amount); step(2) end
 
 PC.panel_parts.usual.w = 300
+-- (taller than the screen, so that every line is in view under the containers and the Store
+-- buttons)
+PC.panel_parts.usual.h = 600
 settings["potion_cellar.page"] = "mix_flask"
 globals["potion_cellar_amounts"] = "alcohol=609;bone=301;oil=658;sand=658;water=301;water_temp=600"
 globals["potion_cellar_empties"] = "2,1"

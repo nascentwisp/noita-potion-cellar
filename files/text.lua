@@ -29,7 +29,6 @@ T.name = {
 -- the rest of the panel.
 T.page = {
 	view = "View Items",
-	store = "Store Items",
 	mix_flask = "Mix Potions",
 	mix_pouch = "Mix Powders",
 	retrieve = "Retrieve Misc Items",
@@ -58,24 +57,28 @@ T.panel = {
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes
 	-- leave nothing, the filter box's text does, or the cellar holds nothing the page lists
 	list_hidden = "All Items Hidden",
-	-- Store Items, under the containers: a large square button for each of the inventory's
-	-- four slots for items, its item's picture and under it this, {name} the name the game
-	-- gives the item while it is held ("Water Potion (100% Full)"); for a slot with nothing
-	-- in it, the next one, grey; and last the button that stores every item
+	-- The Mix pages and Retrieve Misc Items, under the containers: a large square button for
+	-- each of the inventory's four slots for items, its item's picture and under it this,
+	-- {name} the name the game gives the item while it is held ("Water Potion (100% Full)");
+	-- for a slot with nothing in it, the next one (white on the slot a new item goes in, grey
+	-- on the others); and last the button that stores every item
 	store_item = "Store {name}",
 	empty_slot = "Empty Slot",
 	store_every = "Store All",
-	-- Store Items, while the mouse is on one of those buttons: in a container's number
+	-- The same pages, while the mouse is on one of those buttons: in a container's number
 	-- ({added} in empty_count, below), in green, how many more empty ones storing would
 	-- give: "3+1x"
 	empty_added = "+{n}",
+	-- A Mix page, while the mouse is on the new flask or its Mix button: in the number of the
+	-- container it is made in, in red, the one it takes: "3-1x" (none with "Infinite
+	-- Cellar" on, which takes nothing)
+	empty_taken = "-{n}",
 	-- View Items, the first line of boxes: this label, then the two boxes that say how
 	-- things are listed: "Display Options: [x] Show Unowned  [x] Merge Visual Variants"
 	options = "Display Options:",
-	-- Store Items and the Mix pages, their first line: how many empty flasks and pouches the
-	-- cellar has: this label, then a flask's picture with its number and a pouch's with its
-	-- number (a Mix page has its one kind; Store Items has each one's name too, above its
-	-- number). {added}: what storing would add, above, or nothing
+	-- The Mix pages and Retrieve Misc Items, their first line: how many empty containers
+	-- the cellar has: this label, then each container's picture, its name, and under it its
+	-- number. {added}: what storing would add, or what mixing would take, above, or nothing
 	empties = "Containers:",
 	empty_count = "{n}{added}x",
 	-- with the mod setting "Infinite Cellar" on: in place of the number in how many of a
@@ -85,8 +88,8 @@ T.panel = {
 	infinite = "∞",
 	-- on that line, a container's tooltip: its name (the flask's and the pouch's are the
 	-- game's own names for them), and under it how much it holds when that isn't what a
-	-- flask holds ({percent}: of a flask's hundred). On Store Items the name is beside its
-	-- picture, and only a container that holds another amount has the tooltip
+	-- flask holds ({percent}: of a flask's hundred). The name is beside its picture, and only a
+	-- container that holds another amount has the tooltip
 	container = {
 		flask = "Potion Flask",
 		pouch = "Powder Pouch",
@@ -120,13 +123,13 @@ T.panel = {
 	-- Retrieve Misc Items, a stored item with something of its own that its line doesn't say
 	-- (T.item.state below): this, then that of the one a click gives back
 	next_out = "Next Retrieved:",
-	-- (Store Items, a slot's button: the item's name as on the button, then, each on its own
+	-- (a slot's button: the item's name as on the button, then, each on its own
 	-- line, the materials it holds, most first, and how full of each it is, or what it has
 	-- of its own: T.item.state below)
 	tip_indent = "    ",
 }
 
--- Why a Store button of the Store Items page is grey: its tooltip, and nothing else (no full
+-- Why a Store button is grey: its tooltip, and nothing else (no full
 -- stop at the end; a second sentence would go on a line of its own).
 T.store = {
 	-- Store All Items: you carry no item
@@ -250,7 +253,7 @@ T.message = {
 	unticked = "{box} unticked",
 	-- a click on another page, {page} its name: "Mix Potions selected"
 	page = "{page} selected",
-	-- a Store button of the Store Items page: one flask, one pouch, one other item ({name}: what it is called),
+	-- a Store button: one flask, one pouch, one other item ({name}: what it is called),
 	-- or several items ({n}: how many)
 	stored_flask = "flask stored",
 	stored_pouch = "pouch stored",

@@ -40,11 +40,11 @@ local function listed()
 end
 -- (the mouse at a place of the interface, on this test's taller screen: the stand-in's own
 -- helper is for the game's 360)
-local function mouse_at(x, y) mouse_at_ui(x, y * 360 / 480) end
+local function mouse_at(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
 local function press_at(x, y)
   mouse_at(x, y); step()
   mouse_down = true; step(); mouse_down = false; step()
-  mouse_at(20, 400); step()
+  mouse_at(20, screen_ui[2] - 80); step()
 end
 local function fields(e) local f = comps[EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")].f; return f.item_name .. " " .. f.ui_sprite .. " " .. tostring(f.custom) end
 
@@ -59,7 +59,7 @@ tap(KEY_CELLAR)
 step(3)
 
 -- The Store Items page ---------------------------------------------------------------------------
-PC.set_page("store"); step(2)
+PC.set_page("retrieve"); step(2)
 local DIM, WHITE = "999999", "ffffff"
 local b1, b2, b3 = store_button("Store Kiuaskivi", 1), store_button("Store Kiuaskivi", 2), store_button("Store Emerald Tablet")
 local b4, every = store_button("Empty Slot"), store_button("Store All")
@@ -67,8 +67,8 @@ local b4, every = store_button("Empty Slot"), store_button("Store All")
 local function before(a, b) return a.y < b.y or (a.y == b.y and a.x < b.x) end
 check(b1 and b2 and b3 and b4 and every and before(b1, b2) and before(b2, b3) and before(b3, b4) and before(b4, every) and b1.y == b2.y and every.y > b1.y,
   "a large button for each of the four item slots, in their order, then Store All, on as many lines as the width needs")
-check(hex(b1.title.color) == WHITE and hex(every.title.color) == WHITE and hex(b4.title.color) == DIM and b1.tip == nil and every.tip == nil and b4.tip == nil,
-  "the ones that can store white, with no tooltip; the empty slot's grey, with none either")
+check(hex(b1.title.color) == WHITE and hex(every.title.color) == WHITE and hex(b4.title.color) == WHITE and b1.tip == nil and every.tip == nil and b4.tip == nil,
+  "the ones that can store white, with no tooltip; the empty slot white too, the one a new item goes in, with none either")
 -- (the stand-in's pictures are 20 x 20: drawn at twice their size, 40 x 40)
 check(b1.picture and b1.picture[2] == "data/ui_gfx/items/kiuaskivi.png" and b1.picture.sx == 2 and b1.picture[5] == 1 and b3.picture[2] == "data/ui_gfx/items/emerald_tablet.png" and b4.picture == nil and every.picture == nil,
   "each slot's button has its item's picture from the inventory, twice its size; the empty slot's and Store All have none")
@@ -123,7 +123,7 @@ press_at(name[3] + 5, name[4] + 3)
 check(kept(stone1) and kept(stone2), "on the View Items page a press on an item's line does nothing")
 PC.set_page("mix_flask"); step(3)
 check(listed() == "All Items Hidden", "a Mix page lists no item: " .. listed())
-PC.set_page("store"); step(3)
+PC.set_page("retrieve"); step(3)
 
 -- The held item ----------------------------------------------------------------------------------
 local held = make_item("ukkoskivi")
@@ -136,7 +136,7 @@ check(kept(held) and carried(WAND) and #tag_switches == 0, "once the game has pu
 check((GlobalsGetValue("potion_cellar_debug_log", "")):find("(Ukkoskivi) kept after", 1, true), "and the log says so")
 PC.set_page("view"); step(2)
 check(listed():find("Teleportatium, Ukkoskivi, Water", 1, true), "and listed")
-PC.set_page("store"); step(2)
+PC.set_page("retrieve"); step(2)
 -- a game that doesn't get to putting it away: it is moved all the same, after half a second
 local stuck = make_item("stuck stone")
 hold(stuck); step(2)
@@ -185,15 +185,28 @@ EntityKill(theirs); end_of_frame()
 hold(WAND); step(2)
 
 -- Retrieve Misc Items ----------------------------------------------------------------------------
+-- (taller still: the page has the containers and the Store buttons above its list, which on
+-- this narrow panel take seven lines)
+screen_ui = { 640, 800 }
+PC.panel_parts.usual.h = 755
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
+-- (a name on the list's layer: a carried item's name is on its Store button too)
+local function in_list(text)
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == text and w.z and w.z > -1100 then return w end end
+end
 check(listed() == "Emerald Tablet, Kiuaskivi, Last Stone, My Stone, Other Stone, Stuck Stone, Ukkoskivi", "the Retrieve page lists the kept items alone, by name: " .. listed())
 check(drawn("text", "2x") and drawn("image", "data/ui_gfx/items/kiuaskivi.png"), "with how many and their pictures")
-name = drawn("text", "Kiuaskivi")
+name = in_list("Kiuaskivi")
 mouse_at(name[3] + 5, name[4] + 3); step(2)
-check(hex(drawn("text", "Kiuaskivi").color) == hex(PC.widgets.VIEW) and hex(drawn("text", "Emerald Tablet").color) == "ffffff", "the line under the mouse is lit")
+check(hex(in_list("Kiuaskivi").color) == hex(PC.widgets.VIEW) and hex(in_list("Emerald Tablet").color) == "ffffff", "the line under the mouse is lit")
+-- (the containers' and the grey Store buttons' tooltips are on areas of their own above)
 local tips = 0
-for _, w in ipairs(gui_log) do if w[1] == "tooltip" then tips = tips + 1 end end
-check(tips == 0, "with no tooltip")
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" and (tostring(w[2]) .. tostring(w[3])):find("Kiuaskivi", 1, true) then tips = tips + 1 end end
+check(tips == 0 and own_tip() == nil, "with no tooltip")
+-- (the line under the mouse in the last frame: its picture faded in the slot it would go in)
+local target = store_buttons()[PC.target_slot(PLAYER) + 1]
+check(target.text == "Empty Slot" and target.picture and target.picture[2] == "data/ui_gfx/items/kiuaskivi.png" and target.picture[5] == 0.5 and target.picture.sx == 2,
+  "and its picture, faded, in the empty slot it would go in")
 -- (the Sampo is in the first slot for items: the first free one is the second)
 comps[EntityGetFirstComponentIncludingDisabled(sampo, "ItemComponent")].f.inventory_slot = { 0, 0 }
 printed = {}
@@ -204,7 +217,7 @@ check(carried(back) and (kept(stone1) or kept(stone2)) and item_slot(back)[1] ==
 check(fields(back):find("^kiuaskivi data/ui_gfx/items/kiuaskivi.png [ab]$") and #ents[back].comps == 1, "as it was when it was stored")
 check(printed[#printed] == "Potion Cellar: Kiuaskivi retrieved" and comps[INV2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again: " .. tostring(printed[#printed]))
 step(2)
-name = drawn("text", "Kiuaskivi")
+name = in_list("Kiuaskivi")
 local its_one = false
 for _, w in ipairs(all_texts("1x")) do if name and w[4] == name[4] and w[3] + 10 == name[3] - 20 + 130 then its_one = true end end
 check(name and not drawn("text", "2x") and its_one, "the line is still there for the other one, now with x1 at its cell's right end")
@@ -213,11 +226,11 @@ check(carried(stone1) and carried(stone2) and item_slot(stone1)[1] ~= item_slot(
 step(2)
 check(listed() == "Emerald Tablet, Last Stone, My Stone, Other Stone, Stuck Stone, Ukkoskivi", "and the line is gone: " .. listed())
 -- the inventory's four slots for items: the Sampo, the two stones, one more
-name = drawn("text", "Emerald Tablet")
+name = in_list("Emerald Tablet")
 press_at(name[3] + 5, name[4] + 3)
 check(carried(tablet), "(a fourth item retrieved: the inventory's slots for items are full)")
 printed = {}
-name = drawn("text", "Ukkoskivi")
+name = in_list("Ukkoskivi")
 press_at(name[3] + 5, name[4] + 3)
 check(kept(held) and printed[#printed] == "Potion Cellar: Your inventory has no free item slot", "no free slot: a press gives nothing back, and a message says why: " .. tostring(printed[#printed]))
 local slots = {}
@@ -227,7 +240,7 @@ check(table.concat(slots, ",") == "0,1,2,3", "the four carried items are in the 
 
 -- Stored again -----------------------------------------------------------------------------------
 press_store("Store All", true)
-check(kept(stone1) and kept(stone2) and kept(tablet) and carried(sampo), "back on the Store Items page, Store All: they are kept again, the Sampo stays")
+check(kept(stone1) and kept(stone2) and kept(tablet) and carried(sampo), "Store All: they are kept again, the Sampo stays")
 check(#ents[PLAYER].children == 3, "in the same child of the player: no second one is made")
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(log:find("stored (all): item", 1, true) and log:find("retrieved: item", 1, true) and log:find("made the player's child for kept items", 1, true), "the log has what was stored and retrieved")

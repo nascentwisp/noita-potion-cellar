@@ -36,29 +36,19 @@ local function press_at(x, y)
   mouse_down = true; step(); mouse_down = false; step()
   mouse_at_ui(20, 300); step()
 end
--- the line "Containers:": each picture and number on it, and a number's colour when it
--- isn't white; where each number is, by the picture before it
+-- On Mix Potions, the containers a new potion can be made in (all but the pouch, which is
+-- there too): each one's picture and number, and a number's colour when it isn't white
+-- (store_containers); where to press to choose each, its picture's middle
 local function empties_drawn()
-  local label = drawn("text", "Containers:")
-  local found, places, y, last = {}, {}, label[4] + 2 - 5, nil
-  for _, w in ipairs(gui_log) do
-    if w[4] == y and w[1] == "image" and not w[2]:find("hit_area", 1, true) then
-      last = w[2]:match("([%w_]+)%.png$")
-      if not last:find("_outline", 1, true) then found[#found + 1] = last end
-    elseif w[4] == y - 2 + 5 and w[1] == "text" and w[2] ~= "Containers:" then
-      found[#found] = found[#found] .. " " .. w[2] .. (hex(w.color) ~= "ffffff" and ("#" .. hex(w.color)) or "")
-      places[#found] = { w[3] - 10, w[4] + 1 }
+  local found, places = {}, {}
+  for _, c in ipairs((store_containers())) do
+    if c.kind ~= "pouch" then
+      local col = c.count_widget.color
+      found[#found + 1] = c.kind .. " " .. c.count .. (hex(col) ~= "ffffff" and ("#" .. hex(col)) or "")
+      places[#found] = { c.picture[3] + 16, c.picture[4] + 16 }
     end
   end
   return table.concat(found, ", "), places
-end
--- the containers on that line whose picture is faded
-local function faded()
-  local found, y = {}, drawn("text", "Containers:")[4] + 2 - 5
-  for _, w in ipairs(gui_log) do
-    if w[4] == y and w[1] == "image" and not w[2]:find("hit_area", 1, true) and not w[2]:find("_outline", 1, true) and w[5] < 1 then found[#found + 1] = w[2]:match("([%w_]+)%.png$") end
-  end
-  return table.concat(found, ", ")
 end
 -- the tooltips on that line: each one's two parts, once
 local function tips()
@@ -87,7 +77,7 @@ local GREY = hex(PC.widgets.DIM)
 PC.panel_parts.usual.w = 420
 globals["potion_cellar_amounts"] = "oil=1000;water=2000"
 globals["potion_cellar_empties"] = "2,1"
-settings["potion_cellar.page"] = "store"
+settings["potion_cellar.page"] = "retrieve"
 tap(KEY_CELLAR)
 step(2)
 
@@ -235,7 +225,7 @@ check(PC.holds("flask") == 1000 and PC.holds("pouch") == 1500, "(what a flask an
 -- A narrow panel: the containers go on on a next line ----------------------------------------------------
 -- (on the Store Items page each is a cell as wide as the widest: a picture's 32, 4, and its
 -- name, here "Alchemist's Flask", 85; 8 between two; the first 4 after the label's 55)
-PC.set_page("store"); step(2)
+PC.set_page("retrieve"); step(2)
 local function first_button_y()
   local y
   for _, b in ipairs(store_buttons()) do y = math.min(y or b.y, b.y) end

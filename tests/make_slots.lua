@@ -56,4 +56,32 @@ PC.empties.flask = 1
 PC.make(PLAYER, "flask"); step()
 check(slots() == "flask@0 flask@1 pouch@1 item@3", "a potion made is in the first slot: " .. slots())
 check(PC.free_item_slots(PLAYER) == 0 and select(2, PC.can_make(PLAYER, "flask")) ~= nil, "and with four items carried there is no slot for another, though the third slot is empty")
+
+-- The slot chosen on the page (a click on an empty slot's button: tests/store.lua) -----------------
+-- (asked for in play: choosing where a new potion or a retrieved item goes)
+local gone = {}
+for _, e in ipairs(ents[INV_QUICK].children) do if not EntityHasTag(e, "wand") and e ~= other then gone[#gone + 1] = e end end
+for _, e in ipairs(gone) do EntityKill(e) end
+step()
+check(slots() == "item@3", "(only the other item left, in the fourth slot: " .. slots() .. ")")
+PC.chosen_slot = 2
+PC.empties.flask, PC.empties.pouch = 2, 1
+PC.make(PLAYER, "flask"); step()
+check(slots() == "flask@2 item@3", "the third slot chosen: the potion made goes there, not in the first: " .. slots())
+PC.make(PLAYER, "pouch"); step()
+check(slots() == "pouch@0 flask@2 item@3", "the chosen one taken: the next goes in the first free one again: " .. slots())
+check(PC.chosen_slot == 2 and PC.target_slot(PLAYER) == 1, "(the choice is kept: it is used again once that slot is free)")
+EntityKill(ents[INV_QUICK].children[3]); step()
+PC.make(PLAYER, "flask"); step()
+check(slots() == "pouch@0 flask@2 item@3", "the chosen slot free again: the next potion goes there: " .. slots())
+-- a retrieved item too
+local stone = make_item("kiuaskivi", { slot = 1 })
+step()
+PC.store(PLAYER, stone); step(2)
+check(slots() == "pouch@0 flask@2 item@3", "(a stone stored)")
+PC.chosen_slot = 1
+local key = PC.kept_items(PLAYER)[1].key
+PC.retrieve(PLAYER, key); step()
+check(slots() == "pouch@0 item@1 flask@2 item@3" and item_slot(stone)[1] == 1, "retrieved: in the chosen slot: " .. slots())
+PC.chosen_slot = nil
 io.write("all checks passed\n")

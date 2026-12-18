@@ -35,17 +35,6 @@ local function press_at(x, y)
   mouse_down = true; step(); mouse_down = false; step()
   mouse_at_ui(20, 300); step()
 end
--- the line "Containers:": each picture and number on it, with where it is from the label,
--- and a number's colour when it isn't white
-local function empties_drawn()
-  local label = drawn("text", "Containers:")
-  local found, y = {}, label[4] + 2 - 5
-  for _, w in ipairs(gui_log) do
-    if w[4] == y and w[1] == "image" and not w[2]:find("hit_area", 1, true) then found[#found + 1] = w[2]:match("([%w_]+)%.png$") .. "@" .. w[3] - label[3]
-    elseif w[4] == y - 2 + 5 and w[1] == "text" and w[2] ~= "Containers:" then found[#found + 1] = w[2] .. "@" .. w[3] - label[3] .. (hex(w.color) ~= "ffffff" and ("#" .. hex(w.color)) or "") end
-  end
-  return table.concat(found, " ")
-end
 -- the large picture of a Mix page: whose outline it is, and how many of whose rows
 local function large()
   local outline, rows, whose = nil, 0, nil
@@ -61,17 +50,18 @@ local GREY = hex(PC.widgets.DIM)
 PC.panel_parts.usual.w = 420
 globals["potion_cellar_amounts"] = "oil=1000;water=658"
 globals["potion_cellar_empties"] = "2,1"
-settings["potion_cellar.page"] = "store"
+settings["potion_cellar.page"] = "retrieve"
 tap(KEY_CELLAR)
 step(2)
 
 -- No jar: a grey 0 -------------------------------------------------------------------------------
 -- (every container is there, also the ones there is none of: asked for in play. After the
--- jars the beer bottles, the alchemist's flasks and the cocktails: tests/containers.lua. The
--- Store Items page has each with its name, store_containers; the Mix pages a line of them)
+-- jars the beer bottles, the alchemist's flasks and the cocktails: tests/containers.lua. Each
+-- with its name, on every page with Store buttons: store_containers)
 local function cells() return select(2, store_containers()) end
+-- (a container's cell: where to put the mouse on it, its picture's middle)
+local function cell_at(n) local p = store_containers()[n].picture; return p[3] + 16, p[4] + 16 end
 local REST = ", bottle 0x#" .. GREY .. " faded, potion_alchemist 0x#" .. GREY .. " faded, potion 0x#" .. GREY .. " faded"
-local MIX_REST = " bottle_outline@135 bottle@135 0x@155#" .. GREY .. " alchemist_outline@173 potion_alchemist@173 0x@193#" .. GREY .. " flask_outline@211 potion@211 0x@231#" .. GREY
 check(cells() == "potion 2x, pouch 1x, jar 0x#" .. GREY .. " faded" .. REST, "the Store Items page, no jar in the cellar: the flasks and the pouches, and the jars with a grey 0x: " .. cells())
 check(PC.empties.jar == 0, "(a run saved before there were jars has none)")
 
@@ -101,17 +91,16 @@ check(EntityGetIsAlive(odd) and not carried(odd) and PC.empties.jar == 2 and PC.
 
 -- The Mix Potions page -----------------------------------------------------------------------------
 PC.set_page("mix_flask"); step(3)
-check(empties_drawn() == "flask_outline@59 potion@59 3x@79 jar_outline@97 jar@97 2x@117#" .. GREY .. MIX_REST, "Mix Potions: the flasks and the jars; the flask is what a new potion is made in, the jars' number grey: " .. empties_drawn())
+check(cells() == "potion 3x, pouch 1x, jar 2x#" .. GREY .. REST, "Mix Potions: the containers with their names; the flask is what a new potion is made in, the jars' number grey: " .. cells())
 local outline, whose, rows_of, rows = large()
 check(whose == "flask_outline" and rows_of == "flask", "the large picture is the flask")
 PC.set_picked(PC.substance_of("water"), 300); step(2)
 -- the mouse on the jar
-local label = drawn("text", "Containers:")
-local jar_x, jar_y = label[3] + 97 + 8, label[4] + 3
+local jar_x, jar_y = cell_at(3)
 mouse_at_ui(jar_x, jar_y); step(2)
-check(empties_drawn():find("2x@117#" .. hex(PC.widgets.VIEW), 1, true), "the mouse on the jar: its number is lit")
+check(cells():find("jar 2x#" .. hex(PC.widgets.VIEW), 1, true), "the mouse on the jar: its number is lit")
 press_at(jar_x, jar_y)
-check(empties_drawn() == "flask_outline@59 potion@59 3x@79#" .. GREY .. " jar_outline@97 jar@97 2x@117" .. MIX_REST, "a press on it: the jar is chosen, the flasks' number grey now: " .. empties_drawn())
+check(cells() == "potion 3x#" .. GREY .. ", pouch 1x, jar 2x" .. REST, "a press on it: the jar is chosen, the flasks' number grey now: " .. cells())
 outline, whose, rows_of, rows = large()
 check(whose == "jar_outline" and rows_of == "jar" and rows >= 12, "the large picture is the jar, in its rows: " .. tostring(whose) .. ", " .. tostring(rows) .. " of " .. tostring(rows_of))
 mouse_at_ui(outline[3] + 20, outline[4] + 20); step(2)
@@ -133,7 +122,7 @@ local last = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(last ~= made and sprite(last) == "data/ui_gfx/items/jar.png" and PC.empties.jar == 0, "a second press: the last jar")
 check(globals["potion_cellar_empties"] == "3,1", "no jar left: the run's value is as it was before there were jars: " .. tostring(globals["potion_cellar_empties"]))
 step(2)
-check(empties_drawn() == "flask_outline@59 potion@59 3x@79 jar_outline@97 jar@97 0x@117#" .. GREY .. MIX_REST, "the jars have a grey 0 again, and the flask is what a new potion is made in: " .. empties_drawn())
+check(cells() == "potion 3x, pouch 1x, jar 0x#" .. GREY .. " faded" .. REST, "the jars have a grey 0 again, and the flask is what a new potion is made in: " .. cells())
 outline, whose, rows_of = large()
 check(whose == "flask_outline" and rows_of == "flask", "the large picture is the flask again")
 loaded = #entities_loaded
@@ -145,15 +134,14 @@ check(entities_loaded[#entities_loaded] == "data/entities/items/pickup/potion_em
 EntityKill(made); EntityKill(last); step(2)
 PC.empties.jar = 1; PC.choose_container("flask", "jar"); step(2)
 check(large() and select(2, large()) == "jar_outline", "(a jar in the cellar and chosen)")
-label = drawn("text", "Containers:")
-press_at(label[3] + 59 + 8, label[4] + 3)
-check(select(2, large()) == "flask_outline" and empties_drawn():find("1x@117#" .. GREY, 1, true), "a press on the flask: the flask again")
+press_at(cell_at(1))
+check(select(2, large()) == "flask_outline" and cells():find("jar 1x#" .. GREY, 1, true), "a press on the flask: the flask again")
 -- with no empty flask the jar isn't used unless it is chosen
 PC.empties.flask = 0; step(2)
 check(select(2, large()) == "flask_outline" and PC.can_make(PLAYER, "flask") == nil, "no empty flask and the jar not chosen: nothing is made in the jar by itself")
 PC.set_page("mix_pouch"); step(3)
-check(empties_drawn() == "pouch_outline@59 pouch@59 1x@79", "Mix Powders: the pouches alone: " .. empties_drawn())
-PC.set_page("store"); step(3)
+check(cells() == "potion 0x#" .. GREY .. " faded, pouch 1x, jar 1x" .. REST, "Mix Powders: every container, nothing to choose: the number of every one there is some of white: " .. cells())
+PC.set_page("retrieve"); step(3)
 check(cells():find("pouch 1x, jar 1x, bottle", 1, true), "the Store Items page: the jars counted, the number of every one there is some of white, nothing to choose: " .. cells())
 local before = PC.chosen_container.flask
 local jar_cell = store_containers()[3].picture

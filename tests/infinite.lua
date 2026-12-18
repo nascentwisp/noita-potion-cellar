@@ -48,11 +48,15 @@ local function press_at(x, y)
   mouse_down = true; step(); mouse_down = false; step()
   mouse_at_ui(20, 300); step()
 end
-local function press_on(name) local w = drawn("text", name); press_at(w[3] + 5, w[4] + 3) end
+-- (a name on the list's layer: a carried item's name is on its Store button too)
+local function in_list(name)
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == name and w.z and w.z > -1100 then return w end end
+end
+local function press_on(name) local w = in_list(name); press_at(w[3] + 5, w[4] + 3) end
 -- what the list has right after a line's name (how full, how many), or nil (a column and
 -- the space after it are 179 wide here)
 local function after(name)
-  local n, best = drawn("text", name), nil
+  local n, best = in_list(name), nil
   if not n then return "(not listed)" end
   for _, w in ipairs(gui_log) do
     if w[1] == "text" and w ~= n and w[4] == n[4] and w[3] > n[3] and w[3] < n[3] + 175 and (not best or w[3] < best[3]) then best = w end
@@ -63,7 +67,7 @@ end
 -- the page shown again after
 local function empties_drawn()
   local was = PC.page()
-  PC.set_page("store"); step(2)
+  PC.set_page("retrieve"); step(2)
   local _, text = store_containers()
   PC.set_page(was); step(2)
   return text
@@ -75,6 +79,9 @@ local INF = "\226\136\158"   -- the sign, as the game's font has it
 local GREY = hex(PC.widgets.DIM)
 
 PC.panel_parts.usual.w = 360
+-- (taller than the screen: the pages with Store buttons have them and the containers above
+-- their list, and every line is to be in view)
+PC.panel_parts.usual.h = 600
 settings["potion_cellar.merge_display"] = false
 globals["potion_cellar_amounts"] = "water=500"
 globals["potion_cellar_empties"] = "1,0"
@@ -104,7 +111,7 @@ settings["potion_cellar.show_unowned"] = false; step(2)
 check(drawn("text", "Oil") and drawn("text", "Kiuaskivi") and drawn("text", "[ ] Show Unowned"), "unticked in the settings: everything is listed all the same")
 settings["potion_cellar.show_unowned"] = nil; step(2)
 local spare = make_container("flask", { water = 10 })
-PC.set_page("store"); hover_store("Store All")
+PC.set_page("retrieve"); hover_store("Store All")
 check(select(2, store_containers()):find("^potion " .. INF .. "<%+1>x, pouch " .. INF .. "x, ") ~= nil,
   "the mouse on Store All: the green number of what storing would add, in the sign's number too (asked for in play): " .. select(2, store_containers()))
 mouse_at_ui(20, 300); PC.set_page("view"); step(2)
@@ -118,6 +125,8 @@ check(PC.pick_max(oil) == 1000, "as much of one as a flask holds can be picked, 
 PC.set_picked(oil, 700); step(2)
 check(PC.picked.flask.oil == 700 and after("Oil") == "70/" .. INF_PERCENT, "700 of Oil picked: its line says so: " .. tostring(after("Oil")))
 local picture = large()
+mouse_at_ui(picture[3] + 20, picture[4] + 20); step(2)
+check(not select(2, store_containers()):find("<", 1, true), "the mouse on the new flask: no -1 in the flasks' number, none is taken: " .. select(2, store_containers()))
 printed = {}
 press_at(picture[3] + 20, picture[4] + 20)
 local flask = newest()

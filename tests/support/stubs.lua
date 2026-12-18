@@ -628,15 +628,17 @@ function own_tip()
   for i = 2, #texts do lines[#lines + 1] = texts[i][2] end
   return { title = texts[1][2], lines = lines, texts = texts, box = box }
 end
--- The Store Items page's large buttons (files/ui/store.lua): the one whose title is that text
+-- The Store buttons (files/ui/store.lua: on the pages that put items in the inventory, Mix
+-- Potions, Mix Powders, Retrieve Misc Items): the one whose title is that text
 -- ("Store All", "Store Ukkoskivi", "Empty Slot"; its lines read as one, a space between two;
 -- n: the nth of that title), as drawn this frame: { x, y, w, h, title (its first line's text
 -- widget), text (the whole title), lines (its lines' widgets), edge (the colour of its top
 -- edge), picture (the first picture drawn in it, or nil), pictures (all of them), tip (the
 -- tooltip given on its area, or nil) }, or nil.
--- The Store Items page's containers (files/ui/store.lua), as drawn this frame, in their order:
+-- The containers above them (files/ui/store.lua), as drawn this frame, in their order:
 -- { kind (its picture's file name, "potion"), picture, outline, name (its text widget), count
--- (its number's text, the green part in <>: "2<+1>x"), count_widget (its first part), tip },
+-- (its number's text, the green or red part in <>: "2<+1>x", "2<-1>x"), count_widget (its
+-- first part), tip },
 -- and the same as one text: "potion 2x, pouch 1x#999999 faded, ..." (the number's colour
 -- after # when it isn't white, "faded" when its picture is).
 function store_containers()
@@ -652,7 +654,8 @@ function store_containers()
           else
             c.count_widget = c.count_widget or v
             local green = v.color and v.color[1] < 0.5 and v.color[2] == 1
-            c.count = c.count .. (green and ("<" .. v[2] .. ">") or v[2])
+            local red = v.color and v.color[1] == 1 and v.color[2] < 0.5
+            c.count = c.count .. ((green or red) and ("<" .. v[2] .. ">") or v[2])
           end
         elseif v[1] == "tooltip" and not c.tip then c.tip = v[2] .. ((v[3] or "") ~= "" and (" / " .. v[3]) or "")
         end
@@ -704,25 +707,27 @@ function store_button(title, n)
   end
   return nil
 end
--- A press on that button on the Store Items page (taking the page there first, then back to
--- the one shown before unless stay, by the setting: no message of a page selected), the frames
+-- A press on that button (on the page shown if it has them, else on Retrieve Misc Items, then
+-- back to the one shown before unless stay, by the setting: no message of a page selected), the frames
 -- run as the tests run them: the mouse put on
 -- it, pressed, let go, and moved off.
 local function run(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local function mouse_to(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
+local HAS_STORE = { mix_flask = true, mix_pouch = true, retrieve = true }
 function press_store(title, stay, n)
   local was = PC.page()
-  if was ~= "store" then settings["potion_cellar.page"] = "store"; run(2) end
+  if not HAS_STORE[was] then settings["potion_cellar.page"] = "retrieve"; run(2) end
   local b = store_button(title, n)
   if not b then error("no Store button " .. title, 2) end
   mouse_to(b.x + b.w / 2, b.y + b.h / 2); run()
   mouse_down = true; run(); mouse_down = false; run()
   mouse_to(1, screen_ui[2] - 1); run()
-  if was ~= "store" and not stay then settings["potion_cellar.page"] = was; run(2) end
+  if not HAS_STORE[was] and not stay then settings["potion_cellar.page"] = was; run(2) end
 end
--- The mouse on that button, and left there (the Store Items page shown, if it wasn't).
+-- The mouse on that button, and left there (Retrieve Misc Items shown, if the page shown
+-- has no Store buttons).
 function hover_store(title, n)
-  if PC.page() ~= "store" then settings["potion_cellar.page"] = "store"; run(2) end
+  if not HAS_STORE[PC.page()] then settings["potion_cellar.page"] = "retrieve"; run(2) end
   local b = store_button(title, n)
   if not b then error("no Store button " .. title, 2) end
   mouse_to(b.x + b.w / 2, b.y + b.h / 2); run(2)

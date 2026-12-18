@@ -4,8 +4,9 @@
 -- when that has always_use_item_name_in_ui; else its AbilityComponent's ui_name with the names
 -- of what it holds in it (most first, up to three different names, "+" between), then how
 -- full it is, rounded up, while it holds anything.
--- The Store Items page also has no solid cover under its top part: there is no list there
--- for anything to scroll under (asked for in play).
+-- A page with no list has no solid cover under its top part, nothing scrolling under it
+-- (asked for in play, of the Store Items page, before storing was on the other pages): every
+-- page has a list now, and the cover.
 dofile("tests/support/stubs.lua")
 load_mod()
 print = function() end
@@ -46,8 +47,8 @@ local function cover()
 end
 PC.set_page("view"); step(2)
 check(cover(), "View Items: the top part solid, the list scrolling under it")
-PC.set_page("store"); step(2)
-check(not cover(), "Store Items: no list, so no solid cover")
 PC.set_page("mix_flask"); step(2)
 check(cover(), "a Mix page has its list, and the cover")
+PC.set_page("retrieve"); step(2)
+check(cover(), "Retrieve Misc Items too")
 io.write("all checks passed\n")

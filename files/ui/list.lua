@@ -408,7 +408,7 @@ function List.draw(gui, player, rows, area, focus)
 		PC.ui.list_goal, PC.ui.list_scroll = to, to
 	end
 	PC.ui.list_cols = rows.cols
-	-- (the Store Items page has no list: nothing is said there)
+	-- (a page with no list says nothing there)
 	if #rows == 0 and not PC.view().none then
 		W.text(gui, x, area.y + PAD - TEXT_TOP, PC.text.panel.list_hidden, W.DIM, area.z)
 	end
@@ -419,6 +419,9 @@ function List.draw(gui, player, rows, area, focus)
 	local pick, m = W.grabbed("pick"), PC.mouse
 	local view = PC.view()
 	local picking, retrieving = view.pick ~= nil, view.page == "retrieve"
+	-- (the Retrieve line under the mouse, for the next frame's picture of it in the slot it
+	-- would go in: files/ui/store.lua)
+	local retrieve_on = nil
 	local infinite = PC.infinite()
 	local grid_at = math.floor((PAD - 1) / 2)   -- a grid line's place in the space between two rows or columns
 	if #rows > 0 then
@@ -446,6 +449,7 @@ function List.draw(gui, player, rows, area, focus)
 				local g = cell.item
 				local owned = g.count > 0 or cell.unlimited
 				local on = owned and retrieving and View.mouse_in() and W.mouse_in(cx, y, col_w, ICON_SEEN)
+				if on then retrieve_on = g end
 				if on and PC.buttons.pressed then PC.retrieve(player, g.key) end
 				if icons and g.sprite then
 					local w, h = GuiGetImageDimensions(gui, g.sprite, 1)
@@ -528,4 +532,5 @@ function List.draw(gui, player, rows, area, focus)
 		end
 		y = y + row.height
 	end
+	PC.ui.retrieve_on = retrieve_on
 end

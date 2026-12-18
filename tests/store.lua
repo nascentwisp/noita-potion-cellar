@@ -63,19 +63,23 @@ hold(WAND)
 tap(KEY_CELLAR)
 step(2)
 
--- The two pages --------------------------------------------------------------------------------
-local title, filter, page = drawn("text", "POTION CELLAR"), drawn("text", "Filter By Name..."), drawn("button", "( ) Store Items")
-check(drawn("button", "(x) View Items") and page and filter and not drawn("text", "Containers:") and not drawn("text", "Store All"),
-  "the View Items page, the first: its list and filter box, no containers and no Store buttons")
-PC.set_page("store"); step(2)
-local empties = drawn("text", "Containers:")
-page = drawn("button", "(x) Store Items")
-check(page and page[4] == title[4] and empties and empties[4] > page[4] and not drawn("text", "Filter By Name...") and not drawn("text", "Water"),
-  "the Store Items page: the empty containers on a line under the title bar with the pages' names; no filter box, no list")
+-- The pages ------------------------------------------------------------------------------------
+-- (the ones that put items in the inventory show what it holds and store it: no page of its
+-- own for storing, asked for in play)
+local title, filter = drawn("text", "POTION CELLAR"), drawn("text", "Filter By Name...")
+check(drawn("button", "(x) View Items") and filter and not drawn("button", "( ) Store Items") and not drawn("text", "Containers:") and not drawn("text", "Store All"),
+  "the View Items page, the first: its list and filter box, no containers and no Store buttons, and no Store Items page")
+for _, page in ipairs({ "mix_flask", "mix_pouch", "retrieve" }) do
+  PC.set_page(page); step(2)
+  local empties, name = drawn("text", "Containers:"), drawn("button", "(x) " .. PC.text.page[page])
+  local filter_box = drawn("text", "Filter By Name...")
+  check(name and empties and empties[4] > name[4] and store_button("Store All") and filter_box and filter_box[4] > store_button("Store All").y,
+    PC.text.page[page] .. ": the empty containers under the title bar, the Store buttons, then the filter box and the list")
+end
 -- the empty ones: each container's picture and number (store_containers: "potion 2x, ...")
 local function empties_drawn()
   local was = PC.page()
-  PC.set_page("store"); step(2)
+  PC.set_page("retrieve"); step(2)
   local _, text = store_containers()
   PC.set_page(was); step(2)
   return text
@@ -99,7 +103,7 @@ end
 local G = "#999999 faded"
 check(empties_drawn() == "potion 0x" .. G .. ", pouch 0x" .. G .. ", jar 0x" .. G .. ", bottle 0x" .. G .. ", potion_alchemist 0x" .. G .. ", potion 0x" .. G,
   "a flask with its number, a pouch with its number, then the game's other flasks (tests/containers.lua), none of each: " .. empties_drawn())
-PC.set_page("store"); step(2)
+PC.set_page("retrieve"); step(2)
 check(titles() == "Empty Slot, Empty Slot, Empty Slot, Empty Slot, Store All", "no item carried: four empty slots and Store All: " .. titles())
 local buttons = store_buttons()
 local every, first = store_button("Store All"), store_button("Empty Slot")
@@ -110,8 +114,21 @@ for _, b in ipairs(buttons) do same = same and b.w == first.w and b.h == first.h
 check(same and square, "all five square, and one size, the empty slots too (asked for in play): " .. first.w .. " x " .. first.h)
 check(buttons[2].x == buttons[1].x + first.w + 8 and buttons[4].y == buttons[1].y and (every.y > buttons[4].y or every.x == buttons[4].x + first.w + 16),
   "twice the padding between two, and four times before Store All, a little apart (asked for in play), or on the next line")
-check(hex(every.title.color) == "999999" and hex(first.title.color) == "999999" and every.tip == "You have no items" and first.tip == nil,
-  "all grey: Store All with a tooltip that says why, the empty slots with none")
+check(hex(every.title.color) == "999999" and every.tip == "You have no items", "Store All grey, with a tooltip that says why")
+local function slot_colors()
+  local t = {}
+  for i = 1, 4 do t[i] = hex(store_buttons()[i].title.color) end
+  return table.concat(t, " ")
+end
+check(slot_colors() == "ffffff 999999 999999 999999" and first.tip == nil and hex(first.edge) == "948064",
+  "the first empty slot white with the tan edges, the one a new item goes in; the others grey; no tooltip: " .. slot_colors())
+-- choosing another (asked for in play: where a new potion or a retrieved item goes)
+hover_store("Empty Slot", 3)
+check(slot_colors() == "ffffff 999999 ffffb3 999999", "the mouse on another: lit, in the game's yellow: " .. slot_colors())
+press_store("Empty Slot", true, 3)
+check(PC.chosen_slot == 2 and PC.target_slot(PLAYER) == 2 and slot_colors() == "999999 999999 ffffff 999999", "a press on it: it is the one now (slot 2, counted from 0): " .. slot_colors())
+check(GlobalsGetValue("potion_cellar_debug_log", ""):find("new items go in item slot 2", 1, true), "and the log says so")
+PC.chosen_slot = nil; step(2)
 PC.set_page("view"); step(2)
 check(drawn("text", "Water").color[1] == 0.6 and pictures("Water").whole[5] == 0.3 and pictures("Water").outline[5] == 0.3 and drawn("text", "0%") and drawn("text", "0%").color[1] == 0.6,
   "nothing stored: every substance is faded, its name grey, and its number, 0%, grey too")
@@ -120,7 +137,7 @@ check(drawn("text", "Water").color[1] == 0.6 and pictures("Water").whole[5] == 0
 local water = make_container("flask", { water = 658 })
 local oil = make_container("flask", { oil = 1000 })
 local sand = make_container("pouch", { sand = 1307, bone = 30 })
-PC.set_page("store"); step(2)
+PC.set_page("retrieve"); step(2)
 -- (the name the game gives each while it is held: its material, most first, then how full,
 -- rounded up: 658 of 1000 is 66%; the pouch 1337 of 1500, 90%)
 check(titles() == "Store Water Potion (66% Full), Store Oil Potion (100% Full), Store Sand+Bone Dust Pouch (90% Full), Empty Slot, Store All",
@@ -156,7 +173,7 @@ check(PC.amounts.water == 658 and PC.empties.flask == 1 and PC.empties.pouch == 
 check(globals["potion_cellar_amounts"] == "water=658" and globals["potion_cellar_empties"] == "1,0", "saved with the run")
 check(printed[#printed] == "Potion Cellar: flask stored" and comps[inv2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again")
 check(empties_drawn():find("^potion 1x, pouch 0x") ~= nil, "the panel counts the empty flask: " .. empties_drawn())
-PC.set_page("store"); step(2)
+PC.set_page("retrieve"); step(2)
 check(titles():find("^Empty Slot, Store Oil Potion") ~= nil, "its slot is empty now: " .. titles())
 PC.set_page("view"); step(2)
 
@@ -198,7 +215,7 @@ check(drawn("text", "88%") and pictures("Sand").fill[2] == GFX .. "fill/pouch_04
 check(hex(pictures("Sand").fill.color) == "a19163", "in the colour of the picture sand is drawn with, at 0.85")
 check(drawn("text", "2%") and pictures("Bone Dust").fill[2] == GFX .. "fill/pouch_13_fill.png" and hex(pictures("Bone Dust").fill.color) == "d9d9d9",
   "a little of something: its number rounded up, and the lowest row still in its colour (none known here: the picture's own)")
-PC.set_page("store"); step(2)
+PC.set_page("retrieve"); step(2)
 check(titles() == "Empty Slot, Empty Slot, Empty Slot, Empty Slot, Store All" and hex(store_button("Store All").title.color) == "999999", "nothing left to store: all grey")
 PC.set_page("view"); step(2)
 
@@ -242,7 +259,7 @@ local jar = make_container("flask", { water = 100 }, { sprite = "data/ui_gfx/ite
 local mimic = make_container("flask", { water = 100 }); add_tag(mimic, "mimic_potion")
 local fire = make_container("flask", { water = 100, fire = 5 })
 local other = make_container("flask", { oil = 10 }); add_tag(other, "ew_des")
-PC.set_page("store"); step(2)
+PC.set_page("retrieve"); step(2)
 local theirs = store_button("Store Oil Potion (1% Full)")
 check(titles() == "Store Water Potion (10% Full), Store Water Potion (10% Full), Store Water Potion (11% Full), Store Oil Potion (1% Full), Store All" and theirs and hex(theirs.title.color) == "999999" and theirs.tip == "Entangled Worlds has not finished with this item",
   "a flask another mod still manages: grey, and the tooltip names the mod: " .. titles())
@@ -264,4 +281,12 @@ check(world_spills + world_shards + world_bursts == 0, "still nothing reached th
 
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(log:find("stored (one): flask", 1, true) and log:find("(water 658)", 1, true) and log:find("stored (all):", 1, true), "the log has what was stored")
+
+-- The held flask --------------------------------------------------------------------------------
+-- (seen in play: a held flask stored, the game went on naming it as the one in hand, gone)
+local held = make_container("flask", { water = 100 })
+hold(held); step(2)
+PC.store(PLAYER, held); step(2)
+check(not EntityGetIsAlive(held) and comps[inv2].f.mActiveItem == WAND, "a held flask stored: the game is told to hold the wand")
+check(GlobalsGetValue("potion_cellar_debug_log", ""):find("held: held instead: " .. WAND, 1, true), "the log says so")
 io.write("\nall checks passed\n")
