@@ -101,8 +101,8 @@ check(empties_drawn() == "potion x" .. INF .. ", pouch x" .. INF .. ", jar x" ..
 local INF_PERCENT, INF_TIMES = INF .. "%", "x" .. INF
 check(after("Water") == INF_PERCENT and after("Oil") == INF_PERCENT and after("Sand") == INF_PERCENT, "every substance has the sign as its percentage after its name, not how full it is: " .. tostring(after("Water")))
 check(hex(drawn("text", "Oil").color) == "ffffff" and hex(drawn("text", "Sand").color) == "ffffff", "the ones the cellar really has none of are white as the others")
-check(after("Kiuaskivi") == INF_TIMES and hex(drawn("text", "Kiuaskivi").color) == "ffffff" and after("Emerald Tablet (Volume II)") == INF_TIMES and after("Stone Tablet (Volume II)") == INF_TIMES,
-  "the game's items too, none of which is stored: " .. tostring(after("Kiuaskivi")) .. ", " .. tostring(after("Emerald Tablet (Volume II)")) .. ", " .. tostring(after("Stone Tablet (Volume II)")))
+check(after("Kiuaskivi") == INF_TIMES and hex(drawn("text", "Kiuaskivi").color) == "ffffff" and after("Emerald Tablet - Volume II") == INF_TIMES and after("Stone Tablet - Volume II") == INF_TIMES,
+  "the game's items too, none of which is stored: " .. tostring(after("Kiuaskivi")) .. ", " .. tostring(after("Emerald Tablet - Volume II")) .. ", " .. tostring(after("Stone Tablet - Volume II")))
 check(PC.amounts.water == 500 and PC.amounts.oil == nil and PC.empties.flask == 1 and PC.empties.jar == 0, "what the cellar really holds is as it was")
 check(not drawn("button", "[x] Show Unowned") and drawn("text", "[x] Show Unowned"), "the Show Unowned box can't be changed meanwhile (nothing is unowned), and keeps its tick")
 settings["potion_cellar.show_unowned"] = false; step(2)
@@ -147,14 +147,14 @@ check(after("Oil") == INF_PERCENT and empties_drawn():find("^potion x" .. INF), 
 
 -- Retrieve Misc Items: given new ------------------------------------------------------------------------
 PC.set_page("retrieve"); step(3)
-check(after("Kiuaskivi") == INF_TIMES and after("Stone Tablet (Volume II)") == INF_TIMES and drawn("text", "Odd Thing") and after("Odd Thing") == "x1",
+check(after("Kiuaskivi") == INF_TIMES and after("Stone Tablet - Volume II") == INF_TIMES and drawn("text", "Odd Thing") and after("Odd Thing") == "x1",
   "Retrieve Misc Items: the game's items, each with the sign; an item the game's files here don't have is as it is, the one that is kept")
 printed = {}
 press_on("Kiuaskivi")
 local brimstone = newest()
 check(entities_loaded[#entities_loaded] == BRIMSTONE and carried(brimstone) and item(brimstone).item_name == "$item_brimstone", "a press on one: a new one is made from the game's file and given")
 check(printed[#printed] == "Potion Cellar: Kiuaskivi retrieved", "with the message of one retrieved: " .. tostring(printed[#printed]))
-press_on("Stone Tablet (Volume II)")
+press_on("Stone Tablet - Volume II")
 local stone = newest()
 check(entities_loaded[#entities_loaded] == FORGED and item(stone).item_name == "$booktitle02" and item(stone).ui_description == "$bookdesc02_forged",
   "a stone tablet is made as the anvil makes it: its file, given the tablet's name and the anvil's text for it")
@@ -176,7 +176,7 @@ check(PC.picked.flask.water == 600, "(600 of Water picked, of which the cellar r
 settings["potion_cellar.infinite"] = false
 step(3)
 check(PC.picked.flask.water == 500 and globals["potion_cellar_picked"] == "flask:water=500", "off: what is picked is cut to what the cellar really holds: " .. tostring(globals["potion_cellar_picked"]))
-check(drawn("text", "Kiuaskivi") and after("Kiuaskivi") == "x1" and not drawn("text", "Emerald Tablet (Volume II)"), "the Retrieve page lists the kept items alone again, with how many there really are: " .. tostring(after("Kiuaskivi")))
+check(drawn("text", "Kiuaskivi") and after("Kiuaskivi") == "x1" and not drawn("text", "Emerald Tablet - Volume II"), "the Retrieve page lists the kept items alone again, with how many there really are: " .. tostring(after("Kiuaskivi")))
 PC.set_page("store"); step(3)
 check(after("Water") == "50%" and after("Oil") == "140%" and hex(drawn("text", "Sand").color) == GREY, "the list has what the cellar really holds: Water 50%, Oil 140%, Sand none")
 check(empties_drawn() == "potion x2, pouch faded x0#" .. GREY .. ", jar x1, bottle faded x0#" .. GREY .. ", potion_alchemist faded x0#" .. GREY .. ", potion faded x0#" .. GREY,

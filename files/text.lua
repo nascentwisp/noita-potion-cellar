@@ -156,18 +156,18 @@ T.item = {
 		stone_tablet = "Stone Tablet",
 		book = "Book",
 	},
-	-- One of a set on a line of its own, as a material's colours are. {name} is the
+	-- One of a set on a line of its own, as a material's variants are. {name} is the
 	-- set's name above, {variant} the item's own name in the game without the set's name it
 	-- begins with ("Emerald Tablet - volume II": "Volume II"), or its whole name when it
 	-- doesn't begin so ("Tabula Smaragdina", "Research Notes").
 	form = {
-		-- one that only reads or looks different: "Emerald Tablet (Volume II)", "Stone Tablet
-		-- (Volume II)", "Book (The Key)"
-		display = "{name} ({variant})",
+		-- one that only reads or looks different: "Emerald Tablet - Volume II", "Stone Tablet
+		-- - Volume II", "Book - The Key"
+		display = "{name} - {variant}",
 	},
 	-- The words left out where a {variant} would begin with one, with a space between them
-	-- when there are several: "Emerald Tablet of Thoth" is "Emerald Tablet (Thoth)", "Book of
-	-- the Key" is "Book (The Key)".
+	-- when there are several: "Emerald Tablet of Thoth" is "Emerald Tablet - Thoth", "Book of
+	-- the Key" is "Book - The Key".
 	skip = "of",
 }
 

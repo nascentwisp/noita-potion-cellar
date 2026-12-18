@@ -22,8 +22,8 @@
 -- Notes on Grand Alchemy are that book with another picture, and a stone tablet is one
 -- definition that the anvil gives the name of the tablet it was. Each such set is a family
 -- here, known by a tag of the game's, and its items are named as the substances that only
--- look different are, the family's name with what tells the item apart in brackets:
--- "Emerald Tablet (Volume II)", "Book (The Key)". Where display variants are merged
+-- look different are, the family's name with what tells the item apart after a dash (asked
+-- for in play: it was in brackets): "Emerald Tablet - Volume II", "Book - The Key". Where display variants are merged
 -- (PC.items_merged) a family is one line with the family's name.
 -- Items that do different things are never a family, whatever their names: the seven
 -- runestones are seven items, each with the game's name for it (chosen in play).
