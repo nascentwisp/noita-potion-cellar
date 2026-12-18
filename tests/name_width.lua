@@ -1,6 +1,6 @@
 -- How wide a column's names are, and the tooltip of a name that doesn't fit (both asked for in
--- play). A column at its narrowest is as wide as the name "Unstable Teleportatium", measured
--- in the game's font. Every line has its number after its name (0% for a substance there is
+-- play). A column at its narrowest is 130 wide, its picture and names (the mod setting
+-- Column Width: tests/columns.lua). Every line has its number after its name (0% for a substance there is
 -- none of: asked for in play), which takes its width and the padding from the name's room. A
 -- line whose name is cut short has a tooltip while the mouse is on it, the whole name; a
 -- line whose name is whole has none.
@@ -35,10 +35,9 @@ local function mouse_on(w) mouse_at_ui(w[3] + 10, w[4] + 3); mouse_point = { w[3
 tap(KEY_CELLAR)
 step(2)
 
--- (the stand-in's letters are 5 wide: the name is 110 there, 87 in the game's font)
-check(PC.list.COLUMN_TEXT_W == 110, "a column's names are as wide as the name Unstable Teleportatium, measured: " .. PC.list.COLUMN_TEXT_W)
--- (the tests' panel: two columns of a picture's 20 and that, 4 between them, 3 at each side)
-check(panel()[4] == 2 * (20 + 110) + 4 + 6, "the panel here is two such columns wide: " .. panel()[4])
+-- (the stand-in's letters are 5 wide: the name Unstable Teleportatium is 110 here)
+-- (the tests' panel: two columns of 130, a picture's 20 and 110, 4 between them, 3 at each side)
+check(panel()[4] == 2 * 130 + 4 + 6, "the panel here is two columns wide: " .. panel()[4])
 -- ("0%" is 10 wide here, and the padding 4: a name has 96 of the column's 110, nineteen letters)
 local function cut_name() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Unstable Tele") and w[2]:find("%.%.$") then return w end end end
 check(drawn("text", "Unstable Teleportat"), "a name that fits beside its number is whole")

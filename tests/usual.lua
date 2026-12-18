@@ -43,6 +43,9 @@ check(p[2] - 2 == 10 and 640 - (p[2] + p[4] + 2) == 10 and 360 - (p[3] + p[5] + 
 -- (the height it was given in play, so that the last line in view is whole there)
 check(p[5] == 289, "on the game's screen it is 289 tall: " .. p[5])
 check(p[3] == 59, "its top is at 59, under the game's own lines at the top of the screen")
+-- (the list in it is 610 wide, 604 beside a scroll bar: four columns at the usual column
+-- width, set in play)
+check(PC.list.rows(1, p[4] - 6).cols == 4 and PC.list.rows(1, p[4] - 6 - PC.list_view.gutter()).cols == 4, "its list has four columns, with a scroll bar too")
 -- a list that scrolls: the scroll bar's gutter is inside that
 PC.set_box("show_gases", true); PC.set_box("show_solids", true); PC.set_box("show_misc", true); PC.set_box("merge_display", false)
 settings["potion_cellar.panel_height"] = "170"

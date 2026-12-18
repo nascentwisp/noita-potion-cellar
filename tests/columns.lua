@@ -110,8 +110,8 @@ check(liquid(22)[4] == y1 and liquid(22)[3] == x1 and liquid(23)[4] == y1 and li
 
 -- The mod setting "Column Width" (asked for in play): the least width of a column, its
 -- picture and names. The list has as many columns as fit at that width, and they share the
--- list's width as before. Not set, a column is as wide as it was: the picture and the name
--- Unstable Teleportatium (tests/name_width.lua). The list here is 398 wide, the padding 4.
+-- list's width as before. Not set, a column is 130 wide. The list here is 398 wide, the
+-- padding 4.
 -- (how many names the list's top line has; in a narrow column a name is cut short)
 local function columns()
   local top, n = math.huge, 0
@@ -143,12 +143,15 @@ check(columns() == 1, "more than the most, 320: one column")
 column_width("")
 check(columns() == 3, "nothing in the setting: the usual three")
 column_width(nil)
--- (the settings menu: the game gives a setting its value there, so its default is the
--- column as it was in the game's font, the picture's 20 and the name's 87)
+-- (the settings menu: the game gives a setting its value there, so it has the usual width
+-- too: 130, set in play, where the usual panel then has four columns and the names of the
+-- gases, liquids and solids are whole)
 local menu = io.open("settings.lua", "rb"):read("*a")
 local entry = menu:match('id = "column_width",(.-)\n\t},')
-check(entry and entry:match("value_default = (%d+),") == "107" and entry:match("value_min = (%d+),") == "70" and entry:match("value_max = (%d+),") == "320",
-  "settings.lua has the setting: 107 to begin with, from 70 to 320")
+check(entry and entry:match("value_default = (%d+),") == "130" and entry:match("value_min = (%d+),") == "70" and entry:match("value_max = (%d+),") == "320",
+  "settings.lua has the setting: 130 to begin with, from 70 to 320")
+check(PC.list.COLUMN_USUAL == 130, "and the list has the same for a setting that holds no number: " .. tostring(PC.list.COLUMN_USUAL))
+check(PC.list.measure == nil and PC.list.COLUMN_TEXT_W == nil, "a column is no longer measured by a name")
 check(menu:find('id = "panel_pad"', 1, true) < menu:find('id = "column_width"', 1, true) and menu:find('id = "column_width"', 1, true) < menu:find('id = "reset_panel"', 1, true),
   "under Panel Padding, above the reset button")
 io.write("\nall checks passed\n")

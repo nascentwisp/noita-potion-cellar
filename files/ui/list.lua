@@ -28,33 +28,21 @@ local List = PC.list
 local TEXT_TOP, TEXT_INK = W.TEXT_TOP, W.TEXT_INK
 local TEXT_SEEN = TEXT_INK + 2   -- what is seen of a line, from its letters' top: the letters and the tails of g and p
 local USUAL_TEXT_W = 56          -- the least width for the names
--- A column: the list has as many as its width has room for with the names this wide in each
--- (the panel's usual width has room for five of them on the game's screen), PAD between one column's
--- names and the next one's pictures. The columns share the list's width alike, so the names
--- have this much or more, but in a list narrower than one such column.
--- The width is that of the name WIDEST_NAME in the game's font (chosen in play: that name
--- is to be whole in a column at its narrowest, and nothing longer; so that the widest panel
--- has five columns): 87 there. It is measured once the mod has a GUI to ask (List.measure,
--- before the panel is first drawn: files/game.lua), and is the number here until then.
-local WIDEST_NAME = "Unstable Teleportatium"
-List.COLUMN_TEXT_W = 87
-local measured = false
-function List.measure(gui)
-	if measured then return end
-	measured = true
-	List.COLUMN_TEXT_W = W.text_width(gui, WIDEST_NAME)
-end
-
--- The mod setting "Column Width" (asked for in play) says the least width of a whole column
--- instead, its picture and names: a whole number from COLUMN_MIN to COLUMN_MAX (the menu's
--- slider gives fractions). The game gives the setting its value in the menu (settings.lua:
--- the picture and that name in the game's font, at the usual padding); where it holds no
--- number the column is the measured one.
+-- A column: the list has as many as its width has room for at the least width of a column,
+-- its picture and names, PAD between one column's names and the next one's pictures. The
+-- columns share the list's width alike, so a column is that wide or wider, but in a list
+-- narrower than one such column.
+-- That least width is the mod setting "Column Width" (asked for in play): a whole number
+-- from COLUMN_MIN to COLUMN_MAX (the menu's slider gives fractions). Its usual value was set
+-- in play: the panel's usual width then has four columns on the game's screen, and the
+-- names of the gases, liquids and solids are whole in them. The game gives the setting
+-- that value in the menu (settings.lua has the same number: tests/columns.lua); where the
+-- setting holds no number it is the one here.
+List.COLUMN_USUAL = 130
 local COLUMN_MIN, COLUMN_MAX = 70, 320
 local ICON_W       -- the picture's column and PAD between it and the name
 local function column_w()
-	local w = tonumber(PC.setting("column_width"))
-	if not w then return ICON_W + List.COLUMN_TEXT_W end
+	local w = tonumber(PC.setting("column_width")) or List.COLUMN_USUAL
 	return math.max(COLUMN_MIN, math.min(math.floor(w + 0.5), COLUMN_MAX))
 end
 
