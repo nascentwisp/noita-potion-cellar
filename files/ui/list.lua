@@ -295,12 +295,23 @@ end
 -- The cells are read across a line, then across the next (chosen in play: read down the
 -- columns, a list that scrolls up and down had to be scrolled to its end and back to its top
 -- for each column).
+-- While the mouse is on a Store button, a substance there is none of that storing would give
+-- some of is listed too (asked for in play), faded as one there is none of, "0+20%": the
+-- lines are made before the Store buttons are drawn, so from what the button under the mouse
+-- would give in the last frame (PC.ui.store_hover, kept by List.draw).
+PC.ui.store_hover = nil
+local function coming(s, adds)
+	if not adds then return false end
+	for _, id in ipairs(s.ids) do if (adds.materials[id] or 0) > 0 then return true end end
+	return false
+end
 function List.rows(gui, width)
 	local cols = math.max(1, math.floor((width + PAD) / (column_w() + PAD)))
 	local rows = { cols = cols, col_w = math.floor((width - (cols - 1) * PAD) / cols) }
 	local cells = {}
+	local hover = PC.ui.store_hover
 	for _, s in ipairs(PC.substances_shown()) do
-		if PC.listed(s) then
+		if PC.listed(s, coming(s, hover)) then
 			cells[#cells + 1] = { key = s.id, lower = s.lower, name = s.name, n = s.n, icon = s.icon, tint = s.tint, percent = PC.percent(s), owned = PC.owned(s), s = s }
 		end
 	end
@@ -458,7 +469,7 @@ function List.draw(gui, player, rows, area, focus)
 	local retrieve_on = nil
 	local infinite = PC.infinite()
 	local adds = PC.ui.store_adds
-	PC.ui.store_adds = nil
+	PC.ui.store_adds, PC.ui.store_hover = nil, adds
 	local grid_at = math.floor((PAD - 1) / 2)   -- a grid line's place in the space between two rows or columns
 	if #rows > 0 then
 		local bottom = math.min(area.y + area.h, area.y + List.height(rows) - scroll)

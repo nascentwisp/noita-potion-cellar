@@ -287,18 +287,19 @@ end
 -- liquid and for the flask's line of a powder the game fills flasks with, "Show Gases" for a
 -- gas, "Show powders" for a powder; a line that stands for materials of several of these,
 -- as "Smoke" does with its gases and its one liquid, while any of their boxes is), and
--- there is some of it or "Show Unowned" is ticked.
-function PC.boxes_list(s)
+-- there is some of it or "Show Unowned" is ticked, or (coming) the Store button under the
+-- mouse would give some (asked for in play: files/ui/list.lua).
+function PC.boxes_list(s, coming)
 	local view, shown = PC.view(), false
 	for box in pairs(s.shows) do shown = shown or view[box] end
 	if not shown then return false end
-	return view.show_unowned or PC.owned(s)
+	return view.show_unowned or coming or PC.owned(s)
 end
 
 -- Whether a line is in the list: the boxes leave it, and its name holds the filter box's
 -- text, in any case.
-function PC.listed(s)
-	if not PC.boxes_list(s) then return false end
+function PC.listed(s, coming)
+	if not PC.boxes_list(s, coming) then return false end
 	if PC.filter_text == "" then return true end
 	return string.find(s.lower, string.lower(PC.filter_text), 1, true) ~= nil
 end
