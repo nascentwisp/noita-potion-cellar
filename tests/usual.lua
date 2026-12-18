@@ -38,15 +38,17 @@ check(drawn("text", "Water") and drawn("text", "Oil") and not drawn("text", "San
 -- (the border is 2 outside the panel's area; the screen here is the game's 640 x 360)
 local p = panel()
 check(settings["potion_cellar.panel_pos"] == nil and settings["potion_cellar.panel_width"] == nil and settings["potion_cellar.panel_height"] == nil, "(the panel was not moved or resized)")
-check(p[2] - 2 == 12 and 640 - (p[2] + p[4] + 2) == 12 and 360 - (p[3] + p[5] + 2) == 12,
-  "its border is 12 from the screen's left, right and bottom edges: the area " .. p[2] .. "," .. p[3] .. ", " .. p[4] .. " x " .. p[5])
+check(p[2] - 2 == 10 and 640 - (p[2] + p[4] + 2) == 10 and 360 - (p[3] + p[5] + 2) == 10,
+  "its border is 10 from the screen's left, right and bottom edges: the area " .. p[2] .. "," .. p[3] .. ", " .. p[4] .. " x " .. p[5])
+-- (the height it was given in play, so that the last line in view is whole there)
+check(p[5] == 289, "on the game's screen it is 289 tall: " .. p[5])
 check(p[3] == 59, "its top is at 59, under the game's own lines at the top of the screen")
 -- a list that scrolls: the scroll bar's gutter is inside that
 PC.set_box("show_gases", true); PC.set_box("show_solids", true); PC.set_box("show_misc", true); PC.set_box("merge_display", false)
 settings["potion_cellar.panel_height"] = "170"
 step(3)
 local scrolled = panel()
-check(PC.list_view.gutter() > 0 and 640 - (scrolled[2] + scrolled[4] + 2) == 12 and scrolled[2] == p[2], "with a list that scrolls its right end is the same: the scroll bar is inside it")
+check(PC.list_view.gutter() > 0 and 640 - (scrolled[2] + scrolled[4] + 2) == 10 and scrolled[2] == p[2], "with a list that scrolls its right end is the same: the scroll bar is inside it")
 settings["potion_cellar.panel_height"] = nil
 PC.set_box("show_gases", false); PC.set_box("show_solids", false); PC.set_box("show_misc", false); PC.set_box("merge_display", true)
 step(3)
@@ -54,7 +56,7 @@ step(3)
 screen_ui = { 960, 405 }
 step(3)
 p = panel()
-check(p[2] - 2 == 12 and 960 - (p[2] + p[4] + 2) == 12 and 405 - (p[3] + p[5] + 2) == 12 and p[3] == 59, "on a screen 960 x 405: the same borders, the same top: " .. p[4] .. " x " .. p[5])
+check(p[2] - 2 == 10 and 960 - (p[2] + p[4] + 2) == 10 and 405 - (p[3] + p[5] + 2) == 10 and p[3] == 59, "on a screen 960 x 405: the same borders, the same top: " .. p[4] .. " x " .. p[5])
 screen_ui = { 640, 360 }
 step(3)
 

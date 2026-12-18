@@ -12,7 +12,9 @@ local W = PC.widgets
 -- its best wide: said in play), its border the same way from the screen's left, right and
 -- bottom edges, and its top under what the game has at the top of the screen, the money's
 -- line too (where it was put in play; the kit works the rest out from the screen's size).
-local PANEL_MARGIN = 12    -- from the screen's left, right and bottom edges to its border
+-- The margin is the one its bottom was given in play, so that on the game's own screen the
+-- list's last line in view is whole.
+local PANEL_MARGIN = 10    -- from the screen's left, right and bottom edges to its border
 local PANEL_TOP = 59       -- its top, in its usual place
 local usual = { margin = PANEL_MARGIN, top = PANEL_TOP }
 
