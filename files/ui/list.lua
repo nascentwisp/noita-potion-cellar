@@ -45,6 +45,19 @@ function List.measure(gui)
 	List.COLUMN_TEXT_W = W.text_width(gui, WIDEST_NAME)
 end
 
+-- The mod setting "Column Width" (asked for in play) says the least width of a whole column
+-- instead, its picture and names: a whole number from COLUMN_MIN to COLUMN_MAX (the menu's
+-- slider gives fractions). The game gives the setting its value in the menu (settings.lua:
+-- the picture and that name in the game's font, at the usual padding); where it holds no
+-- number the column is the measured one.
+local COLUMN_MIN, COLUMN_MAX = 70, 320
+local ICON_W       -- the picture's column and PAD between it and the name
+local function column_w()
+	local w = tonumber(PC.setting("column_width"))
+	if not w then return ICON_W + List.COLUMN_TEXT_W end
+	return math.max(COLUMN_MIN, math.min(math.floor(w + 0.5), COLUMN_MAX))
+end
+
 -- A line's picture. The game's flask and the mod's pouch are both 16 x 16 with clear edges:
 -- the pouch is the middle 14 x 14, the flask less (10 x 12, in the middle too). Around each
 -- is a line one pixel wide, in the tan of the panel's border, so that a dark one is seen on
@@ -175,7 +188,6 @@ end
 -- What depends on the panel's padding, PAD (a mod setting; the panel gives it here each frame).
 local PAD          -- the measure itself
 local LINE_H       -- from one line's picture to the next's: PAD between what is seen of them
-local ICON_W       -- the picture's column and PAD between it and the name
 function List.set_padding(pad)
 	PAD = pad
 	LINE_H = ICON_SEEN + pad
@@ -273,7 +285,7 @@ end
 -- columns, a list that scrolls up and down had to be scrolled to its end and back to its top
 -- for each column).
 function List.rows(gui, width)
-	local cols = math.max(1, math.floor((width + PAD) / (ICON_W + List.COLUMN_TEXT_W + PAD)))
+	local cols = math.max(1, math.floor((width + PAD) / (column_w() + PAD)))
 	local rows = { cols = cols, col_w = math.floor((width - (cols - 1) * PAD) / cols) }
 	local cells = {}
 	for _, s in ipairs(PC.substances_shown()) do

@@ -107,4 +107,48 @@ settings["potion_cellar.panel_height"] = "232"
 wide(404)
 check(liquid(22)[4] == y1 and liquid(22)[3] == x1 and liquid(23)[4] == y1 and liquid(24)[4] == y1 and not liquid(21),
   "made three columns wide: the line the twenty-third is in now is the top one")
+
+-- The mod setting "Column Width" (asked for in play): the least width of a column, its
+-- picture and names. The list has as many columns as fit at that width, and they share the
+-- list's width as before. Not set, a column is as wide as it was: the picture and the name
+-- Unstable Teleportatium (tests/name_width.lua). The list here is 398 wide, the padding 4.
+-- (how many names the list's top line has; in a narrow column a name is cut short)
+local function columns()
+  local top, n = math.huge, 0
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Liq") then top = math.min(top, w[4]) end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Liq") and w[4] == top then n = n + 1 end end
+  return n
+end
+local function column_width(v) settings["potion_cellar.column_width"] = v; step(3); x1 = nil; left() end
+check(columns() == 3, "(not set: three columns of 130)")
+column_width(97)
+check(columns() == 3, "97: three columns still (four would need 400)")
+column_width(96)
+local top = math.huge
+for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Liquid %d") then top = math.min(top, w[4]) end end
+local xs = {}
+for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Liquid %d") and w[4] == top then xs[#xs + 1] = w[3] end end
+table.sort(xs)
+check(columns() == 4 and xs[2] - xs[1] == 100 and xs[4] - xs[1] == 300, "96: four columns, each 96 wide with the padding between them")
+column_width(197)
+check(columns() == 2, "197: two columns")
+column_width(199)
+check(columns() == 1, "199: one")
+column_width(96.4)
+check(columns() == 4, "a fraction, as the menu's slider gives: the nearest whole number")
+column_width(10)
+check(columns() == 5, "less than the least, 70: as 70, five columns")
+column_width(1000)
+check(columns() == 1, "more than the most, 320: one column")
+column_width("")
+check(columns() == 3, "nothing in the setting: the usual three")
+column_width(nil)
+-- (the settings menu: the game gives a setting its value there, so its default is the
+-- column as it was in the game's font, the picture's 20 and the name's 87)
+local menu = io.open("settings.lua", "rb"):read("*a")
+local entry = menu:match('id = "column_width",(.-)\n\t},')
+check(entry and entry:match("value_default = (%d+),") == "107" and entry:match("value_min = (%d+),") == "70" and entry:match("value_max = (%d+),") == "320",
+  "settings.lua has the setting: 107 to begin with, from 70 to 320")
+check(menu:find('id = "panel_pad"', 1, true) < menu:find('id = "column_width"', 1, true) and menu:find('id = "column_width"', 1, true) < menu:find('id = "reset_panel"', 1, true),
+  "under Panel Padding, above the reset button")
 io.write("\nall checks passed\n")

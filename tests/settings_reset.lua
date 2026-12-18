@@ -24,7 +24,7 @@ for i, s in ipairs(mod_settings) do
 end
 check(entry ~= nil and entry.not_setting == true and type(entry.ui_fn) == "function", "the menu has the line, drawn by the mod, not a setting of its own")
 check(entry.ui_name == "Reset Panel Position And Size", "its name: " .. tostring(entry.ui_name))
-check(at == pad_at + 1 and at < log_at, "it is right under Panel Padding, above Keep A Log")
+check(mod_settings[at - 1].id == "column_width" and at == pad_at + 2 and at < log_at, "it is right under the panel's two measures, Panel Padding and Column Width, above Keep A Log")
 for line in (entry.ui_description .. "\n"):gmatch("(.-)\n") do
   check(#line <= 74, "a tooltip line fits the screen (" .. #line .. "): " .. line)
 end

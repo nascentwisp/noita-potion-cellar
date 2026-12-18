@@ -52,6 +52,10 @@ local T = {
 		name = "Panel Padding",
 		tip = "The space around and between the things in the POTION CELLAR panel.",
 	},
+	column_width = {
+		name = "Column Width",
+		tip = "The least width of a column in the POTION CELLAR panel's list.\nThe list has as many columns as fit, sharing its width alike.",
+	},
 	-- (a button. While the panel is where it is to begin with, the button is grey and its
 	-- tooltip ends with at_default)
 	reset_panel = {
@@ -154,6 +158,20 @@ mod_settings =
 		value_default = 4,
 		value_min = 2,
 		value_max = 8,
+		value_display_formatting = " $0",
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- the least width of a column of the list, its picture and names (files/ui/list.lua;
+		-- asked for in play). To begin with: the picture's 20 and the 87 of the name the
+		-- column was measured by. The slider gives fractions; the list takes the nearest
+		-- whole number
+		id = "column_width",
+		ui_name = T.column_width.name,
+		ui_description = T.column_width.tip,
+		value_default = 107,
+		value_min = 70,
+		value_max = 320,
 		value_display_formatting = " $0",
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
