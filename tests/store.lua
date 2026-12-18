@@ -119,8 +119,9 @@ for _, w in ipairs(gui_log) do if w[1] == "image" and w[2]:find("_outline", 1, t
 local left, right
 for x in pairs(xs) do left, right = math.min(left or x, x), math.max(right or x, x) end
 local col_w = right - left - 4
--- (the name begins 20 after the picture's left; "Water" is 25 wide here, then the padding)
-check(col_w > 0 and drawn("text", "66%")[3] == p.outline[3] + 20 + 25 + 4, "the number is right after its name, the padding between them")
+-- (the panel is 300 wide here: two cells of 145, a cell beginning at its picture's left; "66%" is 15 wide)
+check(col_w > 0 and drawn("text", "66%")[3] + 15 == p.outline[3] + 145 and drawn("text", "66%")[3] > p.outline[3] + 20 + 25 + 4,
+  "the number is at its cell's right end, away from its name (asked for in play)")
 check(p.top and p.fill and not p.whole and p.top[2] == GFX .. "fill/flask_07_top.png" and p.fill[2] == GFX .. "fill/flask_07_fill.png",
   "its picture in two parts, cut at the fill level's row: " .. tostring(p.top and p.top[2]))
 check(hex(p.top.color) == "d9d9d9" and hex(p.fill.color) == "2f534c" and p.top[5] == 1 and p.fill[5] == 1 and p.outline[5] == 1,

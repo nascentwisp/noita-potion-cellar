@@ -384,7 +384,8 @@ function List.draw(gui, player, rows, area, focus)
 			if cell.item then
 				-- an item: its picture as large as fits the 16 x 16, in their middle; its
 				-- name; how many there are, or the sign for no end of it; one there is none
-				-- of faded, its name and its number, x0, grey. On the Retrieve page the line under the mouse is lit, and a press on
+				-- of faded, its name and its number, x0, grey. The number is at the cell's
+				-- right end, as a substance's is. On the Retrieve page the line under the mouse is lit, and a press on
 				-- it gives one back
 				local g = cell.item
 				local owned = g.count > 0 or cell.unlimited
@@ -400,7 +401,7 @@ function List.draw(gui, player, rows, area, focus)
 					local name_w = col_w - ICON_W - W.text_width(gui, count) - PAD
 					local name = fit(gui, g.name, name_w)
 					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and W.DIM) or (on and W.VIEW) or W.WHITE, area.z)
-					W.text(gui, cx + ICON_W + W.text_width(gui, name) + PAD, y + TEXT_DOWN - TEXT_TOP, count, owned and W.LABEL or W.DIM, area.z)
+					W.text(gui, cx + col_w - W.text_width(gui, count), y + TEXT_DOWN - TEXT_TOP, count, owned and W.LABEL or W.DIM, area.z)
 					whole_name_tip(gui, g.name, name, cx, y, col_w, area.z)
 				end
 			else
@@ -445,9 +446,10 @@ function List.draw(gui, player, rows, area, focus)
 				end
 			end
 			if names then
-				-- how full it is, the padding after the name, with how much is picked before it
-				-- if any is; the name is cut to leave it room. One there is none of: 0%, grey
-				-- as its name is
+				-- how full it is, at the cell's right end (asked for in play: the numbers of a
+				-- column end in one line, now that the cells have lines between them), with
+				-- how much is picked before it if any is; the name is cut to leave it room and
+				-- the padding. One there is none of: 0%, grey as its name is
 				-- (with no end of it: the sign for that in place of the number)
 				local full = infinite and PC.text.panel.infinite or cell.percent
 				local percent
@@ -458,7 +460,7 @@ function List.draw(gui, player, rows, area, focus)
 				end
 				local name = fit(gui, cell.name, col_w - ICON_W - W.text_width(gui, percent) - PAD)
 				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, owned and W.WHITE or W.DIM, area.z)
-				W.text(gui, cx + ICON_W + W.text_width(gui, name) + PAD, y + TEXT_DOWN - TEXT_TOP, percent, owned and W.LABEL or W.DIM, area.z)
+				W.text(gui, cx + col_w - W.text_width(gui, percent), y + TEXT_DOWN - TEXT_TOP, percent, owned and W.LABEL or W.DIM, area.z)
 				whole_name_tip(gui, cell.name, name, cx, y, col_w, area.z)
 			end
 			end
