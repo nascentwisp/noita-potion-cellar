@@ -19,10 +19,9 @@ T.name = {
 	show_misc = "Show Misc Items",
 	-- lists the substances you have none of too, faded
 	show_unowned = "Show Unowned",
-	-- one line for the things that are the same thing and only look or read different: a
-	-- material and its colours ("Sand" for Sand and Sand (Surface)), the ones the list
-	-- writes in brackets, with the materials of another name that behave exactly alike
-	-- (Volcanic Sand, Blue Sand); the tablets; the books
+	-- one line for the things that are the same thing and only look or read different: the
+	-- materials that behave exactly alike, whatever their names ("Sand" for Sand, Sand -
+	-- Surface, Volcanic Sand and Blue Sand); the tablets; the books
 	merge_display = "Merge Variants",
 }
 
@@ -175,21 +174,14 @@ T.item = {
 -- The list of substances.
 T.substance = {
 	-- Several of the game's materials can have one name (Water is water, water_temp and
-	-- water_fading). Each is a substance of its own, told apart by the words of its id that
-	-- the name hasn't, which the mod puts in by one rule for all of them (nothing is set here
-	-- for any one material). Their lines have two forms, which say what the mod worked out
-	-- from the game's material files:
-	--   * after a dash, what tells a material apart from the others of its name;
-	--   * in brackets, a material that behaves exactly as another of its name does and only
-	--     looks different (or not even that): a colour of it.
-	-- {name} is the game's name, {variant} and {color} the words from the ids.
+	-- water_fading). Each is a substance of its own, told apart by what the Noita wiki calls
+	-- it among the materials of its name (files/wiki_labels.lua, made from the wiki: nothing
+	-- is set here for any one material), after a dash. One the wiki's table hasn't (another
+	-- mod's) has the words of its id that the name hasn't there.
+	-- {name} is the game's name, {variant} what tells the material apart.
 	form = {
-		-- a material of a name several have: "Molten Metal - Steel"
+		-- a material of a name several have: "Water - Temp", "Slimy Meat - Unstable"
 		variant = "{name} - {variant}",
-		-- a colour of the plain one: "Sand (Surface)"
-		color = "{name} ({color})",
-		-- a colour of one written after a dash: "Magical Liquid - Plasma Fading Green (Pink)"
-		variant_color = "{name} - {variant} ({color})",
 		-- a powder the game itself fills flasks with has a second line, with a flask: the
 		-- same stuff as its own line with the pouch. {line} is that line: "Gold Potion",
 		-- "Gunpowder - Unstable Potion" (no dash before Potion: asked for in play)

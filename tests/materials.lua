@@ -1,6 +1,7 @@
--- Which materials behave exactly alike, worked out from the game's material files, and how
--- the list writes those of one name: in brackets as colours of one material, the others after a
--- dash, each a substance of its own. With "Merge Variants" ticked the ones that are
+-- Which materials behave exactly alike, worked out from the game's material files. A line
+-- says nothing of it: each material of a shared name is the name with what tells it apart
+-- after a dash, alike with another or not (chosen in play: brackets marked the ones alike,
+-- but only among the materials of one name). With "Merge Variants" ticked the ones that are
 -- alike are one line, whatever their names (chosen in play). The files here are this test's own, written as the game's
 -- are: a CellData is a material by itself (a _parent on it is not read), a CellDataChild takes
 -- its parent's properties and, with _inherit_reactions="1", its reactions.
@@ -92,7 +93,7 @@ function GameTextGetTranslatedOrNot(s) return s end
 load_mod()
 print = function() end
 PC.text.substance.word = {}
-PC.text.substance.form = { variant = "{name} - {variant}", color = "{name} ({color})", variant_color = "{name} - {variant} ({color})" }
+PC.text.substance.form = { variant = "{name} - {variant}" }
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 
 check(PC.material_facts("in_a_comment") == nil and PC.material_facts("metal_molten") ~= nil, "what is in a comment is not a material")
@@ -101,57 +102,57 @@ for _, s in ipairs(PC.substances()) do name_of[s.id] = s.name end
 local function named(id, name, why) check(name_of[id] == name, id .. " is " .. name .. ": " .. why .. (name_of[id] ~= name and (" (not " .. tostring(name_of[id]) .. ")") or "")) end
 
 named("metal_molten", "Molten Metal", "the plain one: the name alone")
-named("metal_rust_molten", "Molten Metal (Rust)", "a child that gives nothing of its own: a colour of the plain one, in brackets (also when it is drawn the same)")
-named("metal_prop_molten", "Molten Metal (Prop)", "a child that only looks different (its picture, its colour, its glow): the same")
-named("steel_molten", "Molten Metal - Steel", "a child with a property of its own is another material: after a dash")
+named("metal_rust_molten", "Molten Metal - Rust", "a child that gives nothing of its own, the same stuff as the plain one: after a dash all the same, with no brackets")
+named("metal_prop_molten", "Molten Metal - Prop", "a child that only looks different (its picture, its colour, its glow): the same")
+named("steel_molten", "Molten Metal - Steel", "a child with a property of its own, another material: written the same way")
 named("plastic_red", "Plastic - Red", "(a name with no material whose id is the name: none is the name alone)")
 named("plastic_grey", "Plastic - Grey", "a _parent on a CellData is not read: what it doesn't give is the game's own value (a density of 1), not the other's (6)")
 named("sand", "Sand", "the name itself")
-named("sand_surface", "Sand (Surface)", "a child with its parent's reactions that only looks different: a colour")
-named("sand_quiet", "Sand - Quiet", "a child without its parent's reactions is another material")
+named("sand_surface", "Sand - Surface", "a child with its parent's reactions that only looks different: after a dash")
+named("sand_quiet", "Sand - Quiet", "a child without its parent's reactions, another material: the same form")
 named("sand_petrify", "Sand - Petrify", "and so is one with a property of its own")
 named("lavasand", "Volcanic Sand", "a material with a name of its own has that name, though it is sand with another colour")
 named("sand_blue", "Blue Sand", "the same")
-named("steel_moss_molten", "Molten Steel - Moss", "all of a name's materials alike and none the name alone: the first by what tells it apart is written after a dash")
-named("steel_rust_molten", "Molten Steel - Moss (Rust)", "and the others as colours of that one (children of one parent that don't say whether they have its reactions are alike)")
-named("steel_static_molten", "Molten Steel - Moss (Static)", "the same")
+named("steel_moss_molten", "Molten Steel - Moss", "all of a name's materials alike and none the name alone: each by its own id")
+named("steel_rust_molten", "Molten Steel - Rust", "the same")
+named("steel_static_molten", "Molten Steel - Static", "the same")
 named("plasma_fading", "Magical Liquid - Plasma Fading", "an id with none of the name's words: all of it after the dash")
-named("plasma_fading_bright", "Magical Liquid - Plasma Fading (Bright)", "a colour of it: in brackets, the words of its id that the line before them hasn't")
-named("plasma_fading_green", "Magical Liquid - Plasma Fading Green", "another material, with one alike: the first of the two is written as the material")
-named("plasma_fading_pink", "Magical Liquid - Plasma Fading Green (Pink)", "and the other as a colour of that one")
+named("plasma_fading_bright", "Magical Liquid - Plasma Fading Bright", "the same stuff as that one: its own id's words, as any other")
+named("plasma_fading_green", "Magical Liquid - Plasma Fading Green", "another material, with one alike")
+named("plasma_fading_pink", "Magical Liquid - Plasma Fading Pink", "the one alike with it: by its own id")
 named("boom", "Boom", "the plain one")
 named("boom_big", "Boom - Big", "what is inside it, other than its looks, is compared too")
-named("boom_small", "Boom (Small)", "a material from a file another mod added: the same inside but for its particles")
+named("boom_small", "Boom - Small", "a material from a file another mod added, the same inside but for its particles")
 named("water", "Water", "the plain one")
-named("water_temp", "Water (Temp)", "the same properties, and named by the same reactions as something that goes in")
+named("water_temp", "Water - Temp", "the same properties, and named by the same reactions as something that goes in: alike, and written as the next")
 named("water_cold", "Water - Cold", "one the reactions that name the other don't name is another material; coming out of a reaction doesn't count")
-named("ash_grey", "Cinder - Ash Grey", "none is the name alone: the first of two alike after a dash")
-named("ash_white", "Cinder - Ash Grey (White)", "the other as its colour")
+named("ash_grey", "Cinder - Ash Grey", "none is the name alone")
+named("ash_white", "Cinder - Ash White", "the one alike with it")
 named("ash_hot", "Cinder - Ash Hot", "and the one beside them as another material")
 named("wax", "Wax", "the plain one, which gives three properties the game's own values")
-named("wax_pale", "Wax (Pale)", "one that leaves them out is alike: the game's own values are known (1.0 is 1, 0.50 is 0.5), and the tags' order doesn't matter")
+named("wax_pale", "Wax - Pale", "one that leaves them out (alike: the merged list below has it)")
 named("wax_heavy", "Wax - Heavy", "one that gives another value than the game's own is another material")
 named("wax_loud", "Wax - Loud", "a property whose own value isn't known: giving it and leaving it out are different")
 named("ghost", "Ghost", "a material the files don't have: the plain one by its id")
 named("ghost_pale", "Ghost - Pale", "and another that is not known to be alike")
 
 -- "Merge Variants" (ticked unless unticked): the materials that behave alike are
--- one line, with all of their materials: a material and its colours, and with them the
--- materials of another name that are the same stuff. The line is the one whose name is the
--- game's alone, the shortest of several such.
+-- one line, with all of their materials, of whatever names. The line is the one whose
+-- name is the game's alone, the shortest of several such; with none, the shortest line, then
+-- the first by the alphabet. No name is made for a set.
 local shown = {}
 for _, s in ipairs(PC.substances_shown()) do shown[s.name] = table.concat(s.ids, " ") end
 local function merged(name, ids, why) check(shown[name] == ids, name .. " is " .. ids .. ": " .. why .. (shown[name] ~= ids and (" (not " .. tostring(shown[name]) .. ")") or "")) end
 check(#PC.substances_shown() == 21 and #PC.substances() == 34, "Merge Variants ticked: 21 lines for the 34 materials: " .. #PC.substances_shown())
-merged("Molten Metal", "metal_molten metal_prop_molten metal_rust_molten", "the plain one with its colours")
-check(shown["Molten Metal (Rust)"] == nil and shown["Molten Metal (Prop)"] == nil, "and no line for a colour")
+merged("Molten Metal", "metal_molten metal_prop_molten metal_rust_molten", "the plain one with the two that are the same stuff")
+check(shown["Molten Metal - Rust"] == nil and shown["Molten Metal - Prop"] == nil, "and no line for those two")
 merged("Molten Metal - Steel", "steel_molten", "another material keeps its line")
-merged("Sand", "sand sand_blue lavasand sand_surface", "the plain one with its colour and the two of other names that are the same stuff: its own material first")
+merged("Sand", "sand sand_blue lavasand sand_surface", "the plain one with the one of its name and the two of other names that are the same stuff: its own material first")
 check(shown["Volcanic Sand"] == nil and shown["Blue Sand"] == nil, "and no line for those two, though their names are their own")
 merged("Sand - Quiet", "sand_quiet", "the same")
-merged("Molten Steel - Moss", "steel_moss_molten steel_rust_molten steel_static_molten", "a material and its colours, none the name alone: that material's line")
+merged("Molten Steel - Moss", "steel_moss_molten steel_rust_molten steel_static_molten", "three alike, none the name alone: the shortest line, the first by the alphabet of two as short")
 merged("Magical Liquid - Plasma Fading", "plasma_fading plasma_fading_bright", "the same")
-merged("Magical Liquid - Plasma Fading Green", "plasma_fading_green plasma_fading_pink", "another material of the name and its colour: that material's line")
+merged("Magical Liquid - Plasma Fading Pink", "plasma_fading_pink plasma_fading_green", "another two of the name that are alike: the shorter line")
 merged("Cinder - Ash Grey", "ash_grey ash_white", "the same")
 merged("Cinder - Ash Hot", "ash_hot", "beside the material that isn't one of them")
 merged("Boom", "boom boom_small", "one from another mod's file with the game's")

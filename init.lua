@@ -16,6 +16,7 @@ for _, file in ipairs({
 	"kit/base", "kit/player",                -- the kit: settings, the run's values, the log, messages, mouse buttons; the player
 	"core", "material_defaults", "texture_colors", "materials",   -- the mod's text and the filter's; the game's own values for a material's properties; the colours of its materials' pictures; what its files say of each material
 	"flask_fills",                              -- which materials the game's scripts fill a flask with
+	"wiki_labels",                              -- what the Noita wiki calls each material of a shared name
 	"substances", "cellar",                     -- the game's liquids, powders and gases; what the cellar holds
 	"item_files", "game_items",                 -- the game's files of the items a player carries; what each is called and its picture
 	"items", "game",                            -- the player's items; each frame's order

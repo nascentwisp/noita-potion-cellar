@@ -80,14 +80,14 @@ settings["potion_cellar.panel_width"] = "240"
 tap(KEY_CELLAR)
 step(2)
 check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show Solids alone: all four powders, each with a pouch, and no flask")
-check(icon("Bone Dust")[2] == POUCH and icon("Gunpowder (Explosive)")[2] == POUCH, "the ones the scripts name among them, as any powder")
-check(not drawn("text", "Bone Dust Potion") and not drawn("text", "Gunpowder (Explosive) Potion"), "their lines with a flask aren't there")
+check(icon("Bone Dust")[2] == POUCH and icon("Gunpowder - Explosive")[2] == POUCH, "the ones the scripts name among them, as any powder")
+check(not drawn("text", "Bone Dust Potion") and not drawn("text", "Gunpowder - Explosive Potion"), "their lines with a flask aren't there")
 
 -- "Show Liquids" alone: the liquids and the gases, and the two powders' lines with a flask
 PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("show_solids", false)
 PC.set_filter("gunpowder"); step(2)
-local w = icon("Gunpowder (Explosive) Potion")
-check(w and w[2] == FLASK and count(FLASK) == 1 and count(FLASK_LINE) == 1 and count(POUCH) == 0 and not drawn("text", "Gunpowder") and not drawn("text", "Gunpowder (Explosive)"),
+local w = icon("Gunpowder - Explosive Potion")
+check(w and w[2] == FLASK and count(FLASK) == 1 and count(FLASK_LINE) == 1 and count(POUCH) == 0 and not drawn("text", "Gunpowder") and not drawn("text", "Gunpowder - Explosive"),
   "Show Liquids alone: the named powder's second line, its own line and Potion after it, with the game's flask")
 check(hex(w.color) == "b89e57", "the flask has the powder's colour in a flask (its parent's here): " .. hex(w.color))
 PC.set_filter("bone"); step(2)
@@ -98,12 +98,12 @@ check(not drawn("text", "Sand") and not drawn("text", "Sand Potion") and count(F
 
 -- both boxes: the two lines of one powder, one under the other, of one material
 PC.set_box("show_solids", true); PC.set_filter("gunpowder"); step(2)
-local own, flask = icon("Gunpowder (Explosive)"), icon("Gunpowder (Explosive) Potion")
+local own, flask = icon("Gunpowder - Explosive"), icon("Gunpowder - Explosive Potion")
 check(own[2] == POUCH and flask[2] == FLASK and flask[4] == own[4] + 20 and hex(own.color) == "bdab75",
   "both boxes ticked: the powder's own line with its pouch (the colour of its picture in the world), and its flask's line right under it")
 local a, b
 for _, s in ipairs(PC.substances()) do
-  if s.name == "Gunpowder (Explosive)" then a = s elseif s.name == "Gunpowder (Explosive) Potion" then b = s end
+  if s.name == "Gunpowder - Explosive" then a = s elseif s.name == "Gunpowder - Explosive Potion" then b = s end
 end
 check(a and b and a.id == "gunpowder_explosive" and b.id == a.id and b.potion == true and not a.potion and a.n ~= b.n,
   "the two lines are one material, with the one id: what is kept by a material's id is kept once for both")
@@ -113,10 +113,10 @@ check(count(FLASK) + count(POUCH) == 0 and drawn("text", "All Items Hidden"), "b
 -- merged: the powders' lines are merged as any are (sand and the gunpowders are one stuff
 -- here: one line, Sand's), and the flask's lines among themselves
 PC.set_box("show_solids", true); PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("merge_display", true); PC.set_filter("gunpowder"); step(2)
-check(icon("Gunpowder Potion") and icon("Gunpowder Potion")[2] == FLASK and count(FLASK) == 1 and count(POUCH) == 0 and not drawn("text", "Gunpowder (Explosive) Potion"),
-  "Merge Variants ticked: the flask's line of a colour reads as its material's, Gunpowder Potion; the pouches' line isn't a Gunpowder's")
+check(icon("Gunpowder - Explosive Potion") and icon("Gunpowder - Explosive Potion")[2] == FLASK and count(FLASK) == 1 and count(POUCH) == 0 and not drawn("text", "Gunpowder Potion"),
+  "Merge Variants ticked: the flask's line reads as its own material's line does (no name is made for a merged line); the pouches' line isn't a Gunpowder's")
 local merged
-for _, s in ipairs(PC.substances_shown()) do if s.name == "Gunpowder Potion" then merged = s end end
+for _, s in ipairs(PC.substances_shown()) do if s.name == "Gunpowder - Explosive Potion" then merged = s end end
 check(#merged.ids == 1 and merged.ids[1] == "gunpowder_explosive", "the flask's line stands for the one material that the game fills flasks with")
 PC.set_filter("sand"); step(2)
 check(icon("Sand") and icon("Sand")[2] == POUCH and count(POUCH) == 1 and count(FLASK) == 0, "and the three powders that are one stuff are one line with a pouch")

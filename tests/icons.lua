@@ -71,7 +71,7 @@ check(count(FLASK) == 9 and count(POUCH) == 0, "Show Solids unticked: one flask 
 check(text[3] == w[3] + 16 + 4, "the name begins the padding after the picture: picture " .. w[3] .. ", name " .. text[3])
 check(w[3] == 103 + 3, "the picture begins at the list's left: " .. w[3])
 check(icon("Healium")[3] == w[3], "every picture in the same column")
-local a, b = icon("Water"), icon("Water (Temp)")
+local a, b = icon("Water"), icon("Water - Temp")
 check(b[4] - a[4] == 16 + 4, "from one line to the next: a picture, 16, and the padding")
 check(w[5] == 0.3 and w.sx == 1 and w.sy == 1, "at its own size, and faded: there is none of it")
 
@@ -95,7 +95,7 @@ check(hex(icon("Water").color) == "376259", "a flask's colour: the material's Gr
 check(hex(icon("Oil").color) == "3b3b3c", "a Graphics colour of 0 is none: the wang_color: " .. hex(icon("Oil").color))
 check(hex(icon("Whiskey").color) == "ffffff", "no Graphics: the wang_color")
 check(hex(icon("Healium").color) == "a1f18c", "a gas the same way")
-check(hex(icon("Water (Temp)").color) == "376259", "a child that gives no Graphics colour: its parent's, whatever its own wang_color")
+check(hex(icon("Water - Temp").color) == "376259", "a child that gives no Graphics colour: its parent's, whatever its own wang_color")
 check(hex(icon("Chilly Water").color) == "80c0ff", "a child that gives one: its own")
 check(icon("Greed Cursed Liquid").color == nil, "a material the files say nothing of: its picture with no tint")
 check(icon("Teleportatium").color == nil, "a colour that isn't one: no tint")
@@ -107,7 +107,7 @@ PC.set_box("show_solids", true); PC.set_box("show_liquids", false); PC.set_box("
 check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show Liquids unticked: a pouch of the mod's own for each powder, with its outline: " .. count(POUCH))
 check(icon("Sand")[3] == w[3], "in the same column as the flasks")
 check(hex(icon("Sand").color) == "bdab75", "a pouch: the colour of the picture the powder is drawn with, not its colour in a flask: " .. hex(icon("Sand").color))
-check(hex(icon("Gunpowder (Explosive)").color) == "bdab75", "a child drawn with its parent's picture: that picture's colour")
+check(hex(icon("Gunpowder - Explosive").color) == "bdab75", "a child drawn with its parent's picture: that picture's colour")
 check(hex(icon("Gunpowder").color) == "b89e57", "a powder drawn with a picture the table hasn't (another mod's): its colour in a flask")
 check(icon("Bone Dust").color == nil, "a powder the files say nothing of: no tint")
 
@@ -118,9 +118,9 @@ PC.set_filter(""); step()
 
 -- with the colours merged, a material's line has the material's own picture
 PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("show_solids", false); PC.set_box("merge_display", true); step(2)
-check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water (Temp)") and count(FLASK) == 8, "Merge Variants ticked: one line and one flask for Water and its colour")
+check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water - Temp") and count(FLASK) == 8, "Merge Variants ticked: one line and one flask for Water and its colour")
 PC.set_box("show_liquids", false); PC.set_box("show_gases", false); PC.set_box("show_solids", true); step(2)
-check(count(POUCH) == 2 and hex(icon("Sand").color) == "bdab75" and not drawn("text", "Gunpowder") and not drawn("text", "Gunpowder (Explosive)"),
+check(count(POUCH) == 2 and hex(icon("Sand").color) == "bdab75" and not drawn("text", "Gunpowder") and not drawn("text", "Gunpowder - Explosive"),
   "and one line for the materials of several names that are one stuff (sand and the gunpowders here), with the picture of the one whose line it is")
 PC.set_box("show_liquids", true); PC.set_box("show_gases", true)
 

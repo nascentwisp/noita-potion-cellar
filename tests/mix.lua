@@ -145,7 +145,7 @@ for _, w in ipairs(gui_log) do if w[1] == "text" and w[6] == nil and w.z and w.z
 -- (as the list is read: down a column, then the next)
 table.sort(names, function(a, b) if a[3] ~= b[3] then return a[3] < b[3] end return a[4] < b[4] end)
 for i, w in ipairs(names) do names[i] = w[2] end
-check(table.concat(names, ", ") == "Oil, Water, Water (Temp)", "the list: the liquids there is some of, each material on its own line: " .. table.concat(names, ", "))
+check(table.concat(names, ", ") == "Oil, Water, Water - Temp", "the list: the liquids there is some of, each material on its own line: " .. table.concat(names, ", "))
 check(not drawn("text", "Sand") and not drawn("text", "Whiskey"), "no powder, and nothing there is none of")
 
 -- The new flask, large ---------------------------------------------------------------------------
@@ -187,7 +187,7 @@ drag("Water", 0.5, 1.5)
 check(PC.picked.flask.water == 658 and drawn("text", "66/66%"), "dragged past the track's end: all there is of it, and no more")
 drag("Oil", 0.2, 1)
 check(PC.picked.flask.oil == 342 and drawn("text", "35/100%") and select(2, mix_button())[2] == "100%", "another line: what is left of the one flask, and no more")
-drag("Water (Temp)", 0, 1)
+drag("Water - Temp", 0, 1)
 check(PC.picked.flask.water_temp == nil, "the flask is full: nothing of a third can be picked")
 drag("Water", 0.9, 0.3)
 check(PC.picked.flask.water == 300 and drawn("text", "30/66%"), "dragged back: less of it")
@@ -304,7 +304,7 @@ check(PC.picked_total("flask") == 0 and PC.widgets.grabbed() == nil, "and a drag
 
 -- Saved with the run -----------------------------------------------------------------------------
 PC.set_page("mix_flask"); step(2)
-drag("Water (Temp)", 0, 0.2)
+drag("Water - Temp", 0, 0.2)
 drag("Oil", 0, 0.1)
 check(globals["potion_cellar_picked"] == "flask:water_temp=200;flask:oil=100", "(two picked: " .. tostring(globals["potion_cellar_picked"]) .. ")")
 save_and_reopen()

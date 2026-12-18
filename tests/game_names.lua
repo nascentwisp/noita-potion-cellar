@@ -1,9 +1,12 @@
 -- The names in the list for the game's own materials that share a name with another (as read
--- from the game: tests/support/game_materials.txt), with the mod's own text: every line reads
--- differently, and every one goes by its material's id alone: what follows the name is words
--- of the id, and the id's other words are the name's. Nothing is set by hand for any material
--- (chosen in play). The lines are printed, for a look.
+-- from the game: tests/support/game_materials.txt), with the mod's own text and its table of
+-- what the Noita wiki calls each (files/wiki_labels.lua, chosen in play as the reference):
+-- a line is the game's name, alone or with the wiki's label after a dash; every line reads
+-- differently; none has brackets (nothing in a line says which materials are the same stuff:
+-- chosen in play). The table has the game's materials and no other, so a material of another
+-- mod's goes by its id (tests/names.lua). The lines are printed, for a look.
 dofile("tests/support/stubs.lua")
+WIKI_LABELS = true   -- (the mod's own table: the stand-in empties it for the other tests)
 local MATERIALS, is_id = {}, {}
 for line in io.lines("tests/support/game_materials.txt") do
   local name, id = line:match("^([^#=][^=]*)=([^=]+)=%a%s*$")
@@ -31,23 +34,36 @@ for _, s in ipairs(list) do
 end
 check(#list == 87 and twice == nil, "each has a line, and no two lines read the same" .. (twice and (": " .. twice) or ""))
 check(PC.text.substance.label == nil, "the text gives no material a label of its own")
-check(name_of["gunpowder_tnt"] == "Gunpowder - TNT", "TNT is written in capitals")
--- Every line goes by its id: each word after the name is a word of the id, and each word of
--- the id is in the line.
-local off = {}
-for _, s in ipairs(list) do
-  local in_id, in_line = {}, {}
-  for word in s.id:gmatch("[^_]+") do in_id[word:lower()] = true end
-  for word in s.name:lower():gmatch("[^ %-()]+") do in_line[word] = true end
-  local rest = s.name:sub(#s.material + 1)
-  for word in rest:lower():gmatch("[^ %-()]+") do if not in_id[word] then off[#off + 1] = s.name .. " (" .. word .. " isn't in " .. s.id .. ")" end end
-  for word in pairs(in_id) do if not in_line[word] then off[#off + 1] = s.name .. " (" .. s.id .. "'s " .. word .. " isn't in it)" end end
+-- the table: the game's 87 and no other
+local in_table, not_in_game, not_in_table = 0, {}, {}
+for id in pairs(PC.wiki_labels) do
+  in_table = in_table + 1
+  if not is_id[id] then not_in_game[#not_in_game + 1] = id end
 end
-check(#off == 0, "what follows a name is words of the material's id, and all of the id's words are in the line" .. (#off > 0 and (": " .. table.concat(off, "; ")) or ""))
-check(name_of["water"] == "Water" and name_of["water_temp"] == "Water - Temp", "an id that is the name: the name alone; one with a word more: that word")
-check(name_of["plasma_fading"] == "Magical Liquid - Plasma Fading" and name_of["plasma_fading_bright"] == "Magical Liquid - Plasma Fading Bright",
-  "an id with none of the name's words: all of it, with nothing left out for being shared by the name's materials")
-check(name_of["metal_sand_molten"] == "Molten Metal - Sand" and name_of["gunpowder_unstable_boss_limbs"] == "Slimy Meat - Gunpowder Unstable Boss Limbs" and name_of["fungisoil"] == "Fungal Soil - Fungisoil",
-  "the ones that had words of their own once go by their ids as the rest do")
+for _, m in ipairs(MATERIALS) do if PC.wiki_labels[m[1]] == nil then not_in_table[#not_in_table + 1] = m[1] end end
+check(in_table == 87 and #not_in_game == 0 and #not_in_table == 0,
+  "the wiki's table has each of them and nothing else" .. table.concat(not_in_game, " ") .. table.concat(not_in_table, " "))
+-- every line is the name, with the table's label after a dash where it has one
+local off, plain = {}, 0
+for _, s in ipairs(list) do
+  local label = PC.wiki_labels[s.id]
+  local expected = label == "" and s.material or (s.material .. " - " .. label)
+  if label == "" then plain = plain + 1 end
+  if s.name ~= expected then off[#off + 1] = s.name .. " for " .. expected end
+  if s.name:find("[()]") then off[#off + 1] = s.name .. " has brackets" end
+end
+check(#off == 0, "a line is the game's name with the wiki's label after a dash, the name alone where the label is empty; no brackets" .. (#off > 0 and (": " .. table.concat(off, "; ")) or ""))
+check(plain == 20, "20 of the 28 names have a line that is the name alone: " .. plain)
+check(name_of["water"] == "Water" and name_of["water_temp"] == "Water - Temp" and name_of["gunpowder_tnt"] == "Gunpowder - TNT", "Water, Water - Temp, Gunpowder - TNT")
+check(name_of["gunpowder_unstable_boss_limbs"] == "Slimy Meat - Unstable" and name_of["meat_slime_sand"] == "Slimy Meat - Sand",
+  "the wiki's label where the id's words were long: Slimy Meat - Unstable")
+check(name_of["plasma_fading"] == "Magical Liquid" and name_of["plasma_fading_pink"] == "Magical Liquid - Pink" and name_of["radioactive_liquid_fading"] == "Toxic Sludge - Fading",
+  "and where the id has none of the name's words: Magical Liquid, Magical Liquid - Pink, Toxic Sludge - Fading")
+check(name_of["plastic_red_molten"] == "Molten Plastic - Red" and name_of["glass_molten"] == "Molten Glass" and name_of["glass_broken_molten"] == "Molten Glass - Powder",
+  "a label of the wiki's without the words the name has: Molten Plastic - Red (its tab reads Molten Red), Molten Glass (Molten)")
+check(name_of["steelsmoke_static_molten"] == "Molten Steel - Smoking" and name_of["steelmoss_slanted_molten"] == "Molten Steel - Mossy" and name_of["steel_molten"] == "Molten Metal - Steel Prop" and name_of["metal_prop_molten"] == "Molten Metal - Prop",
+  "two of a name with one label on different pages of the wiki: the page's word before it")
+check(name_of["sandstone_surface"] == "Sandstone - Surface" and name_of["shock_powder"] == "Fungal Soil - Shock Powder",
+  "one with no tab on the wiki: its name there")
 io.write("    the longest: ", longest, " (", #longest, " letters)\n")
 io.write("\nall checks passed\n")

@@ -1,0 +1,122 @@
+-- What the Noita wiki calls each of the game's materials that shares its name with
+-- another: the material's id, then its label among the materials of that name ("" for
+-- the one that is the name alone). Made by dev/wiki_labels.py, which has the rule, from
+-- the wiki's material pages as they were on 2026-12-18: not edited by hand.
+-- The labels are the wiki's (https://noita.wiki.gg, CC BY-NC-SA 3.0).
+PC.wiki_labels = {
+	-- molten metal
+	metal_sand_molten = "",
+	metal_nohit_molten = "No Hit",
+	metal_prop_molten = "Prop",
+	metal_rust_molten = "Rusted",
+	steel_molten = "Steel Prop",
+	metal_molten = "Unused",
+	-- water
+	water = "",
+	water_fading = "Fading",
+	water_temp = "Temp",
+	-- barren soil
+	soil_dead = "",
+	soil_dark = "Lukki Lair",
+	-- blood
+	blood = "",
+	blood_fading = "Fading",
+	blood_fading_slow = "Slow Fading",
+	-- fungal soil
+	fungisoil = "",
+	fungus_powder_bad = "Bad",
+	shock_powder = "Shock Powder",
+	fungus_powder = "Slimy",
+	-- fungal spore
+	mushroom_giant_blue = "Blue",
+	mushroom = "Normal",
+	mushroom_giant_red = "Red",
+	mushroom_seed = "Seed",
+	-- fungus
+	fungi_green = "Green",
+	fungi_creeping_secret = "Secret",
+	fungi_yellow = "Yellow",
+	-- grass
+	grass = "",
+	grass_dark = "Dark",
+	grass_darker = "Darker",
+	grass_dry = "Dry",
+	-- gunpowder
+	gunpowder_explosive = "",
+	gunpowder = "Inert",
+	gunpowder_tnt = "TNT",
+	gunpowder_unstable = "Unstable",
+	gunpowder_unstable_big = "Unstable Big",
+	-- ice
+	grass_ice = "Frozen",
+	ice = "Powder",
+	-- magical liquid
+	plasma_fading = "",
+	plasma_fading_bright = "Bright",
+	plasma_fading_green = "Green",
+	plasma_fading_pink = "Pink",
+	-- molten aluminium
+	aluminium_molten = "",
+	aluminium_oxide_molten = "Oxide",
+	aluminium_robot_molten = "Robot",
+	-- molten glass
+	glass_molten = "",
+	glass_broken_molten = "Powder",
+	-- molten plastic
+	plastic_molten = "Corpse",
+	plastic_grey_molten = "Grey",
+	plastic_prop_molten = "Prop",
+	plastic_red_molten = "Red",
+	-- molten steel
+	steelmoss_slanted_molten = "Mossy",
+	steel_rust_molten = "Prop",
+	steelmoss_static_molten = "Rusted",
+	steelsmoke_static_molten = "Smoking",
+	steel_static_molten = "Static",
+	-- plant material
+	plant_material = "",
+	plant_material_dark = "Dark",
+	-- plastic
+	plastic_grey = "Grey",
+	plastic_red = "Red",
+	-- sand
+	sand = "",
+	sand_petrify = "Petrify",
+	sand_surface = "Surface",
+	-- sandstone
+	sandstone = "",
+	sandstone_surface = "Surface",
+	-- seed
+	ceiling_plant_material = "Ceiling",
+	plant_material_red = "Red",
+	spore = "Spore",
+	-- slime
+	slime = "",
+	slime_green = "Green",
+	slime_yellow = "Yellow",
+	-- slimy meat
+	meat_slime_sand = "Sand",
+	gunpowder_unstable_boss_limbs = "Unstable",
+	-- smoke
+	smoke = "",
+	smoke_explosion = "Explosion",
+	rocket_particles = "Liquid",
+	smoke_magic = "Magic",
+	-- snow
+	snow = "",
+	snow_sticky = "Sticky",
+	-- soil
+	soil = "",
+	soil_lush_dark = "Dark",
+	soil_lush = "Lush",
+	-- steam
+	steam = "",
+	steam_trailer = "Trailer",
+	-- swamp
+	swamp = "",
+	water_swamp = "Water",
+	-- toxic sludge
+	radioactive_liquid = "",
+	radioactive_liquid_fading = "Fading",
+	radioactive_liquid_yellow = "Yellow",
+}

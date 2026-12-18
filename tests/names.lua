@@ -1,11 +1,12 @@
 -- The names in the list. A material's name is the game's, with a capital on every word. Where
--- several materials share a name, each is told apart by what follows the name (after a dash
--- here: with no material files, none is known to be a colour of another), made from its id
--- by one rule: the id's words (it has "_" between them) that the name hasn't, each with a
--- capital or as the text's list of words has it; a material left with no word is the name
--- alone. Nothing is set by hand for any material (chosen in play). Should two still read the
--- same, each gets its whole id.
--- (The materials and the text's list of words are this test's own: the rule, not the wording.)
+-- several materials share a name, each is told apart by what follows the name after a dash.
+-- For the game's own materials that is what the Noita wiki calls them (tests/game_names.lua);
+-- this test is the rule for the rest, a material another mod adds, made from its id: the
+-- id's words (it has "_" between them) that the name hasn't, each with a capital or as the
+-- text's list of words has it; a material left with no word is the name alone. Should two
+-- still read the same, each gets its whole id.
+-- (The materials and the text's list of words are this test's own, and the stand-in leaves
+-- the wiki's table empty: the rule, not the wording.)
 dofile("tests/support/stubs.lua")
 local MATERIALS = {
   -- { id, the game's name }

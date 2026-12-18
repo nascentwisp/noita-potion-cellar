@@ -591,6 +591,11 @@ function load_mod(usual)
     if settings["potion_cellar." .. id] == nil then settings["potion_cellar." .. id] = value end
   end
   dofile(MOD_ROOT .. "init.lua")
+  -- The tests' materials are their own, with names of their own, though many have ids the
+  -- game has: none is told apart by the wiki's label for that id, all by their ids, as a
+  -- material of another mod is. WIKI_LABELS = true before load_mod leaves the mod's table
+  -- (tests/game_names.lua, on the game's own names).
+  if not WIKI_LABELS then PC.wiki_labels = {} end
   APPEAR_STEP_GAME = PC.widgets.APPEAR_STEP
   PC.widgets.APPEAR_STEP = 1
 end

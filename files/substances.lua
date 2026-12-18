@@ -20,22 +20,18 @@ end
 -- is a substance of its own, and its name here is the game's with what tells it apart after a
 -- dash: the dash says only that the game has several of that name (chosen in play: nothing
 -- here calls them variants of one another, and no box lists them as one).
--- What tells one apart is made from its id by one rule, with nothing set by hand for any
--- material (chosen in play: the names are to go by the ids, in one way for all): the name is
--- followed by the words of the id (it has "_" between them) that aren't in it already, each
--- with a capital: "Water - Temp" for water_temp, "Toxic Sludge - Radioactive Liquid Fading"
--- for radioactive_liquid_fading. A material whose id has no other word than the name's is the
--- name alone: "Water" for water. (How a word of an id is spelled can be given in the text:
--- "TNT".)
--- Display variants are something else: materials that are the same stuff and only look
--- different. By the game's material files (materials.lua) a name's materials fall into sets
--- that behave exactly alike. A set's first (the one that is the name alone, else the first by
--- what tells it apart) is written as above, and each of the others as that one's line with,
--- in brackets, the words of its own id that this line hasn't: "Sand (Surface)", "Magical
--- Liquid - Plasma Fading Green (Pink)" (asked for in play: "Material - Variant (Color)").
--- A material the files don't have is a set by itself. How each form reads is the text's
--- (PC.text.substance.form). Two materials of a name that would read the same each get their
--- whole id for what tells them apart.
+-- What tells one apart is what the Noita wiki calls it among the materials of its name
+-- (chosen in play: the wiki is the reference for these names): files/wiki_labels.lua has
+-- it for each of the game's own, "" for the one that is the name alone ("Water", "Water -
+-- Temp", "Slimy Meat - Unstable" for gunpowder_unstable_boss_limbs).
+-- A material that table hasn't (one another mod adds) is told apart by its id: the words of
+-- the id (it has "_" between them) that aren't in the name already, each with a capital,
+-- and the name alone when the id has no other word. (How a word of an id is spelled can be
+-- given in the text: "TNT".) Two materials of a name that would read the same each get
+-- their whole id for what tells them apart.
+-- Nothing in a line says which materials are the same stuff and only look different (chosen
+-- in play: brackets did, but only among the materials of one name, and such materials can
+-- have different names): that is the box "Merge Variants", below.
 local function words_shown(words)
 	local shown = {}
 	for i, word in ipairs(words) do shown[i] = PC.text.substance.word[string.lower(word)] or capitals(word) end
@@ -59,49 +55,22 @@ end
 -- form of it with what tells it apart.
 local function line(s)
 	if not s.form then return s.material end
-	return PC.fill(PC.text.substance.form[s.form], { name = s.material, variant = s.variant, color = s.color })
-end
-local function by_label(a, b)
-	if (a.label == "") ~= (b.label == "") then return a.label == "" end
-	if a.label ~= b.label then return a.label < b.label end
-	return a.id < b.id
+	return PC.fill(PC.text.substance.form[s.form], { name = s.material, variant = s.variant })
 end
 -- Gives each of the materials that share a name (group: substances) its label and the form
 -- of its line.
 local function tell_apart(group)
-	for _, s in ipairs(group) do s.label = words_shown(words_left(s.material, s.id)) end
+	for _, s in ipairs(group) do
+		s.label = PC.wiki_labels[s.id] or words_shown(words_left(s.material, s.id))
+	end
 	-- (two with the same label, or both with none: each has its whole id for one)
 	local times = {}
 	for _, s in ipairs(group) do times[s.label] = (times[s.label] or 0) + 1 end
 	for _, s in ipairs(group) do
 		if times[s.label] > 1 then s.label = words_shown(id_words(s.id)) end
 	end
-	-- the sets that behave alike, in each the plain one first, then by their labels
-	local sets, by_behaviour = {}, {}
 	for _, s in ipairs(group) do
-		local facts = PC.material_facts(s.id)
-		local key = facts and facts.behaviour or ("not in the files: " .. s.id)
-		if not by_behaviour[key] then
-			by_behaviour[key] = {}
-			sets[#sets + 1] = by_behaviour[key]
-		end
-		table.insert(by_behaviour[key], s)
-	end
-	for _, set in ipairs(sets) do
-		table.sort(set, by_label)
-		local first = set[1]
-		if first.label ~= "" then first.form, first.variant = "variant", first.label end
-		local first_line = line(first)
-		for i = 2, #set do
-			local s = set[i]
-			local own = words_shown(words_left(first_line, s.id))
-			if own == "" then own = words_shown(id_words(s.id)) end
-			if first.label == "" then
-				s.form, s.color = "color", own
-			else
-				s.form, s.variant, s.color = "variant_color", first.label, own
-			end
-		end
+		if s.label ~= "" then s.form, s.variant = "variant", s.label end
 	end
 end
 
@@ -135,16 +104,6 @@ local function picture(s)
 	end
 end
 
--- A line without its colour: the line of the material it is a colour of ("Sand" for Sand
--- (Surface), "Magical Liquid - Green" for Magical Liquid - Green (Pink)).
-local function base_line(s)
-	if s.form == "color" then return s.material end
-	if s.form == "variant_color" then
-		return PC.fill(PC.text.substance.form.variant, { name = s.material, variant = s.variant })
-	end
-	return s.name
-end
-
 -- A powder's second line, the one with a flask: its own line as the text's form has it.
 local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { line = own }) end
 
@@ -154,9 +113,9 @@ local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { 
 -- Sand and Blue Sand are one stuff in the game's files, and one line here). The line is the
 -- first of them by first_of_set: one whose name is the game's alone before one with something
 -- to tell it apart, then the shortest line, so "Sand" of those three and "Molten Metal" of
--- the molten metals that are alike. It reads as that one's line without its colour, with that
--- one's picture; ids has all of their materials, that one's first. A material the files
--- don't have is a line by itself.
+-- the molten metals that are alike. It reads as that one's line, with that one's picture
+-- (no name is made for a set: chosen in play); ids has all of their materials, that one's
+-- first. A material the files don't have is a line by itself.
 -- The box that lists a material: "Show powders" for a powder (its line with the pouch),
 -- "Show Gases" for a gas, "Show potions" for a liquid and for the flask's line of a powder
 -- the game fills flasks with.
@@ -166,16 +125,14 @@ local function show_box(s)
 end
 
 local function merged_line(s)
-	local base = base_line(s)
-	if s.form == nil or s.form == "variant" then base = line(s) end
-	return s.potion and potion_line(base) or base
+	local own = line(s)
+	return s.potion and potion_line(own) or own
 end
 local function first_of_set(a, b)
 	if (a.form == nil) ~= (b.form == nil) then return a.form == nil end
 	local la, lb = merged_line(a), merged_line(b)
 	if #la ~= #lb then return #la < #lb end
 	if la ~= lb then return la < lb end
-	if (a.form == "variant_color") ~= (b.form == "variant_color") then return b.form == "variant_color" end
 	return a.id < b.id
 end
 local function merge(found)
@@ -266,7 +223,7 @@ end
 -- Every substance, in the order the panel lists them: { id, kind ("liquid", "powder" or "gas"), name
 -- (what its line reads), material (the game's name alone), label (what tells it apart from the
 -- others of that name, "" for the plain one), and for a line that isn't the name alone: form
--- (the text's form of it) with variant and color (what the form is filled with), icon
+-- (the text's form of it) with variant (what the form is filled with), icon
 -- ("flask" or "pouch": its picture) and tint (the picture's colour, { red, green, blue }, or
 -- nil for none), n (its place in this list), ids (its material, in a list) and shows (the
 -- box that lists it, as a set: show_liquids, show_gases or show_solids) }.

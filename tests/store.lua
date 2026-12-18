@@ -172,7 +172,7 @@ PC.set_box("show_unowned", true); step()
 local temp = make_container("flask", { water_temp = 500 })
 hold(temp); step()
 click = { match = "Held Item" }; step(2)
-check(drawn("text", "66%") and drawn("text", "50%") and pictures("Water (Temp)").fill, "another material of the same name, each on its own line: its own number")
+check(drawn("text", "66%") and drawn("text", "50%") and pictures("Water - Temp").fill, "another material of the same name, each on its own line: its own number")
 PC.set_box("merge_display", true); step(2)
 check(drawn("text", "116%") and not drawn("text", "66%") and pictures("Water").fill[2] == GFX .. "fill/flask_03_fill.png",
   "Merge Variants ticked: the one line of a material and its colour has all of both: 116%, its picture full")
