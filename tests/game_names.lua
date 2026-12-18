@@ -65,7 +65,7 @@ check(name_of["plastic_red_molten"] == "Molten Plastic - Red" and name_of["glass
   "a label of the wiki's without the words the name has: Molten Plastic - Red (its tab reads Molten Red), Molten Glass (Molten)")
 check(name_of["steelsmoke_static_molten"] == "Molten Steel - Smoking" and name_of["steelmoss_slanted_molten"] == "Molten Steel - Mossy" and name_of["steel_molten"] == "Molten Metal - Steel Prop" and name_of["metal_prop_molten"] == "Molten Metal - Prop",
   "two of a name with one label on different pages of the wiki: the page's word before it")
-check(name_of["sandstone_surface"] == "Sandstone - Surface" and name_of["shock_powder"] == "Fungal Soil - Shock Powder",
-  "one with no tab on the wiki: its name there")
+check(name_of["sandstone_surface"] == "Sandstone - Surface", "one with no tab on the wiki: its name there")
+check(name_of["shock_powder"] == "Fungal Soil - Shock", "the wiki's Shock Powder is Shock here (chosen in play: every soil is a powder)")
 io.write("    the longest: ", longest, " (", #longest, " letters)\n")
 io.write("\nall checks passed\n")
