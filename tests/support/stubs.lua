@@ -135,7 +135,12 @@ end
 -- slot it has when it first shows up there; the player moving one (set_slot in the tests) moves
 -- the record too.
 game_slots = {}
+-- The game's inventory opens and closes when ControlsComponent.mButtonFrameInventory is the
+-- frame's number as the inventory is updated (read in the game's program: it compares the
+-- field with the counter GameGetFrameNum reads, and toggles InventoryGuiComponent.mActive,
+-- closing it its own way). inventory_stuck = true stands for a game that doesn't.
 function end_of_frame()
+  if comps[CONTROLS].f.mButtonFrameInventory == frame_num and not inventory_stuck then inventory_open = not inventory_open end
   -- (the game's darkening of its world: each frame a part of the way to half strength with
   -- the inventory open and to none with it closed, as read in the game's program)
   do

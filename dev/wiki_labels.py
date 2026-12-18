@@ -42,6 +42,7 @@ BY_HAND = {
     "mushroom": ("Normal", ""),                # Fungal Spore: the name alone
     "ice": ("Powder", ""),                     # Ice: the name alone
     "shock_powder": ("Shock Powder", "Shock"), # Fungal Soil - Shock: every soil is a powder
+    "meat_slime_sand": ("Sand", ""),           # Slimy Meat: the name alone (the other is Unstable)
 }
 
 

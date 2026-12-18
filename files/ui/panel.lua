@@ -7,11 +7,11 @@
 
 local W = PC.widgets
 
--- Its place and size, which don't change (the panel is fixed): the whole screen (asked for
--- in play), its border on the screen's edges (the kit draws it 2 outside the panel's area;
--- the kit works the rest out from the screen's size).
-local PANEL_MARGIN = 0     -- from the screen's left, right and bottom edges to its border
-local PANEL_TOP = 2        -- its area's top: its border at the screen's top
+-- Its place and size, which don't change (the panel is fixed): the whole screen, its border
+-- just off the screen's edges (asked for in play; the kit draws the border 2 outside the
+-- panel's area, and works the rest out from the screen's size).
+local PANEL_MARGIN = -2    -- from the screen's left, right and bottom edges to its border
+local PANEL_TOP = 0        -- its area's top: the screen's
 local usual = { margin = PANEL_MARGIN, top = PANEL_TOP }
 
 -- Its usual layer: in front of the game's own tooltips, the one of a wand in the inventory

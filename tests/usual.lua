@@ -1,4 +1,4 @@
--- How the panel is (chosen in play): the whole screen, its border on the screen's edges; of
+-- How the panel is (chosen in play): the whole screen, its border just off it; of
 -- the Store Items page's boxes the gases and the liquids are listed (the gases since asked
 -- for in play), with the ones there is none of, variants merged. The panel is fixed (asked
 -- for in play): not moved, resized or collapsed, its title bar with no buttons but the
@@ -37,23 +37,23 @@ check(drawn("text", "Water") and drawn("text", "Oil") and drawn("text", "Healium
 -- Its place and size ------------------------------------------------------------------------------
 -- (the border is 2 outside the panel's area; the screen here is the game's 640 x 360)
 local p = panel()
-check(p[2] == 2 and p[3] == 2 and p[2] + p[4] + 2 == 640 and p[3] + p[5] + 2 == 360,
-  "the whole screen: its border on the screen's edges, the area " .. p[2] .. "," .. p[3] .. ", " .. p[4] .. " x " .. p[5])
--- (the list in it is 630 wide, 624 beside a scroll bar: four columns at the usual column
+check(p[2] == 0 and p[3] == 0 and p[4] == 640 and p[5] == 360,
+  "the whole screen: the area is the screen, its border just off it: " .. p[2] .. "," .. p[3] .. ", " .. p[4] .. " x " .. p[5])
+-- (the list in it is 634 wide, 628 beside a scroll bar: four columns at the usual column
 -- width, set in play)
 check(PC.list.rows(1, p[4] - 6).cols == 4 and PC.list.rows(1, p[4] - 6 - PC.list_view.gutter()).cols == 4, "its list has four columns, with a scroll bar too")
 -- a list that scrolls: the scroll bar's gutter is inside that
 PC.set_box("show_solids", true); PC.set_box("show_misc", true); PC.set_box("merge_display", false)
 step(3)
 local scrolled = panel()
-check(PC.list_view.gutter() > 0 and scrolled[2] + scrolled[4] + 2 == 640 and scrolled[2] == p[2], "with a list that scrolls its right end is the same: the scroll bar is inside it")
+check(PC.list_view.gutter() > 0 and scrolled[2] + scrolled[4] == 640 and scrolled[2] == p[2], "with a list that scrolls its right end is the same: the scroll bar is inside it")
 PC.set_box("show_solids", false); PC.set_box("show_misc", false); PC.set_box("merge_display", true)
 step(3)
 -- another screen (the game's interface is wider on a wider screen, and can be taller)
 screen_ui = { 960, 405 }
 step(3)
 p = panel()
-check(p[2] == 2 and p[3] == 2 and p[2] + p[4] + 2 == 960 and p[3] + p[5] + 2 == 405, "on a screen 960 x 405: the whole screen too: " .. p[4] .. " x " .. p[5])
+check(p[2] == 0 and p[3] == 0 and p[4] == 960 and p[5] == 405, "on a screen 960 x 405: the whole screen too: " .. p[4] .. " x " .. p[5])
 screen_ui = { 640, 360 }
 step(3)
 

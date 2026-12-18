@@ -53,12 +53,12 @@ for _, s in ipairs(list) do
   if s.name:find("[()]") then off[#off + 1] = s.name .. " has brackets" end
 end
 check(#off == 0, "a line is the game's name with the wiki's label after a dash, the name alone where the label is empty; no brackets" .. (#off > 0 and (": " .. table.concat(off, "; ")) or ""))
-check(plain == 22, "22 of the 28 names have a line that is the name alone: " .. plain)
+check(plain == 23, "23 of the 28 names have a line that is the name alone: " .. plain)
 check(name_of["mushroom"] == "Fungal Spore" and name_of["ice"] == "Ice" and name_of["grass_ice"] == "Ice - Frozen" and name_of["mushroom_seed"] == "Fungal Spore - Seed",
   "two the wiki labels (Normal, Powder) are the name alone (chosen in play): Fungal Spore, Ice")
 check(name_of["water"] == "Water" and name_of["water_temp"] == "Water - Temp" and name_of["gunpowder_tnt"] == "Gunpowder - TNT", "Water, Water - Temp, Gunpowder - TNT")
-check(name_of["gunpowder_unstable_boss_limbs"] == "Slimy Meat - Unstable" and name_of["meat_slime_sand"] == "Slimy Meat - Sand",
-  "the wiki's label where the id's words were long: Slimy Meat - Unstable")
+check(name_of["gunpowder_unstable_boss_limbs"] == "Slimy Meat - Unstable" and name_of["meat_slime_sand"] == "Slimy Meat",
+  "the wiki's label where the id's words were long: Slimy Meat - Unstable; the wiki's Sand is the name alone (chosen in play): Slimy Meat")
 check(name_of["plasma_fading"] == "Magical Liquid" and name_of["plasma_fading_pink"] == "Magical Liquid - Pink" and name_of["radioactive_liquid_fading"] == "Toxic Sludge - Fading",
   "and where the id has none of the name's words: Magical Liquid, Magical Liquid - Pink, Toxic Sludge - Fading")
 check(name_of["plastic_red_molten"] == "Molten Plastic - Red" and name_of["glass_molten"] == "Molten Glass" and name_of["glass_broken_molten"] == "Molten Glass - Powder",

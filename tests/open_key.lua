@@ -134,9 +134,32 @@ tap(KEY_CELLAR); step(2)
 check(PC.cellar_open == false and controls() == true, "closed: the controls on")
 
 -- With the inventory open -------------------------------------------------------------------------
+-- The key closes the inventory and opens the cellar (asked for in play: the inventory's key
+-- already did the other way round). The inventory is closed the game's own way: the game is
+-- told its inventory key was pressed this frame, as a press of that key would tell it (read
+-- in the game's program: closing, it also does what it does to a wand edited in it). The
+-- cellar opens once the game says the inventory is closed.
 inventory_open = true; step(2)
+tap(KEY_CELLAR); step()
+check(comps[CONTROLS].f.mButtonFrameInventory == frame_num and inventory_open == false and not PC.cellar_open,
+  "the key with the inventory open: the game told its inventory key was pressed this frame, and it closes the inventory")
+step()
+check(PC.cellar_open and panel() ~= nil and controls() == true, "the next frame, the inventory closed: the cellar opens")
+check(log():find("the key with the inventory open", 1, true), "the log says so")
 tap(KEY_CELLAR); step(2)
-check(PC.cellar_open == false and panel() == nil and controls() == true, "the key with the inventory open: nothing, the cellar stays closed")
+check(not PC.cellar_open, "(closed again)")
+-- a mouse button held (a drag in the inventory): the key does nothing
+inventory_open = true; step(2)
+local asked = comps[CONTROLS].f.mButtonFrameInventory
+mouse_down = true; step(); tap(KEY_CELLAR); step(3); mouse_down = false; step()
+check(inventory_open and not PC.cellar_open and comps[CONTROLS].f.mButtonFrameInventory == asked, "a mouse button held: the key does nothing, the inventory stays open")
+-- a game that doesn't close it: the cellar isn't opened over the inventory, and the mod asks once
+inventory_stuck = true
+tap(KEY_CELLAR); step(10)
+check(inventory_open and not PC.cellar_open and log():find("the inventory did not close", 1, true), "the inventory not closed: the cellar stays closed, and the log says so")
+inventory_stuck = nil
+step(5)
+check(inventory_open and not PC.cellar_open, "(and nothing more is asked of the game)")
 inventory_open = false; step(2)
 tap(KEY_CELLAR); step(2)
 check(PC.cellar_open and panel() ~= nil, "with the inventory closed again it opens")
