@@ -2,7 +2,7 @@
 -- (files/kit/panel.lua: its place and size, its title, the background, and the drawing of the
 -- search box and the boxes); this file tells it the cellar's part: in the title bar the
 -- pages' names and the count, under it the page's own lines (pages.lua), the filter box, the Store Items page's boxes (asked for in play: "Show Gases", "Show
--- liquids", "Show Powders", "Show Misc Items", "Show Unowned", "Merge Functionally Identical Items";
+-- liquids", "Show Powders", "Show Misc Items", "Show Unowned", "Merge Visual Variants";
 -- the other pages have none), and the list (list.lua).
 
 local W = PC.widgets

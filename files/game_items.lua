@@ -2,7 +2,8 @@
 -- pouches nor wands, as the list shows them: what each is called and its picture in the
 -- inventory. They are for the list's faded lines: with "Show Misc Items" and "Show Unowned"
 -- ticked, the Store Items page has a line for each one there is none of (asked for in play).
--- What is here: PC.known_items(), and PC.item_key (what makes two items one line).
+-- What is here: PC.known_items(), PC.item_key (what makes two items one line), and
+-- PC.item_state (what a stored item has of its own that its line doesn't say).
 --
 -- The game gives a mod the text of its files (ModTextFileGetContent), so each item's file
 -- (files/item_files.lua has their paths) is read in the game: an item is made from the files
@@ -89,8 +90,9 @@ function PC.item_line(game_name, sprite, has)
 	return line
 end
 
--- The lines with each family's as one: its name, the count of all its items, and the
--- picture most of its lines have (the first by path of several such).
+-- The lines with each family's as one: its name, the count of all its items, the
+-- picture most of its lines have (the first by path of several such), and members: the
+-- names of the lines it is, each once, by name (for its tooltip, files/ui/list.lua).
 function PC.items_merged(lines)
 	local out, by_family = {}, {}
 	for _, l in ipairs(lines) do
@@ -100,16 +102,21 @@ function PC.items_merged(lines)
 			local m = by_family[l.family]
 			if not m then
 				local name = PC.text.item.family[l.family]
-				m = { key = "family | " .. l.family, name = name, lower = string.lower(name), game_name = name, family = l.family, count = 0, entities = {}, pictures = {} }
+				m = { key = "family | " .. l.family, name = name, lower = string.lower(name), game_name = name, family = l.family, count = 0, entities = {}, pictures = {}, members = {}, has_member = {} }
 				by_family[l.family] = m
 				out[#out + 1] = m
 			end
 			m.count = m.count + l.count
+			if not m.has_member[l.name] then
+				m.has_member[l.name] = true
+				m.members[#m.members + 1] = l.name
+			end
 			for _, e in ipairs(l.entities) do m.entities[#m.entities + 1] = e end
 			if l.sprite then m.pictures[l.sprite] = (m.pictures[l.sprite] or 0) + 1 end
 		end
 	end
 	for _, m in pairs(by_family) do
+		table.sort(m.members, function(a, b) return string.lower(a) < string.lower(b) end)
 		local most = 0
 		for sprite, n in pairs(m.pictures) do
 			if n > most or (n == most and sprite < m.sprite) then m.sprite, most = sprite, n end
@@ -117,6 +124,8 @@ function PC.items_merged(lines)
 	end
 	return out
 end
+
+local function filled(s) return s ~= nil and s ~= "" end
 
 -- Every <tag ...> of a text: its attributes, a later one's written over an earlier one's.
 local function attributes(text, tag, into)
@@ -128,12 +137,13 @@ end
 -- What a file says of its item: { item (its ItemComponent's attributes), info (its
 -- UIInfoComponent's), ability (its AbilityComponent's), lua (its LuaComponents' attributes,
 -- one's written over another's), tags (the entity's, and those of the files it is made from:
--- tag = true) }, or nil for a file that can't be read.
+-- tag = true), vars (its VariableStorageComponents' value_int by name, as numbers) }, or nil
+-- for a file that can't be read.
 local function facts(path, depth)
 	local text = ModTextFileGetContent and ModTextFileGetContent(path)
 	if not text or text == "" then return nil end
 	text = string.gsub(text, "<!%-%-.-%-%->", "")
-	local f = { item = {}, info = {}, ability = {}, lua = {}, tags = {} }
+	local f = { item = {}, info = {}, ability = {}, lua = {}, tags = {}, vars = {} }
 	if depth < MAX_BASES then
 		for base in string.gmatch(text, '<Base%s+file%s*=%s*"([^"]+)"') do
 			local made_from = facts(base, depth + 1)
@@ -146,14 +156,17 @@ local function facts(path, depth)
 	attributes(text, "UIInfoComponent", f.info)
 	attributes(text, "AbilityComponent", f.ability)
 	attributes(text, "LuaComponent", f.lua)
+	for open in string.gmatch(text, "<VariableStorageComponent%f[^%w_]([^>]*)>") do
+		local v = {}
+		for key, value in string.gmatch(open, '([%w_]+)%s*=%s*"([^"]*)"') do v[key] = value end
+		if filled(v.name) then f.vars[v.name] = tonumber(v.value_int) or 0 end
+	end
 	-- (the file's own entity is its first: one inside it is another entity)
 	local root = string.match(text, "<Entity%f[^%w_]([^>]*)>")
 	local tags = root and string.match(root, '%f[%w_]tags%s*=%s*"([^"]*)"')
 	for tag in string.gmatch(tags or "", "[^,%s]+") do f.tags[tag] = true end
 	return f
 end
-
-local function filled(s) return s ~= nil and s ~= "" end
 
 -- The game's items, each line once: PC.item_line's lines (as PC.kept_items has a line of
 -- kept ones, with none). An emerald tablet the anvil reforges has a second line, its stone
@@ -190,7 +203,7 @@ function PC.known_items()
 				local game_name = name
 				local shown = GameTextGetTranslatedOrNot(name)
 				name = PC.capitals(filled(shown) and shown or name)
-				local line = add(name, sprite, f, { file = path })
+				local line = add(name, sprite, f, { file = path, facts = f })
 				if line.family == "tablet" and f.tags[FORGEABLE_TAG] then
 					if forged == nil then forged = facts(FORGED_FILE, 0) or false end
 					-- (the anvil gives its stone tablet the tablet's name and, by that name,
@@ -208,10 +221,88 @@ function PC.known_items()
 end
 
 -- How a new one of a line's item is made (key: the line's), for when everything is unlimited
--- (files/items.lua): { file (the game's entity file), name (the line's), and for a stone
--- tablet item_name and description, which the anvil gives it }; nil for an item the game's
--- files here don't have (another mod's, a flask of another make).
+-- (files/items.lua): { file (the game's entity file), name (the line's), facts (what the file
+-- says: facts above), and for a stone tablet item_name and description, which the anvil gives
+-- it }; nil for an item the game's files here don't have (another mod's, a flask of another
+-- make).
 function PC.item_give(key)
 	PC.known_items()
 	return gives[key]
+end
+
+-- What a stored item has of its own that its line doesn't say: for the Retrieve Misc Items
+-- page's tooltip, of the one a click gives back (asked for in play: copies of an item are one
+-- line, and can differ). Read in the game's files (the build of 2025-02-27):
+--   * a runestone is on or off: its variable "active", switched by a kick
+--     (runestone_activate.lua);
+--   * the shiny orb and the cruel orb count their kicks, "kick_count": the more, the more
+--     likely the next kick makes one explode (gold_orb.lua, gold_orb_greed.lua);
+--   * the crystal key's description is the game's own words for how far it has come (the
+--     kantele, the ocarina and the music machines write it: key_music.lua, kantele.lua).
+-- Left out: what is set only as an item is thrown and used up soon after (the broken wand's
+-- and the broken portal's spells, Kammi's health and time, a chaos die's roll). An item that
+-- can hold materials (another mod's, a flask kept whole) says what it holds.
+-- what: { has(what, value) (as PC.item_line's: a tag, or a kick script), var(name) (a
+-- variable's value_int, or nil), description (its ItemComponent's ui_description, or nil),
+-- contents (nil, or { container (it can take materials up), { id, n, holds }... }) }.
+-- Returns its lines, or nil for nothing.
+local STATES = {
+	{ kick = "data/scripts/items/runestones/runestone_activate.lua", var = "active",
+	  line = function(v, S) return v ~= 0 and S.active or S.inactive end },
+	{ kick = "data/scripts/items/gold_orb.lua", var = "kick_count" },
+	{ kick = "data/scripts/items/gold_orb_greed.lua", var = "kick_count" },
+	{ tag = "alchemist_key", description = true },
+}
+local function kicked(v, S)
+	if v == 0 then return S.kicked_none end
+	if v == 1 then return S.kicked_one end
+	return PC.fill(S.kicked, { n = v })
+end
+-- A material's name: the list's, else the game's.
+local function material_name(id)
+	local s = PC.substance_of and PC.substance_of(id)
+	if s then return s.name end
+	local name = CellFactory_GetUIName and CellFactory_GetType and CellFactory_GetUIName(CellFactory_GetType(id))
+	if filled(name) then name = GameTextGetTranslatedOrNot(name) end
+	return PC.capitals(filled(name) and name or id)
+end
+function PC.item_state(what)
+	local S = PC.text.item.state
+	local lines = {}
+	for _, st in ipairs(STATES) do
+		if (st.kick and what.has("kick", st.kick)) or (st.tag and what.has("tag", st.tag)) then
+			if st.var then
+				local v = what.var(st.var)
+				if v then lines[#lines + 1] = (st.line or kicked)(v, S) end
+			elseif filled(what.description) then
+				lines[#lines + 1] = GameTextGetTranslatedOrNot(what.description)
+			end
+			break
+		end
+	end
+	local contents = what.contents
+	if contents then
+		for _, c in ipairs(contents) do
+			local percent = math.floor(c.n * 100 / (c.holds > 0 and c.holds or 1000) + 0.5)
+			lines[#lines + 1] = PC.fill(S.holds, { name = material_name(c.id), percent = percent })
+		end
+		if #contents == 0 and contents.container then lines[#lines + 1] = S.empty end
+	end
+	return #lines > 0 and lines or nil
+end
+
+-- The same of a new one made from the game's file of a line's item (PC.item_give), as it is
+-- when the game makes it; nil for nothing.
+function PC.item_file_state(key)
+	local give = PC.item_give(key)
+	local f = give and give.facts
+	if not f then return nil end
+	return PC.item_state({
+		has = function(what, value)
+			if what == "tag" then return f.tags[value] == true end
+			return f.lua.script_kick == value
+		end,
+		var = function(name) return f.vars[name] end,
+		description = give.description or f.item.ui_description,
+	})
 end

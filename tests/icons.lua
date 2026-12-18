@@ -118,7 +118,7 @@ PC.set_filter(""); step()
 
 -- with the colours merged, a material's line has the material's own picture
 PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("show_solids", false); PC.set_box("merge_display", true); step(2)
-check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water - Temp") and count(FLASK) == 8, "Merge Functionally Identical Items ticked: one line and one flask for Water and its colour")
+check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water - Temp") and count(FLASK) == 8, "Merge Visual Variants ticked: one line and one flask for Water and its colour")
 PC.set_box("show_liquids", false); PC.set_box("show_gases", false); PC.set_box("show_solids", true); step(2)
 check(count(POUCH) == 2 and hex(icon("Sand").color) == "bdab75" and not drawn("text", "Gunpowder") and not drawn("text", "Gunpowder - Explosive"),
   "and one line for the materials of several names that are one stuff (sand and the gunpowders here), with the picture of the one whose line it is")

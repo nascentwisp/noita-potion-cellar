@@ -1,0 +1,135 @@
+-- A line's tooltip, beyond the whole name of a name cut short (each asked for in play):
+--   * on the Store Items page, a line that is several things as one (Merge Visual Variants):
+--     its name, then "Includes:" and each of them on a line of its own, indented;
+--   * on the Retrieve Misc Items page, a stored item with something of its own that its line
+--     doesn't say: its name, then "Next Retrieved:" and that of the one a click gives back (a
+--     runestone on or off, how often an orb was kicked, the crystal key's description, what a
+--     kept flask holds). With everything unlimited, what a new one from the game's file has.
+dofile("tests/support/stubs.lua")
+MATERIAL_FILES["data/materials.xml"] = [[
+<Materials>
+  <CellData name="water" density="1" wang_color="902F554C" > <Graphics color="A0376259" /> </CellData>
+  <CellDataChild _parent="water" name="water_temp" wang_color="ff112233" />
+  <CellDataChild _parent="water" name="water_ice" wang_color="ff112234" density="90" > <Graphics color="ff80C0FF" /> </CellDataChild>
+</Materials>]]
+local RUNE_KICK = "data/scripts/items/runestones/runestone_activate.lua"
+GAME_FILES["data/entities/items/pickup/runestones/runestone_slow.xml"] = [[<Entity name="unknown" tags="item_physics,item_pickup">
+  <LuaComponent _tags="enabled_in_world" script_kick="]] .. RUNE_KICK .. [[" />
+  <ItemComponent item_name="$item_runestone_slow" ui_sprite="data/ui_gfx/items/runestone_slow.png" />
+  <VariableStorageComponent name="active" value_int="0" ></VariableStorageComponent></Entity>]]
+GAME_FILES["data/entities/items/pickup/physics_gold_orb.xml"] = [[<Entity tags="item_pickup">
+  <LuaComponent script_kick="data/scripts/items/gold_orb.lua" />
+  <ItemComponent item_name="$item_gold_orb" ui_sprite="data/ui_gfx/items/gold_orb.png" />
+  <VariableStorageComponent name="kick_count" value_int="0" /></Entity>]]
+GAME_FILES["data/entities/animals/boss_alchemist/key.xml"] = [[<Entity tags="hittable,alchemist_key">
+  <ItemComponent item_name="$item_key" ui_sprite="data/ui_gfx/items/key.png" ui_description="$itemdesc_key_0" />
+  <VariableStorageComponent name="status" value_int="0" /></Entity>]]
+GAME_FILES["data/entities/items/books/base_book.xml"] = [[<Entity tags="tablet"><ItemComponent item_name="$booktitle01" ui_sprite="data/ui_gfx/items/emerald_tablet.png" /></Entity>]]
+local function tablet(n) return '<Entity tags="tablet"><Base file="data/entities/items/books/base_book.xml"><ItemComponent item_name="$booktitle' .. n .. '"></ItemComponent></Base></Entity>' end
+GAME_FILES["data/entities/items/books/book_01.xml"] = tablet("01")
+GAME_FILES["data/entities/items/books/book_02.xml"] = tablet("02")
+GAME_FILES["data/entities/items/pickup/moon.xml"] = [[<Entity><ItemComponent item_name="$item_moon" ui_sprite="data/ui_gfx/items/moon.png" /></Entity>]]
+local NAMES = {
+  ["$item_runestone_slow"] = "Runestone of weight", ["$item_gold_orb"] = "Shiny orb", ["$item_key"] = "Crystal key",
+  ["$itemdesc_key_0"] = "The key is voiceless.", ["$itemdesc_alchemy_key_musicbox_2"] = "The key remembers two songs.",
+  ["$booktitle01"] = "Emerald Tablet of Thoth", ["$booktitle02"] = "Emerald Tablet - volume II", ["$item_moon"] = "Kuu",
+  ["$item_potion"] = "Potion",
+}
+local translate = GameTextGetTranslatedOrNot
+function GameTextGetTranslatedOrNot(s) return NAMES[s] or translate(s) end
+load_mod()
+print = function() end
+PC.text.substance.word = {}
+PC.item_files = {
+  "data/entities/items/pickup/runestones/runestone_slow.xml", "data/entities/items/pickup/physics_gold_orb.xml",
+  "data/entities/animals/boss_alchemist/key.xml", "data/entities/items/books/book_01.xml", "data/entities/items/books/book_02.xml",
+  "data/entities/items/pickup/moon.xml",
+}
+local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
+local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
+local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
+local function mouse_at(x, y) mouse_at_ui(x, y * 360 / 480) end
+-- the line's tooltip with the mouse on its name (titled with the name: the grey Store
+-- buttons' tooltips are in the stand-in's log too): its two parts, "title|text", or nil
+local function tip_on(name)
+  local w = drawn("text", name)
+  assert(w, "no line " .. name)
+  mouse_at(w[3] + 2, w[4] + 3); step(2)
+  local found = nil
+  for _, t in ipairs(gui_log) do if t[1] == "tooltip" and t[2] == name then found = t[2] .. "|" .. t[3] end end
+  mouse_at(20, 470); step()
+  return found
+end
+local function holder() for _, c in ipairs(ents[PLAYER].children) do if ents[c].name == "potion_cellar_items" then return c end end end
+local function carried(e) return EntityGetParent(e) == INV_QUICK end
+local function hold(e) comps[INV2].f.mActiveItem = e end
+local I = "    "
+
+-- (a taller screen and panel than the game's, with one wide column, so that no name is cut)
+screen_ui = { 640, 480 }
+PC.panel_parts.usual.h = 435
+PC.panel_parts.usual.w = 260
+PC.set_box("show_gases", false); PC.set_box("show_solids", false)
+PC.set_box("show_liquids", true); PC.set_box("show_misc", true); PC.set_box("show_unowned", true)
+hold(WAND)
+tap(KEY_CELLAR)
+step(3)
+
+-- Includes ---------------------------------------------------------------------------------------
+check(tip_on("Water") == "Water|Includes:\n" .. I .. "Water\n" .. I .. "Water - Temp",
+  "Merge Visual Variants ticked: the line that is Water and its colour has its name, then Includes: and each of them on a line of its own, indented")
+check(tip_on("Chilly Water") == nil, "a line that is one thing, its name whole, has none")
+check(tip_on("Emerald Tablet") == "Emerald Tablet|Includes:\n" .. I .. "Emerald Tablet - Thoth\n" .. I .. "Emerald Tablet - Vol. II",
+  "a set of items that only read differently, as one line: the same, with each item's own line")
+check(tip_on("Kuu") == nil, "an item on its own has none")
+PC.set_box("merge_display", false); step(2)
+check(tip_on("Water") == nil and tip_on("Emerald Tablet - Thoth") == nil, "Merge Visual Variants unticked: the lines are each one thing, with none")
+PC.set_box("merge_display", true); step(2)
+
+-- Next Retrieved ---------------------------------------------------------------------------------
+local function runestone(active)
+  local e = make_item("$item_runestone_slow", { sprite = "data/ui_gfx/items/runestone_slow.png" })
+  add_comp(e, "LuaComponent", { script_kick = RUNE_KICK })
+  add_comp(e, "VariableStorageComponent", { name = "active", value_int = active })
+  return e
+end
+local on, off = runestone(1), runestone(0)
+local orb = make_item("$item_gold_orb", { sprite = "data/ui_gfx/items/gold_orb.png" })
+add_comp(orb, "LuaComponent", { script_kick = "data/scripts/items/gold_orb.lua" })
+add_comp(orb, "VariableStorageComponent", { name = "kick_count", value_int = 3 })
+step()
+click = { match = "All Items" }; step(); click = nil
+check(not carried(on) and not carried(off) and not carried(orb), "(the two runestones and the orb are kept)")
+local key = make_item("$item_key", { sprite = "data/ui_gfx/items/key.png", fields = { ui_description = "$itemdesc_alchemy_key_musicbox_2" } })
+add_tag(key, "alchemist_key")
+add_comp(key, "VariableStorageComponent", { name = "music_machine", value_int = 2 })
+-- (a flask of a material the list hasn't is kept whole)
+local flask = make_container("flask", { fire = 500 })
+local stone = make_item("$item_moon", { sprite = "data/ui_gfx/items/moon.png" })
+step()
+click = { match = "All Items" }; step(); click = nil
+check(EntityGetParent(flask) == holder() and EntityGetParent(key) == holder(), "(the key, the flask and the stone are kept)")
+step(2)
+check(tip_on("Runestone Of Weight") == nil and tip_on("Shiny Orb") == nil, "on the Store Items page a kept item has no such tooltip")
+
+click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
+check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Next Retrieved:\n" .. I .. "Inactive",
+  "the runestones: their name, then Next Retrieved: and the state of the one a click gives back, the last one kept (off)")
+local w = drawn("text", "Runestone Of Weight")
+mouse_at(w[3] + 2, w[4] + 3); step()
+mouse_down = true; step(); mouse_down = false; step()
+mouse_at(20, 470); step()
+check(carried(off) and not carried(on), "(a click gives back that one)")
+check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Next Retrieved:\n" .. I .. "Active", "then the one left: on")
+check(tip_on("Shiny Orb") == "Shiny Orb|Next Retrieved:\n" .. I .. "Kicked 3 Times", "the shiny orb: how often it has been kicked")
+check(tip_on("Crystal Key") == "Crystal Key|Next Retrieved:\n" .. I .. "The key remembers two songs.", "the crystal key: its description, the game's own words")
+check(tip_on("Potion") == "Potion|Next Retrieved:\n" .. I .. "Fire 50%", "a kept flask: what it holds, of what it can hold")
+check(tip_on("Kuu") == nil, "an item with nothing of its own has none")
+
+-- with everything unlimited, a new one is given: what a new one has
+settings["potion_cellar.infinite"] = true; step(2)
+check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Next Retrieved:\n" .. I .. "Inactive", "Infinite Cellar: a runestone as the game's file makes it, off")
+check(tip_on("Shiny Orb") == "Shiny Orb|Next Retrieved:\n" .. I .. "Never Kicked" and tip_on("Crystal Key") == "Crystal Key|Next Retrieved:\n" .. I .. "The key is voiceless.",
+  "an orb never kicked, the key with its first description")
+check(tip_on("Potion") == "Potion|Next Retrieved:\n" .. I .. "Fire 50%", "a kept item the game has no file for is still given back itself: what it holds")
+settings["potion_cellar.infinite"] = false; step(2)

@@ -599,7 +599,7 @@ function ModTextFileGetContent(path) return MATERIAL_FILES[path] or GAME_FILES[p
 -- and boxes are other ones (over the screen, the liquids alone): load_mod(true) leaves them,
 -- and tests/usual.lua checks them.
 TEST_PANEL = { show_gases = true, show_solids = true, show_misc = true }
-TEST_PLACE = { x = 103, y = 30, w = 270, h = 267 }
+TEST_PLACE = { x = 103, y = 30, w = 270, h = 257 }
 function load_mod(usual)
   for id, value in pairs(usual and {} or TEST_PANEL) do
     if settings["potion_cellar." .. id] == nil then settings["potion_cellar." .. id] = value end

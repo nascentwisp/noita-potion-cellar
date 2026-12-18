@@ -35,13 +35,13 @@ check(drawn("text", "Filter By Name..."), "its filter box, empty")
 -- The boxes, all ticked to begin with, in the order asked for in play: "Show Gases", "Show
 -- liquids" and "Show Powders" list the gases, the liquids and the powders, "Show Misc Items"
 -- the stored items that are neither a flask nor a pouch, "Show Unowned" what there is none of;
--- "Merge Functionally Identical Items" makes one line of the things that only look or read different.
+-- "Merge Visual Variants" makes one line of the things that only look or read different.
 -- The four that say what is listed share a line, and the other two another (asked for in
 -- play), twice the padding between two, each going on on the next line where the panel's
 -- width hasn't room.
 -- The first line has a label, "Filter By Type:" (asked for in play; it was "Show:"), and
 -- its four boxes their short names after it: "Filter By Type: [ ] Gases  [ ] Liquids  ...".
-local boxes, last, in_order = { "Gases", "Liquids", "Powders", "Misc", "Show Unowned", "Merge Functionally Identical Items" }, nil, true
+local boxes, last, in_order = { "Gases", "Liquids", "Powders", "Misc", "Show Unowned", "Merge Visual Variants" }, nil, true
 local function box(name) return drawn("button", "[x] " .. name) or drawn("button", "[ ] " .. name) end
 for _, name in ipairs(boxes) do
   local w = drawn("button", "[x] " .. name)
@@ -52,22 +52,22 @@ check(in_order, "the six boxes, ticked, in their order, read across and then dow
 -- (the stand-in's letters are 5 wide: the label is 75, then the padding, 4; the first three
 -- boxes are 45, 55 and 55, with 8 between two; the fourth, 40, doesn't fit in the usual
 -- panel's 264 with them)
-local gases, liquids, solids, misc, unowned, merge = box("Gases"), box("Liquids"), box("Powders"), box("Misc"), box("Show Unowned"), box("Merge Functionally Identical Items")
+local gases, liquids, solids, misc, unowned, merge = box("Gases"), box("Liquids"), box("Powders"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
 local show = drawn("text", "Filter By Type:")
 check(show and show[4] == gases[4] and gases[3] == show[3] + 75 + 4 and math.abs(show.color[1] - 0.8) < 0.001, "the label Filter By Type: before the first box, the padding between them, in the grey of the panel's labels")
 check(not drawn("button", "[x] Show Gases") and not drawn("text", "[x] Show Gases"), "the boxes after it are their short names, with no Show before them")
 check(liquids[4] == gases[4] and solids[4] == gases[4] and liquids[3] == gases[3] + 45 + 8 and solids[3] == liquids[3] + 55 + 8,
   "the usual width: the first three of its boxes on one line, twice the padding between two")
 check(misc[4] == gases[4] + 10 and misc[3] == gases[3], "the fourth, which doesn't fit there, on the next line, under the first box")
--- (the last box is 190 wide: it doesn't fit beside Show Unowned, 80, in the 264)
-check(unowned[4] == misc[4] + 10 and unowned[3] == show[3] and merge[4] == unowned[4] + 10 and merge[3] == unowned[3], "Show Unowned on the line after, from the panel's left, and Merge Functionally Identical Items, which doesn't fit beside it, under it")
+-- (the last box is 125 wide: it fits beside Show Unowned, 80, in the 264)
+check(unowned[4] == misc[4] + 10 and unowned[3] == show[3] and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "Show Unowned on the line after, from the panel's left, and Merge Visual Variants beside it")
 local list_y = drawn("text", "Water")[4]
 PC.panel_parts.usual.w = 404; step(3)
-gases, misc, unowned, merge = box("Gases"), box("Misc"), box("Show Unowned"), box("Merge Functionally Identical Items")
+gases, misc, unowned, merge = box("Gases"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
 check(misc[4] == gases[4] and unowned[4] == gases[4] + 10 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "a wider panel: the label's four boxes on one line, the other two on the next")
 PC.panel_parts.usual.w = nil; step(3)
-click = { match = "[x] Merge Functionally Identical Items" }; step(2); click = nil
-check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge Functionally Identical Items"), "a click on the last unticks it")
+click = { match = "[x] Merge Visual Variants" }; step(2); click = nil
+check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge Visual Variants"), "a click on the last unticks it")
 PC.set_box("merge_display", true); step()
 local function names_listed()
   local t = {}

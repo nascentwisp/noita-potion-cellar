@@ -1,7 +1,7 @@
 -- Which materials behave exactly alike, worked out from the game's material files. A line
 -- says nothing of it: each material of a shared name is the name with what tells it apart
 -- after a dash, alike with another or not (chosen in play: brackets marked the ones alike,
--- but only among the materials of one name). With "Merge Functionally Identical Items" ticked the ones that are
+-- but only among the materials of one name). With "Merge Visual Variants" ticked the ones that are
 -- alike are one line, whatever their names (chosen in play). The files here are this test's own, written as the game's
 -- are: a CellData is a material by itself (a _parent on it is not read), a CellDataChild takes
 -- its parent's properties and, with _inherit_reactions="1", its reactions.
@@ -138,7 +138,7 @@ named("wax_loud", "Wax - Loud", "a property whose own value isn't known: giving 
 named("ghost", "Ghost", "a material the files don't have: the plain one by its id")
 named("ghost_pale", "Ghost - Pale", "and another that is not known to be alike")
 
--- "Merge Functionally Identical Items" (ticked unless unticked): the materials that behave alike are
+-- "Merge Visual Variants" (ticked unless unticked): the materials that behave alike are
 -- one line, with all of their materials, of whatever names. The line is the one whose
 -- name is the game's alone, the shortest of several such; with none, the shortest line, then
 -- the first by the alphabet. Several of one name with none the name alone read as the name
@@ -146,7 +146,7 @@ named("ghost_pale", "Ghost - Pale", "and another that is not known to be alike")
 local shown = {}
 for _, s in ipairs(PC.substances_shown()) do shown[s.name] = table.concat(s.ids, " ") end
 local function merged(name, ids, why) check(shown[name] == ids, name .. " is " .. ids .. ": " .. why .. (shown[name] ~= ids and (" (not " .. tostring(shown[name]) .. ")") or "")) end
-check(#PC.substances_shown() == 22 and #PC.substances() == 36, "Merge Functionally Identical Items ticked: 22 lines for the 36 materials: " .. #PC.substances_shown())
+check(#PC.substances_shown() == 22 and #PC.substances() == 36, "Merge Visual Variants ticked: 22 lines for the 36 materials: " .. #PC.substances_shown())
 merged("Molten Metal", "metal_molten metal_prop_molten metal_rust_molten", "the plain one with the two that are the same stuff")
 check(shown["Molten Metal - Rust"] == nil and shown["Molten Metal - Prop"] == nil, "and no line for those two")
 merged("Molten Metal - Steel", "steel_molten", "another material keeps its line")

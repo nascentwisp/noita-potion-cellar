@@ -55,7 +55,7 @@ check(name("Store Items")[3] == drawn("text", "POTION CELLAR")[3] + 65 + 8 and n
   "the names and the count in the title bar, right of the title, the page's own lines under them")
 -- (the list's divider is the padding under the last line of boxes, whose letters are 6
 -- tall and 2 under where the text is drawn: nothing is between the boxes and the list)
-check(divider()[4] == box("Merge Functionally Identical Items")[4] + 2 + 6 + 4 and liquid(1)[4] > divider()[4], "the list's divider is the padding under the boxes: the count has no line of its own")
+check(divider()[4] == box("Merge Visual Variants")[4] + 2 + 6 + 4 and liquid(1)[4] > divider()[4], "the list's divider is the padding under the boxes: the count has no line of its own")
 check(math.abs(c.color[1] - 0.8) < 0.001, "in the grey of the panel's other labels")
 -- a wider panel: the four names are one line, with room after them
 PC.panel_parts.usual.w = 560; step(3)

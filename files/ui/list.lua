@@ -13,9 +13,11 @@
 -- with lines between its rows and columns (asked for in play: see The grid, below), the
 -- same on every page (asked for in play), and above it how many lines it has (the count),
 -- in as many columns as the panel's width has room for (asked for in play), read across a
--- line and then across the next (chosen in play, after a try at reading down the columns). A line has a tooltip only while its name is cut short: the whole name
+-- line and then across the next (chosen in play, after a try at reading down the columns). A line has a tooltip while its name is cut short: the whole name
 -- (asked for in play, as many names are longer than a column; one on every line, with the
--- material's id, covered the names under it and was taken out in play). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
+-- material's id, covered the names under it and was taken out in play); and one that is
+-- several things as one, or a stored item with something of its own, has one with them too
+-- (see A line's tooltip, below). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
 -- draws what is around it; what it uses from here is PC.list, which files/ui/panel.lua hands
 -- to it. The list's scrolling and its scroll bar are the kit's too (files/kit/list_view.lua).
 
@@ -156,13 +158,34 @@ local GRID_TINT, GRID_ALPHA = W.PANEL_EDGE, 0.5
 W.ID.GRID_COLUMN = 7900   -- + 1..: the line after that column
 W.ID.GRID_ROW = 8000      -- + 1..: the line under that row
 
--- A line's tooltip (asked for in play): the whole name, only while the name is cut short
--- and the mouse is on the line (its picture and its name's room, in the list's view). The
--- one line under the mouse has it, so it has the one set of IDs (the squares of its area).
+-- A line's tooltip, while the mouse is on the line (its picture and its name's room, in the
+-- list's view): the whole name, and under it (each asked for in play):
+--   * a line that is several things as one (Merge Visual Variants: only the Store Items page
+--     merges): "Includes:" and each of them, by name;
+--   * on the Retrieve Misc Items page, a stored item with something of its own that the line
+--     doesn't say (PC.retrieve_state: a runestone on or off, what a kept flask holds, ...):
+--     that of the one a click gives back.
+-- Without either, only while the name is cut short. The one line under the mouse has it, so
+-- it has the one set of IDs (the squares of its area). more() gives what is under the name
+-- (asked only for that line).
 W.ID.LINE_TIP = 9000      -- + 0..63
-local function whole_name_tip(gui, name, shown, x, y, w, z)
-	if shown == name or not (View.mouse_in() and W.mouse_in(x, y, w, ICON_SEEN)) then return end
-	W.hit_area(gui, W.ID.LINE_TIP, x, y, w, ICON_SEEN, z - 1, { name, "" })
+local function under(head, lines)
+	if not lines then return nil end
+	local T = PC.text.panel
+	local out = { head }
+	for _, l in ipairs(lines) do out[#out + 1] = T.tip_indent .. l end
+	return out
+end
+-- (a merged line's members, when they are other than the line alone)
+local function includes(name, members)
+	if not members or #members == 0 or (#members == 1 and members[1] == name) then return nil end
+	return under(PC.text.panel.includes, members)
+end
+local function line_tip(gui, name, shown, more, x, y, w, z)
+	if not (View.mouse_in() and W.mouse_in(x, y, w, ICON_SEEN)) then return end
+	local lines = more and more()
+	if shown == name and not lines then return end
+	W.hit_area(gui, W.ID.LINE_TIP, x, y, w, ICON_SEEN, z - 1, { name, lines and table.concat(lines, "\n") or "" })
 end
 
 -- What depends on the panel's padding, PAD (a mod setting; the panel gives it here each frame).
@@ -397,7 +420,10 @@ function List.draw(gui, player, rows, area, focus)
 					local name = fit(gui, g.name, name_w)
 					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and W.DIM) or (on and W.VIEW) or W.WHITE, area.z)
 					W.text(gui, cx + col_w - W.text_width(gui, count), y + TEXT_DOWN - TEXT_TOP, count, owned and W.LABEL or W.DIM, area.z)
-					whole_name_tip(gui, g.name, name, cx, y, col_w, area.z)
+					line_tip(gui, g.name, name, function()
+						if retrieving then return owned and under(PC.text.panel.next_out, PC.retrieve_state(g)) or nil end
+						return includes(g.name, g.members)
+					end, cx, y, col_w, area.z)
 				end
 			else
 			local owned = cell.owned
@@ -456,7 +482,7 @@ function List.draw(gui, player, rows, area, focus)
 				local name = fit(gui, cell.name, col_w - ICON_W - W.text_width(gui, percent) - PAD)
 				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, owned and W.WHITE or W.DIM, area.z)
 				W.text(gui, cx + col_w - W.text_width(gui, percent), y + TEXT_DOWN - TEXT_TOP, percent, owned and W.LABEL or W.DIM, area.z)
-				whole_name_tip(gui, cell.name, name, cx, y, col_w, area.z)
+				line_tip(gui, cell.name, name, function() return includes(cell.name, cell.s.members) end, cx, y, col_w, area.z)
 			end
 			end
 		end

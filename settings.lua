@@ -33,7 +33,7 @@ local T = {
 		tip = "Also list the substances you have none of, faded.",
 	},
 	merge_display = {
-		name = "Merge Functionally Identical Items",
+		name = "Merge Visual Variants",
 		tip = "List the things that only look or read different as one line.",
 	},
 	infinite = {

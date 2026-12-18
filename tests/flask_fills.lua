@@ -114,7 +114,7 @@ check(count(FLASK) + count(POUCH) == 0 and drawn("text", "All Items Hidden"), "b
 -- here: one line, Sand's), and the flask's lines among themselves
 PC.set_box("show_solids", true); PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("merge_display", true); PC.set_filter("gunpowder"); step(2)
 check(icon("Gunpowder - Explosive Potion") and icon("Gunpowder - Explosive Potion")[2] == FLASK and count(FLASK) == 1 and count(POUCH) == 0 and not drawn("text", "Gunpowder Potion"),
-  "Merge Functionally Identical Items ticked: the flask's line reads as its own material's line does (no name is made for a merged line); the pouches' line isn't a Gunpowder's")
+  "Merge Visual Variants ticked: the flask's line reads as its own material's line does (no name is made for a merged line); the pouches' line isn't a Gunpowder's")
 local merged
 for _, s in ipairs(PC.substances_shown()) do if s.name == "Gunpowder - Explosive Potion" then merged = s end end
 check(#merged.ids == 1 and merged.ids[1] == "gunpowder_explosive", "the flask's line stands for the one material that the game fills flasks with")

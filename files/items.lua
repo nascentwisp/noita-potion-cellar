@@ -521,6 +521,8 @@ local function give_new(player, give, name)
 	PC.log("given new (everything unlimited): item " .. e .. " (" .. name .. ") from " .. give.file .. ", item slot " .. tostring(slot))
 	PC.message(PC.fill(PC.text.message.retrieved, { name = name }))
 end
+-- Which of a line's kept items a click gives back: the last one kept.
+local function next_out(g) return g.entities[#g.entities] end
 function PC.retrieve(player, key)
 	local ok, why = PC.can_retrieve(player)
 	if not ok then PC.message(why) return end
@@ -529,7 +531,7 @@ function PC.retrieve(player, key)
 	local quick = quick_inventory(player)
 	for _, g in ipairs(PC.kept_items(player)) do
 		if g.key == key then
-			local e = g.entities[#g.entities]
+			local e = next_out(g)
 			local slot = free_item_slot(player)
 			local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
 			if slot and ic then ComponentSetValue2(ic, "inventory_slot", slot, 0) end
@@ -542,4 +544,42 @@ function PC.retrieve(player, key)
 			return
 		end
 	end
+end
+
+-- What the one a click on a line (g: as PC.kept_items has it) gives back has of its own
+-- (PC.item_state: files/game_items.lua), for the line's tooltip; nil for nothing. With
+-- everything unlimited, an item the game has a file for is given new: what a new one has.
+function PC.retrieve_state(g)
+	if PC.infinite() and PC.item_give(g.key) then return PC.item_file_state(g.key) end
+	local e = g.entities and next_out(g)
+	if not e or not EntityGetIsAlive(e) then return nil end
+	local contents = nil
+	local mi = EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")
+	if mi then
+		local sucker = EntityGetFirstComponentIncludingDisabled(e, "MaterialSuckerComponent")
+		local holds = sucker and ComponentGetValue2(sucker, "barrel_size") or 0
+		contents = { container = sucker ~= nil }
+		local counts = ComponentGetValue2(mi, "count_per_material_type")
+		for i, n in ipairs(type(counts) == "table" and counts or {}) do
+			if n > 0 then contents[#contents + 1] = { id = CellFactory_GetName(i - 1), n = n, holds = holds } end
+		end
+	end
+	local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
+	return PC.item_state({
+		has = function(what, value)
+			if what == "tag" then return EntityHasTag(e, value) end
+			for _, c in ipairs(EntityGetComponentIncludingDisabled(e, "LuaComponent") or {}) do
+				if ComponentGetValue2(c, "script_kick") == value then return true end
+			end
+			return false
+		end,
+		var = function(name)
+			for _, c in ipairs(EntityGetComponentIncludingDisabled(e, "VariableStorageComponent") or {}) do
+				if ComponentGetValue2(c, "name") == name then return ComponentGetValue2(c, "value_int") end
+			end
+			return nil
+		end,
+		description = ic and ComponentGetValue2(ic, "ui_description") or nil,
+		contents = contents,
+	})
 end

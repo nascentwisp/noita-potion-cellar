@@ -22,7 +22,7 @@ T.name = {
 	-- one line for the things that are the same thing and only look or read different: the
 	-- materials that behave exactly alike, whatever their names ("Sand" for Sand, Sand -
 	-- Surface, Volcanic Sand and Blue Sand); the tablets; the books
-	merge_display = "Merge Functionally Identical Items",
+	merge_display = "Merge Visual Variants",
 }
 
 -- The panel's pages: the first thing under its title bar chooses one, and each changes all
@@ -100,6 +100,16 @@ T.panel = {
 	item_count = "x{n}",
 	-- a stored item the game has no name for
 	item_unnamed = "Item",
+	-- A line's tooltip, the mouse on its picture or its name: its whole name first (while the
+	-- name is cut short), and under it, on these lines' own lines, what follows, each line of
+	-- it after tip_indent:
+	-- Store Items, a line that is several things as one (with Merge Visual Variants ticked):
+	-- this, then each of them ("Sand", "Sand - Surface", "Blue Sand", ...)
+	includes = "Includes:",
+	-- Retrieve Misc Items, a stored item with something of its own that its line doesn't say
+	-- (T.item.state below): this, then that of the one a click gives back
+	next_out = "Next Retrieved:",
+	tip_indent = "    ",
 }
 
 -- Why a Store all button is grey: its tooltip, and nothing else (no full stop at the end; a
@@ -174,6 +184,24 @@ T.item = {
 	-- when there are several: "Emerald Tablet of Thoth" is "Emerald Tablet - Thoth", "Book of
 	-- the Key" is "Book - The Key".
 	skip = "of",
+	-- What a stored item has of its own, on the Retrieve Misc Items page (T.panel.next_out).
+	-- The crystal key's is its description in the game, the game's own words for how far it
+	-- has come ("The key remembers two songs.").
+	state = {
+		-- a runestone: switched on by a kick, or off
+		active = "Active",
+		inactive = "Inactive",
+		-- the shiny orb, the cruel orb: how often it has been kicked ({n}); the more, the more
+		-- likely the next kick makes it explode
+		kicked = "Kicked {n} Times",
+		kicked_one = "Kicked Once",
+		kicked_none = "Never Kicked",
+		-- what an item holds: a material ({name}) and how much, of what the item can hold
+		-- ({percent}), a line for each
+		holds = "{name} {percent}%",
+		-- an item that can hold materials and holds none
+		empty = "Empty",
+	},
 }
 
 -- The list of substances.

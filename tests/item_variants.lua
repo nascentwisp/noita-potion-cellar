@@ -86,7 +86,7 @@ check(table.concat(pictures, ",") == "data/ui_gfx/items/laboratory_tablet.png", 
 -- As one line ------------------------------------------------------------------------------------
 PC.set_box("merge_display", true); step(2)
 check(listed(0.6) == "Book, Emerald Tablet, Kuu, Runestone Of Edges, Runestone Of Weight, Stone Tablet",
-  "Merge Functionally Identical Items ticked: each set that only reads differently is one line with its name; the runestones, which do different things, are still two: " .. listed(0.6))
+  "Merge Visual Variants ticked: each set that only reads differently is one line with its name; the runestones, which do different things, are still two: " .. listed(0.6))
 local picture = nil
 for _, w in ipairs(gui_log) do if w[1] == "image" and (w[2] == "data/items_gfx/book.png" or w[2] == "data/items_gfx/book_s.png") then picture = (picture and picture .. "," or "") .. w[2] end end
 check(picture == "data/items_gfx/book.png", "with the picture most of its items have: " .. tostring(picture))
