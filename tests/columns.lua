@@ -34,7 +34,7 @@ local function flasks() local n = 0; for _, w in ipairs(gui_log) do if w[1] == "
 
 -- (a panel 40 shorter than the tests' usual one, for six lines in view at the usual width: the
 -- View Items page has nothing of its own above the boxes)
-PC.panel_parts.usual.h = 217
+PC.panel_parts.usual.h = 227
 tap(KEY_CELLAR)
 step(2)
 local p = panel()
@@ -72,7 +72,7 @@ check(liquid(4)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Ver..", "a w
 -- in view as before)
 PC.panel_parts.usual.h = 197
 wide(404)
-PC.panel_parts.usual.h = 217
+PC.panel_parts.usual.h = 227
 check(liquid(3)[4] == y1 and liquid(3)[3] == x1 + 268 and liquid(4)[3] == x1 and liquid(4)[4] == y1 + 20 and flasks() == 18,
   "room for three columns: three to a line")
 

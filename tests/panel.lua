@@ -6,7 +6,7 @@ dofile("tests/support/stubs.lua")
 load_mod()
 -- (a panel 40 shorter than the tests' usual one, for six lines in view: the View Items page
 -- has nothing of its own above the boxes)
-PC.panel_parts.usual.h = 217
+PC.panel_parts.usual.h = 227
 print = function() end
 -- (the labels made from the ids, whatever the mod's text gives in their place: tests/game_names.lua has those)
 PC.text.substance.word = {}
@@ -36,7 +36,7 @@ check(drawn("text", "POTION CELLAR"), "its title")
 check(drawn("text", "Filter By Name..."), "its filter box, empty")
 
 -- The boxes, all ticked to begin with, on the View Items page, in the order asked for in
--- play: first "Options:", with "Show Unowned" (what there is none of is listed too) and "Merge
+-- play: first "Display Options:", with "Show Unowned" (what there is none of is listed too) and "Merge
 -- Visual Variants" (one line of the things that only look or read different); then "Filter By
 -- Type:" (it was "Show:"), with "Gases", "Liquids", "Powders" and "Misc" (the stored items that
 -- are neither a flask nor a pouch), each box's short name after the label; then the filter box.
@@ -50,14 +50,17 @@ for _, name in ipairs(boxes) do
   last = w
 end
 check(in_order, "the six boxes, ticked, in their order, read across and then down")
--- (the stand-in's letters are 5 wide: "Options:" is 40, then the padding, 4; its boxes are 80
--- and 125, 8 between them: they fit in the usual panel's 264. "Filter By Type:" is 75; the
--- first three of its boxes are 45, 55 and 55; the fourth, 40, doesn't fit with them)
+-- (the stand-in's letters are 5 wide: "Display Options:" is 80, then the padding, 4; its
+-- boxes are 80 and 125, 8 between them: the second doesn't fit beside the first in the usual
+-- panel's 264. "Filter By Type:" is 75 (a label about as wide: asked for in play, so that the
+-- two lines' boxes begin about level); the first three of its boxes are 45, 55 and 55; the
+-- fourth, 40, doesn't fit with them)
 local gases, liquids, solids, misc, unowned, merge = box("Gases"), box("Liquids"), box("Powders"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
-local options, show = drawn("text", "Options:"), drawn("text", "Filter By Type:")
-check(options and options[4] == unowned[4] and unowned[3] == options[3] + 40 + 4 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8 and math.abs(options.color[1] - 0.8) < 0.001,
-  "the first line: the label Options:, then Show Unowned and Merge Visual Variants, in the grey of the panel's labels")
-check(show and show[4] == unowned[4] + 10 and show[3] == options[3] and gases[4] == show[4] and gases[3] == show[3] + 75 + 4 and math.abs(show.color[1] - 0.8) < 0.001,
+local options, show = drawn("text", "Display Options:"), drawn("text", "Filter By Type:")
+check(options and options[4] == unowned[4] and unowned[3] == options[3] + 80 + 4 and math.abs(options.color[1] - 0.8) < 0.001,
+  "the first line: the label Display Options:, then Show Unowned, in the grey of the panel's labels")
+check(merge[4] == unowned[4] + 10 and merge[3] == unowned[3], "Merge Visual Variants, which doesn't fit there, on the next line, under the first box")
+check(show and show[4] == merge[4] + 10 and show[3] == options[3] and gases[4] == show[4] and gases[3] == show[3] + 75 + 4 and math.abs(show.color[1] - 0.8) < 0.001,
   "the next line: the label Filter By Type: before the first box, the padding between them")
 check(not drawn("button", "[x] Show Gases") and not drawn("text", "[x] Show Gases"), "the boxes after it are their short names, with no Show before them")
 check(liquids[4] == gases[4] and solids[4] == gases[4] and liquids[3] == gases[3] + 45 + 8 and solids[3] == liquids[3] + 55 + 8,
@@ -66,18 +69,21 @@ check(misc[4] == gases[4] + 10 and misc[3] == gases[3], "the fourth, which doesn
 check(drawn("text", "Filter By Name...")[4] > misc[4], "the filter box under them")
 PC.panel_parts.usual.w = 404; step(3)
 gases, misc, unowned, merge = box("Gases"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
-check(misc[4] == gases[4] and gases[4] == unowned[4] + 10 and merge[4] == unowned[4], "a wider panel: the label's four boxes on one line, under the options")
+check(misc[4] == gases[4] and gases[4] == unowned[4] + 10 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "a wider panel: the two options on one line, and the label's four boxes on the next")
 PC.panel_parts.usual.w = nil; step(3)
 click = { match = "[x] Merge Visual Variants" }; step(2); click = nil
 check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge Visual Variants"), "a click on the last unticks it")
 PC.set_box("merge_display", true); step()
 local function names_listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and not w[2]:match("^x?%d+%%?$") and w[2] ~= "Filter By Name..." then t[#t + 1] = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and not w[2]:match("^%d+[x%%]?$") and w[2] ~= "Filter By Name..." then t[#t + 1] = w end end
   return t
 end
 -- (one column from here, as narrow as the panel's widest box lets it be, 196: the names have
 -- 170 less their number's room. A longer one is cut, and ends "..")
+-- (the first line of boxes' label shorter, so that the panel can be this narrow: what is
+-- looked at here is the names cut short, not the boxes)
+PC.panel_parts.boxes[1].label = "Options:"
 PC.panel_parts.usual.w = 196
 -- The game's own names begin some with a capital and most without ("Water", "oil"), and a few
 -- have one on a later word too: every one is listed with a capital on each word and no other

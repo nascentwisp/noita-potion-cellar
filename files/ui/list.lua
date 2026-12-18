@@ -342,6 +342,9 @@ function List.least_height(rows) return LINE_H + PAD end
 function List.height_of_lines(n) return n * LINE_H + PAD end
 
 function List.gutter() return View.gutter() end
+-- Whether there is a list this frame: none on the Store Items page, whose part above it then
+-- has no solid cover (asked for in play: nothing scrolls under it there).
+function List.shown() return not PC.view().none end
 
 -- The panel's padding, for what else the mod draws in the panel (files/ui/store.lua).
 function List.padding() return PAD end

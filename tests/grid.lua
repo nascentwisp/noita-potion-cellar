@@ -46,7 +46,7 @@ local function wide(w) PC.panel_parts.usual.w = w; step(3) end
 globals["potion_cellar_amounts"] = "m03=500;m12=1000"
 -- (a panel 40 shorter than the tests' usual one, for six lines in view: the View Items page
 -- has nothing of its own above the boxes)
-PC.panel_parts.usual.h = 217
+PC.panel_parts.usual.h = 227
 tap(KEY_CELLAR)
 step(2)
 
@@ -82,7 +82,7 @@ PC.set_filter(""); step(2)
 PC.panel_parts.usual.h = 257
 wide(151)
 check(#columns() == 0 and #rows() == 6, "one column: no line beside it, the rows' lines as before")
-PC.panel_parts.usual.h = 217
+PC.panel_parts.usual.h = 227
 wide(404)
 left = panel()[2] + 3
 c = columns()

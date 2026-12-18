@@ -33,7 +33,7 @@ end
 
 -- The View Items page's boxes, in the order asked for in play: how things are listed, then
 -- what is listed, then the filter box:
---   Options: [x] Show Unowned  [x] Merge Visual Variants
+--   Display Options: [x] Show Unowned  [x] Merge Visual Variants
 --   Filter By Type: [x] Gases  [x] Liquids  [x] Powders  [x] Misc
 --   Filter By Name...
 -- Each group of boxes shares a line, going on on the next line where the panel's width

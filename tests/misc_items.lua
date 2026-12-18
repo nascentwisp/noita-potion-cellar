@@ -35,7 +35,7 @@ local function as_read(t)
 end
 local function listed()
   local t = {}
-  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and (w.color[1] == 1 or w.color[1] == 0.6) and not w[2]:match("^x?%d+%%?$") then t[#t + 1] = w end end
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and (w.color[1] == 1 or w.color[1] == 0.6) and not w[2]:match("^%d+[x%%]?$") then t[#t + 1] = w end end
   return as_read(t)
 end
 -- (the mouse at a place of the interface, on this test's taller screen: the stand-in's own
@@ -62,46 +62,48 @@ step(3)
 PC.set_page("store"); step(2)
 local DIM, WHITE = "999999", "ffffff"
 local b1, b2, b3 = store_button("Store Kiuaskivi", 1), store_button("Store Kiuaskivi", 2), store_button("Store Emerald Tablet")
-local b4, every = store_button("Empty Slot"), store_button("Store All Items")
+local b4, every = store_button("Empty Slot"), store_button("Store All")
 -- (read across, then down: the panel here is 270 wide, and they go on on the next line)
 local function before(a, b) return a.y < b.y or (a.y == b.y and a.x < b.x) end
-check(b1 and b2 and b3 and b4 and every and before(b1, b2) and before(b2, b3) and before(b3, b4) and before(b4, every) and b1.y == b2.y and b3.y > b1.y,
-  "a large button for each of the four item slots, in their order, then Store All Items, on as many lines as the width needs")
+check(b1 and b2 and b3 and b4 and every and before(b1, b2) and before(b2, b3) and before(b3, b4) and before(b4, every) and b1.y == b2.y and every.y > b1.y,
+  "a large button for each of the four item slots, in their order, then Store All, on as many lines as the width needs")
 check(hex(b1.title.color) == WHITE and hex(every.title.color) == WHITE and hex(b4.title.color) == DIM and b1.tip == nil and every.tip == nil and b4.tip == nil,
   "the ones that can store white, with no tooltip; the empty slot's grey, with none either")
 -- (the stand-in's pictures are 20 x 20: drawn at twice their size, 40 x 40)
 check(b1.picture and b1.picture[2] == "data/ui_gfx/items/kiuaskivi.png" and b1.picture.sx == 2 and b1.picture[5] == 1 and b3.picture[2] == "data/ui_gfx/items/emerald_tablet.png" and b4.picture == nil and every.picture == nil,
-  "each slot's button has its item's picture from the inventory, twice its size; the empty slot's and Store All Items have none")
-check(b1.title[4] > b1.picture[4] and b1.title[3] > b1.x and b1.title[3] + 5 * #"Store Kiuaskivi" < b1.x + b1.w, "the title under the picture, inside the button")
+  "each slot's button has its item's picture from the inventory, twice its size; the empty slot's and Store All have none")
+local inside = true
+for _, l in ipairs(b1.lines) do inside = inside and l[3] > b1.x and l[3] + 5 * #l[2] < b1.x + b1.w end
+check(b1.title[4] > b1.picture[4] and inside and b1.text == "Store Kiuaskivi", "the title under the picture, inside the button, on as many lines as it takes")
 check(hex(b1.edge) == "948064", "its edges in the tan of the panel's border")
 hover_store("Store Kiuaskivi")
 check(hex(store_button("Store Kiuaskivi").edge) == "ffffb3" and hex(store_button("Store Kiuaskivi").title.color) == "ffffb3", "the mouse on one: lit, edges and title, in the game's yellow")
 mouse_at(20, 470); step()
 
--- Store All Items --------------------------------------------------------------------------------
+-- Store All --------------------------------------------------------------------------------
 check(holder() == nil, "(nothing kept yet: the player has no child for kept items)")
 printed = {}
-press_store("Store All Items", true)
-check(kept(stone1) and kept(stone2) and kept(tablet), "a press on Store All Items: each item is now a child of the player's child for kept items, alive")
+press_store("Store All", true)
+check(kept(stone1) and kept(stone2) and kept(tablet), "a press on Store All: each item is now a child of the player's child for kept items, alive")
 check(fields(stone1) == "kiuaskivi data/ui_gfx/items/kiuaskivi.png a" and fields(stone2):find(" b$") and #ents[stone1].comps == 1, "nothing of an item is changed: what it holds stays with it")
 check(carried(WAND) and comps[INV2].f.mActiveItem == WAND, "the wand stays, and stays held")
 check(printed[#printed] == "Potion Cellar: 3 items stored" and comps[INV2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again: " .. tostring(printed[#printed]))
 check(next(PC.amounts) == nil and PC.empties.flask == 0 and PC.empties.pouch == 0, "nothing is added to the amounts or the empty flasks and pouches")
 step(2)
-every = store_button("Store All Items")
-check(hex(every.title.color) == DIM and every.tip == "You have no items" and store_button("Empty Slot", 4), "nothing left to store: four empty slots, Store All Items grey, its tooltip saying why")
+every = store_button("Store All")
+check(hex(every.title.color) == DIM and every.tip == "You have no items" and store_button("Empty Slot", 4), "nothing left to store: four empty slots, Store All grey, its tooltip saying why")
 local holders = 0
 for _, c in ipairs(ents[PLAYER].children) do if ents[c].name == "potion_cellar_items" then holders = holders + 1 end end
 check(holders == 1 and #ents[holder()].comps == 0, "one child of the player holds them all, an entity with nothing of its own")
 PC.set_page("view"); step(2)
 
 -- In the list ------------------------------------------------------------------------------------
-check(not drawn("text", "Store All Items") and not drawn("text", "Containers:"), "(the View Items page: no Store buttons, no containers)")
+check(not drawn("text", "Store All") and not drawn("text", "Containers:"), "(the View Items page: no Store buttons, no containers)")
 check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
   "the View Items page lists them by name among the substances, a capital on each word, the two alike as one line: " .. listed())
 local function all_texts(s) local o = {}; for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == s then o[#o + 1] = w end end; return o end
-local name, count = drawn("text", "Kiuaskivi"), drawn("text", "x2")
-check(hex(name.color) == "ffffff" and count and count[4] == name[4] and count[3] + 10 == name[3] - 20 + 130 and #all_texts("x1") == 1, "white, with how many at the cell's right end (the cell is 130 wide here, from its picture's left): x2, and x1 on the one tablet's line")
+local name, count = drawn("text", "Kiuaskivi"), drawn("text", "2x")
+check(hex(name.color) == "ffffff" and count and count[4] == name[4] and count[3] + 10 == name[3] - 20 + 130 and #all_texts("1x") == 1, "white, with how many at the cell's right end (the cell is 130 wide here, from its picture's left): x2, and x1 on the one tablet's line")
 local icon = drawn("image", "data/ui_gfx/items/kiuaskivi.png")
 -- (the stand-in's pictures are 20 x 20: drawn at 0.8, 16 x 16, where a substance's picture is)
 check(icon and icon[3] == name[3] - 20 and icon[4] == name[4] + 2 - 5 and icon.sx == 0.8 and icon[5] == 1, "its picture from the inventory at the line's left, made to fit a line's picture")
@@ -142,8 +144,8 @@ hand_stuck = true
 press_store("Store Stuck Stone", true)
 step(2)
 local waiting = store_button("Store Stuck Stone")
-check(carried(stuck) and hex(waiting.title.color) == DIM and waiting.tip == nil and hex(store_button("Store All Items").title.color) == DIM,
-  "the game still has it in hand: it waits, and its button is grey meanwhile, with no tooltip; Store All Items too, with nothing else to store")
+check(carried(stuck) and hex(waiting.title.color) == DIM and waiting.tip == nil and hex(store_button("Store All").title.color) == DIM,
+  "the game still has it in hand: it waits, and its button is grey meanwhile, with no tooltip; Store All too, with nothing else to store")
 step(30)
 check(kept(stuck) and table.concat(tag_switches, ", ") == stuck .. " enabled_in_world off, " .. stuck .. " enabled_in_hand off, " .. stuck .. " enabled_in_inventory on",
   "after thirty frames the mod puts it away as the game does, by its components' tags, and moves it: " .. table.concat(tag_switches, ", "))
@@ -169,23 +171,23 @@ check(kept(other) and carried(sampo) and comps[INV2].f.mActiveItem == WAND, "a p
 hold(sampo); step(2)
 local sb = store_button("Store Sampo")
 check(hex(sb.title.color) == DIM and sb.tip == "This item can't be stored" and sb.picture[5] < 1, "the Sampo: its button grey, the picture faded, its tooltip saying it can't be stored")
-every = store_button("Store All Items")
-check(hex(every.title.color) == DIM and every.tip == "None of your items can be stored", "it alone carried: Store All Items is grey too")
+every = store_button("Store All")
+check(hex(every.title.color) == DIM and every.tip == "None of your items can be stored", "it alone carried: Store All is grey too")
 press_store("Store Sampo", true)
 check(carried(sampo), "and a press on it does nothing")
 local theirs = make_item("their stone"); add_tag(theirs, "ew_des")
 local mine = make_item("my stone")
 hold(theirs); step(2)
 check(store_button("Store Their Stone").tip == "Entangled Worlds has not finished with this item", "an item another mod still manages: grey, the tooltip names the mod")
-press_store("Store All Items", true)
-check(kept(mine) and carried(sampo) and carried(theirs) and carried(WAND), "Store All Items takes the one it can and leaves the Sampo, the other mod's item and the wand")
+press_store("Store All", true)
+check(kept(mine) and carried(sampo) and carried(theirs) and carried(WAND), "Store All takes the one it can and leaves the Sampo, the other mod's item and the wand")
 EntityKill(theirs); end_of_frame()
 hold(WAND); step(2)
 
 -- Retrieve Misc Items ----------------------------------------------------------------------------
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(listed() == "Emerald Tablet, Kiuaskivi, Last Stone, My Stone, Other Stone, Stuck Stone, Ukkoskivi", "the Retrieve page lists the kept items alone, by name: " .. listed())
-check(drawn("text", "x2") and drawn("image", "data/ui_gfx/items/kiuaskivi.png"), "with how many and their pictures")
+check(drawn("text", "2x") and drawn("image", "data/ui_gfx/items/kiuaskivi.png"), "with how many and their pictures")
 name = drawn("text", "Kiuaskivi")
 mouse_at(name[3] + 5, name[4] + 3); step(2)
 check(hex(drawn("text", "Kiuaskivi").color) == hex(PC.widgets.VIEW) and hex(drawn("text", "Emerald Tablet").color) == "ffffff", "the line under the mouse is lit")
@@ -204,8 +206,8 @@ check(printed[#printed] == "Potion Cellar: Kiuaskivi retrieved" and comps[INV2].
 step(2)
 name = drawn("text", "Kiuaskivi")
 local its_one = false
-for _, w in ipairs(all_texts("x1")) do if name and w[4] == name[4] and w[3] + 10 == name[3] - 20 + 130 then its_one = true end end
-check(name and not drawn("text", "x2") and its_one, "the line is still there for the other one, now with x1 at its cell's right end")
+for _, w in ipairs(all_texts("1x")) do if name and w[4] == name[4] and w[3] + 10 == name[3] - 20 + 130 then its_one = true end end
+check(name and not drawn("text", "2x") and its_one, "the line is still there for the other one, now with x1 at its cell's right end")
 press_at(name[3] + 5, name[4] + 3)
 check(carried(stone1) and carried(stone2) and item_slot(stone1)[1] ~= item_slot(stone2)[1], "a press again: the other one too, in a slot of its own")
 step(2)
@@ -224,8 +226,8 @@ table.sort(slots)
 check(table.concat(slots, ",") == "0,1,2,3", "the four carried items are in the four slots: " .. table.concat(slots, ","))
 
 -- Stored again -----------------------------------------------------------------------------------
-press_store("Store All Items", true)
-check(kept(stone1) and kept(stone2) and kept(tablet) and carried(sampo), "back on the Store Items page, Store All Items: they are kept again, the Sampo stays")
+press_store("Store All", true)
+check(kept(stone1) and kept(stone2) and kept(tablet) and carried(sampo), "back on the Store Items page, Store All: they are kept again, the Sampo stays")
 check(#ents[PLAYER].children == 3, "in the same child of the player: no second one is made")
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(log:find("stored (all): item", 1, true) and log:find("retrieved: item", 1, true) and log:find("made the player's child for kept items", 1, true), "the log has what was stored and retrieved")

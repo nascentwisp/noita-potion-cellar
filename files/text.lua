@@ -58,32 +58,35 @@ T.panel = {
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes
 	-- leave nothing, the filter box's text does, or the cellar holds nothing the page lists
 	list_hidden = "All Items Hidden",
-	-- Store Items, under the containers' line: a large button for each of the inventory's four
-	-- slots for items, its item's picture and under it this, {name} the item's name (a flask's
-	-- or a pouch's: its container's name, below); for a slot with nothing in it, the next
-	-- one, grey; and last the button that stores every item
+	-- Store Items, under the containers: a large square button for each of the inventory's
+	-- four slots for items, its item's picture and under it this, {name} the name the game
+	-- gives the item while it is held ("Water Potion (100% Full)"); for a slot with nothing
+	-- in it, the next one, grey; and last the button that stores every item
 	store_item = "Store {name}",
 	empty_slot = "Empty Slot",
-	store_every = "Store All Items",
-	-- Store Items, while the mouse is on one of those buttons: after a container's number,
-	-- in green, how many more empty ones storing would give: "x3 +1"
+	store_every = "Store All",
+	-- Store Items, while the mouse is on one of those buttons: in a container's number
+	-- ({added} in empty_count, below), in green, how many more empty ones storing would
+	-- give: "3+1x"
 	empty_added = "+{n}",
-	-- View Items, the second line of boxes: this label, then the two boxes that say how
-	-- things are listed: "Options: [x] Show Unowned  [x] Merge Visual Variants"
-	options = "Options:",
+	-- View Items, the first line of boxes: this label, then the two boxes that say how
+	-- things are listed: "Display Options: [x] Show Unowned  [x] Merge Visual Variants"
+	options = "Display Options:",
 	-- Store Items and the Mix pages, their first line: how many empty flasks and pouches the
 	-- cellar has: this label, then a flask's picture with its number and a pouch's with its
-	-- number (a Mix page has its one kind)
+	-- number (a Mix page has its one kind; Store Items has each one's name too, above its
+	-- number). {added}: what storing would add, above, or nothing
 	empties = "Containers:",
-	empty_count = "x{n}",
+	empty_count = "{n}{added}x",
 	-- with the mod setting "Infinite Cellar" on: in place of the number in how many of a
 	-- container there are, above, and in how full a substance is and in how many of an item
-	-- there are, below: "x∞", "∞%", "50/∞%" (the game's font has the sign: it is 10 wide, a
+	-- there are, below: "∞x", "∞%", "50/∞%" (the game's font has the sign: it is 10 wide, a
 	-- digit 6)
 	infinite = "∞",
 	-- on that line, a container's tooltip: its name (the flask's and the pouch's are the
 	-- game's own names for them), and under it how much it holds when that isn't what a
-	-- flask holds ({percent}: of a flask's hundred)
+	-- flask holds ({percent}: of a flask's hundred). On Store Items the name is beside its
+	-- picture, and only a container that holds another amount has the tooltip
 	container = {
 		flask = "Potion Flask",
 		pouch = "Powder Pouch",
@@ -105,7 +108,7 @@ T.panel = {
 	percent_picked = "{picked}/{percent}%",
 	-- after a stored item's name in the list (one that isn't a flask or a pouch): how many
 	-- of it there are, for one too, and 0 for one there is none of
-	item_count = "x{n}",
+	item_count = "{n}x",
 	-- a stored item the game has no name for
 	item_unnamed = "Item",
 	-- A line's tooltip, the mouse on its picture or its name: its whole name first (while the
@@ -117,6 +120,9 @@ T.panel = {
 	-- Retrieve Misc Items, a stored item with something of its own that its line doesn't say
 	-- (T.item.state below): this, then that of the one a click gives back
 	next_out = "Next Retrieved:",
+	-- (Store Items, a slot's button: the item's name as on the button, then, each on its own
+	-- line, the materials it holds, most first, and how full of each it is, or what it has
+	-- of its own: T.item.state below)
 	tip_indent = "    ",
 }
 

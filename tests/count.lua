@@ -52,7 +52,7 @@ local c = count()
 check(c and c[2] == "60 Items Displayed", "the View Items page: how many lines the list has: " .. tostring(c and c[2]))
 check(name("Mix Powders")[4] == name("View Items")[4] + 10 and name("Retrieve Misc Items")[4] == name("View Items")[4] + 20, "(the pages' names are on three lines here)")
 check(c[4] == name("Retrieve Misc Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(), "no line of the names has room for it: on a line of its own under them, its end at the right end")
-check(name("View Items")[3] == drawn("text", "POTION CELLAR")[3] + 65 + 8 and name("View Items")[4] == drawn("text", "POTION CELLAR")[4] and drawn("text", "Options:")[4] > c[4] + 10,
+check(name("View Items")[3] == drawn("text", "POTION CELLAR")[3] + 65 + 8 and name("View Items")[4] == drawn("text", "POTION CELLAR")[4] and drawn("text", "Display Options:")[4] > c[4] + 10,
   "the names and the count in the title bar, right of the title, the page's boxes under them")
 -- (the list's divider is the padding under the filter box, the last of the options: nothing
 -- is between them and the list: the box's line, 11 from where its text is drawn, and the padding)
@@ -73,7 +73,7 @@ PC.text.panel.count = "{n} Items Displayed In The List"
 step(3)
 c = drawn("text", "60 Items Displayed In The List")
 check(c and c[4] == name("Retrieve Misc Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(), "a count no line of the names has room for: on a line of its own under them, at its right end")
-check(drawn("text", "Options:")[4] > c[4], "the page's boxes are under it")
+check(drawn("text", "Display Options:")[4] > c[4], "the page's boxes are under it")
 PC.text.panel.count = count_text
 -- a wide panel: the five names are one line, with room after them
 PC.panel_parts.usual.w = 640; step(3)

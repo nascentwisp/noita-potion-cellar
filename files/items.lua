@@ -112,6 +112,54 @@ local function name_and_sprite(item)
 	local sprite = ic and ComponentGetValue2(ic, "ui_sprite")
 	return PC.capitals(name), (sprite ~= nil and sprite ~= "") and sprite or nil
 end
+-- The name the game gives an item in the inventory and while it is held, every word with a
+-- capital (as the substances' names are). Read in the game's program (the build of
+-- 2025-02-27, the routine at 0xb7fe90): its ItemComponent's item_name when that has
+-- always_use_item_name_in_ui; else its AbilityComponent's ui_name, with "$0" in it the names
+-- of what it holds (the materials with any of it, most first, the game's order among equal
+-- amounts; up to three different names, "+" between them; "$item_potion_empty" for
+-- nothing), and after it, while it holds anything, "$item_potion_fullness" with how full it
+-- is ($0: what it holds of its MaterialSuckerComponent's barrel_size, times a hundred,
+-- rounded up; of what it holds when it has none); else its item_name.
+local function with_0(key, value)
+	local s = GameTextGetTranslatedOrNot(key)
+	return (string.gsub(s, "%$0", function() return value end))
+end
+function PC.game_item_name(item)
+	local ic = EntityGetFirstComponentIncludingDisabled(item, "ItemComponent")
+	local item_name = ic and ComponentGetValue2(ic, "item_name") or ""
+	local ac = EntityGetFirstComponentIncludingDisabled(item, "AbilityComponent")
+	local ui_name = ac and ComponentGetValue2(ac, "ui_name") or ""
+	if (ic and ComponentGetValue2(ic, "always_use_item_name_in_ui") == true) or ui_name == "" then
+		return item_name ~= "" and PC.capitals(GameTextGetTranslatedOrNot(item_name)) or nil
+	end
+	local mi = EntityGetFirstComponentIncludingDisabled(item, "MaterialInventoryComponent")
+	if not mi then return PC.capitals(GameTextGetTranslatedOrNot(ui_name)) end
+	local counts = ComponentGetValue2(mi, "count_per_material_type")
+	local held, total = {}, 0
+	for i, n in ipairs(type(counts) == "table" and counts or {}) do
+		if n > 0 then
+			total = total + n
+			if i > 1 then held[#held + 1] = { type = i - 1, n = n } end
+		end
+	end
+	table.sort(held, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.type < b.type end)
+	local names, seen = {}, {}
+	for _, m in ipairs(held) do
+		if #names >= 3 then break end
+		local name = PC.capitals(GameTextGetTranslatedOrNot(CellFactory_GetUIName(m.type)))
+		if name ~= "" and not seen[name] then seen[name], names[#names + 1] = true, name end
+	end
+	local what = #names > 0 and table.concat(names, "+") or GameTextGetTranslatedOrNot("$item_potion_empty")
+	local name = string.find(GameTextGetTranslatedOrNot(ui_name), "$0", 1, true) and with_0(ui_name, what) or GameTextGetTranslatedOrNot(ui_name)
+	if total > 0 then
+		local sucker = EntityGetFirstComponentIncludingDisabled(item, "MaterialSuckerComponent")
+		local holds = sucker and ComponentGetValue2(sucker, "barrel_size") or total
+		name = name .. with_0("$item_potion_fullness", tostring(math.ceil(total / holds * 100)))
+	end
+	return PC.capitals(name)
+end
+
 -- The list's line for an item (PC.item_line: its key, its name as the list shows it, its
 -- family), with nothing in it yet.
 local function line_of(item)
@@ -127,7 +175,8 @@ end
 
 -- A carried item: { entity, kind, other_mod (the mod that still manages it, or nil), fixed
 -- (true for one that is never stored: the Sampo, a potion mimic), name and sprite (its name
--- in the game and its picture in the inventory, or nil) }, and
+-- as the list has it and its picture in the inventory, or nil), held_name (the name the game
+-- gives it while it is held: PC.game_item_name) }, and
 --   * kind "flask" or "pouch", the game's plain one holding only materials the list has:
 --     contents (by material id: how much) and total;
 --   * kind "misc", anything else.
@@ -157,6 +206,7 @@ local function item_of(item)
 	end
 	local line = line_of(item)
 	c.name, c.sprite = line.name, line.sprite
+	c.held_name = PC.game_item_name(item) or line.name
 	return c
 end
 
@@ -554,13 +604,10 @@ function PC.retrieve(player, key)
 	end
 end
 
--- What the one a click on a line (g: as PC.kept_items has it) gives back has of its own
--- (PC.item_state: files/game_items.lua), for the line's tooltip; nil for nothing. With
--- everything unlimited, an item the game has a file for is given new: what a new one has.
-function PC.retrieve_state(g)
-	if PC.infinite() and PC.item_give(g.key) then return PC.item_file_state(g.key) end
-	local e = g.entities and next_out(g)
-	if not e or not EntityGetIsAlive(e) then return nil end
+-- What an item entity has of its own (PC.item_state: files/game_items.lua), for a tooltip;
+-- nil for nothing. most_first: the materials it holds, the most first (the game's order
+-- among equal amounts), as the game names them; otherwise in the game's order.
+local function entity_state(e, most_first)
 	local contents = nil
 	local mi = EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")
 	if mi then
@@ -569,8 +616,9 @@ function PC.retrieve_state(g)
 		contents = { container = sucker ~= nil }
 		local counts = ComponentGetValue2(mi, "count_per_material_type")
 		for i, n in ipairs(type(counts) == "table" and counts or {}) do
-			if n > 0 then contents[#contents + 1] = { id = CellFactory_GetName(i - 1), n = n, holds = holds } end
+			if n > 0 then contents[#contents + 1] = { id = CellFactory_GetName(i - 1), n = n, holds = holds, type = i - 1 } end
 		end
+		if most_first then table.sort(contents, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.type < b.type end) end
 	end
 	local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
 	return PC.item_state({
@@ -590,4 +638,23 @@ function PC.retrieve_state(g)
 		description = ic and ComponentGetValue2(ic, "ui_description") or nil,
 		contents = contents,
 	})
+end
+
+-- What the one a click on a line (g: as PC.kept_items has it) gives back has of its own,
+-- for the line's tooltip; nil for nothing. With everything unlimited, an item the game has a
+-- file for is given new: what a new one has.
+function PC.retrieve_state(g)
+	if PC.infinite() and PC.item_give(g.key) then return PC.item_file_state(g.key) end
+	local e = g.entities and next_out(g)
+	if not e or not EntityGetIsAlive(e) then return nil end
+	return entity_state(e)
+end
+
+-- What a carried item has of its own, for its Store button's tooltip: the materials it holds,
+-- most first, or what else it has; nil for nothing (an empty flask: its name says so).
+function PC.carried_state(e)
+	if not EntityGetIsAlive(e) then return nil end
+	local lines = entity_state(e, true)
+	if lines and #lines == 1 and lines[1] == PC.text.item.state.empty then return nil end
+	return lines
 end

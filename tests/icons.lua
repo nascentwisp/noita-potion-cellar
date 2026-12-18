@@ -55,6 +55,9 @@ settings["potion_cellar.show_solids"] = false
 -- (a taller screen and panel than the game's, so that every line of this test's list is in view)
 screen_ui = { 640, 480 }
 PC.panel_parts.usual.h = 435
+-- (the first line of boxes' label shorter, so that the panel can be this narrow: what is
+-- looked at here is the names cut short, not the boxes)
+PC.panel_parts.boxes[1].label = "Options:"
 -- (and a panel one column wide, as narrow as its widest box lets it be)
 PC.panel_parts.usual.w = 196
 tap(KEY_CELLAR)

@@ -93,71 +93,77 @@ step(2)
 
 -- Stored -------------------------------------------------------------------------------------------
 -- (as the game makes them: the bottle with no tag of the flask's; the alchemist's flask
--- holding twice what its size says; the cocktail with the flask's picture and a name of its own)
-local bottle = make_container("flask", { water = 500 }, { sprite = "data/items_gfx/beer_bottle.png", no_tag = true })
-local thrown = make_container("flask", { water = 1000 }, { sprite = "data/ui_gfx/items/potion_alchemist.png" })
-local cocktail = make_container("flask", { oil = 200 }, { name = "$item_cocktail", no_tag = true })
-check(empties_drawn() == "potion x2, pouch x1, jar x0#" .. GREY .. ", bottle x0#" .. GREY .. ", potion_alchemist x0#" .. GREY .. ", potion x0#" .. GREY, "none of them in the cellar: every container is on the line all the same, the ones there is none of with a grey x0: " .. empties_drawn())
-check(faded() == "jar, bottle, potion_alchemist, potion", "and their pictures faded: " .. faded())
-check(tips() == "Potion Flask, Powder Pouch, Jar, Beer Bottle, Alchemist's Flask / Holds 50% of a potion, Cocktail Flask / Holds 40% of a potion", "each with a tooltip, its name, and how much it holds when that isn't a flask's: " .. tips())
+-- holding twice what its size says; the cocktail with the flask's picture and a name of its
+-- own; each with the name its file gives it while held)
+local BOTTLE = { sprite = "data/items_gfx/beer_bottle.png", no_tag = true, ui_name = "$item_kaljapullo" }
+local THROWN = { sprite = "data/ui_gfx/items/potion_alchemist.png", holds = 500 }
+local COCKTAIL = { name = "$item_cocktail", no_tag = true, ui_name = "$item_cocktail", holds = 401 }
+local bottle = make_container("flask", { water = 500 }, BOTTLE)
+local thrown = make_container("flask", { water = 1000 }, THROWN)
+local cocktail = make_container("flask", { oil = 200 }, COCKTAIL)
 step(2)
+-- the Store Items page's containers: each one's picture and number (store_containers)
+local function cells() return select(2, store_containers()) end
+check(cells() == "potion 2x, pouch 1x, jar 0x#" .. GREY .. " faded, bottle 0x#" .. GREY .. " faded, potion_alchemist 0x#" .. GREY .. " faded, potion 0x#" .. GREY .. " faded",
+  "none of them in the cellar: every container is there all the same, the ones there is none of with a grey 0x and their pictures faded: " .. cells())
+local names, tips = {}, {}
+for _, c in ipairs((store_containers())) do names[#names + 1] = c.name[2]; if c.tip then tips[#tips + 1] = c.tip end end
+check(table.concat(names, ", ") == "Potion Flask, Powder Pouch, Jar, Beer Bottle, Alchemist's Flask, Cocktail Flask", "each with its name beside its picture: " .. table.concat(names, ", "))
+check(table.concat(tips, ", ") == "Alchemist's Flask / Holds 50% of a potion, Cocktail Flask / Holds 40% of a potion", "a tooltip only where it holds another amount than a flask: " .. table.concat(tips, ", "))
+local first = store_containers()[1]
+check(first.picture.sx == 2 and first.outline.sx == 2 and first.name[3] == first.picture[3] + 32 + 4 and first.count_widget[3] == first.name[3] and first.count_widget[4] == first.name[4] + 6 + 4,
+  "its picture at twice the list's size, its name the padding right of it, its number under the name, the padding between their letters")
 
 -- What storing would add (asked for in play) -----------------------------------------------------
--- The mouse on a Store button: after each container's number, in green, how many more empty
--- ones storing would give; the line doesn't move for it (its room is always kept).
+-- The mouse on a Store button: in each container's number, in green, how many more empty
+-- ones storing would give ("2+1x"); nothing moves for it (its room is always kept).
 local GREEN = "73ff73"
-local before_line, before_places = empties_drawn()
-check(not before_line:find("+", 1, true), "the mouse elsewhere: no green numbers")
-hover_store("Store Beer Bottle")
-local line, places = empties_drawn()
-check(line == "potion x2, pouch x1, jar x0#" .. GREY .. ", bottle x0#" .. GREY .. " +1#" .. GREEN .. ", potion_alchemist x0#" .. GREY .. ", potion x0#" .. GREY,
-  "the mouse on the beer bottle's button: +1 after the beer bottles' number, in green: " .. line)
-local plus, number
-for _, w in ipairs(gui_log) do
-  if w[1] == "text" and w[2] == "+1" then plus = w elseif w[1] == "text" and not plus then number = w end
-end
-check(number[2] == "x0" and plus[3] == number[3] + 10 + 4 and plus[4] == number[4], "right after the beer bottles' number, the padding between")
-check(places[5][1] == before_places[5][1], "the containers after it where they were")
-hover_store("Store All Items")
-line = empties_drawn()
-check(line == "potion x2, pouch x1, jar x0#" .. GREY .. ", bottle x0#" .. GREY .. " +1#" .. GREEN .. ", potion_alchemist x0#" .. GREY .. " +1#" .. GREEN .. ", potion x0#" .. GREY .. " +1#" .. GREEN,
-  "on Store All Items: +1 for each of the three it would take: " .. line)
+local before = cells()
+local before_x = store_containers()[5].picture[3]
+check(not before:find("<", 1, true), "the mouse elsewhere: no green numbers")
+hover_store("Store Kaljapullo (50% Full)")
+check(cells() == "potion 2x, pouch 1x, jar 0x#" .. GREY .. " faded, bottle 0<+1>x#" .. GREY .. " faded, potion_alchemist 0x#" .. GREY .. " faded, potion 0x#" .. GREY .. " faded",
+  "the mouse on the beer bottle's button (named as the game names it while held): +1 in the beer bottles' number: " .. cells())
+local plus
+for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "+1" then plus = w end end
+local zero = store_containers()[4].count_widget
+check(zero[2] == "0" and plus[3] == zero[3] + 5 and plus[4] == zero[4] and hex(plus.color) == GREEN, "right after the number, in green, then the x")
+check(store_containers()[5].picture[3] == before_x, "the containers after it where they were")
+hover_store("Store All")
+check(cells() == "potion 2x, pouch 1x, jar 0x#" .. GREY .. " faded, bottle 0<+1>x#" .. GREY .. " faded, potion_alchemist 0<+1>x#" .. GREY .. " faded, potion 0<+1>x#" .. GREY .. " faded",
+  "on Store All: +1 for each of the three it would take: " .. cells())
 local flask2 = make_container("flask", { water = 100 })
-local flask3 = make_container("flask", {})
 step(2)
-line = empties_drawn()
-check(line:find("^potion x2 %+2#" .. GREEN .. ", pouch x1, ") ~= nil, "two flasks more carried: +2 after the flasks' number: " .. line)
+check(cells():find("^potion 2<%+1>x, pouch 1x, ") ~= nil, "a flask more carried: +1 in the flasks' number too: " .. cells())
 mouse_at_ui(20, 300); step(2)
-check(empties_drawn() == before_line, "the mouse off the buttons: as before")
-press_store("Store All Items", true)
-check(PC.empties.flask == 4 and PC.empties.bottle == 1, "(stored: the two flasks and the others)")
+check(cells() == before, "the mouse off the buttons: as before")
+press_store("Store All", true)
+check(PC.empties.flask == 3 and PC.empties.bottle == 1, "(stored: the flask and the others)")
 PC.empties.flask = 2; PC.amounts.water = 2000
-local bottle = make_container("flask", { water = 500 }, { sprite = "data/items_gfx/beer_bottle.png", no_tag = true })
-local thrown = make_container("flask", { water = 1000 }, { sprite = "data/ui_gfx/items/potion_alchemist.png" })
-local cocktail = make_container("flask", { oil = 200 }, { name = "$item_cocktail", no_tag = true })
+bottle = make_container("flask", { water = 500 }, BOTTLE)
+thrown = make_container("flask", { water = 1000 }, THROWN)
+cocktail = make_container("flask", { oil = 200 }, COCKTAIL)
 PC.empties.bottle, PC.empties.alchemist, PC.empties.cocktail, PC.amounts.oil = 0, 0, 0, 1000
 step(2)
 
 printed = {}
-press_store("Store All Items", true)
-check(not EntityGetIsAlive(bottle) and not EntityGetIsAlive(thrown) and not EntityGetIsAlive(cocktail), "Store All Items: a beer bottle, an alchemist's flask and a cocktail are taken as the flask is")
+press_store("Store All", true)
+check(not EntityGetIsAlive(bottle) and not EntityGetIsAlive(thrown) and not EntityGetIsAlive(cocktail), "Store All: a beer bottle, an alchemist's flask and a cocktail are taken as the flask is")
 check(PC.amounts.water == 3500 and PC.amounts.oil == 1200, "what they held is added to the amounts")
 check(PC.empties.bottle == 1 and PC.empties.alchemist == 1 and PC.empties.cocktail == 1 and PC.empties.flask == 2 and PC.empties.jar == 0, "and each is one more empty one of its own")
 check(globals["potion_cellar_empties"] == "2,1,0,1,1,1", "saved with the run, in the containers' order: " .. tostring(globals["potion_cellar_empties"]))
 step(2)
-line = empties_drawn()
-check(line == "potion x2, pouch x1, jar x0#" .. GREY .. ", bottle x1, potion_alchemist x1, potion x1", "the count has them now, each with its picture (the cocktail's is the flask's, as in the game): " .. line)
-check(faded() == "jar", "only the jar is still faded: " .. faded())
-local one = make_container("flask", {}, { name = "$item_cocktail", no_tag = true })
+check(cells() == "potion 2x, pouch 1x, jar 0x#" .. GREY .. " faded, bottle 1x, potion_alchemist 1x, potion 1x", "the count has them now, only the jar still faded (the cocktail's picture is the flask's, as in the game): " .. cells())
+local one = make_container("flask", {}, COCKTAIL)
 hold(one); step(2)
 printed = {}
-local its = store_button("Store Cocktail Flask")
-check(its and its.picture and its.picture[2]:find("flask_outline", 1, true) and its.picture.sx == 2, "a cocktail's button: Store and the container's name, with its picture twice the list's size")
-press_store("Store Cocktail Flask", true)
+local its = store_button("Store Cocktail")
+check(its and its.picture and its.picture[2]:find("flask_outline", 1, true) and its.picture.sx == 2, "an empty cocktail's button: Store and the game's name for it, with its picture twice the list's size")
+press_store("Store Cocktail", true)
 check(PC.empties.cocktail == 2 and printed[#printed] == "Potion Cellar: cocktail flask stored", "a press on it: one more, with a message of its own: " .. tostring(printed[#printed]))
 -- a plain flask without the flask's tag and without the cocktail's name is neither
 local odd = make_container("flask", { water = 10 }, { no_tag = true })
-step(2); press_store("Store All Items", true)
+step(2); press_store("Store All", true)
 check(EntityGetIsAlive(odd) and not carried(odd) and PC.empties.flask == 2 and PC.empties.cocktail == 2, "a thing with the flask's picture that is neither the flask nor the cocktail is kept whole")
 
 -- Mix Potions: the alchemist's flask holds half -------------------------------------------------------
@@ -165,7 +171,7 @@ check(EntityGetIsAlive(odd) and not carried(odd) and PC.empties.flask == 2 and P
 PC.set_page("mix_flask"); step(3)
 local places
 line, places = empties_drawn()
-check(line == "potion x2, jar x0#" .. GREY .. ", bottle x1#" .. GREY .. ", potion_alchemist x1#" .. GREY .. ", potion x2#" .. GREY, "Mix Potions: the flask and the four, the flask chosen: " .. line)
+check(line == "potion 2x, jar 0x#" .. GREY .. ", bottle 1x#" .. GREY .. ", potion_alchemist 1x#" .. GREY .. ", potion 2x#" .. GREY, "Mix Potions: the flask and the four, the flask chosen: " .. line)
 press_at(places[2][1], places[2][2])
 check(PC.container_for("flask") == "flask" and empties_drawn() == line, "a press on the jar, of which there is none: nothing is chosen")
 PC.set_picked(PC.substance_of("water"), 300)
@@ -174,7 +180,7 @@ step(2)
 check(mix_percent() == "100%", "(water 300 and oil 700 picked: a full flask)")
 press_at(places[4][1], places[4][2])
 line = empties_drawn()
-check(line == "potion x2#" .. GREY .. ", jar x0#" .. GREY .. ", bottle x1#" .. GREY .. ", potion_alchemist x1, potion x2#" .. GREY, "a press on the alchemist's flask: it is chosen: " .. line)
+check(line == "potion 2x#" .. GREY .. ", jar 0x#" .. GREY .. ", bottle 1x#" .. GREY .. ", potion_alchemist 1x, potion 2x#" .. GREY, "a press on the alchemist's flask: it is chosen: " .. line)
 check(select(2, large()) == "alchemist_outline" and select(3, large()) == "alchemist", "the large picture is the alchemist's flask")
 check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 200, "what is picked is cut to the 500 it holds, the last added first: water " .. tostring(PC.picked.flask.water) .. ", oil " .. tostring(PC.picked.flask.oil))
 check(globals["potion_cellar_picked"] == "flask:water=300;flask:oil=200", "and saved so: " .. tostring(globals["potion_cellar_picked"]))
@@ -194,7 +200,7 @@ EntityKill(made); step(2)
 
 -- The cocktail: made from the game's own file, which comes holding something --------------------------
 line, places = empties_drawn()
-check(line == "potion x2, jar x0#" .. GREY .. ", bottle x1#" .. GREY .. ", potion_alchemist x0#" .. GREY .. ", potion x2#" .. GREY, "(the alchemist's flask has a 0 on the line now: " .. line .. ")")
+check(line == "potion 2x, jar 0x#" .. GREY .. ", bottle 1x#" .. GREY .. ", potion_alchemist 0x#" .. GREY .. ", potion 2x#" .. GREY, "(the alchemist's flask has a 0 on the line now: " .. line .. ")")
 press_at(places[5][1], places[5][2])
 check(select(2, large()) == "flask_outline" and select(3, large()) == "flask" and PC.container_for("flask") == "cocktail", "the cocktail chosen: the large picture is the flask's, as the game shows a cocktail")
 check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 101, "what is picked is cut to its 401")
@@ -227,44 +233,37 @@ check(PC.amounts.water == 2600 and PC.amounts.oil == 199 and drawn("text", "260%
 check(PC.holds("flask") == 1000 and PC.holds("pouch") == 1500, "(what a flask and a pouch hold, off the Mix pages)")
 
 -- A narrow panel: the containers go on on a next line ----------------------------------------------------
--- (on the Store Items page each is a picture's 16, 4, its number's 10, and the room for what
--- storing would add, 4 and 10; 8 between two; the first 4 after the label's 55)
+-- (on the Store Items page each is a cell as wide as the widest: a picture's 32, 4, and its
+-- name, here "Alchemist's Flask", 85; 8 between two; the first 4 after the label's 55)
 PC.set_page("store"); step(2)
 local function first_button_y()
   local y
-  for _, w in ipairs(gui_log) do
-    if w[1] == "image" and w[2] == PC.widgets.WHITE_PIXEL and w[6] >= 2300 and w[6] < 2400 and (w[6] - 2300) % 20 == 0 then y = math.min(y or w[4], w[4]) end
-  end
+  for _, b in ipairs(store_buttons()) do y = math.min(y or b.y, b.y) end
   return y
 end
-local function pictures()
-  local found = {}
-  for _, w in ipairs(gui_log) do
-    if w[1] == "image" and w[6] and w[6] >= PC.widgets.ID.EMPTY and w[6] < PC.widgets.ID.EMPTY + 36 and (w[6] - PC.widgets.ID.EMPTY) % 6 == 1 then found[#found + 1] = w end
+local CELL = 32 + 4 + 85
+local function laid(w)
+  PC.panel_parts.usual.w = w; step(3)
+  local found, label = store_containers(), drawn("text", "Containers:")
+  local part_w = PC.ui.top_w or 0
+  local lines, fits = 1, true
+  for i = 2, #found do
+    local a, b = found[i - 1].picture, found[i].picture
+    if b[4] ~= a[4] then
+      lines = lines + 1
+      -- a next line begins under the first container, 36 lower, and only where the next one had no room
+      fits = fits and b[3] == found[1].picture[3] and b[4] == a[4] + 32 + 4 and a[3] + CELL + 8 + CELL > label[3] + part_w
+    else
+      fits = fits and b[3] == a[3] + CELL + 8 and b[3] + CELL <= label[3] + part_w
+    end
   end
-  return found
+  return lines, fits, found
 end
-PC.panel_parts.usual.w = 420; step(3)
-local wide = pictures()
-check(#wide == 6 and wide[6][4] == wide[1][4], "a wide panel: the six containers on one line")
-check(first_button_y() == wide[1][4] + 16 + 4, "and the Store buttons the padding under them")
-PC.panel_parts.usual.w = 160; step(3)
-local narrow, label_now = pictures(), drawn("text", "Containers:")
-local part_w = PC.ui.top_w or 0
-local EACH = 44
-check(part_w < 59 + 6 * EACH + 5 * 8, "(a panel whose part hasn't room for the six on a line: " .. tostring(part_w) .. ")")
-local lines, fits = 1, true
-for i = 2, 6 do
-  local same_line = narrow[i][4] == narrow[i - 1][4]
-  if not same_line then
-    lines = lines + 1
-    -- a next line begins under the first container, 20 lower, and only where the next one had no room
-    fits = fits and narrow[i][3] == narrow[1][3] and narrow[i][4] == narrow[i - 1][4] + 20 and narrow[i - 1][3] + EACH + 8 + EACH > label_now[3] + part_w
-  else
-    fits = fits and narrow[i][3] == narrow[i - 1][3] + EACH + 8 and narrow[i][3] + EACH <= label_now[3] + part_w
-  end
-end
-check(lines > 1 and fits, "the ones that don't fit go on on a next line, from under the first, each line as full as the width allows: " .. lines .. " lines")
-check(first_button_y() == narrow[6][4] + 16 + 4, "and the Store buttons the padding under the last of them")
+local lines, fits, found = laid(640)
+check(found[1].picture[3] == drawn("text", "Containers:")[3] + 55 + 4 and lines == 2 and fits, "the screen's width: as many on a line as fit, the rest on the next: " .. lines .. " lines")
+check(first_button_y() == found[6].picture[4] + 32 + 2 * 4, "and the Store buttons twice the padding under the last line")
+lines, fits, found = laid(240)
+check(lines == 6 and fits, "a narrow panel: one on a line: " .. lines .. " lines")
+check(first_button_y() == found[6].picture[4] + 32 + 2 * 4, "the Store buttons under the last of them")
 PC.panel_parts.usual.w = nil; step(3)
 io.write("\nall checks passed\n")

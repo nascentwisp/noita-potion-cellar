@@ -412,7 +412,8 @@ local MATERIALS = {
 }
 local UI_NAMES = { water = "Water", water_temp = "Water", water_ice = "chilly water", oil = "oil", alcohol = "whiskey",
   magic_liquid_teleportation = "teleportatium", cursed_liquid = "greed-cursed liquid", magic_liquid_unstable_teleportation = "exceedingly unstable teleportatium", magic_gas_hp_regeneration = "Healium", sand = "sand", bone = "bone dust", gunpowder = "gunpowder", gunpowder_explosive = "gunpowder" }
-local material_types = {}
+-- (type 0 is air, as in the game: none of the lists gives it)
+local material_types = { "air" }
 for _, kind in ipairs({ "liquids", "sands", "gases" }) do
   for _, id in ipairs(MATERIALS[kind]) do material_types[#material_types + 1] = id end
 end
@@ -423,7 +424,8 @@ function CellFactory_GetName(t) return material_types[t + 1] end
 
 -- A flask or a pouch the player carries, as the game's are: kind "flask" or "pouch";
 -- contents: by material id, how much. opts.sprite: another picture in the inventory;
--- opts.name: another name; opts.no_tag: without the flask's (or the pouch's) tag;
+-- opts.name: another name; opts.ui_name: another name while held; opts.holds: another
+-- barrel_size; opts.no_tag: without the flask's (or the pouch's) tag;
 -- opts.loose: lying in the world, not carried. A carried one is in the first slot for items
 -- that none is in (opts.slot: in that one, counted from 0).
 add_tag(WAND, "wand")
@@ -443,7 +445,9 @@ function make_container(kind, contents, opts)
   for i, id in ipairs(material_types) do counts[i] = contents[id] or 0 end
   for id in pairs(contents) do local known = false; for _, other in ipairs(material_types) do known = known or other == id end; assert(known, "no such material: " .. id) end
   add_comp(e, "MaterialInventoryComponent", { count_per_material_type = counts, on_death_spill = true })
-  add_comp(e, "MaterialSuckerComponent", { barrel_size = kind == "flask" and 1000 or 1500 })
+  add_comp(e, "MaterialSuckerComponent", { barrel_size = opts and opts.holds or (kind == "flask" and 1000 or 1500) })
+  -- (the name the game gives it while held, its game file's: opts.ui_name for another)
+  add_comp(e, "AbilityComponent", { ui_name = opts and opts.ui_name or (kind == "flask" and "$item_potion_with_material" or "$item_powder_stash_with_material_3") })
   add_comp(e, "LuaComponent", { script_item_picked_up = "data/scripts/items/potion_effect.lua" })
   add_comp(e, "LuaComponent", { script_death = "data/scripts/items/potion_glass_break.lua" })
   add_comp(e, "ExplodeOnDamageComponent", {})
@@ -567,10 +571,17 @@ end
 function CellFactory_GetAllLiquids(statics, fx) local o = {}; for i, id in ipairs(MATERIALS.liquids) do o[i] = id end; return o end
 function CellFactory_GetAllSands(statics, fx) local o = {}; for i, id in ipairs(MATERIALS.sands) do o[i] = id end; return o end
 function CellFactory_GetAllGases(statics, fx) local o = {}; for i, id in ipairs(MATERIALS.gases) do o[i] = id end; return o end
-function CellFactory_GetType(id) for n, other in ipairs(material_types) do if other == id then return n end end return -1 end
-function CellFactory_GetUIName(n) return "$mat_" .. tostring(material_types[n]) end
--- (the game's names for its flask and pouch, as its common.csv has them in English)
-local GAME_TEXT = { ["$item_potion"] = "Potion", ["$item_powder_stash_3"] = "Powder pouch" }
+-- (types counted from 0, as the game counts them and CellFactory_GetName takes them)
+function CellFactory_GetType(id) for n, other in ipairs(material_types) do if other == id then return n - 1 end end return -1 end
+function CellFactory_GetUIName(t) return "$mat_" .. tostring(material_types[t + 1]) end
+-- (the game's names for its flask and pouch, and the parts of the name it gives a held one, as
+-- its common.csv has them in English)
+local GAME_TEXT = {
+  ["$item_potion"] = "Potion", ["$item_powder_stash_3"] = "Powder pouch",
+  ["$item_potion_with_material"] = "$0 potion", ["$item_powder_stash_with_material_3"] = "$0 pouch",
+  ["$item_jar_with_material"] = "$0 jar", ["$item_kaljapullo"] = "Kaljapullo", ["$item_cocktail"] = "Cocktail",
+  ["$item_potion_empty"] = "Empty", ["$item_potion_fullness"] = " ($0% full)",
+}
 local translate = GameTextGetTranslatedOrNot
 function GameTextGetTranslatedOrNot(s)
   local id = s:match("^%$mat_(.+)$")
@@ -601,7 +612,7 @@ function ModTextFileGetContent(path) return MATERIAL_FILES[path] or GAME_FILES[p
 -- and boxes are other ones (over the screen, the liquids alone): load_mod(true) leaves them,
 -- and tests/usual.lua checks them.
 TEST_PANEL = { show_gases = true, show_solids = true, show_misc = true }
-TEST_PLACE = { x = 103, y = 30, w = 270, h = 257 }
+TEST_PLACE = { x = 103, y = 30, w = 270, h = 267 }
 -- The mod's own tooltip for the list's lines (files/ui/tooltip.lua), as drawn this frame:
 -- { title, lines (the lines under it), texts (the text widgets, the title first), box (its
 -- nine-piece: { "panel", x, y, w, h, ... }) }, or nil for none. Its text is at the layer
@@ -618,34 +629,80 @@ function own_tip()
   return { title = texts[1][2], lines = lines, texts = texts, box = box }
 end
 -- The Store Items page's large buttons (files/ui/store.lua): the one whose title is that text
--- ("Store All Items", "Store Ukkoskivi", "Empty Slot"; n: the nth of that title), as drawn
--- this frame: { x, y, w, h, title (its text widget), edge (the colour of its top edge),
--- picture (the first picture drawn in it, or nil), tip (the tooltip given on its area, or
--- nil) }, or nil.
-function store_button(title, n)
-  local texts = {}
-  for i, w in ipairs(gui_log) do if w[1] == "text" and w[2] == title then texts[#texts + 1] = i end end
-  local at = texts[n or 1]
-  if not at then return nil end
-  local text = gui_log[at]
+-- ("Store All", "Store Ukkoskivi", "Empty Slot"; its lines read as one, a space between two;
+-- n: the nth of that title), as drawn this frame: { x, y, w, h, title (its first line's text
+-- widget), text (the whole title), lines (its lines' widgets), edge (the colour of its top
+-- edge), picture (the first picture drawn in it, or nil), pictures (all of them), tip (the
+-- tooltip given on its area, or nil) }, or nil.
+-- The Store Items page's containers (files/ui/store.lua), as drawn this frame, in their order:
+-- { kind (its picture's file name, "potion"), picture, outline, name (its text widget), count
+-- (its number's text, the green part in <>: "2<+1>x"), count_widget (its first part), tip },
+-- and the same as one text: "potion 2x, pouch 1x#999999 faded, ..." (the number's colour
+-- after # when it isn't white, "faded" when its picture is).
+function store_containers()
+  local found = {}
   for i, w in ipairs(gui_log) do
-    if w[1] == "image" and w[2] == PC.widgets.WHITE_PIXEL and w[6] >= 2300 and w[6] < 2400 and (w[6] - 2300) % 20 == 0 then
-      local x, y = w[3], w[4]
-      local width, height = w.sx * 20, w.sy * 20
-      if text[3] >= x and text[3] < x + width and text[4] >= y and text[4] < y + height then
-        local b = { x = x, y = y, w = width, h = height, title = text, edge = gui_log[i + 1] and gui_log[i + 1].color }
-        for j = i + 5, at - 1 do
-          if gui_log[j][1] == "image" and not b.picture then b.picture = gui_log[j] end
+    if w[1] == "image" and w[6] and w[6] >= 2400 and w[6] < 2460 and (w[6] - 2400) % 10 == 1 then
+      local c = { kind = w[2]:match("([%w_]+)%.png$"), picture = w, outline = gui_log[i - 1], count = "" }
+      local j = i + 1
+      while gui_log[j] and not (gui_log[j][1] == "image" and gui_log[j][2] ~= "data/hit_area.png" and not gui_log[j][2]:find("hit_area", 1, true)) do
+        local v = gui_log[j]
+        if v[1] == "text" then
+          if not c.name then c.name = v
+          else
+            c.count_widget = c.count_widget or v
+            local green = v.color and v.color[1] < 0.5 and v.color[2] == 1
+            c.count = c.count .. (green and ("<" .. v[2] .. ">") or v[2])
+          end
+        elseif v[1] == "tooltip" and not c.tip then c.tip = v[2] .. ((v[3] or "") ~= "" and (" / " .. v[3]) or "")
         end
-        for j = at + 1, #gui_log do
-          local v = gui_log[j]
-          if v[1] == "tooltip" then b.tip = v[2] break end
-          if v[1] == "text" or v[1] == "button" or (v[1] == "image" and v[2] == PC.widgets.WHITE_PIXEL) then break end
-        end
-        return b
+        j = j + 1
       end
+      found[#found + 1] = c
     end
   end
+  local parts = {}
+  for k, c in ipairs(found) do
+    local col = c.count_widget and c.count_widget.color
+    local hex = col and string.format("%02x%02x%02x", math.floor(col[1] * 255 + 0.5), math.floor(col[2] * 255 + 0.5), math.floor(col[3] * 255 + 0.5)) or "ffffff"
+    parts[k] = c.kind .. " " .. c.count .. (hex ~= "ffffff" and ("#" .. hex) or "") .. (c.picture[5] < 1 and " faded" or "")
+  end
+  return found, table.concat(parts, ", ")
+end
+-- Every button there is, in the order drawn.
+function store_buttons()
+  local found = {}
+  for i, w in ipairs(gui_log) do
+    if w[1] == "image" and w[2] == PC.widgets.WHITE_PIXEL and w[6] >= 2300 and w[6] < 2400 and (w[6] - 2300) % 20 == 0 then
+      local b = { x = w[3], y = w[4], w = w.sx * 20, h = w.sy * 20, edge = gui_log[i + 1] and gui_log[i + 1].color, lines = {}, pictures = {} }
+      local j = i + 5
+      while gui_log[j] do
+        local v = gui_log[j]
+        local inside = v[3] and v[4] and v[3] >= b.x and v[3] < b.x + b.w and v[4] >= b.y and v[4] < b.y + b.h
+        if v[1] == "tooltip" then b.tip = v[2] break end
+        if v[1] == "image" and v[2] == PC.widgets.WHITE_PIXEL then break end
+        if v[1] == "image" and v[6] and v[6] >= w[6] + 5 and v[6] < w[6] + 10 then b.pictures[#b.pictures + 1] = v end
+        if v[1] == "text" then if inside then b.lines[#b.lines + 1] = v else break end end
+        j = j + 1
+      end
+      b.picture, b.title = b.pictures[1], b.lines[1]
+      local parts = {}
+      for k, v in ipairs(b.lines) do parts[k] = v[2] end
+      b.text = table.concat(parts, " ")
+      found[#found + 1] = b
+    end
+  end
+  return found
+end
+function store_button(title, n)
+  local k = 0
+  for _, b in ipairs(store_buttons()) do
+    if b.text == title then
+      k = k + 1
+      if k == (n or 1) then return b end
+    end
+  end
+  return nil
 end
 -- A press on that button on the Store Items page (taking the page there first, then back to
 -- the one shown before unless stay, by the setting: no message of a page selected), the frames

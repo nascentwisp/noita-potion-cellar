@@ -130,7 +130,7 @@ local function empties_drawn()
   end
   return table.concat(found, " ")
 end
-check(empties_drawn() == "flask_outline@59 potion@59 x2@79 jar_outline@97 jar@97 x0@117 bottle_outline@135 bottle@135 x0@155 alchemist_outline@173 potion_alchemist@173 x0@193 flask_outline@211 potion@211 x0@231",
+check(empties_drawn() == "flask_outline@59 potion@59 2x@79 jar_outline@97 jar@97 0x@117 bottle_outline@135 bottle@135 0x@155 alchemist_outline@173 potion_alchemist@173 0x@193 flask_outline@211 potion@211 0x@231",
   "Containers: the empty flasks with their number, then the game's other flasks, none of each (tests/containers.lua), and no pouch: " .. empties_drawn())
 check(not drawn("text", "Store:") and not drawn("button", "[x] Show Unowned") and not drawn("button", "[x] Liquids") and not drawn("text", "Filter By Type:") and not drawn("text", "[x] Merge Visual Variants") and drawn("text", "Filter By Name..."),
   "no Store all buttons and no boxes; the filter box is there")
@@ -229,7 +229,7 @@ click = { match = "( ) Mix Powders" }; step(3); click = nil
 check(drawn("button", "(x) Mix Powders") and settings["potion_cellar.page"] == "mix_pouch" and printed[#printed] == "Potion Cellar: Mix Powders selected",
   "a click on another page's name: that page is shown, kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
 empties = drawn("text", "Containers:")
-check(empties_drawn() == "pouch_outline@59 pouch@59 x1@79", "Containers: the empty pouches alone: " .. empties_drawn())
+check(empties_drawn() == "pouch_outline@59 pouch@59 1x@79", "Containers: the empty pouches alone: " .. empties_drawn())
 names = {}
 for _, w in ipairs(gui_log) do if w[1] == "text" and w.z and w.z > -1100 and w.color and w.color[1] == 1 then names[#names + 1] = w[2] end end
 check(table.concat(names, ", ") == "Bone Dust, Sand", "the list: the powders there is some of: " .. table.concat(names, ", "))
