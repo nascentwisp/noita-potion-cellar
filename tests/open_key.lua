@@ -96,7 +96,7 @@ check(PC.cellar_open == false and controls() == true and dark() < 0.0001, "(clos
 -- the box, at the game's pace: it grows to its size, is a little larger for a few frames (never
 -- more than 8, across or down, however large the panel is), and has its size after 15 frames
 PC.widgets.APPEAR_STEP = APPEAR_STEP_GAME
-settings["potion_cellar.panel_width"] = "500"
+PC.panel_parts.usual.w = 500
 local function box() for _, w in ipairs(gui_log) do if w[1] == "panel" then return w end end end
 tap(KEY_CELLAR)
 local seen = {}
@@ -106,7 +106,7 @@ for i = 1, 20 do over_w, over_h = math.max(over_w, seen[i].w - full.w), math.max
 check(full.w >= 500 and seen[1].w < full.w / 2 and seen[7].w < full.w and seen[11].w > full.w and seen[15].w == full.w and seen[15].h == full.h,
   "opened at the game's pace: the panel's box grows, is larger than its size for a while, and has its size after 15 frames")
 check(over_w > 7 and over_w <= 8 and over_h <= 8, "a panel 500 wide: never more than 8 larger (" .. over_w .. " across, " .. over_h .. " down; the game's twentieth would be " .. full.w / 20 .. ")")
-settings["potion_cellar.panel_width"] = nil
+PC.panel_parts.usual.w = nil
 PC.widgets.APPEAR_STEP = 1
 step(); tap(KEY_CELLAR); step(200)
 check(PC.cellar_open == false and dark() < 0.0001, "(closed again)")

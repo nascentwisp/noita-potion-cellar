@@ -71,7 +71,7 @@ PC.item_files = {
 }
 -- (a taller screen and panel than the game's, so that every line is in view)
 screen_ui = { 640, 480 }
-settings["potion_cellar.panel_height"] = "440"
+PC.panel_parts.usual.h = 420
 tap(KEY_CELLAR)
 step(3)
 

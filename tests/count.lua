@@ -56,13 +56,13 @@ check(divider()[4] == box("Merge Functionally Identical Items")[4] + 2 + 6 + 4 a
 check(math.abs(c.color[1] - 0.8) < 0.001, "in the grey of the panel's other labels")
 -- a wider panel: the four names are one line, with room after them
 local names_h = name("Retrieve Misc Items")[4] - name("Store Items")[4]
-settings["potion_cellar.panel_width"] = "500"; step(3)
+PC.panel_parts.usual.w = 500; step(3)
 c = count()
 check(name("Retrieve Misc Items")[4] == name("Store Items")[4] and c[4] == name("Store Items")[4] and c[3] + 5 * #c[2] == right_end(),
   "a wider panel: on the line of Store Items, at its right end")
 -- the panel at its least width (its widest box's, 190 for the parts): the names are on three
 -- lines, and the second, with one name, is the first with room for the count
-settings["potion_cellar.panel_width"] = "151"; step(3)
+PC.panel_parts.usual.w = 151; step(3)
 c = count()
 check(name("Retrieve Misc Items")[4] == name("Store Items")[4] + 20 and c[4] == name("Mix Powders")[4] and name("Mix Powders")[4] == name("Store Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(),
   "a narrow panel: on the names' second line, the first with room for it, at its right end")
@@ -74,7 +74,7 @@ c = drawn("text", "60 Items Displayed In The List")
 check(c and c[4] == name("Retrieve Misc Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(), "a count no line of the names has room for: on a line of its own under them, at its right end")
 check(drawn("text", "Store:")[4] > c[4], "the page's own lines are under it")
 PC.text.panel.count = count_text
-settings["potion_cellar.panel_width"] = nil; step(3)
+PC.panel_parts.usual.w = nil; step(3)
 local numbered = false
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:match("^%d+%.$") and w.color and w.color[1] == 0.6 then numbered = true end end
 check(not numbered, "the list's lines have no numbers")
@@ -100,12 +100,4 @@ c = count()
 check(c and c[2] == "3 Items Displayed" and c[4] == name("Retrieve Misc Items")[4] and c[3] + 5 * #c[2] == right_end(), "the Mix Potions page: its three lines, the count on the names' line")
 PC.set_page("retrieve"); step(3)
 check(count() and count()[2] == "0 Items Displayed" and count()[4] == name("Retrieve Misc Items")[4], "the Retrieve page, nothing stored: " .. tostring(count() and count()[2]))
-
--- The panel's options hidden: the count is still there.
-PC.set_page("store"); step(3)
-PC.set_show_options(PLAYER, false); step(3)
-c = count()
-check(c and c[2] == "60 Items Displayed" and not drawn("text", "Filter By Name...") and not box("Show Unowned"), "the options hidden: the count is still there")
-check(c[4] == name("Retrieve Misc Items")[4] and c[4] < drawn("text", "Store:")[4] and liquid(1)[4] > divider()[4], "on the names' line, above the page's own lines")
-PC.set_show_options(PLAYER, true)
 io.write("\nall checks passed\n")

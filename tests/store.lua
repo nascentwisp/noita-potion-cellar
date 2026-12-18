@@ -51,10 +51,10 @@ local function hold(e) comps[inv2].f.mActiveItem = e end
 -- (every material its own line, so each has its own number; a panel wide enough for two
 -- columns, so that every line is in view)
 settings["potion_cellar.merge_display"] = false
-settings["potion_cellar.panel_width"] = "300"
+PC.panel_parts.usual.w = 300
 -- (and a taller screen and panel than the game's)
 screen_ui = { 640, 480 }
-settings["potion_cellar.panel_height"] = "440"
+PC.panel_parts.usual.h = 420
 hold(WAND)
 tap(KEY_CELLAR)
 step(2)
@@ -205,10 +205,6 @@ click = { match = "All Items" }; step()
 check(not EntityGetIsAlive(empty) and EntityGetParent(other) == INV_QUICK and PC.empties.flask == before + 1, "an empty flask is taken as one more empty flask")
 check(world_spills + world_shards + world_bursts == 0, "still nothing reached the world")
 
--- The options hidden: the buttons stay ---------------------------------------------------------
-PC.set_show_options(PLAYER, false); step(2)
-check(drawn("button", "(x) Store Items") and drawn("text", "Store:") and drawn("text", "Held Item") and empties_drawn():find("flask_outline@59 potion@59 x4@79 pouch_outline@97 pouch@97 x1@117 jar", 1, true) == 1 and not drawn("text", "Filter By Name..."),
-  "the panel's options hidden: the pages' names and the Store all part are still there")
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(log:find("stored (held): flask", 1, true) and log:find("(water 658)", 1, true) and log:find("stored (all):", 1, true), "the log has what was stored")
 io.write("\nall checks passed\n")

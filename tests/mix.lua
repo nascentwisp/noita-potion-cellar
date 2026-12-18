@@ -41,7 +41,7 @@ local function carried(e) return EntityGetParent(e) == INV_QUICK end
 local GFX = "mods/potion_cellar/files/gfx/"
 
 -- (two columns, so every line is in view; the stand-in's letters are 5 wide)
-settings["potion_cellar.panel_width"] = "300"
+PC.panel_parts.usual.w = 300
 settings["potion_cellar.page"] = "mix_flask"
 globals["potion_cellar_amounts"] = "bone=30;oil=1000;sand=1307;water=658;water_temp=500"
 globals["potion_cellar_empties"] = "2,1"

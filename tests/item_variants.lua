@@ -67,8 +67,8 @@ local function carried(e) return EntityGetParent(e) == INV_QUICK end
 -- (a taller screen and panel than the game's, so that every line is in view, and a panel
 -- with one wide column, so that no name is cut)
 screen_ui = { 640, 480 }
-settings["potion_cellar.panel_height"] = "440"
-settings["potion_cellar.panel_width"] = "260"
+PC.panel_parts.usual.h = 420
+PC.panel_parts.usual.w = 260
 PC.set_box("show_gases", false); PC.set_box("show_liquids", false); PC.set_box("show_solids", false)
 PC.set_box("merge_display", false)
 tap(KEY_CELLAR)

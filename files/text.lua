@@ -204,11 +204,6 @@ T.substance = {
 -- message in place of {message}.
 T.message = {
 	all = "Potion Cellar: {message}",
-	-- the title bar's arrow, and the button beside it
-	collapsed = "panel collapsed",
-	expanded = "panel expanded",
-	options_shown = "panel options shown",
-	options_hidden = "panel options hidden",
 	-- a click on one of the panel's boxes, {box} its name: "Show powders unticked"
 	ticked = "{box} ticked",
 	unticked = "{box} unticked",

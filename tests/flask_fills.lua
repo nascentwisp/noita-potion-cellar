@@ -76,7 +76,7 @@ settings["potion_cellar.merge_display"] = false
 settings["potion_cellar.show_liquids"] = false
 settings["potion_cellar.show_gases"] = false
 -- (a panel wide enough for the longest line here, 30 of the stand-in's letters, and still one column)
-settings["potion_cellar.panel_width"] = "240"
+PC.panel_parts.usual.w = 240
 tap(KEY_CELLAR)
 step(2)
 check(count(POUCH) == 4 and count(POUCH_LINE) == 4 and count(FLASK) == 0, "Show Powders alone: all four powders, each with a pouch, and no flask")

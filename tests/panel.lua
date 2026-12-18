@@ -1,7 +1,7 @@
 -- The panel as the mod opens it, on its Store Items page: drawn only while the cellar is open,
 -- in its usual place, with the mod's title, the filter box, the boxes and the game's substances
--- by name; the filter box's text leaving the ones it names; collapsing; and what the mod keeps
--- under its own name. (The pages: tests/pages.lua.)
+-- by name; the filter box's text leaving the ones it names; that it doesn't collapse or hide
+-- its options; and what the mod keeps under its own name. (The pages: tests/pages.lua.)
 dofile("tests/support/stubs.lua")
 load_mod()
 print = function() end
@@ -62,10 +62,10 @@ check(misc[4] == gases[4] + 10 and misc[3] == gases[3], "the fourth, which doesn
 -- (the last box is 190 wide: it doesn't fit beside Show Unowned, 80, in the 264)
 check(unowned[4] == misc[4] + 10 and unowned[3] == show[3] and merge[4] == unowned[4] + 10 and merge[3] == unowned[3], "Show Unowned on the line after, from the panel's left, and Merge Functionally Identical Items, which doesn't fit beside it, under it")
 local list_y = drawn("text", "Water")[4]
-settings["potion_cellar.panel_width"] = "404"; step(3)
+PC.panel_parts.usual.w = 404; step(3)
 gases, misc, unowned, merge = box("Gases"), box("Misc"), box("Show Unowned"), box("Merge Functionally Identical Items")
 check(misc[4] == gases[4] and unowned[4] == gases[4] + 10 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "a wider panel: the label's four boxes on one line, the other two on the next")
-settings["potion_cellar.panel_width"] = nil; step(3)
+PC.panel_parts.usual.w = nil; step(3)
 click = { match = "[x] Merge Functionally Identical Items" }; step(2); click = nil
 check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge Functionally Identical Items"), "a click on the last unticks it")
 PC.set_box("merge_display", true); step()
@@ -76,7 +76,7 @@ local function names_listed()
 end
 -- (one column from here, as narrow as the panel's widest box lets it be, 196: the names have
 -- 170 less their number's room. A longer one is cut, and ends "..")
-PC.set_setting("panel_width", "196")
+PC.panel_parts.usual.w = 196
 -- The game's own names begin some with a capital and most without ("Water", "oil"), and a few
 -- have one on a later word too: every one is listed with a capital on each word and no other
 -- letter changed, a hyphen in a name as a space. A name two materials share is followed by what the
@@ -92,7 +92,7 @@ local function listed_are(names, what)
 end
 -- (from here a taller screen and panel than the game's, so that every line of the list is in view)
 screen_ui = { 640, 480 }
-PC.set_setting("panel_height", "440")
+PC.panel_parts.usual.h = 420
 printed = {}
 PC.set_box("show_solids", false); step()
 check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Powders unticked" and drawn("button", "[ ] Powders"),
@@ -148,16 +148,11 @@ for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have
 check(tips == 0, "the mouse on a line: no tooltip")
 mouse_at_ui(20, 300); mouse_point = nil; step(2)
 
--- collapsed, and the options hidden
+-- not collapsed, its options not hidden: the panel is fixed (asked for in play; tests/usual.lua)
 printed = {}
-PC.set_panel_collapsed(PLAYER, true); step()
-check(settings["potion_cellar.panel_collapsed"] == true and printed[#printed] == "Potion Cellar: panel collapsed",
-  "collapsed: kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
-check(drawn("text", "POTION CELLAR") and not drawn("text", "Oil"), "only the title bar is drawn")
-PC.set_panel_collapsed(PLAYER, false)
-PC.set_show_options(PLAYER, false); step()
-check(not drawn("text", "Filter By Name...") and not drawn("button", "[x] Liquids") and not drawn("text", "Filter By Type:") and drawn("text", "Oil"), "the options hidden: no filter box and no boxes, the list still there")
-PC.set_show_options(PLAYER, true); step()
+PC.set_panel_collapsed(PLAYER, true); PC.set_show_options(PLAYER, false); step()
+check(#printed == 0 and not PC.panel_collapsed() and PC.show_options() and drawn("text", "Oil") and drawn("text", "Filter By Name...") and drawn("button", "[x] Liquids") and drawn("text", "Filter By Type:"),
+  "told to collapse or to hide its options: the panel as it was, and no message")
 
 -- closed again
 tap(KEY_CELLAR)

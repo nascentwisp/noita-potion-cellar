@@ -12,14 +12,6 @@ local mod_id = "potion_cellar"
 
 -- The menu's text: each setting's name and its tooltip.
 local T = {
-	panel_collapsed = {
-		name = "Collapse Panel",
-		tip = "Whether the POTION CELLAR panel is expanded or collapsed\nto just a title bar.",
-	},
-	show_options = {
-		name = "Show Panel Options",
-		tip = "Show the options section of the POTION CELLAR panel",
-	},
 	show_gases = {
 		name = "Show Gases",
 		tip = "List the gases. A flask holds a gas as it holds a liquid.",
@@ -56,13 +48,6 @@ local T = {
 		name = "Column Width",
 		tip = "The least width of a column in the POTION CELLAR panel's list.\nThe list has as many columns as fit, sharing its width alike.",
 	},
-	-- (a button. While the panel is where it is to begin with, the button is grey and its
-	-- tooltip ends with at_default)
-	reset_panel = {
-		name = "Reset Panel Position And Size",
-		tip = "The POTION CELLAR panel can be dragged around by its title bar,\nand resized by dragging the bottom and right edges.\nThis button resets the size and position to the default.",
-		at_default = "(The panel is already at its default size and position.)",
-	},
 	keep_log = {
 		name = "Keep A Log",
 		tip = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
@@ -73,22 +58,6 @@ local T = {
 mod_settings_version = 1
 mod_settings =
 {
-	{
-		-- whether the panel is collapsed to its title bar: the arrow on it changes it too
-		id = "panel_collapsed",
-		ui_name = T.panel_collapsed.name,
-		ui_description = T.panel_collapsed.tip,
-		value_default = false,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		-- whether the panel shows its options, the filter box: the button on its title bar changes it too
-		id = "show_options",
-		ui_name = T.show_options.name,
-		ui_description = T.show_options.tip,
-		value_default = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
 	{
 		-- (hidden: the page of the panel that is shown: store, mix_flask, mix_pouch or retrieve)
 		id = "page",
@@ -173,57 +142,6 @@ mod_settings =
 		value_min = 70,
 		value_max = 320,
 		value_display_formatting = " $0",
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		-- the panel back in its usual place, at its usual size (asked for in play): the three
-		-- hidden settings under this one emptied. A button while one of them holds something;
-		-- grey text otherwise
-		id = "reset_panel",
-		ui_name = T.reset_panel.name,
-		ui_description = T.reset_panel.tip,
-		not_setting = true,
-		ui_fn = function(_, gui, _, im_id, setting)
-			local keys = { mod_id .. ".panel_pos", mod_id .. ".panel_width", mod_id .. ".panel_height" }
-			local kept = false
-			for _, key in ipairs(keys) do
-				local v = ModSettingGetNextValue(key)
-				if v ~= nil and v ~= "" then kept = true end
-			end
-			if kept then
-				if GuiButton(gui, im_id, mod_setting_group_x_offset, 0, setting.ui_name) then
-					for _, key in ipairs(keys) do
-						ModSettingSetNextValue(key, "", false)
-						ModSettingSet(key, "")
-					end
-				end
-				GuiTooltip(gui, setting.ui_description, "")
-			else
-				GuiColorSetForNextWidget(gui, 0.6, 0.6, 0.6, 1)
-				GuiText(gui, mod_setting_group_x_offset, 0, setting.ui_name)
-				GuiTooltip(gui, setting.ui_description, T.reset_panel.at_default)
-			end
-		end,
-	},
-	{
-		-- (hidden: where the panel was dragged to, "x,y"; empty for its usual place)
-		id = "panel_pos",
-		value_default = "",
-		hidden = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		-- (hidden: how wide the panel was made by dragging its right edge; empty for its usual width)
-		id = "panel_width",
-		value_default = "",
-		hidden = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		-- (hidden: how tall the panel was made by dragging its bottom edge; empty for its usual height)
-		id = "panel_height",
-		value_default = "",
-		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{

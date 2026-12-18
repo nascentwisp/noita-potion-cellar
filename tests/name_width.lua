@@ -52,11 +52,11 @@ mouse_on(drawn("text", "Water"))
 check(tips() == "", "nor on a short one")
 
 -- A wider column: the longer name fits, and has no tooltip any more.
-settings["potion_cellar.panel_width"] = "300"; step(3)
+PC.panel_parts.usual.w = 300; step(3)
 check(drawn("text", "Unstable Teleportatium"), "a wider panel: the longer name is whole")
 mouse_on(drawn("text", "Unstable Teleportatium"))
 check(tips() == "", "and has no tooltip")
-settings["potion_cellar.panel_width"] = "270"; step(3)
+PC.panel_parts.usual.w = 270; step(3)
 
 -- One there is some of: how full it is takes some of the name's room, so its name is cut
 -- sooner, and the tooltip is still the name alone.

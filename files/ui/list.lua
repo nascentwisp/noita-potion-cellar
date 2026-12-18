@@ -68,7 +68,6 @@ local OUTLINE = {
 local OUTLINE_TINT = W.PANEL_EDGE
 local ICON_SEEN = 16
 local TEXT_DOWN = 5
-local BUTTONS_W = 14             -- the title bar's two buttons, 7 wide each
 
 -- How full a substance's picture is (asked for in play: as the game shows it). The game draws
 -- a carried flask's picture with a shader of its own (data/shaders/imgui_potion_icon.frag):
@@ -298,12 +297,9 @@ function List.rows(gui, width)
 	return rows
 end
 
--- The list's least width: room for a picture and the names' least, and for the panel's title beside the
--- title bar's two buttons (the panel has PAD - 1 at each side of the list; the title bar has
--- PAD before the title, between it and the buttons, between them and after them).
+-- The list's least width: room for a picture and the names' least.
 function List.min_width(gui)
-	local for_title = W.text_width(gui, PC.text.panel.title) + BUTTONS_W + 4 * PAD - 2 * (PAD - 1)
-	return math.max(ICON_W + USUAL_TEXT_W, for_title)
+	return ICON_W + USUAL_TEXT_W
 end
 
 function List.width_for_text(text_w) return ICON_W + text_w end

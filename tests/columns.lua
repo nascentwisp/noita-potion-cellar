@@ -28,7 +28,7 @@ local function left() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:
 -- it stays as far under the last box as it was)
 local y1, under_box
 local function box_y() for _, w in ipairs(gui_log) do if (w[1] == "text" or w[1] == "button") and w[2]:find("Merge Functionally Identical Items", 1, true) then return w[4] end end end
-local function wide(w) settings["potion_cellar.panel_width"] = tostring(w); step(3); x1 = nil; left(); y1 = box_y() + under_box end
+local function wide(w) PC.panel_parts.usual.w = w; step(3); x1 = nil; left(); y1 = box_y() + under_box end
 local FLASK = "data/ui_gfx/items/potion.png"
 local function flasks() local n = 0; for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == FLASK and w[6] >= 3000 then n = n + 1 end end; return n end
 
@@ -66,9 +66,9 @@ wide(300)
 check(liquid(4)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Ver..", "a wider panel, not yet three columns' room: two wider columns, with more of the long name")
 -- (the part above the list is a line shorter in a panel this wide, where the containers are
 -- on one line: the pages' names too: the panel is that much shorter here, for six lines in view as before)
-settings["potion_cellar.panel_height"] = "232"
+PC.panel_parts.usual.h = 212
 wide(404)
-settings["potion_cellar.panel_height"] = "272"
+PC.panel_parts.usual.h = 252
 check(liquid(3)[4] == y1 and liquid(3)[3] == x1 + 268 and liquid(4)[3] == x1 and liquid(4)[4] == y1 + 20 and flasks() == 18,
   "room for three columns: three to a line")
 
@@ -103,7 +103,7 @@ check(liquid(21)[4] == y1 and not liquid(20), "and one column again: still there
 wide(270)
 wheel = 1; step(); wheel = 0; step(12)
 check(liquid(23)[4] == y1 and liquid(23)[3] == x1, "two columns, a notch of the wheel: a line of two further")
-settings["potion_cellar.panel_height"] = "232"
+PC.panel_parts.usual.h = 212
 wide(404)
 check(liquid(22)[4] == y1 and liquid(22)[3] == x1 and liquid(23)[4] == y1 and liquid(24)[4] == y1 and not liquid(21),
   "made three columns wide: the line the twenty-third is in now is the top one")
@@ -152,6 +152,6 @@ check(entry and entry:match("value_default = (%d+),") == "130" and entry:match("
   "settings.lua has the setting: 130 to begin with, from 70 to 320")
 check(PC.list.COLUMN_USUAL == 130, "and the list has the same for a setting that holds no number: " .. tostring(PC.list.COLUMN_USUAL))
 check(PC.list.measure == nil and PC.list.COLUMN_TEXT_W == nil, "a column is no longer measured by a name")
-check(menu:find('id = "panel_pad"', 1, true) < menu:find('id = "column_width"', 1, true) and menu:find('id = "column_width"', 1, true) < menu:find('id = "reset_panel"', 1, true),
-  "under Panel Padding, above the reset button")
+check(menu:find('id = "panel_pad"', 1, true) < menu:find('id = "column_width"', 1, true) and menu:find('id = "column_width"', 1, true) < menu:find('id = "keep_log"', 1, true),
+  "under Panel Padding, above Keep A Log")
 io.write("\nall checks passed\n")

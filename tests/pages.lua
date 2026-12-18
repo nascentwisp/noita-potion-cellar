@@ -25,7 +25,7 @@ local function names()
   end
   return table.concat(found, " ")
 end
-local function wide(w) settings["potion_cellar.panel_width"] = tostring(w); step(3) end
+local function wide(w) PC.panel_parts.usual.w = w; step(3) end
 local function boxes() local n = 0; for _, w in ipairs(gui_log) do if (w[1] == "button" or w[1] == "text") and w[2]:find("^%[[x ]%] ") then n = n + 1 end end; return n end
 
 globals["potion_cellar_amounts"] = "oil=1000;sand=1307;water=658"
@@ -39,7 +39,8 @@ step(3)
 check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@0,10",
   "the usual width: the names on two lines, the first one marked: " .. names())
 local store, title = drawn("button", "(x) Store Items"), drawn("text", "POTION CELLAR")
-check(store[3] == title[3] and store[4] > title[4] and drawn("text", "Containers:")[4] == store[4] + 20 + 5, "under the title bar, at the panel's left, the page's own lines right under them (the first has the containers' pictures, its text 5 under their top)")
+-- (the title stands above the panel, its letters 1 left of what the panel holds: tests/usual.lua)
+check(store[3] == title[3] + 1 and store[4] > title[4] and drawn("text", "Containers:")[4] == store[4] + 20 + 5, "at the panel's top, under its title, at the panel's left, the page's own lines right under them (the first has the containers' pictures, its text 5 under their top)")
 check(hex(store.color) == "ffffff" and hex(drawn("button", "( ) Mix Potions").color) == "999999", "the one shown white, the others grey")
 wide(404)
 check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@249,0", "a panel wide enough: all four on one line: " .. names())
@@ -54,7 +55,7 @@ check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0
 wide(171)
 check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@0,10 ( ) Retrieve Misc Items@0,20", "a narrow one: on three lines: " .. names())
 check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 30 + 5, "and the page's lines under them (the count is beside the second line's name)")
-settings["potion_cellar.panel_width"] = nil; step(3)
+PC.panel_parts.usual.w = nil; step(3)
 
 -- Each page --------------------------------------------------------------------------------------
 check(boxes() == 6 and drawn("text", "Store:") and drawn("text", "Containers:") and drawn("text", "Bone Dust") and drawn("text", "Oil"),
@@ -63,11 +64,11 @@ check(boxes() == 6 and drawn("text", "Store:") and drawn("text", "Containers:") 
 -- asked for in play: where it is on this one)
 local containers_at = drawn("text", "Containers:")
 check(containers_at[4] < drawn("text", "Store:")[4], "the containers' line is above the Store buttons'")
--- (asked for in play: a line above the panel's options, under the page's own lines)
+-- (asked for in play: no line between the page's own lines and the filter box)
 local above_options
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.OPTIONS_DIVIDER then above_options = w end end
-check(above_options and above_options[4] > drawn("text", "Store:")[4] + 2 + 6 and above_options[4] < drawn("text", "Filter By Name...")[4],
-  "a line between the page's own lines and the options")
+check(not above_options and drawn("text", "Filter By Name...")[4] > drawn("text", "Store:")[4],
+  "no line between the page's own lines and the filter box under them")
 printed = {}
 click = { match = "(x) Store Items" }; step(3); click = nil
 check(#printed == 0 and settings["potion_cellar.page"] == nil, "a click on the name of the page shown does nothing")
@@ -98,14 +99,9 @@ check(filter_y < drawn("button", "(x) Retrieve Misc Items")[4] + 20, "the filter
 tap(KEY_CELLAR); step(2)
 tap(KEY_CELLAR); step(3)
 check(drawn("button", "(x) Retrieve Misc Items") and drawn("text", "All Items Hidden"), "the cellar closed and opened: the same page")
-PC.set_show_options(PLAYER, false); step(2)
-check(drawn("button", "(x) Retrieve Misc Items") and not drawn("text", "Filter By Name..."), "the panel's options hidden: the names are still there")
+check(drawn("text", "Filter By Name..."), "the filter box on the Retrieve page too")
 PC.set_page("mix_flask"); step(2)
-check(drawn("text", "Mix") and drawn("text", "Containers:") and not drawn("text", "Filter By Name..."), "and a Mix page's flask and button")
-PC.set_show_options(PLAYER, true)
-PC.set_panel_collapsed(PLAYER, true); step(2)
-check(drawn("text", "POTION CELLAR") and names() == "" and not drawn("text", "Mix"), "collapsed: the title bar alone")
-PC.set_panel_collapsed(PLAYER, false)
+check(drawn("text", "Mix") and drawn("text", "Containers:") and drawn("text", "Filter By Name..."), "and on a Mix page, with its flask and button")
 settings["potion_cellar.page"] = "cupboard"; step(3)
 check(drawn("button", "(x) Store Items") and boxes() == 6, "a page the mod hasn't, in the setting: Store Items")
 

@@ -7,7 +7,7 @@
 PC = PC or {}
 PC.kit = {
 	mod = "potion_cellar", name = "Potion Cellar", run = "potion_cellar_",
-	log_settings = { "panel_collapsed", "show_options", "page", "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_functional", "merge_display", "panel_pad" },
+	log_settings = { "page", "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_functional", "merge_display", "panel_pad" },
 }
 KIT_HOST = PC
 

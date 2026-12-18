@@ -1,19 +1,18 @@
 -- Potion Cellar: what its panel holds. The panel itself is the panel kit's
--- (files/kit/panel.lua: its place and size, resizing, the title bar with its two buttons, the
--- background, and the drawing of the search box and the boxes); this file tells it the
--- cellar's part: under the title bar the pages' names and the page's own lines (pages.lua),
--- the filter box, the Store Items page's boxes (asked for in play: "Show Gases", "Show
+-- (files/kit/panel.lua: its place and size, its title, the background, and the drawing of the
+-- search box and the boxes); this file tells it the cellar's part: at its top the pages'
+-- names and the page's own lines (pages.lua), the filter box, the Store Items page's boxes (asked for in play: "Show Gases", "Show
 -- liquids", "Show Powders", "Show Misc Items", "Show Unowned", "Merge Functionally Identical Items";
 -- the other pages have none), and the list (list.lua).
 
 local W = PC.widgets
 
--- Its usual place and size, until they are chosen in play: over the screen (the panel is at
--- its best wide: said in play), its border the same way from the screen's left, right and
+-- Its place and size, which don't change (the panel is fixed): over the screen (the panel is
+-- at its best wide: said in play), its border the same way from the screen's left, right and
 -- bottom edges, and its top under what the game has at the top of the screen, the money's
--- line too (where it was put in play; the kit works the rest out from the screen's size).
--- The margin is the one its bottom was given in play, so that on the game's own screen the
--- list's last line in view is whole.
+-- line too, with its title above it clear of that line (where it was put in play; the kit
+-- works the rest out from the screen's size). The margin is the one its bottom was given in
+-- play, so that on the game's own screen the list's last line in view is whole.
 local PANEL_MARGIN = 10    -- from the screen's left, right and bottom edges to its border
 local PANEL_TOP = 69       -- its top, in its usual place
 local usual = { margin = PANEL_MARGIN, top = PANEL_TOP }
@@ -63,8 +62,10 @@ PC.page_boxes()
 
 PC.set_panel({
 	usual = usual,
-	-- (asked for in play: the options shown leave the panel as tall, the list is shorter)
-	options_inside = true,
+	-- (asked for in play: no title bar, the panel's title above it as the inventory's WANDS
+	-- and ITEMS are; not moved, resized or collapsed; the filter box and the boxes always
+	-- shown, with no line between them and the pages' part)
+	fixed = true,
 	filter = {
 		text = function() return PC.filter_text end,
 		set = function(player, text) PC.set_filter(text) end,

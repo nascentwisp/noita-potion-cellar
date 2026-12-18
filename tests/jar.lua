@@ -58,7 +58,7 @@ local function large()
 end
 local GREY = hex(PC.widgets.DIM)
 
-settings["potion_cellar.panel_width"] = "300"
+PC.panel_parts.usual.w = 300
 globals["potion_cellar_amounts"] = "oil=1000;water=658"
 globals["potion_cellar_empties"] = "2,1"
 tap(KEY_CELLAR)

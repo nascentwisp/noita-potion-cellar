@@ -54,9 +54,9 @@ settings["potion_cellar.merge_display"] = false
 settings["potion_cellar.show_solids"] = false
 -- (a taller screen and panel than the game's, so that every line of this test's list is in view)
 screen_ui = { 640, 480 }
-settings["potion_cellar.panel_height"] = "440"
+PC.panel_parts.usual.h = 420
 -- (and a panel one column wide, as narrow as its widest box lets it be)
-settings["potion_cellar.panel_width"] = "196"
+PC.panel_parts.usual.w = 196
 tap(KEY_CELLAR)
 step(2)
 
@@ -127,7 +127,7 @@ PC.set_box("show_liquids", true); PC.set_box("show_gases", true)
 -- at the list's bottom edge a picture is drawn only once all of it is in view
 -- (the game's screen again, and a panel with room for some of the lines: this narrow, the part above the list is tall)
 screen_ui = { 640, 360 }
-settings["potion_cellar.panel_height"] = "312"
+PC.panel_parts.usual.h = 292
 PC.set_box("show_solids", true); PC.set_box("merge_display", false); step(2)
 local p; for _, g in ipairs(gui_log) do if g[1] == "panel" then p = g end end
 local bottom = p[3] + p[5]

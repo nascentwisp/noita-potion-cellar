@@ -84,7 +84,7 @@ local function mix_percent()
 end
 local GREY = hex(PC.widgets.DIM)
 
-settings["potion_cellar.panel_width"] = "360"
+PC.panel_parts.usual.w = 360
 globals["potion_cellar_amounts"] = "oil=1000;water=2000"
 globals["potion_cellar_empties"] = "2,1"
 tap(KEY_CELLAR)
@@ -195,12 +195,12 @@ local function pictures()
   end
   return found
 end
-settings["potion_cellar.panel_width"] = "360"; step(3)
+PC.panel_parts.usual.w = 360; step(3)
 local wide = pictures()
 check(#wide == 6 and wide[6][4] == wide[1][4], "a wide panel: the six containers on one line")
 local store_label = drawn("text", "Store:")
 check(store_label[4] + 2 == wide[1][4] + 16 + 4, "and Store: the padding under them (its letters begin 2 under where the text is put)")
-settings["potion_cellar.panel_width"] = "160"; step(3)
+PC.panel_parts.usual.w = 160; step(3)
 local narrow, label_now = pictures(), drawn("text", "Containers:")
 local part_w = drawn("text", " / ") and (PC.ui.top_w or 0)
 check(part_w < 59 + 6 * 30 + 5 * 8, "(a panel whose part hasn't room for the six on a line: " .. tostring(part_w) .. ")")
@@ -218,5 +218,5 @@ end
 check(lines > 1 and fits, "the ones that don't fit go on on a next line, from under the first, each line as full as the width allows: " .. lines .. " lines")
 store_label = drawn("text", "Store:")
 check(store_label[4] + 2 == narrow[6][4] + 16 + 4, "and Store: the padding under the last of them")
-settings["potion_cellar.panel_width"] = nil; step(3)
+PC.panel_parts.usual.w = nil; step(3)
 io.write("\nall checks passed\n")

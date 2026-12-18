@@ -27,7 +27,7 @@ local function substance(id)
 end
 local function pick(id, amount) PC.set_picked(substance(id), amount); step(2) end
 
-settings["potion_cellar.panel_width"] = "300"
+PC.panel_parts.usual.w = 300
 settings["potion_cellar.page"] = "mix_flask"
 globals["potion_cellar_amounts"] = "alcohol=609;bone=301;oil=658;sand=658;water=301;water_temp=600"
 globals["potion_cellar_empties"] = "2,1"

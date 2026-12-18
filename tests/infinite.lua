@@ -79,7 +79,7 @@ end
 local INF = "\226\136\158"   -- the sign, as the game's font has it
 local GREY = hex(PC.widgets.DIM)
 
-settings["potion_cellar.panel_width"] = "360"
+PC.panel_parts.usual.w = 360
 settings["potion_cellar.merge_display"] = false
 globals["potion_cellar_amounts"] = "water=500"
 globals["potion_cellar_empties"] = "1,0"

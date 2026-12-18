@@ -41,7 +41,7 @@ end
 local function columns() return lines(7900, 8000) end
 local function rows() return lines(8000, 9000) end
 local function hex(c) return c and string.format("%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) or "none" end
-local function wide(w) settings["potion_cellar.panel_width"] = tostring(w); step(3) end
+local function wide(w) PC.panel_parts.usual.w = w; step(3) end
 
 globals["potion_cellar_amounts"] = "m03=500;m12=1000"
 tap(KEY_CELLAR)
@@ -76,10 +76,10 @@ PC.set_filter(""); step(2)
 
 -- As many lines as there are spaces between columns.
 -- (taller here: the pages' names, the containers and the boxes take more lines in a panel this narrow)
-settings["potion_cellar.panel_height"] = "282"
+PC.panel_parts.usual.h = 262
 wide(151)
 check(#columns() == 0 and #rows() == 6, "one column: no line beside it, the rows' lines as before")
-settings["potion_cellar.panel_height"] = "272"
+PC.panel_parts.usual.h = 252
 wide(404)
 left = panel()[2] + 3
 c = columns()
