@@ -160,7 +160,7 @@ W.ID.GRID_ROW = 8000      -- + 1..: the line under that row
 
 -- A line's tooltip, while the mouse is on the line (its picture and its name's room, in the
 -- list's view): the whole name, and under it (each asked for in play):
---   * a line that is several things as one (Merge Visual Variants: only the Store Items page
+--   * a line that is several things as one (Merge Visual Variants: only the View Items page
 --     merges): "Includes:" and each of them, by name;
 --   * on the Retrieve Misc Items page, a stored item with something of its own that the line
 --     doesn't say (PC.retrieve_state: a runestone on or off, what a kept flask holds, ...):
@@ -356,9 +356,35 @@ List.ICON, List.OUTLINE, List.OUTLINE_TINT, List.DIMMED = ICON, OUTLINE, OUTLINE
 List.UNOWNED_ALPHA = UNOWNED_ALPHA
 List.PICTURE_SIZE, List.PICTURE_TEXT_DOWN = ICON_SEEN, TEXT_DOWN
 -- (alpha: 1 unless given; one the cellar has none of is faded)
-function List.draw_empty(gui, id, x, y, kind, z, alpha)
-	W.image(gui, id, x, y, OUTLINE[kind], alpha or 1, z, OUTLINE_TINT)
-	W.image(gui, id + 1, x, y, ICON[kind], alpha or 1, z, GLASS)
+function List.draw_empty(gui, id, x, y, kind, z, alpha, scale)
+	W.image(gui, id, x, y, OUTLINE[kind], alpha or 1, z, OUTLINE_TINT, scale)
+	W.image(gui, id + 1, x, y, ICON[kind], alpha or 1, z, GLASS, scale)
+end
+
+-- A carried flask or pouch (kind: one of PC.CONTAINERS) as a line's picture is drawn, filled
+-- with what it holds (contents: by material id, how much) to how full it is, in the colour of
+-- what it holds most of; scale times its size. The jar, the beer bottle and the alchemist's
+-- flask have no pictures cut at the fill levels: they are drawn whole, in the colour.
+-- id: the first of its three widget IDs.
+function List.draw_container(gui, id, x, y, kind, contents, z, alpha, scale)
+	local most, total = nil, 0
+	for mid, n in pairs(contents) do
+		total = total + n
+		if not most or n > contents[most] or (n == contents[most] and mid < most) then most = mid end
+	end
+	if total <= 0 then return List.draw_empty(gui, id, x, y, kind, z, alpha, scale) end
+	local s = PC.substance_of(most)
+	local t = s and s.tint or W.WHITE
+	local tint = { t[1] * DIMMED, t[2] * DIMMED, t[3] * DIMMED }
+	local icon = ({ flask = "flask", cocktail = "flask", pouch = "pouch" })[kind]
+	W.image(gui, id, x, y, OUTLINE[kind], alpha or 1, z, OUTLINE_TINT, scale)
+	if icon then
+		local at = fill_row(total / PC.CAPACITY[kind])
+		W.image(gui, id + 1, x, y, cut(icon, at, "top"), alpha or 1, z, GLASS, scale)
+		W.image(gui, id + 2, x, y, cut(icon, at, "fill"), alpha or 1, z, tint, scale)
+	else
+		W.image(gui, id + 1, x, y, ICON[kind], alpha or 1, z, tint, scale)
+	end
 end
 
 -- Draws the list: its lines and, when they don't all fit, its scroll bar (area: as the kit's
@@ -379,7 +405,8 @@ function List.draw(gui, player, rows, area, focus)
 		PC.ui.list_goal, PC.ui.list_scroll = to, to
 	end
 	PC.ui.list_cols = rows.cols
-	if #rows == 0 then
+	-- (the Store Items page has no list: nothing is said there)
+	if #rows == 0 and not PC.view().none then
 		W.text(gui, x, area.y + PAD - TEXT_TOP, PC.text.panel.list_hidden, W.DIM, area.z)
 	end
 	local scroll = View.scroll(gui, rows, List.height(rows), focus, nil)

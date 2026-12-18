@@ -1,7 +1,7 @@
 -- Potion Cellar: the pages, in two parts of the panel the panel kit gives a mod
 -- (files/kit/panel.lua).
--- In the title bar, right of the title (asked for in play), the pages' names: "(x) Store
--- Items  ( ) Mix Potions  ( ) Mix Powders  ( ) Retrieve Misc Items", the one shown marked
+-- In the title bar, right of the title (asked for in play), the pages' names: "(x) View
+-- Items  ( ) Store Items  ( ) Mix Potions  ( ) Mix Powders  ( ) Retrieve Misc Items", the one shown marked
 -- and white, the others grey; a click on another shows that page (PC.set_page:
 -- files/core.lua). They are on as few lines as the bar's width allows: one beside the other
 -- while they fit, twice the padding between them (on the game's screen all on one line).
@@ -10,15 +10,15 @@
 -- that has room for it after its names, twice the padding between; where none has, on a
 -- line of its own under them, its end at the right end too. Its room is that of a number of
 -- three figures, whatever the number is, so that the names' lines stay as they are while
--- the list changes.
+-- the list changes. The Store Items page has no list, and no count (its room is kept).
 -- Under the title bar, the page's own lines: files/ui/store.lua, files/ui/mix.lua; the
--- Retrieve page has none.
+-- View Items and Retrieve pages have none.
 
 local W = PC.widgets
 local T = PC.text.panel
 local TEXT_TOP, TEXT_INK = W.TEXT_TOP, W.TEXT_INK
 
-W.ID.PAGE = 2130   -- + 0..3: the pages' names
+W.ID.PAGE = 2130   -- + 0..4: the pages' names
 
 PC.bar_part, PC.top_part = {}, {}
 local Bar, Part = PC.bar_part, PC.top_part
@@ -77,8 +77,10 @@ function Bar.draw(gui, player, x, y, w, plain)
 	local pitch = TEXT_INK + pad
 	local at = y
 	local lines = laid_out or layout(gui, w)
-	local count = count_text()
-	W.text(gui, x + w - W.text_width(gui, count), y + (lines.count_at - 1) * pitch - TEXT_TOP, count, W.LABEL)
+	if not PC.view().none then
+		local count = count_text()
+		W.text(gui, x + w - W.text_width(gui, count), y + (lines.count_at - 1) * pitch - TEXT_TOP, count, W.LABEL)
+	end
 	for _, line in ipairs(lines) do
 		local as_text = plain(at - pad / 2, at - pad / 2 + pitch)
 		for _, name in ipairs(line) do

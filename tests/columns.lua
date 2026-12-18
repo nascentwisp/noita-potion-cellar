@@ -25,13 +25,16 @@ local function second() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2
 local x1
 local function left() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Liquid %d") then x1 = math.min(x1 or w[3], w[3]) end end end
 -- (and the list's top, y1, moves with the lines the pages' names take above it at that width:
--- it stays as far under the last box as it was)
+-- it stays as far under the filter box, the last of the options, as it was)
 local y1, under_box
-local function box_y() for _, w in ipairs(gui_log) do if (w[1] == "text" or w[1] == "button") and w[2]:find("Merge Visual Variants", 1, true) then return w[4] end end end
+local function box_y() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "Filter By Name..." then return w[4] end end end
 local function wide(w) PC.panel_parts.usual.w = w; step(3); x1 = nil; left(); y1 = box_y() + under_box end
 local FLASK = "data/ui_gfx/items/potion.png"
 local function flasks() local n = 0; for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == FLASK and w[6] >= 3000 then n = n + 1 end end; return n end
 
+-- (a panel 40 shorter than the tests' usual one, for six lines in view at the usual width: the
+-- View Items page has nothing of its own above the boxes)
+PC.panel_parts.usual.h = 217
 tap(KEY_CELLAR)
 step(2)
 local p = panel()
@@ -64,11 +67,12 @@ check(icon2 and icon2[3] == x1 - 20 + 134, "each column has its pictures left of
 -- wider than two columns need: they share the width alike
 wide(300)
 check(liquid(4)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Ver..", "a wider panel, not yet three columns' room: two wider columns, with more of the long name")
--- (the part above the list is a line shorter in a panel this wide, where the containers are
--- on one line: the pages' names too: the panel is that much shorter here, for six lines in view as before)
-PC.panel_parts.usual.h = 227
+-- (the part above the list is two lines shorter in a panel this wide, where the pages' names
+-- take two lines with the count, not four: the panel is that much shorter here, for six lines
+-- in view as before)
+PC.panel_parts.usual.h = 197
 wide(404)
-PC.panel_parts.usual.h = 267
+PC.panel_parts.usual.h = 217
 check(liquid(3)[4] == y1 and liquid(3)[3] == x1 + 268 and liquid(4)[3] == x1 and liquid(4)[4] == y1 + 20 and flasks() == 18,
   "room for three columns: three to a line")
 
@@ -103,7 +107,7 @@ check(liquid(21)[4] == y1 and not liquid(20), "and one column again: still there
 wide(270)
 wheel = 1; step(); wheel = 0; step(12)
 check(liquid(23)[4] == y1 and liquid(23)[3] == x1, "two columns, a notch of the wheel: a line of two further")
-PC.panel_parts.usual.h = 227
+PC.panel_parts.usual.h = 197
 wide(404)
 check(liquid(22)[4] == y1 and liquid(22)[3] == x1 and liquid(23)[4] == y1 and liquid(24)[4] == y1 and not liquid(21),
   "made three columns wide: the line the twenty-third is in now is the top one")

@@ -1,5 +1,5 @@
 -- Potion Cellar: the player's items: reading what they are, taking them into the cellar (the
--- buttons "Store: Held Item / All Items"), giving a stored one back, and making new flasks
+-- Store Items page's buttons: one item slot's item, or all of them), giving a stored one back, and making new flasks
 -- and pouches from what the cellar holds. This is the one file that reads or changes the
 -- game's items.
 --
@@ -33,7 +33,7 @@
 --     mActualActiveItem the one the game has taken in hand (its in-hand parts switched on),
 --     which it puts away once mActiveItem names another (seen in play, in the sister mod).
 --
--- Two ways of storing (the second asked for in play: the Store Items page is for all items):
+-- Two ways of storing (the second asked for in play: the Store Items page is for all items, as the View Items page lists them all):
 --   * The game's plain flask and pouch (by tag and inventory picture) are poured into the
 --     cellar: what one holds is added to the amounts by material, and it is one more empty
 --     flask or pouch. The entity is removed. So are the game's other flasks (asked for in
@@ -126,10 +126,11 @@ local function line_of(item)
 end
 
 -- A carried item: { entity, kind, other_mod (the mod that still manages it, or nil), fixed
--- (true for one that is never stored: the Sampo, a potion mimic) }, and
+-- (true for one that is never stored: the Sampo, a potion mimic), name and sprite (its name
+-- in the game and its picture in the inventory, or nil) }, and
 --   * kind "flask" or "pouch", the game's plain one holding only materials the list has:
 --     contents (by material id: how much) and total;
---   * kind "misc", anything else: name and sprite (its picture in the inventory, or nil).
+--   * kind "misc", anything else.
 -- nil for a wand and for what isn't alive.
 local function item_of(item)
 	if not item or item == 0 or not EntityGetIsAlive(item) or EntityHasTag(item, "wand") then return nil end
@@ -154,10 +155,8 @@ local function item_of(item)
 			end
 		end
 	end
-	if c.kind == "misc" then
-		local line = line_of(item)
-		c.name, c.sprite = line.name, line.sprite
-	end
+	local line = line_of(item)
+	c.name, c.sprite = line.name, line.sprite
 	return c
 end
 
@@ -179,13 +178,19 @@ function PC.carried(player)
 	return found
 end
 
--- The item in the player's hand, or nil (for a wand too).
-function PC.held(player)
-	local inv2 = PC.inventory2(player)
-	local item = inv2 and ComponentGetValue2(inv2, "mActiveItem")
-	if not item or item == 0 or not EntityGetIsAlive(item) then return nil end
-	if EntityGetParent(item) ~= quick_inventory(player) then return nil end
-	return item_of(item)
+local ITEM_SLOTS = 4
+
+-- What is in each of the inventory's four slots for items: a list of four, each a carried
+-- item (as PC.carried has them) or false for an empty slot, the first slot first.
+function PC.item_slots(player)
+	local slots = {}
+	for slot = 1, ITEM_SLOTS do slots[slot] = false end
+	for _, c in ipairs(PC.carried(player)) do
+		local ic = EntityGetFirstComponentIncludingDisabled(c.entity, "ItemComponent")
+		local x = ic and ComponentGetValue2(ic, "inventory_slot")
+		if x and x >= 0 and x < ITEM_SLOTS and not slots[x + 1] then slots[x + 1] = c end
+	end
+	return slots
 end
 
 -- The items on their way into the cellar: the held one, until the game has put it away.
@@ -197,15 +202,19 @@ local function is_pending(e)
 	return false
 end
 
--- What a Store all button would take: the held item (which = "held") or every one carried
--- ("all"). Returns them, or nil and why the button can't be used now (for its tooltip).
+-- What a Store button would take: one carried item (which: its entity) or every one carried
+-- ("all"). Returns them, or nil and why the button can't be used now (for its tooltip; nil
+-- for none: an item on its way into the cellar, or one no longer carried).
 function PC.to_store(player, which)
 	local S = PC.text.store
-	if which == "held" then
-		local c = PC.held(player)
-		if not c or is_pending(c.entity) then return nil, S.no_held end
-		if c.other_mod then return nil, PC.fill(S.other_mod_held, { mod = c.other_mod }) end
-		if c.fixed then return nil, S.fixed_held end
+	if which ~= "all" then
+		local c
+		for _, carried in ipairs(PC.carried(player)) do
+			if carried.entity == which then c = carried end
+		end
+		if not c or is_pending(c.entity) then return nil end
+		if c.other_mod then return nil, PC.fill(S.other_mod, { mod = c.other_mod }) end
+		if c.fixed then return nil, S.fixed end
 		return { c }
 	end
 	local take, carried = {}, 0
@@ -296,7 +305,7 @@ function PC.kept_items(player)
 	return groups
 end
 
--- Store: Held Item / All Items: each flask and pouch it names is poured into the cellar
+-- A Store button: each flask and pouch it names is poured into the cellar
 -- (what it held added to the amounts, itself to the empty ones); every other item is kept as
 -- it is, the one in the player's hand once the game has put it away (PC.store_pending).
 function PC.store(player, which)
@@ -339,7 +348,7 @@ function PC.store(player, which)
 	PC.save_cellar()
 	-- (the game's inventory shows an item gone only after a refresh)
 	if inv2 then ComponentSetValue2(inv2, "mForceRefresh", true) end
-	PC.log("stored (" .. which .. "): " .. table.concat(parts, "; "))
+	PC.log("stored (" .. (which == "all" and "all" or "one") .. "): " .. table.concat(parts, "; "))
 	local M = PC.text.message
 	if stored == 1 then
 		PC.message(last.kind == "misc" and PC.fill(M.stored_item, { name = last.name }) or M["stored_" .. last.kind])
@@ -391,7 +400,6 @@ local EMPTY = {
 	-- PC.make takes out of any new one that holds something)
 	cocktail = "data/entities/projectiles/cocktail.xml",
 }
-local ITEM_SLOTS = 4
 -- The scripts that fill a flask or a pouch as it is made: a new one must not run its own.
 local FILLS = { ["data/scripts/items/potion.lua"] = true, ["data/scripts/items/powder_stash.lua"] = true, ["data/scripts/items/potion_aggressive.lua"] = true }
 

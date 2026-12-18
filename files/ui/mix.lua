@@ -23,7 +23,7 @@
 -- bottom layer first. While it can't be made (the cellar has no empty one, or the inventory
 -- no free item slot) the button is grey, the tooltip says only why, and with no empty one
 -- the picture is faded and empty. A button that a click on it has just greyed out doesn't
--- show that tooltip until the mouse has moved off it, as the Store all buttons.
+-- show that tooltip until the mouse has moved off it, as the Store Items page's buttons.
 -- What is picked stays picked when one is made (asked for in play): Reset un-picks it.
 
 local W = PC.widgets

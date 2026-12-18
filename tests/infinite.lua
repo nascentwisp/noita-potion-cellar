@@ -59,9 +59,12 @@ local function after(name)
   end
   return best and best[2]
 end
--- the line "Containers:": each picture and number on it, a number's colour when it isn't
--- white, and "faded" for a picture that is
+-- the line "Containers:" on the Store Items page: each picture and number on it, a number's
+-- colour when it isn't white, and "faded" for a picture that is (the page shown again after;
+-- the panel wider meanwhile, the six on a line: the stand-in counts the sign as three letters)
 local function empties_drawn()
+  local was, w = PC.page(), PC.panel_parts.usual.w
+  PC.set_page("store"); PC.panel_parts.usual.w = 480; step(2)
   local label = drawn("text", "Containers:")
   local found, y = {}, label[4] + 2 - 5
   for _, w in ipairs(gui_log) do
@@ -71,6 +74,7 @@ local function empties_drawn()
       found[#found] = found[#found] .. " " .. w[2] .. (hex(w.color) ~= "ffffff" and ("#" .. hex(w.color)) or "")
     end
   end
+  PC.set_page(was); PC.panel_parts.usual.w = w; step(2)
   return table.concat(found, ", ")
 end
 local function large()
@@ -108,6 +112,13 @@ check(not drawn("button", "[x] Show Unowned") and drawn("text", "[x] Show Unowne
 settings["potion_cellar.show_unowned"] = false; step(2)
 check(drawn("text", "Oil") and drawn("text", "Kiuaskivi") and drawn("text", "[ ] Show Unowned"), "unticked in the settings: everything is listed all the same")
 settings["potion_cellar.show_unowned"] = nil; step(2)
+local spare = make_container("flask", { water = 10 })
+PC.set_page("store"); hover_store("Store All Items")
+local plus = false
+for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^%+") then plus = true end end
+check(not plus, "the mouse on Store All Items: no green number of what storing would add (the sign stays as it is)")
+mouse_at_ui(20, 300); PC.set_page("view"); step(2)
+EntityKill(spare); end_of_frame(); step(2)
 
 -- Mix Potions: made of nothing the cellar holds --------------------------------------------------------
 PC.set_page("mix_flask"); step(3)
@@ -137,9 +148,9 @@ check(GlobalsGetValue("potion_cellar_debug_log", ""):find("everything unlimited:
 
 -- What is stored is still counted -----------------------------------------------------------------------
 local odd = make_item("Odd Thing")
-PC.set_page("store"); step(3)
-click = { match = "All Items" }; step(3); click = nil
-check(not EntityGetIsAlive(flask) and not EntityGetIsAlive(jar) and kept(odd), "All Items: the flask and the jar are poured in, another item kept")
+PC.set_page("view"); step(3)
+press_store("Store All Items")
+check(not EntityGetIsAlive(flask) and not EntityGetIsAlive(jar) and kept(odd), "Store All Items: the flask and the jar are poured in, another item kept")
 check(PC.amounts.oil == 1400 and PC.amounts.water == 500 and PC.empties.flask == 2 and PC.empties.jar == 1, "what they held is added to what the cellar really holds, and they to its empty ones")
 check(globals["potion_cellar_amounts"] == "oil=1400;water=500" and globals["potion_cellar_empties"] == "2,0,1", "saved: " .. globals["potion_cellar_amounts"] .. " / " .. globals["potion_cellar_empties"])
 step(2)
@@ -177,7 +188,7 @@ settings["potion_cellar.infinite"] = false
 step(3)
 check(PC.picked.flask.water == 500 and globals["potion_cellar_picked"] == "flask:water=500", "off: what is picked is cut to what the cellar really holds: " .. tostring(globals["potion_cellar_picked"]))
 check(drawn("text", "Kiuaskivi") and after("Kiuaskivi") == "x1" and not drawn("text", "Emerald Tablet - Vol. II"), "the Retrieve page lists the kept items alone again, with how many there really are: " .. tostring(after("Kiuaskivi")))
-PC.set_page("store"); step(3)
+PC.set_page("view"); step(3)
 check(after("Water") == "50%" and after("Oil") == "140%" and hex(drawn("text", "Sand").color) == GREY, "the list has what the cellar really holds: Water 50%, Oil 140%, Sand none")
 check(empties_drawn() == "potion x2, pouch faded x0#" .. GREY .. ", jar x1, bottle faded x0#" .. GREY .. ", potion_alchemist faded x0#" .. GREY .. ", potion faded x0#" .. GREY,
   "and the containers it really has: " .. empties_drawn())

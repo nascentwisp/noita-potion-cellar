@@ -59,15 +59,29 @@ mod_settings_version = 1
 mod_settings =
 {
 	{
-		-- (hidden: the page of the panel that is shown: store, mix_flask, mix_pouch or retrieve)
+		-- (hidden: the page of the panel that is shown: view, store, mix_flask, mix_pouch or retrieve)
 		id = "page",
-		value_default = "store",
+		value_default = "view",
 		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
-		-- the boxes of the panel's Store Items page, in their order (files/core.lua: PC.box): a
+		-- the boxes of the panel's View Items page, in their order (files/core.lua: PC.box): a
 		-- click on a box changes its setting too
+		id = "show_unowned",
+		ui_name = T.show_unowned.name,
+		ui_description = T.show_unowned.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "merge_display",
+		ui_name = T.merge_display.name,
+		ui_description = T.merge_display.tip,
+		value_default = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
 		id = "show_gases",
 		ui_name = T.show_gases.name,
 		ui_description = T.show_gases.tip,
@@ -93,20 +107,6 @@ mod_settings =
 		ui_name = T.show_misc.name,
 		ui_description = T.show_misc.tip,
 		value_default = false,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		id = "show_unowned",
-		ui_name = T.show_unowned.name,
-		ui_description = T.show_unowned.tip,
-		value_default = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		id = "merge_display",
-		ui_name = T.merge_display.name,
-		ui_description = T.merge_display.tip,
-		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{

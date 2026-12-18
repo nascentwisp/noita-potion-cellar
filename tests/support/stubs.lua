@@ -569,11 +569,13 @@ function CellFactory_GetAllSands(statics, fx) local o = {}; for i, id in ipairs(
 function CellFactory_GetAllGases(statics, fx) local o = {}; for i, id in ipairs(MATERIALS.gases) do o[i] = id end; return o end
 function CellFactory_GetType(id) for n, other in ipairs(material_types) do if other == id then return n end end return -1 end
 function CellFactory_GetUIName(n) return "$mat_" .. tostring(material_types[n]) end
+-- (the game's names for its flask and pouch, as its common.csv has them in English)
+local GAME_TEXT = { ["$item_potion"] = "Potion", ["$item_powder_stash_3"] = "Powder pouch" }
 local translate = GameTextGetTranslatedOrNot
 function GameTextGetTranslatedOrNot(s)
   local id = s:match("^%$mat_(.+)$")
   if id then return UI_NAMES[id] or "" end
-  return translate(s)
+  return GAME_TEXT[s] or translate(s)
 end
 
 -- The game's material files: MATERIAL_FILES = { [path] = the file's text }; the files are
@@ -614,6 +616,59 @@ function own_tip()
   local lines = {}
   for i = 2, #texts do lines[#lines + 1] = texts[i][2] end
   return { title = texts[1][2], lines = lines, texts = texts, box = box }
+end
+-- The Store Items page's large buttons (files/ui/store.lua): the one whose title is that text
+-- ("Store All Items", "Store Ukkoskivi", "Empty Slot"; n: the nth of that title), as drawn
+-- this frame: { x, y, w, h, title (its text widget), edge (the colour of its top edge),
+-- picture (the first picture drawn in it, or nil), tip (the tooltip given on its area, or
+-- nil) }, or nil.
+function store_button(title, n)
+  local texts = {}
+  for i, w in ipairs(gui_log) do if w[1] == "text" and w[2] == title then texts[#texts + 1] = i end end
+  local at = texts[n or 1]
+  if not at then return nil end
+  local text = gui_log[at]
+  for i, w in ipairs(gui_log) do
+    if w[1] == "image" and w[2] == PC.widgets.WHITE_PIXEL and w[6] >= 2300 and w[6] < 2400 and (w[6] - 2300) % 20 == 0 then
+      local x, y = w[3], w[4]
+      local width, height = w.sx * 20, w.sy * 20
+      if text[3] >= x and text[3] < x + width and text[4] >= y and text[4] < y + height then
+        local b = { x = x, y = y, w = width, h = height, title = text, edge = gui_log[i + 1] and gui_log[i + 1].color }
+        for j = i + 5, at - 1 do
+          if gui_log[j][1] == "image" and not b.picture then b.picture = gui_log[j] end
+        end
+        for j = at + 1, #gui_log do
+          local v = gui_log[j]
+          if v[1] == "tooltip" then b.tip = v[2] break end
+          if v[1] == "text" or v[1] == "button" or (v[1] == "image" and v[2] == PC.widgets.WHITE_PIXEL) then break end
+        end
+        return b
+      end
+    end
+  end
+end
+-- A press on that button on the Store Items page (taking the page there first, then back to
+-- the one shown before unless stay, by the setting: no message of a page selected), the frames
+-- run as the tests run them: the mouse put on
+-- it, pressed, let go, and moved off.
+local function run(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
+local function mouse_to(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
+function press_store(title, stay, n)
+  local was = PC.page()
+  if was ~= "store" then settings["potion_cellar.page"] = "store"; run(2) end
+  local b = store_button(title, n)
+  if not b then error("no Store button " .. title, 2) end
+  mouse_to(b.x + b.w / 2, b.y + b.h / 2); run()
+  mouse_down = true; run(); mouse_down = false; run()
+  mouse_to(1, screen_ui[2] - 1); run()
+  if was ~= "store" and not stay then settings["potion_cellar.page"] = was; run(2) end
+end
+-- The mouse on that button, and left there (the Store Items page shown, if it wasn't).
+function hover_store(title, n)
+  if PC.page() ~= "store" then settings["potion_cellar.page"] = "store"; run(2) end
+  local b = store_button(title, n)
+  if not b then error("no Store button " .. title, 2) end
+  mouse_to(b.x + b.w / 2, b.y + b.h / 2); run(2)
 end
 function load_mod(usual)
   for id, value in pairs(usual and {} or TEST_PANEL) do

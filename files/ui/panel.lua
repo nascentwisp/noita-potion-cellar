@@ -1,9 +1,10 @@
 -- Potion Cellar: what its panel holds. The panel itself is the panel kit's
 -- (files/kit/panel.lua: its place and size, its title, the background, and the drawing of the
 -- search box and the boxes); this file tells it the cellar's part: in the title bar the
--- pages' names and the count, under it the page's own lines (pages.lua), the filter box, the Store Items page's boxes (asked for in play: "Show Gases", "Show
--- liquids", "Show Powders", "Show Misc Items", "Show Unowned", "Merge Visual Variants";
--- the other pages have none), and the list (list.lua).
+-- pages' names and the count, under it the page's own lines (pages.lua), the View Items
+-- page's boxes (asked for in play: "Show Unowned", "Merge Visual Variants", then "Show Gases",
+-- "Show Liquids", "Show Powders", "Show Misc Items"; the other pages have none), the filter
+-- box under them (on every page but Store Items, which has no list), and the list (list.lua).
 
 local W = PC.widgets
 
@@ -30,29 +31,32 @@ local function a_box(id, setting, group, disabled)
 		set = function(player, on) PC.set_box(setting, on) end, disabled = disabled }
 end
 
--- The Store Items page's boxes, in the order asked for in play: what is listed, then how.
--- The four that say what is listed share a line, and the other two another (asked for in
--- play), each going on on the next line where the panel's width hasn't room (the kit's
--- groups of boxes). The first line reads "Filter By Type: [x] Gases  [x] Liquids  [x] Powders  [x] Misc"
--- (asked for in play: the kit's label of a group).
-local STORE_BOXES = {
-	a_box(W.ID.SHOW_GASES, "show_gases", "what"),
-	a_box(W.ID.SHOW_LIQUIDS, "show_liquids", "what"),
-	a_box(W.ID.SHOW_SOLIDS, "show_solids", "what"),
-	a_box(W.ID.SHOW_MISC, "show_misc", "what"),
+-- The View Items page's boxes, in the order asked for in play: how things are listed, then
+-- what is listed, then the filter box:
+--   Options: [x] Show Unowned  [x] Merge Visual Variants
+--   Filter By Type: [x] Gases  [x] Liquids  [x] Powders  [x] Misc
+--   Filter By Name...
+-- Each group of boxes shares a line, going on on the next line where the panel's width
+-- hasn't room (the kit's groups of boxes, each with its label).
+local VIEW_BOXES = {
 	-- (with everything unlimited there is nothing the cellar has none of: the box makes no
 	-- difference then, so it can't be changed, and keeps its tick)
 	a_box(W.ID.SHOW_UNOWNED, "show_unowned", "how", function() return PC.infinite() end),
 	a_box(W.ID.MERGE_DISPLAY, "merge_display", "how"),
+	a_box(W.ID.SHOW_GASES, "show_gases", "what"),
+	a_box(W.ID.SHOW_LIQUIDS, "show_liquids", "what"),
+	a_box(W.ID.SHOW_SOLIDS, "show_solids", "what"),
+	a_box(W.ID.SHOW_MISC, "show_misc", "what"),
 }
-STORE_BOXES[1].label = PC.text.panel.show
+VIEW_BOXES[1].label = PC.text.panel.options
+VIEW_BOXES[3].label = PC.text.panel.show
 -- The boxes of the page shown: the kit draws the ones in this list, which is filled anew
 -- before each frame's drawing (files/game.lua).
 local boxes = {}
 function PC.page_boxes()
 	for i = #boxes, 1, -1 do boxes[i] = nil end
-	if PC.page() == "store" then
-		for i, box in ipairs(STORE_BOXES) do boxes[i] = box end
+	if PC.page() == "view" then
+		for i, box in ipairs(VIEW_BOXES) do boxes[i] = box end
 	end
 end
 PC.page_boxes()
@@ -66,6 +70,9 @@ PC.set_panel({
 	filter = {
 		text = function() return PC.filter_text end,
 		set = function(player, text) PC.set_filter(text) end,
+		-- (under the boxes, asked for in play; none on the Store Items page, which has no list)
+		shown = function() return not PC.view().none end,
+		last = true,
 	},
 	bar = PC.bar_part,
 	top = PC.top_part,

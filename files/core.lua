@@ -19,7 +19,10 @@ end
 
 -- The panel's pages (asked for in play: the first thing in the panel chooses one, and each
 -- changes all the rest of it):
---   store       "Store Items": the Store all buttons, the boxes, and the list of everything
+--   view        "View Items": the boxes, and the list of everything
+--   store       "Store Items": how many empty containers the cellar has, and a large button
+--               for each of the inventory's four item slots and one for all of them; no
+--               list (asked for in play: split from View Items)
 --   mix_flask   "Mix Potions": what there is of the liquids and gases, each line a slider, and
 --               the new flask filling up with what is picked
 --   mix_pouch   "Mix Powders": the same for the powders and a new pouch
@@ -28,7 +31,7 @@ end
 -- Which one is shown is a mod setting (hidden: it has no line in the menu), so it is kept. A
 -- click on another page is taken at the start of the next frame (PC.page_frame), so that a
 -- frame's drawing is all of one page.
-PC.PAGES = { "store", "mix_flask", "mix_pouch", "retrieve" }
+PC.PAGES = { "view", "store", "mix_flask", "mix_pouch", "retrieve" }
 function PC.page()
 	local now = PC.setting("page")
 	for _, page in ipairs(PC.PAGES) do
@@ -46,13 +49,13 @@ function PC.page_frame()
 	PC.message(PC.fill(PC.text.message.page, { page = PC.text.page[page] }))
 end
 
--- The Store Items page's boxes, each a mod setting of the same name (settings.lua), ticked
+-- The View Items page's boxes, each a mod setting of the same name (settings.lua), ticked
 -- or not as PC.BOX_USUAL has it until it is changed: "Show Gases", "Show Liquids", "Show Powders" (the powders: what has
 -- a pouch) and "Show Misc Items" (the stored items that aren't flasks or pouches) say what
 -- is listed; "Show Unowned" (the substances there is none of are listed too, faded);
 -- "Merge Visual Variants" (the things that are the same thing and only look or read
 -- different are one line). A click on a box says so in a message.
-PC.BOXES = { "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_display" }
+PC.BOXES = { "show_unowned", "merge_display", "show_gases", "show_liquids", "show_solids", "show_misc" }
 -- (how each is until it is changed, as settings.lua has it: the gases and the liquids are
 -- listed, chosen in play)
 PC.BOX_USUAL = { show_gases = true, show_liquids = true, show_solids = false, show_misc = false, show_unowned = true, merge_display = true }
@@ -67,7 +70,8 @@ function PC.set_box(id, on)
 	PC.message(PC.fill(on and PC.text.message.ticked or PC.text.message.unticked, { box = PC.text.name[id] }))
 end
 
--- What the page shown lists, in the boxes' terms: on the Store Items page, as its boxes say.
+-- What the page shown lists, in the boxes' terms: on the View Items page, as its boxes say.
+-- The Store Items page lists nothing (none).
 -- A Mix page lists as if "Show Unowned" and the Merge box were unticked, with the liquids
 -- and gases (Mix Potions) or the solids (Mix Powders): asked for in play. pick is then what
 -- its lines are sliders for, "flask" or "pouch". The Retrieve page lists the misc items only.
@@ -76,9 +80,9 @@ local MIXES = { mix_flask = "flask", mix_pouch = "pouch" }
 local view = {}
 function PC.view()
 	local page = PC.page()
-	view.page, view.pick = page, MIXES[page]
+	view.page, view.pick, view.none = page, MIXES[page], page == "store"
 	for _, box in ipairs(PC.BOXES) do
-		if page == "store" then view[box] = PC.box(box) else view[box] = false end
+		if page == "view" then view[box] = PC.box(box) else view[box] = false end
 	end
 	if view.pick == "flask" then view.show_gases, view.show_liquids = true, true end
 	if view.pick == "pouch" then view.show_solids = true end

@@ -44,6 +44,9 @@ local function hex(c) return c and string.format("%02x%02x%02x", math.floor(c[1]
 local function wide(w) PC.panel_parts.usual.w = w; step(3) end
 
 globals["potion_cellar_amounts"] = "m03=500;m12=1000"
+-- (a panel 40 shorter than the tests' usual one, for six lines in view: the View Items page
+-- has nothing of its own above the boxes)
+PC.panel_parts.usual.h = 217
 tap(KEY_CELLAR)
 step(2)
 
@@ -75,11 +78,11 @@ check(#rows() == 0, "one row: no line under it")
 PC.set_filter(""); step(2)
 
 -- As many lines as there are spaces between columns.
--- (taller here: the pages' names, the containers and the boxes take more lines in a panel this narrow)
-PC.panel_parts.usual.h = 292
+-- (taller here: the pages' names and the boxes take more lines in a panel this narrow)
+PC.panel_parts.usual.h = 257
 wide(151)
 check(#columns() == 0 and #rows() == 6, "one column: no line beside it, the rows' lines as before")
-PC.panel_parts.usual.h = 267
+PC.panel_parts.usual.h = 217
 wide(404)
 left = panel()[2] + 3
 c = columns()
@@ -105,5 +108,7 @@ check(#columns() == 1 and #rows() == 1, "a third line there: a line under the fi
 PC.set_page("retrieve"); step(3)
 check(#columns() == 0 and #rows() == 0, "the Retrieve page, nothing stored: no line to mark")
 PC.set_page("store"); step(3)
-check(#columns() == 1 and #rows() == 6, "the Store Items page again: the grid")
+check(#columns() == 0 and #rows() == 0, "the Store Items page, which has no list: no grid")
+PC.set_page("view"); step(3)
+check(#columns() == 1 and #rows() == 6, "the View Items page again: the grid")
 io.write("\nall checks passed\n")

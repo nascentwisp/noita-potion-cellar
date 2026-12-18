@@ -1,5 +1,5 @@
 -- A line's tooltip, beyond the whole name of a name cut short (each asked for in play):
---   * on the Store Items page, a line that is several things as one (Merge Visual Variants):
+--   * on the View Items page, a line that is several things as one (Merge Visual Variants):
 --     its name, then "Includes:" and each of them on a line of its own, indented;
 --   * on the Retrieve Misc Items page, a stored item with something of its own that its line
 --     doesn't say: its name, then "Next Retrieved:" and that of the one a click gives back (a
@@ -139,7 +139,7 @@ local orb = make_item("$item_gold_orb", { sprite = "data/ui_gfx/items/gold_orb.p
 add_comp(orb, "LuaComponent", { script_kick = "data/scripts/items/gold_orb.lua" })
 add_comp(orb, "VariableStorageComponent", { name = "kick_count", value_int = 3 })
 step()
-click = { match = "All Items" }; step(); click = nil
+press_store("Store All Items")
 check(not carried(on) and not carried(off) and not carried(orb), "(the two runestones and the orb are kept)")
 local key = make_item("$item_key", { sprite = "data/ui_gfx/items/key.png", fields = { ui_description = "$itemdesc_alchemy_key_musicbox_2" } })
 add_tag(key, "alchemist_key")
@@ -148,10 +148,10 @@ add_comp(key, "VariableStorageComponent", { name = "music_machine", value_int = 
 local flask = make_container("flask", { fire = 500 })
 local stone = make_item("$item_moon", { sprite = "data/ui_gfx/items/moon.png" })
 step()
-click = { match = "All Items" }; step(); click = nil
+press_store("Store All Items")
 check(EntityGetParent(flask) == holder() and EntityGetParent(key) == holder(), "(the key, the flask and the stone are kept)")
 step(2)
-check(tip_on("Runestone Of Weight") == nil and tip_on("Shiny Orb") == nil, "on the Store Items page a kept item has no such tooltip")
+check(tip_on("Runestone Of Weight") == nil and tip_on("Shiny Orb") == nil, "on the View Items page a kept item has no such tooltip")
 
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Next Retrieved:\n" .. I .. "Inactive",

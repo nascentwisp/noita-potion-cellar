@@ -7,7 +7,7 @@ local T = {}
 POTION_CELLAR_TEXT = T
 
 -- Names used in several places: a piece can have one in braces. These are the boxes of the
--- Store Items page (the mod settings of the same names are in settings.lua).
+-- View Items page (the mod settings of the same names are in settings.lua).
 T.name = {
 	-- lists the gases (they have a flask for their picture too)
 	show_gases = "Show Gases",
@@ -28,6 +28,7 @@ T.name = {
 -- The panel's pages: the first thing under its title bar chooses one, and each changes all
 -- the rest of the panel.
 T.page = {
+	view = "View Items",
 	store = "Store Items",
 	mix_flask = "Mix Potions",
 	mix_pouch = "Mix Powders",
@@ -44,7 +45,7 @@ T.panel = {
 	page_other = "( ) {page}",
 	-- the filter box while it is empty
 	filter_empty = "Filter By Name...",
-	-- Store Items, the first line of boxes: this label, then the four boxes that say what is
+	-- View Items, the first line of boxes: this label, then the four boxes that say what is
 	-- listed, each with its short name here: "Filter By Type: [x] Gases  [x] Liquids  [x] Powders
 	-- [x] Misc" (their messages and settings have the whole names, T.name above)
 	show = "Filter By Type:",
@@ -57,12 +58,19 @@ T.panel = {
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes
 	-- leave nothing, the filter box's text does, or the cellar holds nothing the page lists
 	list_hidden = "All Items Hidden",
-	-- Store Items, under the containers' line: this label, then on the same line the two
-	-- buttons with {between} between them: "Store: Held Item / All Items"
-	store_all = "Store:",
-	held = "Held Item",
-	between = "/",
-	all = "All Items",
+	-- Store Items, under the containers' line: a large button for each of the inventory's four
+	-- slots for items, its item's picture and under it this, {name} the item's name (a flask's
+	-- or a pouch's: its container's name, below); for a slot with nothing in it, the next
+	-- one, grey; and last the button that stores every item
+	store_item = "Store {name}",
+	empty_slot = "Empty Slot",
+	store_every = "Store All Items",
+	-- Store Items, while the mouse is on one of those buttons: after a container's number,
+	-- in green, how many more empty ones storing would give: "x3 +1"
+	empty_added = "+{n}",
+	-- View Items, the second line of boxes: this label, then the two boxes that say how
+	-- things are listed: "Options: [x] Show Unowned  [x] Merge Visual Variants"
+	options = "Options:",
 	-- Store Items and the Mix pages, their first line: how many empty flasks and pouches the
 	-- cellar has: this label, then a flask's picture with its number and a pouch's with its
 	-- number (a Mix page has its one kind)
@@ -103,7 +111,7 @@ T.panel = {
 	-- A line's tooltip, the mouse on its picture or its name: its whole name first (while the
 	-- name is cut short), and under it, on these lines' own lines, what follows, each line of
 	-- it after tip_indent:
-	-- Store Items, a line that is several things as one (with Merge Visual Variants ticked):
+	-- View Items, a line that is several things as one (with Merge Visual Variants ticked):
 	-- this, then each of them ("Sand", "Sand - Surface", "Blue Sand", ...)
 	includes = "Includes:",
 	-- Retrieve Misc Items, a stored item with something of its own that its line doesn't say
@@ -112,18 +120,17 @@ T.panel = {
 	tip_indent = "    ",
 }
 
--- Why a Store all button is grey: its tooltip, and nothing else (no full stop at the end; a
--- second sentence would go on a line of its own).
+-- Why a Store button of the Store Items page is grey: its tooltip, and nothing else (no full
+-- stop at the end; a second sentence would go on a line of its own).
 T.store = {
-	-- Held Item: you hold no item (a wand isn't one)
-	no_held = "You have no held item. Equip one first",
-	-- All Items: you carry no item
+	-- Store All Items: you carry no item
 	none = "You have no items",
-	-- Held Item: another mod is still doing something with it ({mod}: that mod's name)
-	other_mod_held = "{mod} has not finished with your held item",
-	-- Held Item: it is one the cellar never takes (the Sampo)
-	fixed_held = "Your held item can't be stored",
-	-- All Items: every one you carry is such a one
+	-- a slot's button: another mod is still doing something with its item ({mod}: that mod's
+	-- name)
+	other_mod = "{mod} has not finished with this item",
+	-- a slot's button: its item is one the cellar never takes (the Sampo)
+	fixed = "This item can't be stored",
+	-- Store All Items: every one you carry is such a one
 	fixed_all = "None of your items can be stored",
 }
 
@@ -237,7 +244,7 @@ T.message = {
 	unticked = "{box} unticked",
 	-- a click on another page, {page} its name: "Mix Potions selected"
 	page = "{page} selected",
-	-- a Store all button: one flask, one pouch, one other item ({name}: what it is called),
+	-- a Store button of the Store Items page: one flask, one pouch, one other item ({name}: what it is called),
 	-- or several items ({n}: how many)
 	stored_flask = "flask stored",
 	stored_pouch = "pouch stored",

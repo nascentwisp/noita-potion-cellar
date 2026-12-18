@@ -62,7 +62,7 @@ step(3)
 -- names on its line (all on one line on the game's screen), and the count at its right end.
 p = panel()
 local W = PC.widgets
-local title, store = drawn("text", "POTION CELLAR"), drawn("button", "(x) Store Items")
+local title, view = drawn("text", "POTION CELLAR"), drawn("button", "(x) View Items")
 local count
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:match("^%d+ Items Displayed$") then count = w end end
 local bar, buttons
@@ -71,7 +71,7 @@ for _, w in ipairs(gui_log) do
   if w[1] == "image" and (w[6] == W.ID.ARROW or w[6] == W.ID.OPTIONS) then buttons = w end
 end
 check(bar and not buttons and title[3] == p[2] + 3 and title[4] + W.TEXT_TOP == p[3] - 1 + 4, "its title bar, its title in it, and no buttons on it")
-check(store[4] == title[4] and drawn("button", "( ) Retrieve Misc Items")[4] == title[4], "the pages' names on the title's line")
+check(view[4] == title[4] and drawn("button", "( ) Retrieve Misc Items")[4] == title[4], "the pages' names on the title's line")
 -- (the stand-in's letters are 5 wide; the right end is 3 inside the area)
 check(count and count[4] == title[4] and count[3] + 5 * #count[2] == p[2] + p[4] - 3, "the count on it too, at its right end: " .. tostring(count and count[3]))
 check(not PC.panel_collapsed() and PC.show_options() and drawn("text", "Filter By Name...") and drawn("button", "[x] Liquids"),

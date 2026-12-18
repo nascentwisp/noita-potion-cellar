@@ -119,7 +119,7 @@ local function press_at(x, y)
 end
 
 -- The page ---------------------------------------------------------------------------------------
-check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) Store Items") and drawn("button", "( ) Mix Powders") and drawn("button", "( ) Retrieve Misc Items"),
+check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) View Items") and drawn("button", "( ) Store Items") and drawn("button", "( ) Mix Powders") and drawn("button", "( ) Retrieve Misc Items"),
   "the pages' names, Mix Potions the one shown")
 local empties = drawn("text", "Containers:")
 local function empties_drawn()
@@ -287,12 +287,12 @@ PC.make(PLAYER, "flask")
 check(PC.empties.flask == 1 and pickups_refused == 0 and #ents[INV_QUICK].children == 5, "and nothing is made then")
 EntityKill(fourth); end_of_frame()
 
--- The Store Items page has no sliders -----------------------------------------------------------
-PC.set_page("store"); step(2)
+-- The View Items page has no sliders ------------------------------------------------------------
+PC.set_page("view"); step(2)
 -- (the bars' IDs are among the lines' pictures', from 3000; the list's grid lines' are from 7900)
 local sliders = 0
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == "data/debug/whitebox.png" and w[6] >= 3000 and w[6] < 7900 then sliders = sliders + 1 end end
-check(line("Water") and sliders == 0, "on the Store Items page a line has no bar")
+check(line("Water") and sliders == 0, "on the View Items page a line has no bar")
 drag("Water", 0.1, 0.5)
 check(PC.picked_total("flask") == 0 and PC.widgets.grabbed() == nil, "and a drag on it picks nothing")
 

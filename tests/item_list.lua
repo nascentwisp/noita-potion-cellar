@@ -1,5 +1,5 @@
 -- The game's own items there is none of (asked for in play): with "Show Misc Items" and "Show
--- unowned" ticked, the Store Items page has a faded line for each item of the game's that a
+-- unowned" ticked, the View Items page has a faded line for each item of the game's that a
 -- player carries and that is neither a flask, a pouch nor a wand, until one of it is stored.
 -- What each is called and its picture are read from the game's files in the game, by the paths
 -- in files/item_files.lua (made by dev/game_looks.py).
@@ -77,7 +77,7 @@ step(3)
 
 -- The faded lines --------------------------------------------------------------------------------
 check(listed(1) == "" and listed(0.6) == "Bone Dust, Chilly Water, Emerald Tablet Vo.., Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Kuu, Notes On Grand Al.., Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
-  "the Store Items page, nothing stored: the game's items are listed by name among the substances, grey: " .. listed(0.6))
+  "the View Items page, nothing stored: the game's items are listed by name among the substances, grey: " .. listed(0.6))
 local name, icon = drawn("text", "Kiuaskivi"), drawn("image", "data/ui_gfx/items/brimstone.png")
 check(icon and icon[5] == 0.3 and icon[3] == name[3] - 20 and icon.sx == 0.8, "each with its picture from the inventory, faded as a substance there is none of")
 check(drawn("image", "data/ui_gfx/items/emerald_tablet.png") and drawn("image", "data/items_gfx/book_s.png") and drawn("image", "data/ui_gfx/items/moon.png"),
@@ -94,12 +94,12 @@ check(texts_read == read, "the files are read once, not every frame")
 local stone = make_item("$item_brimstone", { sprite = "data/ui_gfx/items/brimstone.png" })
 local mine = make_item("my own stone")
 step(2)
-click = { match = "All Items" }; step(3); click = nil
+press_store("Store All Items")
 check(listed(1) == "Kiuaskivi, My Own Stone" and #all("text", "Kiuaskivi") == 1 and drawn("image", "data/ui_gfx/items/brimstone.png")[5] == 1,
   "a stored one takes the place of its faded line: white, its picture at full strength: " .. listed(1))
 check(listed(0.6):find("Emerald Tablet Vo..", 1, true) and listed(0.6):find("Kuu", 1, true) and not listed(0.6):find("Kiuaskivi", 1, true), "the others are still faded")
 make_item("$item_brimstone", { sprite = "data/ui_gfx/items/brimstone.png" })
-step(); click = { match = "All Items" }; step(3); click = nil
+step(); press_store("Store All Items")
 check(#all("text", "Kiuaskivi") == 1 and drawn("text", "x2"), "a second one stored: the same line, x2")
 
 -- The boxes and the filter -----------------------------------------------------------------------

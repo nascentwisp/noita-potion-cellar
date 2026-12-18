@@ -111,7 +111,7 @@ add_comp(rune, "LuaComponent", { script_source_file = "data/scripts/items/runest
 add_comp(rune, "LuaComponent", { script_kick = "data/scripts/items/runestones/runestone_activate.lua" })
 step(2)
 printed = {}
-click = { match = "All Items" }; step(3); click = nil
+press_store("Store All Items")
 check(listed(1) == "Emerald Tablet, Runestone Of Edges, Stone Tablet" and listed(0.6) == "Book, Kuu, Runestone Of Weight" and drawn("text", "x2"), "two tablets, a stone tablet and a runestone stored, merged: the tablets' line is white with x2, the other two white: " .. listed(1))
 PC.set_box("merge_display", false); step(2)
 check(listed(1) == "Emerald Tablet - Thoth, Emerald Tablet - Vol. II, Runestone Of Edges, Stone Tablet - Vol. IV" and not drawn("text", "x2"),
@@ -133,10 +133,10 @@ step(2)
 check(listed(1) == "Emerald Tablet - Thoth, Runestone Of Edges, Stone Tablet - Vol. IV", "the others are still kept: " .. listed(1))
 
 -- An item with a set's tag and the set's own name, and one of another mod -------------------------
-PC.set_page("store"); step(3)
+PC.set_page("view"); step(3)
 local plain = item("book", "data/items_gfx/book.png", "scroll")
 local other = item("my tablet of doom", "mods/other/tablet.png", "tablet")
-step(2); click = { match = "All Items" }; step(3); click = nil
+step(2); press_store("Store All Items")
 PC.set_box("merge_display", false); step(2)
 check(drawn("text", "Book") and drawn("text", "Emerald Tablet - My Tablet Of Doom"), "an item called by the set's name alone is the name alone; another mod's item with the game's tag is a variant by its whole name")
 io.write("\nall checks passed\n")
