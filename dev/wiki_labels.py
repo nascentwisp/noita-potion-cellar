@@ -13,7 +13,8 @@ with a shared name) a label by one rule:
     the Plastic page is "Red" for a Molten Plastic); none is the name alone;
   * where two of one name would then read the same, each has the words of its page's title
     before it that the name hasn't ("Smoking" for the Molten Steel of the Smoking Steel
-    page).
+    page);
+  * the materials of PLAIN are the name alone whatever their tab says (chosen in play).
 
 It stops, writing nothing, when a material isn't on the wiki or two of a name still read the
 same. It also prints what the wiki has that the game's lists of liquids, powders and gases
@@ -34,6 +35,12 @@ API = "https://noita.wiki.gg/api.php"
 AGENT = "Mozilla/5.0 (compatible; wiki-reader)"
 GAME = "tests/support/game_materials.txt"
 OUT = "files/wiki_labels.lua"
+# The name alone, though the wiki's tab has a label (chosen in play): the id, then the label
+# it would have had, which the script checks is still the wiki's.
+PLAIN = {
+    "mushroom": "Normal",   # Fungal Spore
+    "ice": "Powder",        # Ice
+}
 
 
 def ask(params):
@@ -153,6 +160,11 @@ def main():
             if times[g["label"]] > 1:
                 had = has | {w.lower() for w in words(g["label"])}
                 g["label"] = " ".join(x for x in (without(wiki[g["id"]]["page"], had), g["label"]) if x)
+        for g in group:
+            if g["id"] in PLAIN:
+                if g["label"] != PLAIN[g["id"]]:
+                    sys.exit("%s is %r on the wiki now, not %r: see PLAIN" % (g["id"], g["label"], PLAIN[g["id"]]))
+                g["label"] = ""
         times = collections.Counter(g["label"] for g in group)
         clashes += [name + ": " + repr(label) for label, n in times.items() if n > 1]
     if clashes:
@@ -164,6 +176,7 @@ def main():
         "-- another: the material's id, then its label among the materials of that name (\"\" for",
         "-- the one that is the name alone). Made by dev/wiki_labels.py, which has the rule, from",
         "-- the wiki's material pages as they were on " + today + ": not edited by hand.",
+        "-- (" + ", ".join(sorted(PLAIN)) + ": the name alone by the script's own list, chosen in play.)",
         "-- The labels are the wiki's (https://noita.wiki.gg, CC BY-NC-SA 3.0).",
         "PC.wiki_labels = {",
     ]

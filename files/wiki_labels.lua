@@ -2,6 +2,7 @@
 -- another: the material's id, then its label among the materials of that name ("" for
 -- the one that is the name alone). Made by dev/wiki_labels.py, which has the rule, from
 -- the wiki's material pages as they were on 2026-12-18: not edited by hand.
+-- (ice, mushroom: the name alone by the script's own list, chosen in play.)
 -- The labels are the wiki's (https://noita.wiki.gg, CC BY-NC-SA 3.0).
 PC.wiki_labels = {
 	-- molten metal
@@ -28,8 +29,8 @@ PC.wiki_labels = {
 	shock_powder = "Shock Powder",
 	fungus_powder = "Slimy",
 	-- fungal spore
+	mushroom = "",
 	mushroom_giant_blue = "Blue",
-	mushroom = "Normal",
 	mushroom_giant_red = "Red",
 	mushroom_seed = "Seed",
 	-- fungus
@@ -48,8 +49,8 @@ PC.wiki_labels = {
 	gunpowder_unstable = "Unstable",
 	gunpowder_unstable_big = "Unstable Big",
 	-- ice
+	ice = "",
 	grass_ice = "Frozen",
-	ice = "Powder",
 	-- magical liquid
 	plasma_fading = "",
 	plasma_fading_bright = "Bright",
