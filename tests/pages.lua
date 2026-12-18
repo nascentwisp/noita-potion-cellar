@@ -49,9 +49,11 @@ check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] +
 wide(480)
 check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@166,0 ( ) Retrieve Misc Items@249,0"
   and drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 10 + 5, "wide enough for the count beside the names: the page's lines a line higher")
+-- (the panel's least width is its widest box's, 190 and 3 at each side: a narrower one asked
+-- for is that)
 wide(171)
 check(names() == "(x) Store Items@0,0 ( ) Mix Potions@83,0 ( ) Mix Powders@0,10 ( ) Retrieve Misc Items@0,20", "a narrow one: on three lines: " .. names())
-check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 40 + 5, "and the page's lines under them and the count's line (no line of the names has room for it there)")
+check(drawn("text", "Containers:")[4] == drawn("button", "(x) Store Items")[4] + 30 + 5, "and the page's lines under them (the count is beside the second line's name)")
 settings["potion_cellar.panel_width"] = nil; step(3)
 
 -- Each page --------------------------------------------------------------------------------------

@@ -585,7 +585,7 @@ function ModTextFileGetContent(path) return MATERIAL_FILES[path] or GAME_FILES[p
 -- Store Items page ticked, so that the tests read every kind of line in a panel small enough
 -- to count in. The mod's own usual place, size and boxes are other ones (over the screen, the
 -- liquids alone): load_mod(true) leaves them, and tests/usual.lua checks them.
-TEST_PANEL = { panel_pos = "103,30", panel_width = "270", panel_height = "262", show_gases = true, show_solids = true, show_misc = true }
+TEST_PANEL = { panel_pos = "103,30", panel_width = "270", panel_height = "272", show_gases = true, show_solids = true, show_misc = true }
 function load_mod(usual)
   for id, value in pairs(usual and {} or TEST_PANEL) do
     if settings["potion_cellar." .. id] == nil then settings["potion_cellar." .. id] = value end

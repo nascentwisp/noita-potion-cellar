@@ -27,7 +27,7 @@ local function left() for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:
 -- (and the list's top, y1, moves with the lines the pages' names take above it at that width:
 -- it stays as far under the last box as it was)
 local y1, under_box
-local function box_y() for _, w in ipairs(gui_log) do if (w[1] == "text" or w[1] == "button") and w[2]:find("Merge Variants", 1, true) then return w[4] end end end
+local function box_y() for _, w in ipairs(gui_log) do if (w[1] == "text" or w[1] == "button") and w[2]:find("Merge Functionally Identical Items", 1, true) then return w[4] end end end
 local function wide(w) settings["potion_cellar.panel_width"] = tostring(w); step(3); x1 = nil; left(); y1 = box_y() + under_box end
 local FLASK = "data/ui_gfx/items/potion.png"
 local function flasks() local n = 0; for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == FLASK and w[6] >= 3000 then n = n + 1 end end; return n end
@@ -68,7 +68,7 @@ check(liquid(4)[3] == x1 + 149 and second()[2] == "Liquid 02 With A Ver..", "a w
 -- on one line: the pages' names too: the panel is that much shorter here, for six lines in view as before)
 settings["potion_cellar.panel_height"] = "232"
 wide(404)
-settings["potion_cellar.panel_height"] = "262"
+settings["potion_cellar.panel_height"] = "272"
 check(liquid(3)[4] == y1 and liquid(3)[3] == x1 + 268 and liquid(4)[3] == x1 and liquid(4)[4] == y1 + 20 and flasks() == 18,
   "room for three columns: three to a line")
 

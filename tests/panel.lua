@@ -35,13 +35,13 @@ check(drawn("text", "Filter By Name..."), "its filter box, empty")
 -- The boxes, all ticked to begin with, in the order asked for in play: "Show Gases", "Show
 -- liquids" and "Show Powders" list the gases, the liquids and the powders, "Show Misc Items"
 -- the stored items that are neither a flask nor a pouch, "Show Unowned" what there is none of;
--- "Merge Variants" makes one line of the things that only look or read different.
+-- "Merge Functionally Identical Items" makes one line of the things that only look or read different.
 -- The four that say what is listed share a line, and the other two another (asked for in
 -- play), twice the padding between two, each going on on the next line where the panel's
 -- width hasn't room.
 -- The first line has a label, "Filter By Type:" (asked for in play; it was "Show:"), and
 -- its four boxes their short names after it: "Filter By Type: [ ] Gases  [ ] Liquids  ...".
-local boxes, last, in_order = { "Gases", "Liquids", "Powders", "Misc Items", "Show Unowned", "Merge Variants" }, nil, true
+local boxes, last, in_order = { "Gases", "Liquids", "Powders", "Misc Items", "Show Unowned", "Merge Functionally Identical Items" }, nil, true
 local function box(name) return drawn("button", "[x] " .. name) or drawn("button", "[ ] " .. name) end
 for _, name in ipairs(boxes) do
   local w = drawn("button", "[x] " .. name)
@@ -52,30 +52,31 @@ check(in_order, "the six boxes, ticked, in their order, read across and then dow
 -- (the stand-in's letters are 5 wide: the label is 75, then the padding, 4; the first three
 -- boxes are 45, 55 and 55, with 8 between two; the fourth, 70, doesn't fit in the usual
 -- panel's 264 with them)
-local gases, liquids, solids, misc, unowned, merge = box("Gases"), box("Liquids"), box("Powders"), box("Misc Items"), box("Show Unowned"), box("Merge Variants")
+local gases, liquids, solids, misc, unowned, merge = box("Gases"), box("Liquids"), box("Powders"), box("Misc Items"), box("Show Unowned"), box("Merge Functionally Identical Items")
 local show = drawn("text", "Filter By Type:")
 check(show and show[4] == gases[4] and gases[3] == show[3] + 75 + 4 and math.abs(show.color[1] - 0.8) < 0.001, "the label Filter By Type: before the first box, the padding between them, in the grey of the panel's labels")
 check(not drawn("button", "[x] Show Gases") and not drawn("text", "[x] Show Gases"), "the boxes after it are their short names, with no Show before them")
 check(liquids[4] == gases[4] and solids[4] == gases[4] and liquids[3] == gases[3] + 45 + 8 and solids[3] == liquids[3] + 55 + 8,
   "the usual width: the first three of its boxes on one line, twice the padding between two")
 check(misc[4] == gases[4] + 10 and misc[3] == gases[3], "the fourth, which doesn't fit there, on the next line, under the first box")
-check(unowned[4] == misc[4] + 10 and unowned[3] == show[3] and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "Show Unowned and Merge Variants on the line after, from the panel's left")
+-- (the last box is 190 wide: it doesn't fit beside Show Unowned, 80, in the 264)
+check(unowned[4] == misc[4] + 10 and unowned[3] == show[3] and merge[4] == unowned[4] + 10 and merge[3] == unowned[3], "Show Unowned on the line after, from the panel's left, and Merge Functionally Identical Items, which doesn't fit beside it, under it")
 local list_y = drawn("text", "Water")[4]
 settings["potion_cellar.panel_width"] = "404"; step(3)
-gases, misc, unowned, merge = box("Gases"), box("Misc Items"), box("Show Unowned"), box("Merge Variants")
-check(misc[4] == gases[4] and unowned[4] == gases[4] + 10 and merge[4] == unowned[4], "a wider panel: the label's four boxes on one line, the other two on the next")
+gases, misc, unowned, merge = box("Gases"), box("Misc Items"), box("Show Unowned"), box("Merge Functionally Identical Items")
+check(misc[4] == gases[4] and unowned[4] == gases[4] + 10 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "a wider panel: the label's four boxes on one line, the other two on the next")
 settings["potion_cellar.panel_width"] = nil; step(3)
-click = { match = "[x] Merge Variants" }; step(2); click = nil
-check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge Variants"), "a click on the last unticks it")
+click = { match = "[x] Merge Functionally Identical Items" }; step(2); click = nil
+check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge Functionally Identical Items"), "a click on the last unticks it")
 PC.set_box("merge_display", true); step()
 local function names_listed()
   local t = {}
   for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 0.6 and not w[2]:match("^x?%d+%%?$") and w[2] ~= "Filter By Name..." and w[2] ~= "Held Item" and w[2] ~= "All Items" then t[#t + 1] = w end end
   return t
 end
--- (one column from here, as narrow as the panel's widest box lets it be, 171: the names have
--- 145, 29 of the stand-in's letters. A longer one is cut, and ends "..")
-PC.set_setting("panel_width", "171")
+-- (one column from here, as narrow as the panel's widest box lets it be, 196: the names have
+-- 170 less their number's room. A longer one is cut, and ends "..")
+PC.set_setting("panel_width", "196")
 -- The game's own names begin some with a capital and most without ("Water", "oil"), and a few
 -- have one on a later word too: every one is listed with a capital on each word and no other
 -- letter changed, a hyphen in a name as a space. A name two materials share is followed by what the
@@ -96,9 +97,9 @@ printed = {}
 PC.set_box("show_solids", false); step()
 check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Powders unticked" and drawn("button", "[ ] Powders"),
   "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
-listed_are({ "Chilly Water", "Exceedingly Unstable Tel..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+listed_are({ "Chilly Water", "Exceedingly Unstable Teleport..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
   "Show Powders unticked: the liquids and the gas, a line for each material (the two Waters apart), in the order of the names, whatever their case")
-check(panel()[4] == 171, "they all fit: no scroll bar")
+check(panel()[4] == 196, "they all fit: no scroll bar")
 PC.set_box("show_solids", true); PC.set_box("show_liquids", false); step()
 check(printed[#printed] == "Potion Cellar: Show Liquids unticked", "the other box unticked: " .. tostring(printed[#printed]))
 listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Healium", "Sand" }, "Show Liquids unticked: the powders, and the gas: it has a box of its own")
@@ -106,7 +107,7 @@ PC.set_box("show_gases", false); step()
 check(printed[#printed] == "Potion Cellar: Show Gases unticked" and settings["potion_cellar.show_gases"] == false, "Show Gases unticked: " .. tostring(printed[#printed]))
 listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Sand" }, "Show Gases unticked too: the powders")
 PC.set_box("show_liquids", true); PC.set_box("show_solids", false); step()
-listed_are({ "Chilly Water", "Exceedingly Unstable Tel..", "Greed Cursed Liquid", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
+listed_are({ "Chilly Water", "Exceedingly Unstable Teleport..", "Greed Cursed Liquid", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
   "Show Liquids alone: the liquids, without the gas")
 PC.set_box("show_liquids", false); PC.set_box("show_gases", true); step()
 listed_are({ "Healium" }, "Show Gases alone: the gas")

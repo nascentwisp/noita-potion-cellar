@@ -52,7 +52,7 @@ check(name("Retrieve Misc Items")[4] == name("Store Items")[4] + 10, "(the pages
 check(c[4] == name("Retrieve Misc Items")[4] and c[3] + 5 * #c[2] == right_end(), "it is on the names' second line, the first with room for it, its end at the line's right end")
 -- (the list's divider is the padding under the last line of boxes, whose letters are 6
 -- tall and 2 under where the text is drawn: nothing is between the boxes and the list)
-check(divider()[4] == box("Show Unowned")[4] + 2 + 6 + 4 and liquid(1)[4] > divider()[4], "the list's divider is the padding under the boxes: the count has no line of its own")
+check(divider()[4] == box("Merge Functionally Identical Items")[4] + 2 + 6 + 4 and liquid(1)[4] > divider()[4], "the list's divider is the padding under the boxes: the count has no line of its own")
 check(math.abs(c.color[1] - 0.8) < 0.001, "in the grey of the panel's other labels")
 -- a wider panel: the four names are one line, with room after them
 local names_h = name("Retrieve Misc Items")[4] - name("Store Items")[4]
@@ -60,12 +60,20 @@ settings["potion_cellar.panel_width"] = "500"; step(3)
 c = count()
 check(name("Retrieve Misc Items")[4] == name("Store Items")[4] and c[4] == name("Store Items")[4] and c[3] + 5 * #c[2] == right_end(),
   "a wider panel: on the line of Store Items, at its right end")
--- a narrow one: each name has a line, and none has room beside it
+-- the panel at its least width (its widest box's, 190 for the parts): the names are on three
+-- lines, and the second, with one name, is the first with room for the count
 settings["potion_cellar.panel_width"] = "151"; step(3)
 c = count()
-check(name("Retrieve Misc Items")[4] == name("Store Items")[4] + 30 and c[4] == name("Retrieve Misc Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(),
-  "a narrow panel: on a line of its own under the names, at its right end")
-check(drawn("text", "Store:")[4] == c[4] + 10 or drawn("text", "Store:")[4] > c[4], "the page's own lines are under it")
+check(name("Retrieve Misc Items")[4] == name("Store Items")[4] + 20 and c[4] == name("Mix Powders")[4] and name("Mix Powders")[4] == name("Store Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(),
+  "a narrow panel: on the names' second line, the first with room for it, at its right end")
+-- a count too wide for any of the names' lines has a line of its own under them
+local count_text = PC.text.panel.count
+PC.text.panel.count = "{n} Items Displayed In The List"
+step(3)
+c = drawn("text", "60 Items Displayed In The List")
+check(c and c[4] == name("Retrieve Misc Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(), "a count no line of the names has room for: on a line of its own under them, at its right end")
+check(drawn("text", "Store:")[4] > c[4], "the page's own lines are under it")
+PC.text.panel.count = count_text
 settings["potion_cellar.panel_width"] = nil; step(3)
 local numbered = false
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:match("^%d+%.$") and w.color and w.color[1] == 0.6 then numbered = true end end

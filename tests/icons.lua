@@ -55,8 +55,8 @@ settings["potion_cellar.show_solids"] = false
 -- (a taller screen and panel than the game's, so that every line of this test's list is in view)
 screen_ui = { 640, 480 }
 settings["potion_cellar.panel_height"] = "440"
--- (and a panel one column wide, as narrow as its widest box lets it be: it begins at 202 then)
-settings["potion_cellar.panel_width"] = "171"
+-- (and a panel one column wide, as narrow as its widest box lets it be)
+settings["potion_cellar.panel_width"] = "196"
 tap(KEY_CELLAR)
 step(2)
 
@@ -100,7 +100,7 @@ check(hex(icon("Chilly Water").color) == "80c0ff", "a child that gives one: its 
 check(icon("Greed Cursed Liquid").color == nil, "a material the files say nothing of: its picture with no tint")
 check(icon("Teleportatium").color == nil, "a colour that isn't one: no tint")
 -- a name too wide for what is left beside the picture is cut there
-check(drawn("text", "Exceedingly Unstable Tel..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")
+check(drawn("text", "Exceedingly Unstable Teleport..") and not drawn("text", "Exceedingly Unstable Teleportatium"), "a long name is still cut to the names' width, beside its picture")
 
 -- the powders
 PC.set_box("show_solids", true); PC.set_box("show_liquids", false); PC.set_box("show_gases", false); step(2)
@@ -118,7 +118,7 @@ PC.set_filter(""); step()
 
 -- with the colours merged, a material's line has the material's own picture
 PC.set_box("show_liquids", true); PC.set_box("show_gases", true); PC.set_box("show_solids", false); PC.set_box("merge_display", true); step(2)
-check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water - Temp") and count(FLASK) == 8, "Merge Variants ticked: one line and one flask for Water and its colour")
+check(icon("Water") and hex(icon("Water").color) == "376259" and not drawn("text", "Water - Temp") and count(FLASK) == 8, "Merge Functionally Identical Items ticked: one line and one flask for Water and its colour")
 PC.set_box("show_liquids", false); PC.set_box("show_gases", false); PC.set_box("show_solids", true); step(2)
 check(count(POUCH) == 2 and hex(icon("Sand").color) == "bdab75" and not drawn("text", "Gunpowder") and not drawn("text", "Gunpowder - Explosive"),
   "and one line for the materials of several names that are one stuff (sand and the gunpowders here), with the picture of the one whose line it is")

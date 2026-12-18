@@ -31,7 +31,7 @@ end
 -- their whole id for what tells them apart.
 -- Nothing in a line says which materials are the same stuff and only look different (chosen
 -- in play: brackets did, but only among the materials of one name, and such materials can
--- have different names): that is the box "Merge Variants", below.
+-- have different names): that is the box "Merge Functionally Identical Items", below.
 local function words_shown(words)
 	local shown = {}
 	for i, word in ipairs(words) do shown[i] = PC.text.substance.word[string.lower(word)] or capitals(word) end
@@ -107,7 +107,7 @@ end
 -- A powder's second line, the one with a flask: its own line as the text's form has it.
 local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { line = own }) end
 
--- The list with the display variants as one line ("Merge Variants"): the
+-- The list with the display variants as one line ("Merge Functionally Identical Items"): the
 -- materials that behave exactly alike by the game's material files and have the same picture
 -- (a flask or a pouch) are one line, whatever their names (chosen in play: Sand, Volcanic
 -- Sand and Blue Sand are one stuff in the game's files, and one line here). The line is the
@@ -268,7 +268,7 @@ function PC.substances()
 	return list
 end
 
--- The substances as the panel lists them: all of them; with "Merge Variants"
+-- The substances as the panel lists them: all of them; with "Merge Functionally Identical Items"
 -- ticked, the ones that behave alike as one. One that stands for several is as PC.substances
 -- has the first of them, with its line without its colour for its name, all of their
 -- materials in ids and all of their boxes in shows.

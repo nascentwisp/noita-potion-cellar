@@ -22,7 +22,7 @@ T.name = {
 	-- one line for the things that are the same thing and only look or read different: the
 	-- materials that behave exactly alike, whatever their names ("Sand" for Sand, Sand -
 	-- Surface, Volcanic Sand and Blue Sand); the tablets; the books
-	merge_display = "Merge Variants",
+	merge_display = "Merge Functionally Identical Items",
 }
 
 -- The panel's pages: the first thing under its title bar chooses one, and each changes all

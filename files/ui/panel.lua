@@ -3,7 +3,7 @@
 -- background, and the drawing of the search box and the boxes); this file tells it the
 -- cellar's part: under the title bar the pages' names and the page's own lines (pages.lua),
 -- the filter box, the Store Items page's boxes (asked for in play: "Show Gases", "Show
--- liquids", "Show Powders", "Show Misc Items", "Show Unowned", "Merge Variants";
+-- liquids", "Show Powders", "Show Misc Items", "Show Unowned", "Merge Functionally Identical Items";
 -- the other pages have none), and the list (list.lua).
 
 local W = PC.widgets

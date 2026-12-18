@@ -50,7 +50,7 @@ end
 -- or not as PC.BOX_USUAL has it until it is changed: "Show Gases", "Show Liquids", "Show Powders" (the powders: what has
 -- a pouch) and "Show Misc Items" (the stored items that aren't flasks or pouches) say what
 -- is listed; "Show Unowned" (the substances there is none of are listed too, faded);
--- "Merge Variants" (the things that are the same thing and only look or read
+-- "Merge Functionally Identical Items" (the things that are the same thing and only look or read
 -- different are one line). A click on a box says so in a message.
 PC.BOXES = { "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_display" }
 -- (how each is until it is changed, as settings.lua has it: the gases and the liquids are
