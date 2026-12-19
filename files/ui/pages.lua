@@ -11,9 +11,9 @@
 -- line of its own under them, its end at the right end too. Its room is that of a number of
 -- three figures, whatever the number is, so that the names' lines stay as they are while
 -- the list changes.
--- Under the title bar, the page's own lines: on the pages that put items in the inventory,
--- what it holds and storing it (files/ui/store.lua), with a Mix page's new flask
--- (files/ui/mix.lua); the Browse Cellar page has none.
+-- At the panel's bottom, under the list (asked for in play), the page's own lines: on the
+-- pages that put items in the inventory, what it holds and storing it (files/ui/store.lua),
+-- with a Mix page's new flask (files/ui/mix.lua); the Browse Cellar page has none.
 
 local W = PC.widgets
 local T = PC.text.panel
@@ -21,8 +21,8 @@ local TEXT_TOP, TEXT_INK = W.TEXT_TOP, W.TEXT_INK
 
 W.ID.PAGE = 2130   -- + 0..4: the pages' names
 
-PC.bar_part, PC.top_part = {}, {}
-local Bar, Part = PC.bar_part, PC.top_part
+PC.bar_part, PC.page_part = {}, {}
+local Bar, Part = PC.bar_part, PC.page_part
 local LINES = { mix_flask = PC.mix_lines, mix_pouch = PC.mix_lines, retrieve = PC.retrieve_lines }
 
 local function label(page)
@@ -93,9 +93,9 @@ function Bar.draw(gui, player, x, y, w, plain)
 	end
 end
 
--- The part under the title bar: the page's own lines. (Their height depends on the width,
+-- The part under the list: the page's own lines. (Their height depends on the width,
 -- which the kit works out after it has asked for it: they are laid out for the width the
--- part was last drawn at, PC.ui.top_w.)
+-- part was last drawn at, PC.ui.part_w.)
 function Part.height()
 	local lines = LINES[PC.page()]
 	return lines and lines.height() or 0
@@ -107,7 +107,7 @@ function Part.min_width(gui)
 end
 
 function Part.draw(gui, player, x, y, w, plain)
-	PC.ui.top_w = w
+	PC.ui.part_w = w
 	local own = LINES[PC.page()]
 	if own then own.draw(gui, player, x, y, w, plain) end
 end

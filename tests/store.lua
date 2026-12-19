@@ -74,12 +74,12 @@ for _, page in ipairs({ "mix_flask", "mix_pouch", "retrieve" }) do
   PC.set_page(page); step(2)
   local cells, name = store_containers(), drawn("button", "(x) " .. PC.text.page[page])
   local filter_box, first = drawn("text", "Filter By Name..."), store_buttons()[1]
-  check(name and first and first.y > name[4] and #store_buttons() == 4 and filter_box and filter_box[4] > store_buttons()[4].y,
-    PC.text.page[page] .. ": the Store buttons under the title bar, then the filter box and the list")
+  check(name and first and #store_buttons() == 4 and filter_box and filter_box[4] > name[4] and filter_box[4] < first.y,
+    PC.text.page[page] .. ": the filter box under the title bar, then the list, and the Store buttons under it (asked for in play)")
   if page == "retrieve" then
     check(#cells == 0, "Retrieve Misc Items: no containers (asked for in play: they are of no use there)")
   else
-    check(#cells > 0 and cells[1].picture[4] > first.y + first.h and filter_box[4] > cells[1].picture[4], "the containers under the Store buttons (the tests' narrow panel: tests/containers.lua), above the filter box")
+    check(#cells > 0 and cells[1].picture[4] < first.y and filter_box[4] < cells[1].picture[4], "the containers before the Store buttons (on the tests' narrow panel a line above them: tests/containers.lua), under the list")
   end
   -- (asked for in play: the slots don't move from page to page)
   slots_at = slots_at or (first.x .. "," .. first.y)
@@ -131,25 +131,17 @@ check(first.lines[2][2] == "Empty Slot" and first.lines[2][4] + 2 == first.y + 4
 check(first.lines[1][2] == "Selected" and first.lines[1][4] > first.y and first.lines[1][4] < first.y + 40 and first.lines[1][3] >= first.x and first.lines[1][3] + 40 <= first.x + 40
   and hex(first.lines[1].color) == "ffd966" and hex(first.lines[2].color) == "ffd966",
   "the slot a new item goes in: Selected inside its box (asked for in play), and Empty Slot under it, both gold")
--- (the row begins left of the part: the first column's title, "Empty Slot" here, at the part's left)
--- (the part's left: the panel's area, then the padding less the 1 the kit counts inside the
--- border, as for everything the panel holds)
-check(first.lines[2][3] == panel()[2] + 3, "the first title at the part's left (asked for in play: less room left of the slots): " .. first.lines[2][3] .. " for " .. panel()[2] + 3)
--- (a button is 80 wide, its box in its middle: the padding between two)
--- (the tests' panel is 300 wide: three to a line)
-check(buttons[2].x == buttons[1].x + 80 + 4 and buttons[3].x == buttons[2].x + 84 and buttons[4].x == buttons[1].x and buttons[4].y > buttons[1].y,
-  "the padding between two buttons, or on the next line")
+-- (a button is as wide as its title, "Empty Slot" here, 50, its box in its middle: the padding
+-- between two, asked for in play: close together; the tests' panel, 300 wide, has them on one line)
+check(buttons[2].x == buttons[1].x + 50 + 4 and buttons[3].x == buttons[2].x + 54 and buttons[4].x == buttons[3].x + 54 and buttons[4].y == buttons[1].y,
+  "the padding between two buttons, each as wide as its title")
+check(first.lines[2][3] == first.x - 5, "its title as wide as the button, the box in its middle")
 PC.set_page("mix_flask"); step(2)
--- (the buttons are as tall as the box, the padding, and one line of title here; the
--- tests' narrow panel leaves the left part room for one on a line)
-local bottom, right = 0, 0
-for _, b in ipairs(store_buttons()) do bottom = math.max(bottom, b.y + 40 + 4 + 6); right = math.max(right, b.x + (b.w == 40 and 60 or 80)) end
 local new_flask
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then new_flask = w end end
--- (the panel here has no room for the new flask beside the slots: it is under them, with the
--- containers; beside them as on the game's panel: tests/containers.lua)
-check(store_containers()[1].picture[4] == bottom + 4, "the containers the padding under the buttons' titles, as many lines as the slots' titles take, here one (asked for in play: no room kept for more; Selected inside the box): " .. store_containers()[1].picture[4] .. " for " .. bottom)
-check(new_flask and new_flask[3] + 16 * new_flask.sx + 4 == store_containers()[1].picture[3], "the containers right of the new flask (asked for in play)")
+-- (the panel here has no room for the whole row on one line: the containers and the new flask
+-- first, the slots on a line under them; on one line as on the game's panel: tests/containers.lua)
+check(store_containers()[1].picture[4] < store_buttons()[1].y and new_flask[3] == store_containers()[1].picture[3] + 2 * 60 - 4 + 4, "the containers, then the new flask right of them (asked for in play), the slots under them")
 PC.set_page("retrieve"); step(2)
 local function slot_colors()
   local t = {}

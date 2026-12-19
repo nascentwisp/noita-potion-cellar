@@ -63,10 +63,10 @@ PC.set_page("retrieve"); step(2)
 local DIM, WHITE = "999999", "ffffff"
 local b1, b2, b3 = store_button("Store Kiuaskivi", 1), store_button("Store Kiuaskivi", 2), store_button("Store Emerald Tablet")
 local b4 = store_button("Selected Empty Slot")
--- (read across, then down: the panel here is 270 wide, and they go on on the next line)
+-- (read across: each as wide as its title, the panel here, 270 wide, has them on one line)
 local function before(a, b) return a.y < b.y or (a.y == b.y and a.x < b.x) end
-check(b1 and b2 and b3 and b4 and before(b1, b2) and before(b2, b3) and before(b3, b4) and b1.y == b2.y and b4.y > b1.y and #store_buttons() == 4 and not drawn("text", "Store All"),
-  "a button for each of the four item slots, in their order, on as many lines as the width needs, and no other (asked for in play: no Store All)")
+check(b1 and b2 and b3 and b4 and before(b1, b2) and before(b2, b3) and before(b3, b4) and b1.y == b2.y and b4.y == b1.y and #store_buttons() == 4 and not drawn("text", "Store All"),
+  "a button for each of the four item slots, in their order, and no other (asked for in play: no Store All)")
 check(hex(b1.title.color) == WHITE and hex(b4.title.color) == "ffd966" and b1.tip == nil and b4.tip == nil,
   "the ones that can store white, with no tooltip; the empty slot a new item goes in gold, with none either")
 -- (the stand-in's pictures are 20 x 20: drawn as large as fits the 32 x 32 in the box, 1.6 times)

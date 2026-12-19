@@ -48,25 +48,26 @@ local shown, title = drawn("button", "(x) Retrieve Misc Items"), drawn("text", "
 local first = drawn("button", "( ) Browse Cellar")
 -- (under the names' last line: the title bar's line 5 under their letters, then the padding)
 local under_names = 10 + 1 + 4
--- (the top of the page's own lines: the Store buttons' boxes; the names' letters are 2 under the
--- top of their text, the padding under the bar)
-local function lines_top() return store_buttons()[1].y end
-check(first[3] == title[3] + 65 + 8 and first[4] == title[4] and lines_top() == first[4] + 20 + under_names + 2,
-  "in the title bar, right of the title, on its line; the page's own lines under the bar (the Store buttons first)")
+-- (what is under the bar: the filter box, its text this far under the bar's line; the page's
+-- own lines are at the panel's bottom, under the list)
+local function lines_top() return drawn("text", "Filter By Name...")[4] end
+local FILTER = lines_top() - (first[4] + 20 + under_names + 2)
+check(first[3] == title[3] + 65 + 8 and first[4] == title[4] and FILTER >= 0 and FILTER < 10 and store_buttons()[1].y > lines_top(),
+  "in the title bar, right of the title, on its line; the filter box under the bar, the page's own lines (the Store buttons) under the list")
 check(hex(shown.color) == "ffffff" and hex(first.color) == "999999", "the one shown white, the others grey")
 wide(404)
 check(names() == "( ) Browse Cellar@0,0 ( ) Mix Potions@93,0 ( ) Mix Powders@176,0 (x) Retrieve Misc Items@0,10", "a wider panel: three on the first line: " .. names())
-check(lines_top() == first[4] + 10 + under_names + 2, "the page's lines under the bar, a line shorter")
+check(lines_top() == first[4] + 10 + under_names + 2 + FILTER, "the filter box under the bar, a line shorter")
 -- (all four on one line from a panel 453 wide; the count's room, 103, beside them from 556)
 wide(500)
 check(names() == "( ) Browse Cellar@0,0 ( ) Mix Potions@93,0 ( ) Mix Powders@176,0 (x) Retrieve Misc Items@259,0"
-  and lines_top() == first[4] + 10 + under_names + 2, "a panel wide enough: all four on one line, the count's room on the next")
+  and lines_top() == first[4] + 10 + under_names + 2 + FILTER, "a panel wide enough: all four on one line, the count's room on the next")
 wide(640)
 check(names() == "( ) Browse Cellar@0,0 ( ) Mix Potions@93,0 ( ) Mix Powders@176,0 (x) Retrieve Misc Items@259,0"
-  and lines_top() == first[4] + under_names + 2, "wide enough for the count beside the names: the bar one line, the page's lines higher")
+  and lines_top() == first[4] + under_names + 2 + FILTER, "wide enough for the count beside the names: the bar one line, the filter box higher")
 wide(171)
 check(names() == "( ) Browse Cellar@0,0 ( ) Mix Potions@0,10 ( ) Mix Powders@0,20 (x) Retrieve Misc Items@0,30", "a narrow one: one to a line: " .. names())
-check(lines_top() == first[4] + 40 + under_names + 2, "and the page's lines under them (the count's room on a line of its own)")
+check(lines_top() == first[4] + 40 + under_names + 2 + FILTER, "and the filter box under them (the count's room on a line of its own)")
 PC.panel_parts.usual.w = nil; step(3)
 
 -- Each page --------------------------------------------------------------------------------------
@@ -75,8 +76,8 @@ PC.panel_parts.usual.w = nil; step(3)
 PC.panel_parts.usual.h = 600
 step(2)
 local filter = drawn("text", "Filter By Name...")
-check(boxes() == 0 and #store_containers() == 0 and #store_buttons() == 4 and filter and filter[4] > store_buttons()[1].y and not drawn("text", "Oil") and drawn("text", "All Items Hidden"),
-  "Retrieve Misc Items: the Store buttons and no containers (asked for in play), the filter box under them, no boxes; nothing stored: the list says all are hidden")
+check(boxes() == 0 and #store_containers() == 0 and #store_buttons() == 4 and filter and filter[4] < store_buttons()[1].y and not drawn("text", "Oil") and drawn("text", "All Items Hidden"),
+  "Retrieve Misc Items: the Store buttons and no containers (asked for in play), the filter box and the list above them, no boxes; nothing stored: the list says all are hidden")
 -- (where the Store buttons are: the first one's box)
 local function slots_place() local b = store_buttons()[1]; return b.x .. "," .. b.y end
 local slots_at = slots_place()
@@ -107,8 +108,8 @@ check(settings["potion_cellar.page"] == "mix_flask" and printed[#printed] == "Po
 check(names():find("(x) Mix Potions", 1, true) and hex(drawn("button", "(x) Mix Potions").color) == "ffffff", "the mark has moved")
 check(boxes() == 0 and #store_buttons() == 4 and #store_containers() == 5 and drawn("text", "Retrieve Empty") and drawn("text", "Oil") and drawn("text", "Water") and not drawn("text", "Sand") and not drawn("text", "Whiskey"),
   "Mix Potions: no boxes, the containers, the Store buttons and the Mix button, and the liquids there is some of")
-check(slots_place() == slots_at and store_containers()[1].picture[3] > store_buttons()[4].x + 40 and store_containers()[1].picture[4] == store_buttons()[1].y,
-  "the Store buttons where they are on the Retrieve page (asked for in play), the containers right of them (the panel as wide as the screen)")
+check(slots_place() == slots_at and store_containers()[1].picture[3] < store_buttons()[1].x,
+  "the Store buttons where they are on the Retrieve page (asked for in play), the containers left of them (the panel as wide as the screen)")
 check(drawn("text", "Filter By Name..."), "with the filter box")
 PC.set_filter("wa"); step(2)
 check(drawn("text", "Water") and not drawn("text", "Oil"), "whose text leaves the lines it names")

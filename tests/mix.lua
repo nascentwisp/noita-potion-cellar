@@ -155,47 +155,46 @@ check(table.concat(names, ", ") == "Oil, Water, Water - Temp", "the list: the li
 check(not drawn("text", "Sand") and not drawn("text", "Whiskey"), "no powder, and nothing there is none of")
 
 -- The Mix part ----------------------------------------------------------------------------------
--- Left to right (asked for in play): the Mix button, an arrow pointing to the item slots, with
--- Reset Mixture under it; the new flask, large; the containers' grid. The panel here has no
--- room for it beside the slots: it is under them (tests/containers.lua has it beside them, as
--- on the game's panel).
+-- Under the list (asked for in play), left to right: the containers' grid; the new flask,
+-- large, with Reset Mixture under it; the Mix button, an arrow pointing right, to the item
+-- slots; the slots. The panel here has no room for all of it on one line (tests/containers.lua
+-- has it on the game's panel, on one line).
 local outline, rows, scale = picture("flask")
 local size = 16 * scale
 local same_rows = true
 for _, r in ipairs(rows) do same_rows = same_rows and r.sx == scale and r.file:find(string.format("flask_%02d", math.floor(r.y / scale)), 1, true) ~= nil end
 local function box_edge(id) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == id then return w end end end
 local ARROW = PC.widgets.ID.MIX_ARROW
--- (the arrow's body: its top, bottom and right edges; its point's columns, each one's top edge)
-local body_top, body_bottom, body_right = box_edge(ARROW + 1), box_edge(ARROW + 2), box_edge(ARROW + 3)
+-- (the arrow's body: its top and bottom edges, its left and width (the stand-in's white picture
+-- is 20 wide); its point's columns, each one's top edge)
+local body_top, body_bottom = box_edge(ARROW + 1), box_edge(ARROW + 2)
+local body_x, body_w = body_top[3], math.floor(body_top.sx * 20 + 0.5)
 local point = 0
 while box_edge(ARROW + 6 + 3 * point + 1) do point = point + 1 end
 local tip_column = box_edge(ARROW + 6 + 3 * (point - 1) + 1)
-local part_top = body_top[4]
-local part_bottom = box_edge(PC.widgets.ID.MIX_RESET + 2)[4] + 1
 local cells = store_containers()
-local slots_bottom = 0
-for _, b in ipairs(store_buttons()) do slots_bottom = math.max(slots_bottom, b.y + 40 + 4 + 6) end
-check(part_top == slots_bottom + 4 and cells[1].picture[4] == part_top, "under the slots' titles, the padding between; the containers' top the arrow's")
-check(part_bottom == part_top + 3 * 32 + 2 * 4, "as tall as the containers' grid, three down")
-local bh = body_bottom[4] + 1 - part_top
-check(bh == part_bottom - part_top - 4 - 14 and point == math.floor((bh - 1) / 4) and tip_column[3] == body_top[3] - point and tip_column[4] == part_top + 2 * point,
-  "the Mix button an arrow pointing left, to the item slots (asked for in play): its point a column for every four rows of its body, each two rows shorter at each end: " .. point .. " columns")
-check(outline and scale >= 3 and outline.sy == scale and #rows == 12 and same_rows and outline[3] == body_right[3] + 1 + 4 and cells[1].picture[3] == outline[3] + size + 4,
-  "then the new flask, the padding right of the arrow, whole times as large, at least three, in its rows; then the containers: " .. tostring(scale))
-check(outline[4] == part_top + math.floor((part_bottom - part_top - size) / 2),
-  "the picture in the middle of the part's height (asked for in play): " .. outline[4] .. " in " .. part_top .. " to " .. part_bottom)
+local divider = box_edge(PC.widgets.ID.BOTTOM_DIVIDER)
+local GRID_H = 3 * 32 + 2 * 4
+check(divider and cells[1].picture[4] == divider[4] + 1 + 4 and drawn("text", "Filter By Name...")[4] < divider[4], "under the list: the divider, the padding, then the part; the filter box above the list")
+check(outline and scale >= 3 and outline.sy == scale and #rows == 12 and same_rows and outline[3] == cells[1].picture[3] + 2 * 60 - 4 + 4,
+  "the new flask right of the containers, the padding between, whole times as large, at least three, in its rows: " .. tostring(scale))
+local reset_top = box_edge(PC.widgets.ID.MIX_RESET + 1)
+check(reset_top[4] == outline[4] + size + 4 and reset_top[3] == outline[3] and box_edge(PC.widgets.ID.MIX_RESET + 4)[3] == outline[3] + size - 1,
+  "Reset Mixture under it (asked for in play), the padding between, as wide as it")
+check(outline[4] == cells[1].picture[4] + math.floor((GRID_H - (size + 4 + 14)) / 2), "the two in the middle of the line's height, as tall as the containers: " .. outline[4])
+local bh = body_bottom[4] + 1 - body_top[4]
+check(point == math.floor((bh - 1) / 4) and tip_column[3] == body_x + body_w - 1 + point and tip_column[4] == body_top[4] + 2 * point and bh == 3 * 6 + 2 * 4 + 2 * 4,
+  "the Mix button an arrow pointing right, to the item slots (asked for in play), as tall as its longest label needs: its point a column for every four rows of its body, each two rows shorter at each end: " .. point .. " columns")
+check(body_top[4] > cells[1].picture[4] + GRID_H and store_buttons()[1].y > body_bottom[4], "here on a line of its own under them, and the slots on the next")
 check(layers_drawn("flask") == shade(GLASS) .. "@0-100", "nothing picked: all of it in the glass's greys, darker than the list's pictures: " .. layers_drawn("flask"))
 local name, percent = mix_button()
-check(name and name[2] == "Retrieve Empty" and percent[2] == "Potion Flask" and name[3] > body_top[3] and name[3] + 5 * #name[2] < body_right[3] and percent[4] == name[4] + 10 and hex(name.color) == "ffffff",
+check(name and name[2] == "Retrieve Empty" and percent[2] == "Potion Flask" and name[3] > body_x and name[3] + 5 * #name[2] < body_x + body_w and percent[4] == name[4] + 10 and hex(name.color) == "ffffff",
   "in the arrow's body its lines, white; with nothing picked it reads Retrieve Empty Potion Flask, on two lines here (asked for in play): " .. tostring(name and name[2]) .. " / " .. tostring(percent and percent[2]))
 local reset = drawn("text", "Reset Mixture")
-local reset_top = box_edge(PC.widgets.ID.MIX_RESET + 1)
 -- (its box: the padding above and below its letters, and its four edges)
-check(reset and hex(reset.color) == "999999" and tip_of("text", "Reset Mixture") == nil and reset[4] > percent[4] and reset[4] + 2 + 6 + 4 == part_bottom
-  and reset_top[3] == tip_column[3] and box_edge(PC.widgets.ID.MIX_RESET + 4)[3] == body_right[3] and reset_top[4] == body_bottom[4] + 1 + 4,
-  "under the arrow: Reset Mixture, a box button of its own (asked for in play), as wide as the arrow, grey with no tooltip while nothing is picked, its box ending where the part does")
-check(drawn("text", "Filter By Name...")[4] > part_bottom, "all of it above the filter box")
-local mix_box = { body_bottom[4], body_right[3], outline[3], outline[4], scale }
+check(reset and hex(reset.color) == "999999" and tip_of("text", "Reset Mixture") == nil and reset[4] + 2 + 6 + 4 == box_edge(PC.widgets.ID.MIX_RESET + 2)[4] + 1,
+  "Reset Mixture a box button of its own (asked for in play), grey with no tooltip while nothing is picked")
+local mix_box = { body_bottom[4], box_edge(ARROW + 3)[3], outline[3], outline[4], scale }
 check(#tips() == 0 and new_flask_tip() == "Potion Flask / Empty", "the picture and the button have one tooltip, the mod's own, as a filled item slot's (asked for in play): a new potion flask, empty")
 check(line("Water") and drawn("text", "66%") and width(bars("Water").has) == math.floor(track_w * 0.658 + 0.5) and width(bars("Oil").has) == track_w,
   "a line has a faint bar as far as there is of it, of one flask")

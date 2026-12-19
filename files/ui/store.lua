@@ -147,7 +147,6 @@ local SLOT = "data/ui_gfx/inventory/full_inventory_box.png"               -- the
 local SLOT_LIT = "data/ui_gfx/inventory/full_inventory_box_highlight.png" -- and under the mouse
 local BOX = 20 * BIG                          -- that picture (20 x 20), twice its size
 local PICTURE = 16 * BIG                      -- the item's picture: twice the list's
-local COLUMN = 2 * BOX                        -- a button's width: its box in its middle, its title wrapped to it
 local EDGE, BACK = W.PANEL_EDGE, 0.1          -- a box button's edges, and its inside: white, this strong
 local UNUSABLE_ALPHA = PC.list.UNOWNED_ALPHA  -- the picture of an item that can't be stored
 local PREVIEW_ALPHA = 0.5                     -- the picture of what would come into an empty slot
@@ -184,6 +183,14 @@ end
 PC.part.wrap = wrap
 
 local function line_pitch() return TEXT_INK + PC.list.padding() end
+-- A button's width: its box, or its title where that is wider (asked for in play: the slots
+-- close together), the box in its middle. (At the game's size "Store Item" and "Empty Slot",
+-- 44: the boxes 2 in.)
+local function column(gui)
+	local widest = BOX
+	for _, title in ipairs({ T.store_item, T.empty_slot }) do widest = math.max(widest, W.text_width(gui, title)) end
+	return widest
+end
 
 -- The four buttons as they are this frame: { key (its name in PC.ui.store_clicked), slot (an
 -- item slot's, from 1), which (what PC.to_store takes), title, item (the carried item, or
@@ -203,21 +210,22 @@ end
 -- play). Each button's title lines are kept in it (b.lines).
 local function title_lines(gui)
 	local most = 1
-	for _, title in ipairs({ T.store_item, T.empty_slot }) do most = math.max(most, #wrap(gui, title, COLUMN)) end
+	for _, title in ipairs({ T.store_item, T.empty_slot }) do most = math.max(most, #wrap(gui, title, column(gui))) end
 	return most
 end
 local function lay_out(gui, found)
 	local most = title_lines(gui)
 	for _, b in ipairs(found) do
-		b.lines = wrap(gui, b.title, COLUMN)
+		b.lines = wrap(gui, b.title, column(gui))
 	end
 	return BOX + PC.list.padding() + TEXT_INK + (most - 1) * line_pitch()
 end
 -- Where each goes in a part w wide (nil: all on one line): x from the part's left, line from 0;
 -- the padding between two buttons. Each line is as tall as a button, the padding between two.
 -- Returns the height of them all and the width of the widest line.
-local function place_buttons(found, height, w)
+local function place_buttons(gui, found, height, w)
 	local pad, at, line, widest = PC.list.padding(), 0, 0, 0
+	local COLUMN = column(gui)
 	for i, b in ipairs(found) do
 		local gap = pad
 		if i > 1 then
@@ -291,6 +299,7 @@ end
 -- would come into an empty slot, where an item's picture is.
 local function draw_button(gui, b, id, x, y, look, preview)
 	local pad = PC.list.padding()
+	local COLUMN = column(gui)
 	local z = W.z
 	local bx = x + math.floor((COLUMN - BOX) / 2)
 	W.image(gui, id, bx, y, (look == "lit" or look == "chosen") and SLOT_LIT or SLOT, 1, z + 1, nil, BIG)
@@ -321,31 +330,19 @@ PC.carry = {}
 local Carry = PC.carry
 
 local function containers(kind) return kind and PC.containers_shown(kind) or {} end
--- How far left of the part the buttons' columns begin (asked for in play: less room left of
--- the first slot): the first column's title, the wider of the slots' titles, then begins at
--- the part's left (at the game's size "Store Item", 44 wide: its box 2 in). The last column
--- has as much room right of its title: the part's buttons end that far left of its width.
-local function shift(gui)
-	local widest = BOX
-	for _, title in ipairs({ T.store_item, T.empty_slot }) do
-		for _, line in ipairs(wrap(gui, title, COLUMN)) do widest = math.max(widest, W.text_width(gui, line)) end
-	end
-	return math.floor((COLUMN - widest) / 2)
-end
-Part.shift = shift
 
--- The buttons' height in a part w wide.
+-- The buttons' height in a part w wide (nil: on one line).
 function Carry.height(gui, player, w)
 	local found = buttons_now(player)
-	return (place_buttons(found, lay_out(gui, found), w and w + shift(gui)))
+	return (place_buttons(gui, found, lay_out(gui, found), w))
 end
 
 -- The least width, and the width it takes with nothing on a next line.
-function Carry.min_width(gui, player) return COLUMN - shift(gui) end
+function Carry.min_width(gui, player) return column(gui) end
 function Carry.full_width(gui, player)
 	local found = buttons_now(player)
-	local _, buttons = place_buttons(found, lay_out(gui, found), nil)
-	return buttons - shift(gui)
+	local _, buttons = place_buttons(gui, found, lay_out(gui, found), nil)
+	return buttons
 end
 
 -- x, y: the left and top of the buttons' first line. more: { kind (a Mix page's: the
@@ -356,10 +353,8 @@ function Carry.draw(gui, player, x, y, w, more)
 	local pad = PC.list.padding()
 	local found = buttons_now(player)
 	local height = lay_out(gui, found)
-	-- (the buttons' columns from left of the part: shift)
-	local s = shift(gui)
-	x, w = x - s, w and w + s
-	place_buttons(found, height, w)
+	local COLUMN = column(gui)
+	place_buttons(gui, found, height, w)
 	local target = player and PC.target_slot(player)
 	-- which button the mouse is on, and what it would store, before the containers and the
 	-- list are drawn with what that would add
@@ -433,21 +428,24 @@ function Carry.draw(gui, player, x, y, w, more)
 	end
 end
 
--- The Retrieve Misc Items page's lines: the part alone. While the mouse is on a line of the
--- list, its item's picture is in the slot it would go in, faded (the list is drawn after this:
--- it is the line it was on in the last frame, PC.ui.retrieve_on).
+-- The Retrieve Misc Items page's lines: the slots alone, where they are on the Mix pages
+-- (PC.part_layout: files/ui/mix.lua; asked for in play: the slots in one place on every page),
+-- the part as tall as it is there. While the mouse is on a line of the list, its item's picture
+-- is in the slot it would go in, faded (the list is drawn before this: it is the line it was
+-- on in this frame or the last, PC.ui.retrieve_on).
 PC.retrieve_lines = {}
 local Retrieve = PC.retrieve_lines
 -- (they are laid out for the width the part was last drawn at, as the pages' names are:
 -- files/ui/pages.lua)
 local laid_w = nil
 function Retrieve.height()
-	laid_w = PC.ui.top_w
-	return Carry.height(PC.gui_now, PC.player_now, laid_w)
+	laid_w = PC.ui.part_w
+	return PC.part_layout(PC.gui_now, PC.player_now, laid_w).height
 end
-function Retrieve.min_width(gui) return Carry.min_width(gui, PC.player_now) end
+function Retrieve.min_width(gui) return PC.part_min_width(gui, PC.player_now) end
 function Retrieve.draw(gui, player, x, y, w, plain)
+	local L = PC.part_layout(gui, player, laid_w, PC.screen_middle(gui) - x)
 	local g = PC.ui.retrieve_on
 	local preview = g and g.sprite and function(gui, id, px, py, alpha) Part.sprite(gui, id, px, py, g.sprite, alpha) end or nil
-	Carry.draw(gui, player, x, y, laid_w, { preview = preview })
+	Carry.draw(gui, player, x + L.slots.x, y + L.slots.y, L.slots.w, { preview = preview })
 end

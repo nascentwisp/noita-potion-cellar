@@ -39,7 +39,7 @@ end
 local function large()
   local outline, rows, whose = nil, 0, nil
   for _, w in ipairs(gui_log) do
-    if w[1] == "image" and w.sy == 3 and w[2]:find("_outline", 1, true) then outline = w end
+    if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then outline = w end
     local kind = w[1] == "image" and w[2]:match("rows/(%a+)_%d+%.png$")
     if kind then rows, whose = rows + 1, kind end
   end

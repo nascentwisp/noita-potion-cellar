@@ -1,10 +1,10 @@
 -- Potion Cellar: what its panel holds. The panel itself is the panel kit's
 -- (files/kit/panel.lua: its place and size, its title, the background, and the drawing of the
 -- search box and the boxes); this file tells it the cellar's part: in the title bar the
--- pages' names and the count, under it the page's own lines (pages.lua), the Browse Cellar
--- page's boxes (asked for in play: "Show Unowned", "Merge Visual Variants", then "Show Gases",
+-- pages' names and the count, the Browse Cellar page's boxes (asked for in play: "Show Unowned", "Merge Visual Variants", then "Show Gases",
 -- "Show Liquids", "Show Powders", "Show Misc Items"; the other pages have none), the filter
--- box under them (on every page but Store Items, which has no list), and the list (list.lua).
+-- box under them (on every page but Store Items, which has no list), the list (list.lua), and
+-- under the list, at the panel's bottom (asked for in play), the page's own lines (pages.lua).
 
 local W = PC.widgets
 
@@ -84,7 +84,7 @@ PC.set_panel({
 		last = true,
 	},
 	bar = PC.bar_part,
-	top = PC.top_part,
+	bottom = PC.page_part,
 	boxes = boxes,
 	list = PC.list,
 })
