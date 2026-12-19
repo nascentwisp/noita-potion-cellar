@@ -98,8 +98,37 @@ end
 
 -- The lines with each family's as one: its name, the count of all its items, the
 -- picture most of its lines have (the first by path of several such), and members: the
--- names of the lines it is, each once, by name (for its tooltip, files/ui/list.lua), with
+-- names of the lines it is, each once, by name (PC.name_before) (for its tooltip, files/ui/list.lua), with
 -- member_files: by a member's name, the files of its lines (PC.line_files).
+-- Whether one name comes before another: word by word, ignoring case, two Roman numerals
+-- ("II", "IX") or two numbers by what they count (asked for in play: the Emerald Tablet's
+-- volumes in order, Vol. I to Vol. X), any other words as text.
+local ROMAN = { I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000 }
+local function count_of(word)
+	if word:match("^%d+$") then return tonumber(word) end
+	if not word:match("^[IVXLCDM]+$") then return nil end
+	local n = 0
+	for i = 1, #word do
+		local v, next_v = ROMAN[word:sub(i, i)], ROMAN[word:sub(i + 1, i + 1)] or 0
+		n = n + (v < next_v and -v or v)
+	end
+	return n
+end
+function PC.name_before(a, b)
+	local wa, wb = {}, {}
+	for w in a:gmatch("%S+") do wa[#wa + 1] = w end
+	for w in b:gmatch("%S+") do wb[#wb + 1] = w end
+	for i = 1, math.min(#wa, #wb) do
+		local x, y = wa[i], wb[i]
+		local nx, ny = count_of(x), count_of(y)
+		if nx and ny and nx ~= ny then return nx < ny end
+		local lx, ly = string.lower(x), string.lower(y)
+		if not (nx and ny) and lx ~= ly then return lx < ly end
+	end
+	if #wa ~= #wb then return #wa < #wb end
+	return a < b
+end
+
 -- The key of a family's merged line.
 function PC.family_key(family) return "family | " .. family end
 function PC.items_merged(lines)
@@ -132,7 +161,7 @@ function PC.items_merged(lines)
 		end
 	end
 	for _, m in pairs(by_family) do
-		table.sort(m.members, function(a, b) return string.lower(a) < string.lower(b) end)
+		table.sort(m.members, PC.name_before)
 		local most = 0
 		for sprite, n in pairs(m.pictures) do
 			if n > most or (n == most and sprite < m.sprite) then m.sprite, most = sprite, n end

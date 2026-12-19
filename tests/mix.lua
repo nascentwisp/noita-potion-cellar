@@ -246,7 +246,7 @@ drag("Oil", 0.2, 1)
 check(PC.picked.flask.oil == 700 and line_number("Oil") == "100<-70>%" and select(2, mix_button())[2] == "100%", "the other line then has what is left of the flask: 70 hundredths")
 
 -- In layers --------------------------------------------------------------------------------------
--- The surface's line (asked for in play: a pale substance hard to see filling it): black, 1
+-- The surface's line (asked for in play: a pale substance hard to see filling it): white, 1
 -- tall, just above the top layer, as wide as the picture's row there, in front of the strips;
 -- at the top above the inside, over the neck.
 local function level_lines()
@@ -261,9 +261,9 @@ do
   local inside_top = outline[4] + INSIDE.flask[1] * scale
   local lines = level_lines()
   local l = lines[1]
-  check(#lines == 1 and hex(l.color) == "000000" and math.abs(l.sy - 1) < 1e-6 and math.abs(l[4] + 1 - inside_top) < 1e-6
+  check(#lines == 1 and hex(l.color) == "ffffff" and math.abs(l.sy - 1) < 1e-6 and math.abs(l[4] + 1 - inside_top) < 1e-6
     and l[2] == GFX .. "rows/flask_02.png" and l.z < outline.z,
-    "full: the surface's line is black, 1 tall, just above the inside, as wide as its top row, in front: " .. #lines)
+    "full: the surface's line is white, 1 tall, just above the inside, as wide as its top row, in front: " .. #lines)
 end
 drag("Oil", 1, 0.2)
 do
