@@ -28,6 +28,16 @@ check(EntityGetParent(a) == INV_QUICK and hand.mActiveItem == a, "given back: th
 hand_stuck = nil
 step(2)
 check(hand.mActualActiveItem == a, "and it is in hand")
+-- (for the log: what the hand's parts are as it is taken, and the frame another is held)
+local function logged(text) return GlobalsGetValue("potion_cellar_debug_log", ""):find(text, 1, true) ~= nil end
+check(logged("item " .. a .. " taken in hand (in-hand parts on: 0 of 0, after "), "the log has it taken in hand, with how many of its in-hand parts are on")
+local other = make_item("ukkoskivi")
+step(5)
+hand.mActiveItem = other
+step(2)
+check(logged("item " .. a .. " no longer in hand 9 frames after it was taken: the game is told to hold " .. other .. " and holds " .. a), "and the frame the game is first told to hold another")
+hand.mActiveItem = a; step(2)
+EntityRemoveFromParent(other); EntityKill(other); step(2)
 
 -- Two stored one after the other ------------------------------------------------------------------
 local b = make_item("ukkoskivi")

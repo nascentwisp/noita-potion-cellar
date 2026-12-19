@@ -425,6 +425,10 @@ function AddMaterialInventoryMaterial(e, id, n)
   error("AddMaterialInventoryMaterial: no such material: " .. tostring(id))
 end
 function ComponentGetIsEnabled(c) return comps[c].enabled ~= false end
+-- (an entity's components, and a component's tags: a test gives a component its tags in
+-- comps[c].tags, a list)
+function EntityGetAllComponents(e) local o = {}; for i, c in ipairs(ents[e] and ents[e].comps or {}) do o[i] = c end; return o end
+function ComponentHasTag(c, tag) for _, t in ipairs(comps[c].tags or {}) do if t == tag then return true end end return false end
 function EntitySetComponentIsEnabled(e, c, on) comps[c].enabled = on end
 -- An entity made from a file, as the game makes a flask or a pouch: the game's flask and
 -- pouch each have a script that fills them as they are made (the flask's first LuaComponent,

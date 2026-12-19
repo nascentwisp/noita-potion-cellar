@@ -567,7 +567,38 @@ end
 local EQUIP_FRAMES = 30
 local equipping = nil   -- { entity, tries }
 function PC.equip(e) equipping = { entity = e, tries = 0 } end
+-- For the log (reported from play: a flask kept whole and given back "didn't seem to go into
+-- my hand", while the log had it taken in hand): how many of the item's parts that the game
+-- switches on for the hand are on as it is taken, and, for WATCH_FRAMES after, the frame the
+-- game is first told to hold, or holds, another. Nothing is changed by it.
+local WATCH_FRAMES = 180
+local watching = nil    -- { entity, since }
+local function hand_parts(e)
+	local on, all = 0, 0
+	for _, c in ipairs(EntityGetAllComponents(e) or {}) do
+		if ComponentHasTag(c, "enabled_in_hand") then
+			all = all + 1
+			if ComponentGetIsEnabled(c) then on = on + 1 end
+		end
+	end
+	return on .. " of " .. all
+end
+local function watch_hand(inv2)
+	local w = watching
+	if not w then return end
+	local told, holds = inv2 and ComponentGetValue2(inv2, "mActiveItem"), inv2 and ComponentGetValue2(inv2, "mActualActiveItem")
+	local after = PC.frame - w.since
+	if told ~= w.entity or holds ~= w.entity then
+		PC.log("item " .. w.entity .. " no longer in hand " .. after .. " frames after it was taken: the game is told to hold " .. tostring(told) .. " and holds " .. tostring(holds)
+			.. " (the cellar " .. (PC.cellar_open and "open" or "closed") .. ", the wheel " .. tostring(PC.buttons and PC.buttons.wheel or 0) .. ", in-hand parts on: " .. (EntityGetIsAlive(w.entity) and hand_parts(w.entity) or "gone") .. ")")
+		watching = nil
+	elseif after >= WATCH_FRAMES then
+		PC.log("item " .. w.entity .. " still in hand after " .. after .. " frames (in-hand parts on: " .. hand_parts(w.entity) .. ")")
+		watching = nil
+	end
+end
 function PC.equip_pending(player)
+	watch_hand(PC.inventory2(player))
 	local q = equipping
 	if not q then return end
 	local e, inv2 = q.entity, PC.inventory2(player)
@@ -578,8 +609,9 @@ function PC.equip_pending(player)
 	end
 	if PC.button_held() then return end
 	if ComponentGetValue2(inv2, "mActualActiveItem") == e and ComponentGetValue2(inv2, "mActiveItem") == e then
-		PC.log("item " .. e .. " taken in hand")
+		PC.log("item " .. e .. " taken in hand (in-hand parts on: " .. hand_parts(e) .. ", after " .. q.tries .. " tellings)")
 		equipping = nil
+		watching = { entity = e, since = PC.frame }
 		return
 	end
 	if q.tries >= EQUIP_FRAMES then
