@@ -75,7 +75,7 @@ PC.panel_parts.usual.w = nil; step(3)
 PC.panel_parts.usual.h = 600
 step(2)
 local filter = drawn("text", "Filter By Name...")
-check(boxes() == 0 and #store_containers() == 0 and store_button("Store All") and filter and filter[4] > store_button("Store All").y and not drawn("text", "Oil") and drawn("text", "All Items Hidden"),
+check(boxes() == 0 and #store_containers() == 0 and #store_buttons() == 4 and filter and filter[4] > store_buttons()[1].y and not drawn("text", "Oil") and drawn("text", "All Items Hidden"),
   "Retrieve Misc Items: the Store buttons and no containers (asked for in play), the filter box under them, no boxes; nothing stored: the list says all are hidden")
 -- (where the Store buttons are: the first one's box)
 local function slots_place() local b = store_buttons()[1]; return b.x .. "," .. b.y end
@@ -88,7 +88,7 @@ click = { match = "(x) Retrieve Misc Items" }; step(3); click = nil
 check(#printed == 0 and settings["potion_cellar.page"] == "retrieve", "a click on the name of the page shown does nothing")
 click = { match = "( ) Browse Cellar" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "view" and printed[#printed] == "Potion Cellar: Browse Cellar selected", "a click on another: kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
-check(boxes() == 6 and #store_containers() == 0 and not drawn("text", "Store All") and drawn("text", "Bone Dust") and drawn("text", "Oil"),
+check(boxes() == 6 and #store_containers() == 0 and #store_buttons() == 0 and drawn("text", "Bone Dust") and drawn("text", "Oil"),
   "Browse Cellar: no lines of its own, the six boxes, and the substances")
 -- (asked for in play: "Display Options:" and its two boxes, then "Filter By Type:" and its four, then
 -- the filter box)
@@ -105,9 +105,10 @@ check(not above_options, "no line above the options")
 click = { match = "( ) Mix Potions" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "mix_flask" and printed[#printed] == "Potion Cellar: Mix Potions selected", "Mix Potions: " .. tostring(printed[#printed]))
 check(names():find("(x) Mix Potions", 1, true) and hex(drawn("button", "(x) Mix Potions").color) == "ffffff", "the mark has moved")
-check(boxes() == 0 and store_button("Store All") and #store_containers() == 5 and drawn("text", "Retrieve Empty") and drawn("text", "Oil") and drawn("text", "Water") and not drawn("text", "Sand") and not drawn("text", "Whiskey"),
+check(boxes() == 0 and #store_buttons() == 4 and #store_containers() == 5 and drawn("text", "Retrieve Empty") and drawn("text", "Oil") and drawn("text", "Water") and not drawn("text", "Sand") and not drawn("text", "Whiskey"),
   "Mix Potions: no boxes, the containers, the Store buttons and the Mix button, and the liquids there is some of")
-check(slots_place() == slots_at and store_containers()[1].picture[4] > store_buttons()[1].y + 40, "the Store buttons where they are on the Retrieve page (asked for in play), the containers under them")
+check(slots_place() == slots_at and store_containers()[1].picture[3] > store_buttons()[4].x + 40 and store_containers()[1].picture[4] == store_buttons()[1].y,
+  "the Store buttons where they are on the Retrieve page (asked for in play), the containers right of them (the panel as wide as the screen)")
 check(drawn("text", "Filter By Name..."), "with the filter box")
 PC.set_filter("wa"); step(2)
 check(drawn("text", "Water") and not drawn("text", "Oil"), "whose text leaves the lines it names")
@@ -119,7 +120,7 @@ check(boxes() == 0 and drawn("text", "Retrieve Empty") and #store_containers() =
 check(slots_place() == slots_at, "and the Store buttons in the same place again")
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "retrieve" and printed[#printed] == "Potion Cellar: Retrieve Misc Items selected", "Retrieve Misc Items: " .. tostring(printed[#printed]))
-check(boxes() == 0 and store_button("Store All") and not drawn("text", "Mix Potion") and not drawn("text", "Mix Powder") and not drawn("text", "Sand") and not drawn("text", "Oil"),
+check(boxes() == 0 and #store_buttons() == 4 and not drawn("text", "Mix Potion") and not drawn("text", "Mix Powder") and not drawn("text", "Sand") and not drawn("text", "Oil"),
   "no Mix button, no boxes, no substance")
 PC.panel_parts.usual.h = nil; step(2)
 

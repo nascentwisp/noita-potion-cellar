@@ -253,31 +253,19 @@ local function is_pending(e)
 	return false
 end
 
--- What a Store button would take: one carried item (which: its entity) or every one carried
--- ("all"). Returns them, or nil and why the button can't be used now (for its tooltip; nil
--- for none: an item on its way into the cellar, or one no longer carried).
+-- What a Store button would take: one carried item (which: its entity). Returns it in a list,
+-- or nil and why the button can't be used now (for its tooltip; nil for none: an item on its
+-- way into the cellar, or one no longer carried).
 function PC.to_store(player, which)
 	local S = PC.text.store
-	if which ~= "all" then
-		local c
-		for _, carried in ipairs(PC.carried(player)) do
-			if carried.entity == which then c = carried end
-		end
-		if not c or is_pending(c.entity) then return nil end
-		if c.other_mod then return nil, PC.fill(S.other_mod, { mod = c.other_mod }) end
-		if c.fixed then return nil, S.fixed end
-		return { c }
+	local c
+	for _, carried in ipairs(PC.carried(player)) do
+		if carried.entity == which then c = carried end
 	end
-	local take, carried = {}, 0
-	for _, c in ipairs(PC.carried(player)) do
-		if not is_pending(c.entity) then
-			carried = carried + 1
-			if not c.other_mod and not c.fixed then take[#take + 1] = c end
-		end
-	end
-	if carried == 0 then return nil, S.none end
-	if #take == 0 then return nil, S.fixed_all end
-	return take
+	if not c or is_pending(c.entity) then return nil end
+	if c.other_mod then return nil, PC.fill(S.other_mod, { mod = c.other_mod }) end
+	if c.fixed then return nil, S.fixed end
+	return { c }
 end
 
 -- Takes a flask or a pouch out of the game, with nothing of it reaching the world, and says
@@ -411,12 +399,10 @@ function PC.store(player, which)
 	PC.save_cellar()
 	-- (the game's inventory shows an item gone only after a refresh)
 	if inv2 then ComponentSetValue2(inv2, "mForceRefresh", true) end
-	PC.log("stored (" .. (which == "all" and "all" or "one") .. "): " .. table.concat(parts, "; "))
+	PC.log("stored: " .. table.concat(parts, "; "))
 	local M = PC.text.message
 	if stored == 1 then
 		PC.message(last.kind == "misc" and PC.fill(M.stored_item, { name = last.name }) or M["stored_" .. last.kind])
-	elseif stored > 1 then
-		PC.message(PC.fill(M.stored_many, { n = stored }))
 	end
 end
 
@@ -497,11 +483,11 @@ end
 PC.target_slot = free_item_slot
 
 -- Whether a new flask or pouch (kind) can be made now: the cellar has an empty one, and the
--- inventory a free slot for it. Otherwise nil and why (the button says it, or its tooltip does).
+-- inventory a free slot for it. Otherwise nil and why (what the grey button says).
 function PC.can_make(player, kind)
 	local S = PC.text.mix
 	if not PC.has_empty(PC.container_for(kind)) then return nil, S["no_empty_" .. kind] end
-	if PC.free_item_slots(player) < 1 then return nil, S.no_slot end
+	if PC.free_item_slots(player) < 1 then return nil, S.no_slot_button end
 	return true
 end
 

@@ -94,12 +94,12 @@ check(texts_read == read, "the files are read once, not every frame")
 local stone = make_item("$item_brimstone", { sprite = "data/ui_gfx/items/brimstone.png" })
 local mine = make_item("my own stone")
 step(2)
-press_store("Store All")
+store_all()
 check(listed(1) == "Kiuaskivi, My Own Stone" and #all("text", "Kiuaskivi") == 1 and drawn("image", "data/ui_gfx/items/brimstone.png")[5] == 1,
   "a stored one takes the place of its faded line: white, its picture at full strength: " .. listed(1))
 check(listed(0.6):find("Emerald Tablet Vo..", 1, true) and listed(0.6):find("Kuu", 1, true) and not listed(0.6):find("Kiuaskivi", 1, true), "the others are still faded")
 make_item("$item_brimstone", { sprite = "data/ui_gfx/items/brimstone.png" })
-step(); press_store("Store All")
+step(); store_all()
 check(#all("text", "Kiuaskivi") == 1 and drawn("text", "2x"), "a second one stored: the same line, x2")
 
 -- The boxes and the filter -----------------------------------------------------------------------

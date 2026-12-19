@@ -1,20 +1,22 @@
 -- Potion Cellar: a Mix page's lines under the page names (Mix Potions: a new flask of the
 -- liquids and gases; Mix Powders: a new pouch of the powders), asked for in play: on the left
--- what the inventory holds and storing it, and under that the containers the page makes in
--- (files/ui/store.lua: PC.carry, two rows of one height), with on Mix Potions a press on a
+-- what the inventory holds and storing it (files/ui/store.lua: PC.carry), and on the right
+-- the new one, in this order (asked for in play):
+--   [slot] [slot] [slot] [slot]     / Mix Potion  ]  (the new   (flask) 3x  (jar) 0x
+--                                   \    61%      ]   flask,    (bottle) 1x (...)
+--                                   [Reset Mixture]   large)    (...)
+-- The button that makes it is an arrow pointing to the item slots, where the new one goes
+-- ("Mix Powder" on Mix Powders; with nothing picked "Retrieve Empty Potion Flask", or of the
+-- container chosen, on as many lines as it takes: asked for in play), and under it the one
+-- that un-picks everything; then the new flask, filling up, in layers, with what is picked on
+-- the list's lines (files/ui/list.lua); then how many empty ones the cellar has of each
+-- container the page makes in (PC.carry draws them there), with on Mix Potions a press on a
 -- container's cell choosing what the new potion is made in (the beer bottle, the alchemist's
--- flask, the cocktail); on the right the new one:
---   (the new flask, large)  [ Mix Potion ]   the flask filling up, in layers, with what is
---                           [    61%     ]   picked on the list's lines (files/ui/list.lua),
---                           [Reset Mixture]  and the button that makes it ("Mix Powder" on
---                                            Mix Powders; with nothing picked "Retrieve Empty
---                                            Flask", or of the container chosen, on as many
---                                            lines as it takes: asked for in play); under that,
---                                            the one that un-picks everything
--- The picture is as large as it can be (whole times the list's), as tall as the left part at
--- the most, and leaving the left part room for its lines with nothing on a next line, in the
--- middle of the part's height; the buttons are as tall as the part. All of it is laid out
--- alike on both Mix pages.
+-- flask, the cocktail).
+-- The part is as tall as the item slots or the containers' grid, whichever is taller; the
+-- picture as large as it can be (whole times the list's) in that height and in the room left
+-- of the slots, in the middle of the part's height. All of it is laid out alike on both Mix
+-- pages, and the right of it, from the arrow, against the part's right.
 -- While the mouse is on the new flask or its button and it can be made, the container it is
 -- made in has "-1" in red in its number (with everything unlimited too: asked for in play),
 -- and the slot it will go in has its picture, faded.
@@ -27,12 +29,9 @@
 -- the mouse is on it or on the button; the button is lit while the mouse is on either. Both
 -- have the one tooltip, the mod's own, as a filled item slot's (asked for in play): "Potion
 -- Flask 100% Full", "Contains:" and what goes in, bottom layer first; with nothing picked
--- "Potion Flask" and "Empty". While it can't be made the button is grey: with no empty one in
--- the cellar it says so itself ("No Empty Potion Flasks"), with no tooltip, and the picture
--- is faded and empty (asked for in play); with no free item slot the game's tooltip says only
--- why. A button that a click on it
--- has just greyed out doesn't show that tooltip until the mouse has moved off it, as the
--- Store buttons.
+-- "Potion Flask" and "Empty". While it can't be made the button is grey and says why itself,
+-- with no tooltip (asked for in play): "No Empty Potion Flasks" (and the picture is faded and
+-- empty), or "No Free Item Slots".
 -- What is picked stays picked when one is made (asked for in play): Reset Mixture un-picks it.
 
 local W = PC.widgets
@@ -47,14 +46,17 @@ local ROWS = { flask = { 2, 13 }, pouch = { 1, 14 }, jar = { 2, 13 }, alchemist 
 local ROW_FILES = { cocktail = "flask" }
 local RESTING, LIT = 0.7, 1                 -- how bright the picture is, and with the mouse on it or the button
 
--- The picture's outline and its area for the mouse (one square: the picture is square); the
--- Mix button's box (its inside and four edges) and Reset Mixture's; the two buttons' areas
--- (up to twenty squares each: the Mix button is as tall as the part); the picture's strips: 64
--- for each of its rows (MIX_STRIP + 64 * row + n: the glass's, then each layer's).
+-- The picture's outline and its area for the mouse (one square: the picture is square);
+-- Reset Mixture's box (its inside and four edges); the two buttons' areas (up to twenty squares
+-- each); the picture's strips: 64 for each of its rows (MIX_STRIP + 64 * row + n: the glass's,
+-- then each layer's); the Mix button's arrow (its body's inside and edges, six, then three for
+-- each column of its point, up to MOST_POINT of them).
 W.ID.MIX_OUTLINE, W.ID.MIX_PICTURE_HIT = 2260, 2262
-W.ID.MIX_BACK, W.ID.MIX_RESET = 2270, 2280
+W.ID.MIX_RESET = 2280
 W.ID.MIX_BUTTON_HIT, W.ID.MIX_RESET_HIT = 2200, 2220
 W.ID.MIX_STRIP = 10000
+W.ID.MIX_ARROW = 11200
+local MOST_POINT = 60
 local MOST_LAYERS = 63
 
 PC.mix_lines = {}
@@ -92,33 +94,60 @@ local function tip(kind, container, layers)
 end
 
 local function label(kind) return T["button_" .. (kind or "flask")] end
--- The buttons' width, the Mix button's lines, and Reset Mixture's height.
+-- The Mix button's body's width (the arrow's point is left of it), and Reset Mixture's height.
 local function button_w(gui, kind)
 	local pad = List.padding()
 	return math.max(W.text_width(gui, label(kind)), W.text_width(gui, PC.fill(T.percent, { percent = 100 })), W.text_width(gui, T.reset)) + 4 * pad
 end
 local function reset_h() return TEXT_INK + 2 * List.padding() end
+-- The arrow's point: a column for every four rows of the body's height (each column two rows
+-- shorter at the top and at the bottom than the one right of it), so its edges are lines of
+-- one pixel, two rows for each column.
+local function point_w(bh) return math.min(MOST_POINT, math.max(0, math.floor((bh - 1) / 4))) end
 
--- The part's layout in a width w: { scale (of the picture), size (its side), left_w (the left
--- part's width), right_x (the right part's left, from the part's), height }. The same on both
--- Mix pages (asked for in play: the Mix button as tall on both), so the right part is laid out
--- for the wider of the two left parts.
+-- The part's layout in a width w (nil: as narrow as it goes with the slots on one line):
+-- { scale (of the picture), size (its side), left_w (the slots' width), right_x (the arrow's
+-- left, from the part's), top (the arrow's, the picture's room and the grid's top, from the
+-- part's), point, bw (the arrow's body), bh (its height), aw (all of it), picture_x, grid_x,
+-- height }. The same on both Mix pages. In a part too narrow for the right of it beside even
+-- one slot, it is under the slots (they then take as many lines as the width needs).
 local function lay_out(gui, player, kind, w)
 	local pad = List.padding()
+	local s = PC.part.shift(gui)
 	local bw = math.max(button_w(gui, "flask"), button_w(gui, "pouch"))
-	local left_need = math.max(PC.carry.full_width(gui, player, "flask"), PC.carry.full_width(gui, player, "pouch"))
-	local left_h = math.max(PC.carry.height(gui, player, nil, "flask"), PC.carry.height(gui, player, nil, "pouch"))
-	-- (as large as fits beside the left part's lines and no taller than they are: the buttons
-	-- need their room beside it)
-	local scale = math.floor(left_h / 16)
-	if w then scale = math.min(scale, math.floor((w - left_need - 4 * pad - pad - bw) / 16)) end
+	local gw, gh = PC.part.grid_size(gui)
+	local left_need = PC.carry.full_width(gui, player)
+	local least_left = PC.carry.min_width(gui, player) - s       -- (one slot: its title's right)
+	local least_h = reset_h() + pad + TEXT_INK + 2 * pad
+	-- (beside the slots: the buttons as tall as the slots on one line or the grid, whichever
+	-- is taller; under them, as tall as the grid)
+	local h = math.max(gh, PC.carry.height(gui, player, nil), least_h)
+	local point = point_w(h - pad - reset_h())
+	local beside = not w or w - least_left - 4 * pad >= point + bw + 2 * pad + 16 * LEAST + gw
+	if not beside then
+		h = math.max(gh, least_h)
+		point = point_w(h - pad - reset_h())
+	end
+	local bh = h - pad - reset_h()
+	local aw = point + bw
+	-- (the picture as large as fits in the height and beside the slots' last title)
+	local scale = math.floor(h / 16)
+	if w then scale = math.min(scale, math.floor((w - (beside and left_need - s + 4 * pad or 0) - aw - 2 * pad - gw) / 16)) end
 	scale = math.max(LEAST, scale)
 	local size = 16 * scale
-	local right_w = size + pad + bw
-	local least = math.max(PC.carry.min_width(gui, player, "flask"), PC.carry.min_width(gui, player, "pouch"))
-	local left_w = w and math.max(least, w - right_w - 4 * pad) or left_need
-	local h = math.max(PC.carry.height(gui, player, left_w, "flask"), PC.carry.height(gui, player, left_w, "pouch"), size)
-	return { scale = scale, size = size, left_w = left_w, right_x = left_w + 4 * pad, right_w = right_w, bw = bw, height = h }
+	local right_w = aw + pad + size + pad + gw
+	local L = { scale = scale, size = size, point = point, bw = bw, bh = bh, aw = aw }
+	if beside then
+		L.left_w = w and math.max(least_left + s, w - right_w - 4 * pad + s) or left_need
+		L.right_x, L.top = L.left_w - s + 4 * pad, 0
+		L.height = math.max(h, PC.carry.height(gui, player, L.left_w), size)
+	else
+		L.left_w = w
+		L.right_x, L.top = math.max(0, w - right_w), PC.carry.height(gui, player, w) + pad
+		L.height = L.top + math.max(h, size)
+	end
+	L.picture_x, L.grid_x = L.right_x + aw + pad, L.right_x + aw + pad + size + pad
+	return L
 end
 
 -- (laid out for the width the part was last drawn at, as the pages' names are:
@@ -129,10 +158,66 @@ function Lines.height()
 	return lay_out(PC.gui_now, PC.player_now, PC.view().pick, laid_w).height
 end
 
+-- (the right of it under the slots: as wide as that)
 function Lines.min_width(gui)
 	local player = PC.player_now
-	return math.max(PC.carry.min_width(gui, player, "flask"), PC.carry.min_width(gui, player, "pouch")) + 4 * List.padding() + 16 * LEAST + List.padding()
-		+ math.max(button_w(gui, "flask"), button_w(gui, "pouch"))
+	local L = lay_out(gui, player, PC.view().pick, 1)
+	local gw = PC.part.grid_size(gui)
+	return math.max(PC.carry.min_width(gui, player), L.aw + 2 * List.padding() + 16 * LEAST + gw)
+end
+
+-- The Mix button: an arrow pointing left, its body bw wide and bh tall at x + point, its point
+-- left of that (drawn as Reset Mixture's box is: an inside, white and faint, and edges in the
+-- tan of the panel's border, the game's yellow while lit, grey while it can't be used). look:
+-- "can", "lit", "grey". Returns the colour for its text.
+local EDGE, BACK = W.PANEL_EDGE, 0.1
+local function draw_arrow(gui, x, y, point, bw, bh, look)
+	local z = W.z
+	local id = W.ID.MIX_ARROW
+	local line = (look == "grey" and W.DIM) or (look == "lit" and W.VIEW) or EDGE
+	local x0 = x + point
+	W.rect(gui, id, x0, y, bw, bh, BACK, z + 1, W.WHITE)
+	W.rect(gui, id + 1, x0, y, bw, 1, 1, z, line)
+	W.rect(gui, id + 2, x0, y + bh - 1, bw, 1, 1, z, line)
+	W.rect(gui, id + 3, x0 + bw - 1, y + 1, 1, bh - 2, 1, z, line)
+	-- (the body's first column: its edges two rows, as the point's columns have)
+	W.rect(gui, id + 4, x0, y + 1, 1, 1, 1, z, line)
+	W.rect(gui, id + 5, x0, y + bh - 2, 1, 1, 1, z, line)
+	for d = 1, point do
+		local cx, ct, ch = x0 - d, y + 2 * d, bh - 4 * d
+		local cid = id + 6 + 3 * (d - 1)
+		if ch > 4 then
+			W.rect(gui, cid, cx, ct + 2, 1, ch - 4, BACK, z + 1, W.WHITE)
+			W.rect(gui, cid + 1, cx, ct, 1, 2, 1, z, line)
+			W.rect(gui, cid + 2, cx, ct + ch - 2, 1, 2, 1, z, line)
+		else
+			W.rect(gui, cid + 1, cx, ct, 1, ch, 1, z, line)
+		end
+	end
+	return (look == "grey" and W.DIM) or (look == "lit" and W.VIEW) or W.WHITE
+end
+-- A label's lines in the arrow's body, width wide: as many as it takes, and two split where
+-- they are most even ("No Free" over "Item Slots", not "No Free Item" over "Slots").
+local function label_lines(gui, text, width)
+	local lines = PC.part.wrap(gui, text, width)
+	if #lines ~= 2 then return lines end
+	local words = {}
+	for word in string.gmatch(text, "%S+") do words[#words + 1] = word end
+	local best = math.max(W.text_width(gui, lines[1]), W.text_width(gui, lines[2]))
+	for i = 1, #words - 1 do
+		local a, b = table.concat(words, " ", 1, i), table.concat(words, " ", i + 1)
+		local wa, wb = W.text_width(gui, a), W.text_width(gui, b)
+		if wa <= width and wb <= width and math.max(wa, wb) < best then lines, best = { a, b }, math.max(wa, wb) end
+	end
+	return lines
+end
+-- Whether the mouse is on the arrow: on its body, or on one of its point's columns.
+local function on_arrow(x, y, point, bw, bh)
+	if W.mouse_in(x + point, y, bw, bh) then return true end
+	for d = 1, point do
+		if W.mouse_in(x + point - d, y + 2 * d, 1, bh - 4 * d) then return true end
+	end
+	return false
 end
 
 -- The picture's strips: for each of its rows, the parts of it in each layer and in the glass
@@ -173,25 +258,24 @@ function Lines.draw(gui, player, x, y, w, plain)
 	local pad = List.padding()
 	local container = PC.container_for(kind)
 	local L = lay_out(gui, player, kind, laid_w)
-	-- (the picture in the middle of the part's height, the buttons as tall as the part: asked
-	-- for in play)
+	-- (the picture in the middle of the part's height: asked for in play)
 	local size, scale = L.size, L.scale
-	local px, top, ptop = x + L.right_x, y, y + math.floor((L.height - size) / 2)
-	local bw = L.bw
-	local bx = px + size + pad
+	local top = y + L.top
+	local px, ptop = x + L.picture_x, top + math.floor((L.height - L.top - size) / 2)
+	local ax, bw, bh, point = x + L.right_x, L.bw, L.bh, L.point
+	local bx = ax + point                         -- (the arrow's body)
 	local rh = reset_h()
-	local bh = L.height - pad - rh
-	local reset_top = top + L.height - rh
+	local reset_top = top + bh + pad
 	-- the mouse: on the picture or on the Mix button, they are as one; a press there makes the
 	-- new one
 	local can, why = PC.can_make(player, kind)
-	local on = W.mouse_in(px, ptop, size, size) or W.mouse_in(bx, top, bw, bh)
+	local on = W.mouse_in(px, ptop, size, size) or on_arrow(ax, top, point, bw, bh)
 	local has_empty = PC.has_empty(container)
 	local layers, total = {}, 0
 	if has_empty then layers, total = PC.mix_layers(kind) end
 	-- what the inventory holds, with what making it would change: the container it takes, the
-	-- slot it goes in
-	local more = { kind = kind }
+	-- slot it goes in; and the containers' grid right of the picture
+	local more = { kind = kind, cells = { x = x + L.grid_x, y = top } }
 	if on and can then
 		more.taken = { [container] = 1 }
 		local contents = {}
@@ -207,20 +291,12 @@ function Lines.draw(gui, player, x, y, w, plain)
 	PC.carry.draw(gui, player, x, y, L.left_w, more)
 	if on and can and PC.buttons.pressed then
 		PC.make(player, kind)
-		PC.ui.store_clicked = "mix"
 		can, why = PC.can_make(player, kind)
-	end
-	-- (greyed out by that press: no tooltip until the mouse has moved off)
-	if PC.ui.store_clicked == "mix" then
-		if not on then PC.ui.store_clicked = nil elseif not can then why = nil end
 	end
 	container = PC.container_for(kind)
 	has_empty = PC.has_empty(container)
 	if has_empty then layers, total = PC.mix_layers(kind) else layers, total = {}, 0 end
 	local lit = on and can
-	-- (why it can't be made: the game's tooltip, that alone; with no empty one the button
-	-- says so itself, with no tooltip: asked for in play)
-	local tooltip = not can and why and has_empty and { why, "" } or nil
 	-- the picture: its outline, then its strips
 	local bright = lit and LIT or RESTING
 	local alpha = has_empty and 1 or List.UNOWNED_ALPHA
@@ -228,35 +304,35 @@ function Lines.draw(gui, player, x, y, w, plain)
 	local edge = List.OUTLINE_TINT
 	W.image(gui, W.ID.MIX_OUTLINE, px, ptop, List.OUTLINE[container], alpha, z, { edge[1] * bright, edge[2] * bright, edge[3] * bright }, scale)
 	draw_layers(gui, container, px, ptop, scale, layers, alpha, bright)
-	W.hit_area(gui, W.ID.MIX_PICTURE_HIT, px, ptop, size, size, z - 2, tooltip)
-	-- the Mix button: a box, its two lines of text in its middle
-	local color = PC.part.box(gui, W.ID.MIX_BACK, bx, top, bw, bh, (not can and "grey") or (lit and "lit") or "can")
-	-- (its lines: its label and how full the new one will be; with nothing picked, that an
-	-- empty one comes out, asked for in play)
+	W.hit_area(gui, W.ID.MIX_PICTURE_HIT, px, ptop, size, size, z - 2, nil)
+	-- the Mix button: the arrow, its lines of text in its body's middle (its label and how full
+	-- the new one will be; with nothing picked, that an empty one comes out; while it can't be
+	-- made, why: asked for in play)
+	local color = draw_arrow(gui, ax, top, point, bw, bh, (not can and "grey") or (lit and "lit") or "can")
 	local lines
-	if not has_empty then
-		lines = PC.part.wrap(gui, T["no_empty_" .. kind], bw - 2 * pad)
+	if not can then
+		lines = label_lines(gui, why, bw - 2 * pad)
 	elseif PC.picked_total(kind) > 0 then
 		lines = { label(kind), PC.fill(T.percent, { percent = math.ceil(PC.picked_total(kind) * 100 / PC.room(kind)) }) }
 	else
-		lines = PC.part.wrap(gui, T["retrieve_" .. container], bw - 2 * pad)
+		lines = label_lines(gui, T["retrieve_" .. container], bw - 2 * pad)
 	end
 	local text_top = top + math.floor((bh - (#lines * TEXT_INK + (#lines - 1) * pad)) / 2)
 	for i, text in ipairs(lines) do
 		W.text(gui, bx + math.floor((bw - W.text_width(gui, text)) / 2), text_top + (i - 1) * (TEXT_INK + pad) - TEXT_TOP, text, color, z - 1)
 	end
-	W.hit_area(gui, W.ID.MIX_BUTTON_HIT, bx, top, bw, bh, z - 2, tooltip)
+	W.hit_area(gui, W.ID.MIX_BUTTON_HIT, ax, top, L.aw, bh, z - 2, nil)
 	if can and on then
 		local title, lines = tip(kind, container, layers)
-		local at = W.mouse_in(px, ptop, size, size) and { x = px, y = ptop, w = size, h = size } or { x = bx, y = top, w = bw, h = bh }
+		local at = W.mouse_in(px, ptop, size, size) and { x = px, y = ptop, w = size, h = size } or { x = ax, y = top, w = L.aw, h = bh }
 		PC.tooltip.show("mix " .. kind, title, lines, at)
 	end
-	-- Reset Mixture: a box under it, grey while nothing is picked
+	-- Reset Mixture: a box under it, as wide as the arrow, grey while nothing is picked
 	local can_reset = PC.picked_total(kind) > 0
-	local on_reset = can_reset and W.mouse_in(bx, reset_top, bw, rh)
-	local reset_color = PC.part.box(gui, W.ID.MIX_RESET, bx, reset_top, bw, rh, (not can_reset and "grey") or (on_reset and "lit") or "can")
-	W.text(gui, bx + math.floor((bw - W.text_width(gui, T.reset)) / 2), reset_top + pad - TEXT_TOP, T.reset, reset_color, z - 1)
-	W.hit_area(gui, W.ID.MIX_RESET_HIT, bx, reset_top, bw, rh, z - 2, nil)
+	local on_reset = can_reset and W.mouse_in(ax, reset_top, L.aw, rh)
+	local reset_color = PC.part.box(gui, W.ID.MIX_RESET, ax, reset_top, L.aw, rh, (not can_reset and "grey") or (on_reset and "lit") or "can")
+	W.text(gui, ax + math.floor((L.aw - W.text_width(gui, T.reset)) / 2), reset_top + pad - TEXT_TOP, T.reset, reset_color, z - 1)
+	W.hit_area(gui, W.ID.MIX_RESET_HIT, ax, reset_top, L.aw, rh, z - 2, nil)
 	if on_reset and PC.buttons.pressed then
 		PC.reset_picked(kind)
 		PC.save_cellar()

@@ -650,13 +650,10 @@ function store_containers()
       while gui_log[j] and not (gui_log[j][1] == "image" and gui_log[j][2] ~= "data/hit_area.png" and not gui_log[j][2]:find("hit_area", 1, true)) do
         local v = gui_log[j]
         if v[1] == "text" then
-          if not c.name then c.name = v
-          else
-            c.count_widget = c.count_widget or v
-            local green = v.color and v.color[1] < 0.5 and v.color[2] == 1
-            local red = v.color and v.color[1] == 1 and v.color[2] < 0.5
-            c.count = c.count .. ((green or red) and ("<" .. v[2] .. ">") or v[2])
-          end
+          c.count_widget = c.count_widget or v
+          local green = v.color and v.color[1] < 0.5 and v.color[2] == 1
+          local red = v.color and v.color[1] == 1 and v.color[2] < 0.5
+          c.count = c.count .. ((green or red) and ("<" .. v[2] .. ">") or v[2])
         elseif v[1] == "tooltip" and not c.tip then c.tip = v[2] .. ((v[3] or "") ~= "" and (" / " .. v[3]) or "")
         end
         j = j + 1
@@ -695,22 +692,16 @@ function line_number(name)
 end
 
 -- The Store buttons drawn in the last frame, each { x, y, w, h (its box: the game's item slot
--- picture; Store All's a box button of its own), lit (the picture for one under the mouse;
--- Store All's edges in the game's yellow), box (that image), edge (Store All's edges' colour), lines (its title's
--- texts, under the box), title (the first), color (the title's), text (the title's lines
--- joined), pictures (the images in the box: an item's, or Store All's small ones), picture
--- (the first), tip (the tooltip of its area, if any) }.
+-- picture), lit (the picture for one under the mouse), box (that image), lines (its title's
+-- texts, under the box, and "Selected" or "Select" inside it first), title (the first),
+-- color (the title's), text (the title's lines joined), pictures (the images in the box: an
+-- item's), picture (the first), tip (the tooltip of its area, if any) }.
 local SLOT_PICTURES = { ["data/ui_gfx/inventory/full_inventory_box.png"] = "box", ["data/ui_gfx/inventory/full_inventory_box_highlight.png"] = "lit" }
 function store_buttons()
   local found = {}
   for i, w in ipairs(gui_log) do
-    local every = w[1] == "image" and w[2] == PC.widgets.WHITE_PIXEL and w[6] == 2380
-    if every or (w[1] == "image" and SLOT_PICTURES[w[2]] and w[6] >= 2300 and w[6] < 2400 and (w[6] - 2300) % 20 == 0) then
+    if w[1] == "image" and SLOT_PICTURES[w[2]] and w[6] >= 2300 and w[6] < 2400 and (w[6] - 2300) % 20 == 0 then
       local b = { x = w[3], y = w[4], w = 20 * (w.sx or 1), h = 20 * (w.sy or 1), lit = SLOT_PICTURES[w[2]] == "lit", box = w, lines = {}, pictures = {} }
-      if every then
-        b.edge = gui_log[i + 1] and gui_log[i + 1].color
-        b.lit = b.edge ~= nil and b.edge[2] == 1 and b.edge[3] < 0.8
-      end
       local j = i + 1
       while gui_log[j] do
         local v = gui_log[j]
@@ -718,7 +709,7 @@ function store_buttons()
           if gui_log[j + 1] and gui_log[j + 1][1] == "tooltip" then b.tip = gui_log[j + 1][2] end
           break
         end
-        if v[1] == "image" and v[6] and ((not every and v[6] >= w[6] + 5 and v[6] < w[6] + 10) or (v[6] >= 2470 and v[6] < 2482)) then b.pictures[#b.pictures + 1] = v end
+        if v[1] == "image" and v[6] and v[6] >= w[6] + 5 and v[6] < w[6] + 10 then b.pictures[#b.pictures + 1] = v end
         if v[1] == "text" then b.lines[#b.lines + 1] = v end
         j = j + 1
       end
@@ -730,7 +721,7 @@ function store_buttons()
       -- (a slot's button with an item: also "Store" and the name the game gives the item while
       -- it is held, which the button's title had before it was "Store Item": the tests name
       -- the buttons so)
-      local slot = not every and (w[6] - 2300) / 20 + 1
+      local slot = (w[6] - 2300) / 20 + 1
       local c = slot and slot <= 4 and PC.item_slots(PLAYER)[slot]
       b.named = c and c.held_name and ("Store " .. c.held_name) or nil
       found[#found + 1] = b
@@ -752,6 +743,7 @@ end
 -- back to the one shown before unless stay, by the setting: no message of a page selected), the frames
 -- run as the tests run them: the mouse put on
 -- it, pressed, let go, and moved off.
+local function hex_of(c) return c and string.format("%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) or "ffffff" end
 local function run(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local function mouse_to(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
 local HAS_STORE = { mix_flask = true, mix_pouch = true, retrieve = true }   -- (the containers: the Mix pages only)
@@ -783,6 +775,34 @@ function new_flask_tip()
   local tip = mod_tip()
   mouse_to(1, screen_ui[2] - 1); run(2)
   return tip
+end
+-- Every item carried stored, as the Store buttons store them: a press on each slot's
+-- "Store Item" in turn (that can be used), as press_store (stay as there).
+function store_all(stay)
+  local was = PC.page()
+  if not HAS_STORE[was] then settings["potion_cellar.page"] = "retrieve"; run(2) end
+  for slot = 1, 4 do
+    local b = store_buttons()[slot]
+    if b and b.text == "Store Item" and b.tip == nil and hex_of(b.color) ~= "999999" then
+      mouse_to(b.x + b.w / 2, b.y + b.h / 2); run()
+      mouse_down = true; run(); mouse_down = false; run()
+      mouse_to(1, screen_ui[2] - 1); run()
+    end
+  end
+  if not HAS_STORE[was] and not stay then settings["potion_cellar.page"] = was; run(2) end
+end
+-- The mouse on the Store button of the slot that holds the item e, and left there (as
+-- hover_store).
+function hover_item(e)
+  if not HAS_STORE[PC.page()] then settings["potion_cellar.page"] = "retrieve"; run(2) end
+  for slot, c in ipairs(PC.item_slots(PLAYER)) do
+    if c and c.entity == e then
+      local b = store_buttons()[slot]
+      mouse_to(b.x + b.w / 2, b.y + b.h / 2); run(2)
+      return
+    end
+  end
+  error("no item slot holds " .. tostring(e), 2)
 end
 function hover_store(title, n)
   if not HAS_STORE[PC.page()] then settings["potion_cellar.page"] = "retrieve"; run(2) end

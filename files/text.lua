@@ -61,11 +61,12 @@ T.panel = {
 	-- inventory's four slots for items, drawn as the game's item slot, with its item's picture
 	-- in it and under it this; for a slot with nothing in it, the next one (grey); the slot a
 	-- new item goes in has the one after inside its box, and the next one under it, both gold;
-	-- and last the button that stores every item
+	-- another empty one has the last inside its box while the mouse is on it, in yellow (a
+	-- click chooses it)
 	store_item = "Store Item",
 	empty_slot = "Empty Slot",
 	selected_slot = "Selected",
-	store_every = "Store All",
+	select_slot = "Select",
 	-- What something would change in a number ({change} in empty_count, percent and
 	-- item_count, below): more in green, less in red. While the mouse is on one of those
 	-- buttons, how many more empty containers storing would give ("3+1x") and how much more of
@@ -144,15 +145,11 @@ T.panel = {
 -- Why a Store button is grey: its tooltip, and nothing else (no full
 -- stop at the end; a second sentence would go on a line of its own).
 T.store = {
-	-- Store All Items: you carry no item
-	none = "You have no items",
 	-- a slot's button: another mod is still doing something with its item ({mod}: that mod's
 	-- name)
 	other_mod = "{mod} has not finished with this item",
 	-- a slot's button: its item is one the cellar never takes (the Sampo)
 	fixed = "This item can't be stored",
-	-- Store All Items: every one you carry is such a one
-	fixed_all = "None of your items can be stored",
 }
 
 -- A Mix page: the new flask (or pouch) drawn large, the button beside it that makes it, and
@@ -188,9 +185,10 @@ T.mix = {
 	-- of its lines (on as many lines as it takes in the button), with no tooltip
 	no_empty_flask = "No Empty Potion Flasks",
 	no_empty_pouch = "No Empty Powder Pouches",
-	-- why the Mix button is grey otherwise: its tooltip then, and nothing else. Every one of
-	-- the inventory's slots for items is taken (also the message when a click on the Retrieve
-	-- page finds no room)
+	-- the big button, grey, while every one of the inventory's slots for items is taken: in
+	-- place of its lines, as those, with no tooltip
+	no_slot_button = "No Free Item Slots",
+	-- the message when a click on the Retrieve page finds no room
 	no_slot = "Your inventory has no free item slot",
 }
 
@@ -276,8 +274,7 @@ T.message = {
 	unticked = "{box} unticked",
 	-- a click on another page, {page} its name: "Mix Potions selected"
 	page = "{page} selected",
-	-- a Store button: one flask, one pouch, one other item ({name}: what it is called),
-	-- or several items ({n}: how many)
+	-- a Store button: one flask, one pouch, one other item ({name}: what it is called)
 	stored_flask = "flask stored",
 	stored_pouch = "pouch stored",
 	stored_jar = "jar stored",
@@ -285,7 +282,6 @@ T.message = {
 	stored_alchemist = "alchemist's flask stored",
 	stored_cocktail = "cocktail flask stored",
 	stored_item = "{name} stored",
-	stored_many = "{n} items stored",
 	-- the Mix button
 	made_flask = "potion made",
 	made_pouch = "pouch made",

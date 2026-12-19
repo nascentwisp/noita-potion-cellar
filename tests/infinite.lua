@@ -75,7 +75,7 @@ local function empties_drawn()
   return text .. ", " .. pouch
 end
 local function large()
-  for _, w in ipairs(gui_log) do if w[1] == "image" and w.sy == 3 and w[2]:find("_outline", 1, true) then return w end end
+  for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then return w end end
 end
 local INF = "\226\136\158"   -- the sign, as the game's font has it
 local GREY = hex(PC.widgets.DIM)
@@ -114,9 +114,9 @@ settings["potion_cellar.show_unowned"] = false; step(2)
 check(drawn("text", "Oil") and drawn("text", "Kiuaskivi") and drawn("text", "[ ] Show Unowned"), "unticked in the settings: everything is listed all the same")
 settings["potion_cellar.show_unowned"] = nil; step(2)
 local spare = make_container("flask", { water = 10 })
-PC.set_page("mix_flask"); hover_store("Store All")
+PC.set_page("mix_flask"); hover_item(spare)
 check(select(2, store_containers()):find("^potion " .. INF .. "<%+1>x#ffd966, jar ") ~= nil,
-  "the mouse on Store All: the green number of what storing would add, in the sign's number too (asked for in play): " .. select(2, store_containers()))
+  "the mouse on a flask's Store button: the green number of what storing would add, in the sign's number too (asked for in play): " .. select(2, store_containers()))
 mouse_at_ui(20, 300); PC.set_page("view"); step(2)
 EntityKill(spare); end_of_frame(); step(2)
 
@@ -151,8 +151,8 @@ check(GlobalsGetValue("potion_cellar_debug_log", ""):find("everything unlimited:
 -- What is stored is still counted -----------------------------------------------------------------------
 local odd = make_item("Odd Thing")
 PC.set_page("view"); step(3)
-press_store("Store All")
-check(not EntityGetIsAlive(flask) and not EntityGetIsAlive(jar) and kept(odd), "Store All: the flask and the jar are poured in, another item kept")
+store_all()
+check(not EntityGetIsAlive(flask) and not EntityGetIsAlive(jar) and kept(odd), "each stored: the flask and the jar are poured in, another item kept")
 check(PC.amounts.oil == 1400 and PC.amounts.water == 500 and PC.empties.flask == 2 and PC.empties.jar == 1, "what they held is added to what the cellar really holds, and they to its empty ones")
 check(globals["potion_cellar_amounts"] == "oil=1400;water=500" and globals["potion_cellar_empties"] == "2,0,1", "saved: " .. globals["potion_cellar_amounts"] .. " / " .. globals["potion_cellar_empties"])
 step(2)
@@ -176,7 +176,7 @@ local loaded = #entities_loaded
 press_on("Odd Thing")
 check(carried(odd) and #entities_loaded == loaded, "a press on the other item: the kept one itself is given back, nothing is made")
 -- a kept one of the game's stays kept
-PC.store(PLAYER, "all"); step(3)
+store_all(true); step(3)
 check(kept(brimstone) and kept(stone) and kept(odd), "(the three stored)")
 check(after("Kiuaskivi") == INF_TIMES, "a kept one of the game's items: its line still has the sign")
 press_on("Kiuaskivi")

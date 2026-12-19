@@ -73,12 +73,12 @@ local jar = make_container("flask", { oil = 250 }, { sprite = "data/ui_gfx/items
 local potion = make_container("flask", { water = 100 })
 step(2)
 printed = {}
-press_store("Store All")
-check(not EntityGetIsAlive(jar) and not EntityGetIsAlive(potion), "Store All: the jar is taken as the flask is, not kept whole")
+store_all()
+check(not EntityGetIsAlive(jar) and not EntityGetIsAlive(potion), "stored: the jar is taken as the flask is, not kept whole")
 check(PC.amounts.oil == 1250 and PC.amounts.water == 758, "what it held is added to the amounts")
 check(PC.empties.jar == 1 and PC.empties.flask == 3, "and it is one more empty jar, not one more empty flask")
 check(globals["potion_cellar_empties"] == "3,1,1", "saved with the run, after the flasks and the pouches: " .. tostring(globals["potion_cellar_empties"]))
-check(printed[#printed] == "Potion Cellar: 2 items stored", "(with the message of several items)")
+check(printed[#printed - 1] == "Potion Cellar: jar stored" and printed[#printed] == "Potion Cellar: flask stored", "(each with its message)")
 step(2)
 check(cells() == "potion 3x" .. GOLD .. ", jar 1x" .. HALF .. REST, "the count has the jars now, after the flasks, with the jar's picture: " .. cells())
 local held_jar = make_container("flask", {}, { sprite = "data/ui_gfx/items/jar.png", ui_name = "$item_jar_with_material" })
@@ -88,7 +88,7 @@ press_store("Store Empty Jar")
 check(PC.empties.jar == 2 and printed[#printed] == "Potion Cellar: jar stored", "Store Empty Jar (the game's name for it), an empty jar held: one more, with a message of its own: " .. tostring(printed[#printed]))
 -- a jar holding a material the list hasn't is kept whole, as such a flask is
 local odd = make_container("flask", { fire = 5 }, { sprite = "data/ui_gfx/items/jar.png" })
-step(2); press_store("Store All")
+step(2); store_all()
 check(EntityGetIsAlive(odd) and not carried(odd) and PC.empties.jar == 2 and PC.amounts.fire == nil, "a jar holding a material the list hasn't: kept whole, as such a flask is")
 
 -- The Mix Potions page -----------------------------------------------------------------------------
