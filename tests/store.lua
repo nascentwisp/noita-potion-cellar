@@ -148,7 +148,7 @@ local new_flask
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then new_flask = w end end
 -- (the panel here has no room for the whole row on one line: the containers and the new flask
 -- first, the slots on a line under them; on one line as on the game's panel: tests/containers.lua)
-check(store_containers()[1].picture[4] < store_buttons()[1].y and new_flask[3] == store_containers()[1].picture[3] + 2 * 65 - 4 + 4, "the containers, then the new flask right of them (asked for in play), the slots under them")
+check(store_containers()[1].picture[4] < store_buttons()[1].y and new_flask[3] == store_containers()[1].picture[3] + 3 * 65 - 4 + 4 + math.floor((65 + 2 * 4 - 48) / 2), "the containers, then the new flask right of them (asked for in play), the slots under them")
 PC.set_page("retrieve"); step(2)
 local function slot_colors()
   local t = {}

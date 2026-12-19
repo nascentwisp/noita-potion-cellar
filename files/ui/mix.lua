@@ -1,15 +1,16 @@
 -- Potion Cellar: a Mix page's lines under the list (Mix Potions: a new flask of the liquids and
 -- gases; Mix Powders: a new pouch of the powders), in this order (asked for in play):
---   (flask) x 3  (jar) x 0  (the new        [ Mix Potion \    [slot] [slot] [slot] [slot]
---   (bottle) x 1 (...)       flask, large)  [    61%     /    Store  Empty  Empty  Empty
---   (...)                   [Reset Mixture]                   Item   Slot   Slot   Slot
+--   FLASKS                                                             ITEMS
+--   (flask) x 3  (jar) x 0  (bottle) x 1  (the new        [ Mix New Potion \  [slot] [slot] [slot] [slot]
+--   (...)        (...)                     flask, large)  [      61%      /  Store  Empty  Empty  Empty
+--                                         [Reset Mixture]                    Item   Slot   Slot   Slot
 -- How many empty ones the cellar has of each container the page makes in (PC.carry draws them
 -- there; on Mix Powders the pouch alone, in the middle of the grid's room: asked for in play),
 -- with on Mix Potions a press on a container's cell choosing what the new potion is
 -- made in (the beer bottle, the alchemist's flask, the cocktail); the new flask, filling up,
 -- in layers, with what is picked on the list's lines (files/ui/list.lua), and under it the
 -- button that un-picks everything; the button that makes it, an arrow pointing to the item
--- slots, where the new one goes ("Mix Powder" on Mix Powders; with nothing picked "Retrieve
+-- slots, where the new one goes ("Mix New Powder" on Mix Powders; with nothing picked "Retrieve
 -- Empty Potion Flask", or of the container chosen, on as many lines as it takes: asked for in
 -- play); then what the inventory holds and storing it (files/ui/store.lua: PC.carry). Each is
 -- in the middle of the part's height, the arrow's middle at the screen's middle (asked for in
@@ -29,7 +30,7 @@
 -- button or the slots): "Potion Flask 100% Full", "Contains:" and what goes in, bottom layer
 -- first; with nothing picked "Potion Flask" and "Empty".
 -- While it can't be made the button is grey: with no empty flask of any kind (or pouch) it
--- reads "Mix Potion" (or "Mix Powder") alone, with the mod's tooltip above it, "No Empty
+-- reads "Mix New Potion" (or "Mix New Powder") alone, with the mod's tooltip above it, "No Empty
 -- Flasks" (asked for in play), and the picture is faded and empty; with no free item slot it
 -- says so itself, "No Free Item Slots", with no tooltip. A press that has just greyed it out
 -- shows no tooltip until the mouse has moved off it (PC.ui.mix_clicked), as a Store button.
@@ -119,7 +120,7 @@ local function label_lines(gui, text, width)
 	return lines
 end
 
--- The Mix button's body: as wide as the widest of "Mix Potion", "Mix Powder", "100%" and
+-- The Mix button's body: as wide as the widest of "Mix New Potion", "Mix New Powder", "100%" and
 -- "Reset Mixture" (so that the longer labels go on lines as they did) and four times the
 -- padding; as tall as the label that takes the most lines needs, the padding between them and
 -- above and below (asked for in play: smaller than the part). The same on both Mix pages.
@@ -140,7 +141,8 @@ end
 -- are here). The part is as tall as its tallest piece (the grid, at the game's size); the
 -- picture as large as fits in that with Reset Mixture under it (whole times the list's).
 -- Where the pieces fit on one line (the game's panel always): in this order (asked for in
--- play), each in the middle of the part's height, the arrow's middle at middle (from the
+-- play), each in the middle of the part's height, but the grid and the slots with their tops
+-- level, so that their headings are on one line, the arrow's middle at middle (from the
 -- part's left: the screen's middle, asked for in play) as near as the others leave room for,
 -- the grid and the new flask packed left of it and the slots right of it. Where they don't,
 -- they go on as many lines as they take, from the left.
@@ -176,6 +178,8 @@ function PC.part_layout(gui, player, w, middle)
 		L.grid.x = L.block.x - pad - gw
 		L.slots.x = ax + L.arrow.w + 2 * pad
 		for _, p in ipairs(pieces) do p.y = math.floor((h - p.h) / 2) end
+		L.grid.y = math.min(L.grid.y, L.slots.y)
+		L.slots.y = L.grid.y
 		L.height = h
 		return L
 	end

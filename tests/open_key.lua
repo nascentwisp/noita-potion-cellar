@@ -9,7 +9,9 @@
 -- (measured in play; the stand-in doesn't fire wands). The inventory opening closes the
 -- cellar. The panel appears
 -- as the game's wand panels do (the kit's part): inside the game's fade-in, its box growing
--- to its size and a little past it, both started anew each time the key opens it.
+-- to its size and a little past it, both started anew each time the key opens it. It opens
+-- and closes with the game's own sounds for its inventory opening and closing (asked for in
+-- play); closed by the inventory opening it has none, the game's own being played then.
 dofile("tests/support/stubs.lua")
 -- (how many frames each GUI has had started)
 local frames_started = {}
@@ -44,8 +46,10 @@ check(dark() < 0.0001, "(and closed again, its darkening faded out)")
 
 -- The key -----------------------------------------------------------------------------------------
 comps[CONTROLS].f.mButtonDownRight, comps[CONTROLS].f.mButtonDownFire = true, true   -- (held as the key is pressed)
+local sounds_before = #sounds
 tap(KEY_CELLAR); step()
 check(panel() ~= nil and drawn("text", "POTION CELLAR") and PC.cellar_open, "the key pressed: the panel is drawn, the inventory closed")
+check(sounds_since(sounds_before) == "data/audio/Desktop/ui.bank ui/inventory_open", "with the game's sound of its inventory opening (asked for in play): " .. sounds_since(sounds_before))
 check(covers(false) == nil, "the mod draws nothing to see over the screen: the wands, items and bars are not darkened")
 local cover = covers(true)
 check(cover and cover[3] == 0 and cover[4] == 0 and cover.sx * 18 >= 640 and cover.sy * 18 >= 640,
@@ -69,8 +73,10 @@ check(controls() == true and (globals["potion_cellar_controls_off"] or "") == ""
 check(comps[CONTROLS].f.mButtonDownRight == true and comps[CONTROLS].f.mButtonDownFire == true, "and the mod writes nothing into what was held down as it opened (a held fire button: tests/held_fire.lua)")
 step(5)
 check(panel() ~= nil and covers(true) and math.abs(dark() - 0.5) < 0.001 and controls() == true, "the key let go: it stays open, and as dark, the square under the mouse each frame")
+sounds_before = #sounds
 keys_down[KEY_CELLAR] = true; step(); step(3)
 check(PC.cellar_open == false and panel() == nil, "the key pressed and held: closed once, not opened again while it is held")
+check(sounds_since(sounds_before) == "data/audio/Desktop/ui.bank ui/inventory_close", "with the game's sound of its inventory closing, once: " .. sounds_since(sounds_before))
 keys_down[KEY_CELLAR] = nil; step()
 check(#anim_log == 0, "closed: no animation is asked for")
 check(panel() == nil and #gui_log == 0 and controls() == true, "closed: nothing drawn, the square neither (a click fires the wand again)")
@@ -193,8 +199,10 @@ check(PC.cellar_open == false and controls() == true, "and closes")
 -- (the controls are on while the cellar is open, so the inventory's key works)
 tap(KEY_CELLAR); step(2)
 check(PC.cellar_open, "(opened again)")
+sounds_before = #sounds
 inventory_open = true; step()
 check(PC.cellar_open == false and panel() == nil and covers(true) == nil and log():find("the inventory opened", 1, true), "the inventory opened while the cellar is open: the cellar closes, its square gone")
+check(sounds_since(sounds_before) == "", "with no sound of the mod's: the game plays its own for the inventory opening")
 inventory_open = false; step(2)
 check(PC.cellar_open == false, "and stays closed when the inventory is closed again")
 io.write("\nall checks passed\n")

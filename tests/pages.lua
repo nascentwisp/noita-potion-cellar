@@ -122,7 +122,7 @@ check(boxes() == 0 and drawn("text", "Retrieve Empty") and #store_containers() =
 check(slots_place() == slots_at, "and the Store buttons as high again")
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "retrieve" and printed[#printed] == "Potion Cellar: Retrieve Misc Items selected", "Retrieve Misc Items: " .. tostring(printed[#printed]))
-check(boxes() == 0 and #store_buttons() == 4 and not drawn("text", "Mix Potion") and not drawn("text", "Mix Powder") and not drawn("text", "Sand") and not drawn("text", "Oil"),
+check(boxes() == 0 and #store_buttons() == 4 and not drawn("text", "Mix New Potion") and not drawn("text", "Mix New Powder") and not drawn("text", "Sand") and not drawn("text", "Oil"),
   "no Mix button, no boxes, no substance")
 PC.panel_parts.usual.h = nil; step(2)
 

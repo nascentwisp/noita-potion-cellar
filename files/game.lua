@@ -126,11 +126,14 @@ local function open_cellar(player)
 	PC.cellar_open = true
 	PC.ui.panel_focus = true
 	PC.log("cellar opened")
+	PC.sound("open")
 	hold_fire_back(player)
 end
-local function close_cellar(player)
+-- (quiet: closed by the inventory opening, which has the game's own sound)
+local function close_cellar(player, quiet)
 	PC.cellar_open = false
 	PC.log("cellar closed")
+	if not quiet then PC.sound("close") end
 end
 
 -- Closing the inventory, for the key pressed while it is open (asked for in play: the
@@ -224,7 +227,7 @@ local function with_player()
 	-- inventory takes the cellar's place)
 	if PC.cellar_open and GameIsInventoryOpen() then
 		PC.log("the inventory opened")
-		close_cellar(player)
+		close_cellar(player, true)
 	end
 	local open = PC.cellar_open
 	held_fire_frame(player, open)

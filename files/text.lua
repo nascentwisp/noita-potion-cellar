@@ -77,6 +77,8 @@ T.panel = {
 	-- Above those four slots, at the left of the first, in the grey of the inventory's own
 	-- WANDS, ITEMS and SPELLS
 	items_heading = "ITEMS",
+	-- Above the containers on the Mix Potions page, at their top left, in the same grey
+	flasks_heading = "FLASKS",
 	-- What something would change in a number ({change} in empty_count, percent and
 	-- item_count, below): more in green, less in red. While the mouse is on one of those
 	-- buttons, how many more empty containers storing would give ("x 3+1") and how much more of
@@ -169,8 +171,8 @@ T.store = {
 T.mix = {
 	-- the big button: its label on Mix Potions and on Mix Powders, and under it how full the
 	-- new one will be
-	button_flask = "Mix Potion",
-	button_pouch = "Mix Powder",
+	button_flask = "Mix New Potion",
+	button_pouch = "Mix New Powder",
 	percent = "{percent}%",
 	-- the big button while nothing is picked, in place of those two lines (on as many lines as
 	-- it takes in the button): an empty one of the container it is made in comes out, by the

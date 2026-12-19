@@ -104,6 +104,8 @@ PC.SOUNDS = {
 	retrieve = { "event_cues/pick_item_generic/create", "data/audio/Desktop/event_cues.bank" },   -- an item given back (the game's pickup cue; a new one, with everything unlimited, has the pickup's own)
 	select = "button_click",           -- an empty slot chosen, a container chosen, Reset Mixture
 	slider = "item_move_over_new_slot",   -- a press on an amount's slider, and each tenth of the container it then crosses
+	open = "inventory_open",           -- the cellar opened: the game's sound of its inventory opening (asked for in play)
+	close = "inventory_close",         -- and closed by its key: the inventory's closing
 }
 function PC.sound(name)
 	local s = PC.SOUNDS[name]

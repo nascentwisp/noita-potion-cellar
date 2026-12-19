@@ -79,10 +79,9 @@ local function count_parts(kind, change, color)
 end
 local function count_width(gui, kind, change) return List.changed_width(gui, count_parts(kind, change)) end
 
--- A container's tooltip: its name, then how much it holds when that isn't what a flask holds,
--- then, for one the game runs no reactions in (PC.NO_REACTIONS: the cocktail), that it
--- doesn't, then last (on Mix Potions: whether a click chooses it), or nil. The second part
--- is "" for nothing.
+-- A container's tooltip: its name, then the lines under it: how much it holds when that isn't
+-- what a flask holds, then, for one the game runs no reactions in (PC.NO_REACTIONS: the
+-- cocktail), that it doesn't, then last (on Mix Potions: whether a click chooses it), or nil.
 local function container_tip(kind, last)
 	local lines = {}
 	if PC.CAPACITY[kind] ~= PC.CAPACITY[PC.FILLED_AS[kind]] then
@@ -90,18 +89,27 @@ local function container_tip(kind, last)
 	end
 	if PC.NO_REACTIONS[kind] then lines[#lines + 1] = T.container_no_reactions end
 	if last then lines[#lines + 1] = last end
-	return { T.container[kind], table.concat(lines, "\n") }
+	return { T.container[kind], lines }
 end
 
 -- The containers ---------------------------------------------------------------------------------
--- A grid of cells, COLUMNS wide, as many rows as the six containers take, the padding between
--- two each way; a cell is a container's picture at twice the list's size, the padding, and its
--- number (with room for what storing would add, so nothing moves when it is shown), every cell
--- as wide as the widest needs. choose (Mix Potions: what the new potion is made in): { chosen,
--- pick(container) }.
+-- A grid of cells, COLUMNS wide (three, in two rows: asked for in play), as many rows as the
+-- six containers take, the padding between two each way; a cell is a container's picture at
+-- twice the list's size, the padding, and its number (with room for what storing would add,
+-- so nothing moves when it is shown), every cell as wide as the widest needs. Above it a
+-- heading, as the item slots have (asked for in play: FLASKS at the top left), which the
+-- grid's room always has. choose (Mix Potions: what the new potion is made in): { chosen,
+-- pick(container) }. A cell's tooltip is the mod's own, above the grid's first row, over the
+-- cell (so it covers the list and the heading, as an item slot's does, and no container):
+-- the game's own went down from the cell, off the screen's bottom with the cocktail's four
+-- lines (seen in play).
 local BIG = 2                                   -- the pictures here: twice the list's
 local CELL_PICTURE = 16 * BIG
-local COLUMNS = 2
+local COLUMNS = 3
+-- A heading: its letters in the grey of the game's WANDS, ITEMS and SPELLS, 1 right of what
+-- it is over, the padding between their foot and that. Its height, with that padding.
+local HEADING_IN = 1
+local function heading_h() return TEXT_INK + PC.list.padding() end
 local HALF_ALPHA = 0.65                         -- a container a click would choose: its picture
 local HALF = { 0.8, 0.8, 0.8 }                  -- and its number, half dimmed
 -- (ten for each container, in PC.CONTAINERS' order: its outline's, its picture's, then its area)
@@ -116,20 +124,23 @@ local function grid(gui)
 	for _, kind in ipairs(PC.CONTAINERS) do number = math.max(number, count_width(gui, kind, MOST_ADDED)) end
 	local cell = CELL_PICTURE + pad + number
 	local rows = math.ceil(#PC.CONTAINERS / COLUMNS)
-	return cell, COLUMNS * cell + (COLUMNS - 1) * pad, rows * CELL_PICTURE + (rows - 1) * pad
+	return cell, COLUMNS * cell + (COLUMNS - 1) * pad, heading_h() + rows * CELL_PICTURE + (rows - 1) * pad
 end
 function Part.grid_size(gui)
 	local _, w, h = grid(gui)
 	return w, h
 end
-local function draw_cells(gui, kinds, x, y, changes, choose)
+local function draw_cells(gui, kinds, x, y, changes, choose, heading)
 	local pad = PC.list.padding()
 	local cell, gw, gh = grid(gui)
 	-- (one alone, the pouch: in the middle of the grid's room, its picture and its number as
-	-- they are with nothing to change)
+	-- they are with nothing to change, and no heading)
 	if #kinds == 1 then
 		local w = CELL_PICTURE + pad + count_width(gui, kinds[1], 0)
 		x, y = x + math.floor((gw - w) / 2), y + math.floor((gh - CELL_PICTURE) / 2)
+	else
+		if heading then W.text(gui, x + HEADING_IN, y - TEXT_TOP, heading, W.LABEL, W.z - 1) end
+		y = y + heading_h()
 	end
 	for i, kind in ipairs(kinds) do
 		local px = x + ((i - 1) % COLUMNS) * (cell + pad)
@@ -155,7 +166,10 @@ local function draw_cells(gui, kinds, x, y, changes, choose)
 		end
 		PC.list.draw_empty(gui, CELL_ID[kind], px, py, kind, nil, alpha, BIG, outline)
 		List.draw_changed(gui, px + CELL_PICTURE + pad, py + math.floor((CELL_PICTURE - TEXT_INK) / 2) - TEXT_TOP, count_parts(kind, changes and changes[kind], color))
-		W.hit_area(gui, CELL_ID[kind] + 2, px, py, cell, CELL_PICTURE, W.z - 2, tip)
+		W.hit_area(gui, CELL_ID[kind] + 2, px, py, cell, CELL_PICTURE, W.z - 2)
+		if W.mouse_in(px, py, cell, CELL_PICTURE) then
+			PC.tooltip.show("container " .. kind, tip[1], tip[2], { x = px, y = y, w = cell, h = CELL_PICTURE, above = true })
+		end
 	end
 end
 
@@ -375,12 +389,9 @@ local Carry = PC.carry
 
 local function containers(kind) return kind and PC.containers_shown(kind) or {} end
 
--- Above the slots, a heading as the inventory has over its own (asked for in play): its
--- letters in the grey of the game's WANDS, ITEMS and SPELLS, 1 right of the first slot's box,
--- as the game's are of its first item slot (measured in a screenshot), the padding between
--- their foot and the boxes. Its height, with that padding.
-local HEADING_IN = 1
-local function heading_h() return TEXT_INK + PC.list.padding() end
+-- Above the slots, a heading as the inventory has over its own (asked for in play): 1 right
+-- of the first slot's box, as the game's is of its first item slot (measured in a
+-- screenshot); heading_h, above.
 
 -- The buttons' height in a part w wide (nil: on one line), with the heading.
 function Carry.height(gui, player, w)
@@ -427,7 +438,7 @@ function Carry.draw(gui, player, x, y, w, more)
 		for kind, n in pairs(more.taken) do changes[kind] = (changes[kind] or 0) - n end
 	end
 	local kinds = containers(more.kind)
-	if #kinds > 0 and more.cells then draw_cells(gui, kinds, more.cells.x, more.cells.y, changes, more.choose) end
+	if #kinds > 0 and more.cells then draw_cells(gui, kinds, more.cells.x, more.cells.y, changes, more.choose, more.kind == "flask" and T.flasks_heading or nil) end
 	for i, b in ipairs(found) do
 		local id = W.ID.STORE_BUTTON + 20 * (i - 1)
 		local can = b.found ~= nil
