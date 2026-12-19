@@ -49,11 +49,14 @@ BY_HAND = {
 }
 # The same, for a name that a liquid or a powder shares with a solid or a fire (what only a
 # flask's reactions make): set so that the liquid or powder, the one a player meets, is the
-# name alone as far as it can be, as Ice is above. (Not chosen in play.)
+# name alone as far as it can be, as Ice is above (not chosen in play), and the solid is
+# "Solid", the list's word for its type, where the wiki says "Static" (chosen in play).
 BY_HAND_SOLIDS = {
     "concrete_sand": ("Dust", ""),                    # Concrete: the name alone
-    "concrete_static": ("", "Static"),                # Concrete - Static: the wiki's word for the solid Ice
-    "endslime_blood": ("Blood", ""),                  # Hell Slime: the name alone (the solid is Static)
+    "concrete_static": ("", "Solid"),                 # Concrete - Solid
+    "ice_static": ("Static", "Solid"),                # Ice - Solid
+    "endslime": ("Static", "Solid"),                  # Hell Slime - Solid
+    "endslime_blood": ("Blood", ""),                  # Hell Slime: the name alone (the solid is Solid)
     "liquid_fire": ("Generic (Potion)", "Potion"),    # Fire - Potion (chosen in play; Liquid Fire is another material's name); Fire is the fire
 }
 BY_HAND.update(BY_HAND_SOLIDS)
@@ -194,7 +197,7 @@ def main():
         "-- the one that is the name alone). Made by dev/wiki_labels.py, which has the rule, from",
         "-- the wiki's material pages as they were on " + today + ": not edited by hand.",
         "-- (" + ", ".join(sorted(set(BY_HAND) - set(BY_HAND_SOLIDS))) + ": as the script's own list has them, chosen in play.)",
-        "-- (" + ", ".join(sorted(BY_HAND_SOLIDS)) + ": as its second list has them, so that a liquid or powder is the name alone beside a solid or a fire.)",
+        "-- (" + ", ".join(sorted(BY_HAND_SOLIDS)) + ": as its second list has them, so that a liquid or powder is the name alone beside a solid or a fire, and a solid is Solid where the wiki says Static.)",
         "-- The labels are the wiki's (https://noita.wiki.gg, CC BY-NC-SA 3.0).",
         "PC.wiki_labels = {",
     ]

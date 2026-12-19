@@ -92,7 +92,8 @@ end
 
 -- The lines with each family's as one: its name, the count of all its items, the
 -- picture most of its lines have (the first by path of several such), and members: the
--- names of the lines it is, each once, by name (for its tooltip, files/ui/list.lua).
+-- names of the lines it is, each once, by name (for its tooltip, files/ui/list.lua), with
+-- member_files: by a member's name, the files of its lines (PC.line_files).
 -- The key of a family's merged line.
 function PC.family_key(family) return "family | " .. family end
 function PC.items_merged(lines)
@@ -104,7 +105,7 @@ function PC.items_merged(lines)
 			local m = by_family[l.family]
 			if not m then
 				local name = PC.text.item.family[l.family]
-				m = { key = PC.family_key(l.family), name = name, lower = string.lower(name), game_name = name, family = l.family, count = 0, entities = {}, pictures = {}, members = {}, has_member = {} }
+				m = { key = PC.family_key(l.family), name = name, lower = string.lower(name), game_name = name, family = l.family, count = 0, entities = {}, pictures = {}, members = {}, has_member = {}, member_files = {} }
 				by_family[l.family] = m
 				out[#out + 1] = m
 			end
@@ -112,6 +113,13 @@ function PC.items_merged(lines)
 			if not m.has_member[l.name] then
 				m.has_member[l.name] = true
 				m.members[#m.members + 1] = l.name
+				m.member_files[l.name] = {}
+			end
+			local files = m.member_files[l.name]
+			for _, file in ipairs(PC.line_files(l)) do
+				local seen = false
+				for _, f in ipairs(files) do seen = seen or f == file end
+				if not seen then files[#files + 1] = file end
 			end
 			for _, e in ipairs(l.entities) do m.entities[#m.entities + 1] = e end
 			if l.sprite then m.pictures[l.sprite] = (m.pictures[l.sprite] or 0) + 1 end
@@ -175,6 +183,7 @@ end
 -- tablet: the tablet's name with the picture of the anvil's file. Read once.
 local known = nil
 local gives = {}
+local known_files = {}   -- by a line's key: the game's files it is made from, in the list's order
 function PC.known_items()
 	if known then return known end
 	known = {}
@@ -191,7 +200,12 @@ function PC.known_items()
 			known[#known + 1] = line
 			give.name = line.name
 			gives[line.key] = give
+			known_files[line.key] = {}
 		end
+		local files = known_files[line.key]
+		local seen = false
+		for _, file in ipairs(files) do seen = seen or file == give.file end
+		if not seen then files[#files + 1] = give.file end
 		return line
 	end
 	local forged = nil
@@ -220,6 +234,23 @@ function PC.known_items()
 	end
 	PC.log("the game's items: " .. read .. " of " .. #(PC.item_files or {}) .. " files read, " .. #known .. " lines by name and picture")
 	return known
+end
+
+-- The files a line's items are made from, for its tooltip (files/ui/list.lua; asked for in
+-- play): the game's that give its line (PC.known_items), then those of its kept items that
+-- are other files (another mod's item, say), each once; an item made from no file has none.
+function PC.line_files(line)
+	PC.known_items()
+	local files, seen = {}, {}
+	local function add(file)
+		if file and file ~= "" and not seen[file] then
+			seen[file] = true
+			files[#files + 1] = file
+		end
+	end
+	for _, file in ipairs(known_files[line.key] or {}) do add(file) end
+	for _, e in ipairs(line.entities or {}) do add(EntityGetFilename(e)) end
+	return files
 end
 
 -- How a new one of a line's item is made (key: the line's), for when everything is unlimited

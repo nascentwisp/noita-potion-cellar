@@ -1,8 +1,12 @@
 -- A line's tooltip, beyond the whole name of a name cut short (each asked for in play):
 --   * on the Browse Cellar page, every substance's line: its name, then the game's id of its
---     material ("ID: water_ice"), so that it can be looked up;
+--     material in brackets ("(water_ice)"), so that it can be looked up;
+--   * there, every item's line: its name, then the game's file it is made from ("File:
+--     data/entities/items/pickup/moon.xml"), and a kept item's own file;
 --   * there, a line that is several things as one (Merge Visual Variants): its name, then
---     "Includes:" and each of them on a line of its own, indented, a material with its id;
+--     "Includes:" and each of them on a line of its own, indented, with its id or file;
+--   * anywhere in the line's cell, up to the grid's lines, so that there is no place between
+--     two cells with no tooltip (asked for in play);
 --   * on the Retrieve Misc Items page, a stored item with something of its own that its line
 --     doesn't say: its name, then "Next Retrieved:" and that of the one a click gives back (a
 --     runestone on or off, how often an orb was kicked, the crystal key's description, what a
@@ -77,12 +81,29 @@ tap(KEY_CELLAR)
 step(3)
 
 -- Includes ---------------------------------------------------------------------------------------
-check(tip_on("Water") == "Water|Includes:\n" .. I .. "Water (ID: water)\n" .. I .. "Water - Temp (ID: water_temp)",
+check(tip_on("Water") == "Water|Includes:\n" .. I .. "Water (water)\n" .. I .. "Water - Temp (water_temp)",
   "Merge Visual Variants ticked: the line that is Water and its colour has its name, then Includes: and each of them on a line of its own, indented, with the game's id of each: " .. tostring(tip_on("Water")))
-check(tip_on("Chilly Water") == "Chilly Water|ID: water_ice", "a line that is one material: its name, and the game's id of it on the next line (asked for in play): " .. tostring(tip_on("Chilly Water")))
-check(tip_on("Emerald Tablet") == "Emerald Tablet|Includes:\n" .. I .. "Emerald Tablet - Thoth\n" .. I .. "Emerald Tablet - Vol. II",
-  "a set of items that only read differently, as one line: the same, with each item's own line")
-check(tip_on("Kuu") == nil, "an item on its own has none")
+check(tip_on("Chilly Water") == "Chilly Water|(water_ice)", "a line that is one material: its name, and the game's id of it on the next line (asked for in play): " .. tostring(tip_on("Chilly Water")))
+check(tip_on("Emerald Tablet") == "Emerald Tablet|Includes:\n" .. I .. "Emerald Tablet - Thoth (File: data/entities/items/books/book_01.xml)\n" .. I .. "Emerald Tablet - Vol. II (File: data/entities/items/books/book_02.xml)",
+  "a set of items that only read differently, as one line: the same, with each item's own line and its file: " .. tostring(tip_on("Emerald Tablet")))
+check(tip_on("Kuu") == "Kuu|File: data/entities/items/pickup/moon.xml", "an item on its own: its name, and the game's file it is made from (asked for in play): " .. tostring(tip_on("Kuu")))
+
+-- anywhere in a line's cell: under its picture, up to the grid line between it and the next
+-- row, and left of its picture, in the padding (a picture's top is 3 above its name's text
+-- here; the lines are 20 apart, a picture of 16 and the padding 4, the grid line 1 into it)
+local function title_at(x, y)
+  mouse_at(x, y); step(2)
+  local t = own_tip()
+  mouse_at(20, 470); step()
+  return t and t.title or ""
+end
+local chilly_w = drawn("text", "Chilly Water")
+local pic_x, pic_y = chilly_w[3] - 20, chilly_w[4] - 3
+-- (Chilly Water the first row here, Crystal Key the second)
+check(title_at(pic_x + 4, pic_y + 16.5) == "Chilly Water" and title_at(pic_x - 1.5, pic_y + 8) == "Chilly Water" and title_at(pic_x + 4, pic_y - 3.5) == "Chilly Water",
+  "the mouse in the line's cell outside its picture and name (under it up to the grid line, left of it, above it up to the list's edge): its tooltip (asked for in play)")
+check(title_at(pic_x + 4, pic_y + 17.5) == "Crystal Key" and title_at(pic_x + 4, pic_y + 20 - 2.5) == "Crystal Key" and title_at(pic_x + 4, pic_y + 20 - 3.5) == "Chilly Water",
+  "past the grid line the next row's cell, its tooltip, from the grid line on: the two meet with no gap")
 -- the colour: a merged line's name a little warmer than the others'
 local function color_of(name) local w = drawn("text", name); return w and w.color and table.concat(w.color, ",") end
 check(color_of("Water") == "0.66,0.6,0.5" and color_of("Emerald Tablet") == "0.66,0.6,0.5" and color_of("Chilly Water") == "0.6,0.6,0.6" and color_of("Kuu") == "0.6,0.6,0.6",
@@ -102,7 +123,7 @@ check(t.texts[1][3] == line_x + 16 + 16 + 10 and t.texts[2][3] == t.texts[1][3] 
   "right of the square under the mouse, 10 from it, every line beginning where the first does")
 check(t.texts[1][4] == water[4] - 5 + 2 and t.texts[2][4] == t.texts[1][4] + 11 + 2 and t.texts[3][4] == t.texts[2][4] + 13,
   "level with the line's top; the lines under the name 2 under it and 13 apart, as the game has them")
-check(t.box and t.box[2] == t.texts[1][3] - 5 and t.box[4] == 5 * #(I .. "Water - Temp (ID: water_temp)") + 10 and t.box.z == -10099,
+check(t.box and t.box[2] == t.texts[1][3] - 5 and t.box[4] == 5 * #(I .. "Water - Temp (water_temp)") + 10 and t.box.z == -10099,
   "in a box of data/ui_gfx/decorations/9piece0_gray.png 5 larger on every side, behind the text: " .. tostring(t.box and t.box[4]))
 local function anim(kind) for i = #anim_log, 1, -1 do if anim_log[i][1] == kind then return anim_log[i] end end end
 check(anim("fade")[2] == PC.widgets.ID.TIP_FADE and anim("fade")[3] == 0.1 and anim("fade")[5] == false and anim("scale")[3] == 0.07,
@@ -119,7 +140,7 @@ PC.panel_parts.usual.x = 520; step(3)
 water = drawn("text", "Water")
 mouse_at(water[3] + 2, water[4] + 3); step(2)
 t = own_tip()
-local width = 5 * #(I .. "Water - Temp (ID: water_temp)")
+local width = 5 * #(I .. "Water - Temp (water_temp)")
 check(t.texts[1][3] == water[3] - 20 + 16 - 10 - width and t.texts[2][3] == t.texts[1][3] and t.texts[3][3] == t.texts[1][3],
   "with no room for it right of the square: left of it, 10 from it, its lines still aligned to the left: " .. t.texts[1][3])
 mouse_at(20, 470); step()
@@ -127,8 +148,8 @@ PC.panel_parts.usual.x = TEST_PLACE.x; step(3)
 
 PC.set_box("merge_display", false); step(2)
 check(color_of("Water") == "0.6,0.6,0.6" and color_of("Water - Temp") == "1,1,1", "unmerged: no touch of gold, owned or not")
-check(tip_on("Water") == "Water|ID: water" and tip_on("Water - Temp") == "Water - Temp|ID: water_temp" and tip_on("Emerald Tablet - Thoth") == nil,
-  "Merge Visual Variants unticked: the lines are each one thing: a material's with its id, an item's with none")
+check(tip_on("Water") == "Water|(water)" and tip_on("Water - Temp") == "Water - Temp|(water_temp)" and tip_on("Emerald Tablet - Thoth") == "Emerald Tablet - Thoth|File: data/entities/items/books/book_01.xml",
+  "Merge Visual Variants unticked: the lines are each one thing: a material's with its id, an item's with its file")
 PC.set_box("merge_display", true); step(2)
 
 -- Next Retrieved ---------------------------------------------------------------------------------
@@ -150,12 +171,16 @@ add_tag(key, "alchemist_key")
 add_comp(key, "VariableStorageComponent", { name = "music_machine", value_int = 2 })
 -- (a flask of another look, one the cellar doesn't know as a container, is kept whole)
 local flask = make_container("flask", { fire = 500 }, { sprite = "data/ui_gfx/items/potion_of_another_mod.png" })
-local stone = make_item("$item_moon", { sprite = "data/ui_gfx/items/moon.png" })
+local stone = make_item("$item_moon", { sprite = "data/ui_gfx/items/moon.png", file = "data/entities/items/pickup/moon_of_another_mod.xml" })
 step()
 store_all()
 check(EntityGetParent(flask) == holder() and EntityGetParent(key) == holder(), "(the key, the flask and the stone are kept)")
 step(2)
-check(tip_on("Runestone Of Weight") == nil and tip_on("Shiny Orb") == nil, "on the Browse Cellar page a kept item has no such tooltip")
+check(tip_on("Runestone Of Weight") == "Runestone Of Weight|File: data/entities/items/pickup/runestones/runestone_slow.xml",
+  "on the Browse Cellar page a kept item has no Next Retrieved, only its file: " .. tostring(tip_on("Runestone Of Weight")))
+check(tip_on("Kuu") == "Kuu|File: data/entities/items/pickup/moon.xml\nFile: data/entities/items/pickup/moon_of_another_mod.xml",
+  "one kept from another file than the game's for its line: both, the game's first: " .. tostring(tip_on("Kuu")))
+check(tip_on("Potion") == nil, "a kept item made from no file (here a flask of another look the stand-in makes so): none, its name being whole")
 
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Next Retrieved:\n" .. I .. "Inactive",

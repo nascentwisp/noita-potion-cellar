@@ -42,9 +42,9 @@ check(tips() == "", "the mouse off the list: no line has a tooltip")
 mouse_on(cut_name())
 check(tips() == "Unstable Teleportatium", "the mouse on a line whose name is cut: a tooltip, the whole name: " .. tips())
 mouse_on(drawn("text", "Unstable Teleportat"))
-check(tips() == "Unstable Teleportat" and own_tip().lines[1] == "ID: m2", "on a line whose name is whole, on Browse Cellar: its name too, for the game's id under it: " .. tips())
+check(tips() == "Unstable Teleportat" and own_tip().lines[1] == "(m2)", "on a line whose name is whole, on Browse Cellar: its name too, for the game's id under it: " .. tips())
 mouse_on(drawn("text", "Water"))
-check(tips() == "Water" and own_tip().lines[1] == "ID: m3", "and on a short one")
+check(tips() == "Water" and own_tip().lines[1] == "(m3)", "and on a short one")
 
 -- A wider column: the longer name fits, and has no tooltip any more.
 PC.panel_parts.usual.w = 300; step(3)

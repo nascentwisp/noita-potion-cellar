@@ -154,8 +154,13 @@ T.panel = {
 	-- Browse Cellar, a substance's line (always, not only while its name is cut short): under
 	-- its name the game's id of its material; and for a line that is several as one, each of
 	-- them under "Includes:" with its id
-	line_id = "ID: {id}",
-	member_id = "{name} (ID: {id})",
+	line_id = "({id})",
+	member_id = "{name} ({id})",
+	-- the same for an item's line: the game's file it is made from (one line for each file,
+	-- where several give the line), and for a line that is several as one each of them with
+	-- its files ({file}: several joined with ", ")
+	line_file = "File: {file}",
+	member_file = "{name} (File: {file})",
 	-- Retrieve Misc Items, a stored item with something of its own that its line doesn't say
 	-- (T.item.state below): this, then that of the one a click gives back
 	next_out = "Next Retrieved:",

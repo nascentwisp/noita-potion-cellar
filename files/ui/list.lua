@@ -197,8 +197,25 @@ local function with_ids(name, s)
 	for i, member in ipairs(members) do lines[i] = PC.fill(T.member_id, { name = member, id = s.member_ids[i] }) end
 	return under(T.includes, lines)
 end
-local function line_tip(key, name, shown, more, x, y, w)
-	if not (View.mouse_in() and W.mouse_in(x, y, w, ICON_SEEN)) then return end
+-- (an item's line on Browse Cellar: its files, or its members with theirs)
+local function with_files(name, g)
+	local T = PC.text.panel
+	if g.member_files and #g.members > 0 and not (#g.members == 1 and g.members[1] == name) then
+		local lines = {}
+		for i, member in ipairs(g.members) do
+			local files = g.member_files[member] or {}
+			lines[i] = #files > 0 and PC.fill(T.member_file, { name = member, file = table.concat(files, ", ") }) or member
+		end
+		return under(T.includes, lines)
+	end
+	local lines = {}
+	for _, file in ipairs(PC.line_files(g)) do lines[#lines + 1] = PC.fill(T.line_file, { file = file }) end
+	return #lines > 0 and lines or nil
+end
+-- (on: the mouse is in the line's cell, up to the grid's lines: asked for in play, so that no
+-- place between two cells has no tooltip)
+local function line_tip(key, name, shown, more, x, y, w, on)
+	if not (View.mouse_in() and on) then return end
 	local lines = more and more()
 	if shown == name and not lines then return end
 	local n = math.max(1, math.ceil(w / ICON_SEEN - 0.001))
@@ -544,8 +561,9 @@ function List.draw(gui, player, rows, area, focus)
 					List.draw_changed(gui, cx + col_w - List.changed_width(gui, count), y + TEXT_DOWN - TEXT_TOP, count, area.z)
 					line_tip(cell.key, g.name, name, function()
 						if retrieving then return owned and under(PC.text.panel.next_out, PC.retrieve_state(g)) or nil end
-						return includes(g.name, g.members)
-					end, cx, y, col_w)
+						if picking then return includes(g.name, g.members) end
+						return with_files(g.name, g)
+					end, cx, y, col_w, m ~= nil and in_area(m[1], m[2], l, t, r, b))
 				end
 			else
 				local owned = cell.owned
@@ -613,7 +631,7 @@ function List.draw(gui, player, rows, area, focus)
 					line_tip(cell.key, cell.name, name, function()
 						if picking then return includes(cell.name, cell.s.members) end
 						return with_ids(cell.name, cell.s)
-					end, cx, y, col_w)
+					end, cx, y, col_w, m ~= nil and in_area(m[1], m[2], l, t, r, b))
 				end
 			end
 		end

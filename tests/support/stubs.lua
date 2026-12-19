@@ -411,6 +411,7 @@ function make_item(name, opts)
   local fields = { inventory_slot = { slot, 0 }, item_name = name, ui_sprite = opts and opts.sprite or ("data/ui_gfx/items/" .. name:lower():gsub("%W", "_") .. ".png") }
   for k, v in pairs(opts and opts.fields or {}) do fields[k] = v end
   add_comp(e, "ItemComponent", fields)
+  if opts and opts.file then ents[e].file = opts.file end
   return e
 end
 -- A new entity with nothing in it, and an entity made another's child: as in the game, only
@@ -508,6 +509,15 @@ function EntityLoad(file, x, y)
   if switched_off[base.fill_at] then comps[script].enabled = false else AddMaterialInventoryMaterial(e, base.fill, base.amount) end
   return e
 end
+-- (the file an entity was loaded from, as the game gives it: EntityGetFilename; "" for one
+-- made otherwise, or make_item's opts.file)
+local load_entity = EntityLoad
+function EntityLoad(file, x, y)
+  local e = load_entity(file, x, y)
+  if e and ents[e] and not ents[e].file then ents[e].file = file end
+  return e
+end
+function EntityGetFilename(e) return ents[e] and ents[e].file or "" end
 function RemoveMaterialInventoryMaterial(e)
   local c = EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")
   for i in ipairs(comps[c].f.count_per_material_type) do comps[c].f.count_per_material_type[i] = 0 end

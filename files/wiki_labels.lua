@@ -3,7 +3,7 @@
 -- the one that is the name alone). Made by dev/wiki_labels.py, which has the rule, from
 -- the wiki's material pages as they were on 2026-12-19: not edited by hand.
 -- (ceiling_plant_material, ice, meat_slime_sand, mushroom, shock_powder, steel_static_molten: as the script's own list has them, chosen in play.)
--- (concrete_sand, concrete_static, endslime_blood, liquid_fire: as its second list has them, so that a liquid or powder is the name alone beside a solid or a fire.)
+-- (concrete_sand, concrete_static, endslime, endslime_blood, ice_static, liquid_fire: as its second list has them, so that a liquid or powder is the name alone beside a solid or a fire.)
 -- The labels are the wiki's (https://noita.wiki.gg, CC BY-NC-SA 3.0).
 PC.wiki_labels = {
 	-- molten metal
@@ -52,7 +52,7 @@ PC.wiki_labels = {
 	-- ice
 	ice = "",
 	grass_ice = "Frozen",
-	ice_static = "Static",
+	ice_static = "Solid",
 	-- magical liquid
 	plasma_fading = "",
 	plasma_fading_bright = "Bright",
@@ -124,7 +124,7 @@ PC.wiki_labels = {
 	radioactive_liquid_yellow = "Yellow",
 	-- concrete
 	concrete_sand = "",
-	concrete_static = "Static",
+	concrete_static = "Solid",
 	-- fire
 	fire = "",
 	fire_blue = "Blue",
@@ -132,7 +132,7 @@ PC.wiki_labels = {
 	liquid_fire = "Potion",
 	-- hell slime
 	endslime_blood = "",
-	endslime = "Static",
+	endslime = "Solid",
 	-- spark
 	spark = "",
 	spark_blue = "Blue",
