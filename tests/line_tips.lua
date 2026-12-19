@@ -1,8 +1,8 @@
 -- A line's tooltip, beyond the whole name of a name cut short (each asked for in play):
 --   * on the Browse Cellar page, every substance's line: its name, then the game's id of its
 --     material in brackets ("(water_ice)"), so that it can be looked up;
---   * there, every item's line: its name, then the game's file it is made from ("File:
---     data/entities/items/pickup/moon.xml"), and a kept item's own file;
+--   * there, every item's line: its name, then the name of the game's file it is made from,
+--     without its folders and extension, in brackets ("(moon)"), and a kept item's own file;
 --   * there, a line that is several things as one (Merge Visual Variants): its name, then
 --     "Includes:" and each of them on a line of its own, indented, with its id or file;
 --   * anywhere in the line's cell, up to the grid's lines, so that there is no place between
@@ -84,9 +84,9 @@ step(3)
 check(tip_on("Water") == "Water|Includes:\n" .. I .. "Water (water)\n" .. I .. "Water - Temp (water_temp)",
   "Merge Visual Variants ticked: the line that is Water and its colour has its name, then Includes: and each of them on a line of its own, indented, with the game's id of each: " .. tostring(tip_on("Water")))
 check(tip_on("Chilly Water") == "Chilly Water|(water_ice)", "a line that is one material: its name, and the game's id of it on the next line (asked for in play): " .. tostring(tip_on("Chilly Water")))
-check(tip_on("Emerald Tablet") == "Emerald Tablet|Includes:\n" .. I .. "Emerald Tablet - Thoth (File: data/entities/items/books/book_01.xml)\n" .. I .. "Emerald Tablet - Vol. II (File: data/entities/items/books/book_02.xml)",
+check(tip_on("Emerald Tablet") == "Emerald Tablet|Includes:\n" .. I .. "Emerald Tablet - Thoth (book_01)\n" .. I .. "Emerald Tablet - Vol. II (book_02)",
   "a set of items that only read differently, as one line: the same, with each item's own line and its file: " .. tostring(tip_on("Emerald Tablet")))
-check(tip_on("Kuu") == "Kuu|File: data/entities/items/pickup/moon.xml", "an item on its own: its name, and the game's file it is made from (asked for in play): " .. tostring(tip_on("Kuu")))
+check(tip_on("Kuu") == "Kuu|(moon)", "an item on its own: its name, and the game's file it is made from (asked for in play): " .. tostring(tip_on("Kuu")))
 
 -- anywhere in a line's cell: under its picture, up to the grid line between it and the next
 -- row, and left of its picture, in the padding (a picture's top is 3 above its name's text
@@ -148,7 +148,7 @@ PC.panel_parts.usual.x = TEST_PLACE.x; step(3)
 
 PC.set_box("merge_display", false); step(2)
 check(color_of("Water") == "0.6,0.6,0.6" and color_of("Water - Temp") == "1,1,1", "unmerged: no touch of gold, owned or not")
-check(tip_on("Water") == "Water|(water)" and tip_on("Water - Temp") == "Water - Temp|(water_temp)" and tip_on("Emerald Tablet - Thoth") == "Emerald Tablet - Thoth|File: data/entities/items/books/book_01.xml",
+check(tip_on("Water") == "Water|(water)" and tip_on("Water - Temp") == "Water - Temp|(water_temp)" and tip_on("Emerald Tablet - Thoth") == "Emerald Tablet - Thoth|(book_01)",
   "Merge Visual Variants unticked: the lines are each one thing: a material's with its id, an item's with its file")
 PC.set_box("merge_display", true); step(2)
 
@@ -176,9 +176,12 @@ step()
 store_all()
 check(EntityGetParent(flask) == holder() and EntityGetParent(key) == holder(), "(the key, the flask and the stone are kept)")
 step(2)
-check(tip_on("Runestone Of Weight") == "Runestone Of Weight|File: data/entities/items/pickup/runestones/runestone_slow.xml",
+check(tip_on("Runestone Of Weight") == "Runestone Of Weight|(runestone_slow)",
   "on the Browse Cellar page a kept item has no Next Retrieved, only its file: " .. tostring(tip_on("Runestone Of Weight")))
-check(tip_on("Kuu") == "Kuu|File: data/entities/items/pickup/moon.xml\nFile: data/entities/items/pickup/moon_of_another_mod.xml",
+-- (and a kept one from a file of that name in another folder: the name once)
+local stone2 = make_item("$item_moon", { sprite = "data/ui_gfx/items/moon.png", file = "mods/another/files/moon_of_another_mod.xml" })
+step(); store_all(); step(2)
+check(tip_on("Kuu") == "Kuu|(moon)\n(moon_of_another_mod)",
   "one kept from another file than the game's for its line: both, the game's first: " .. tostring(tip_on("Kuu")))
 check(tip_on("Potion") == nil, "a kept item made from no file (here a flask of another look the stand-in makes so): none, its name being whole")
 

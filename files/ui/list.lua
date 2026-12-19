@@ -197,19 +197,32 @@ local function with_ids(name, s)
 	for i, member in ipairs(members) do lines[i] = PC.fill(T.member_id, { name = member, id = s.member_ids[i] }) end
 	return under(T.includes, lines)
 end
--- (an item's line on Browse Cellar: its files, or its members with theirs)
+-- (an item's line on Browse Cellar: its files' names, or its members with theirs; a file's
+-- name without its folders and extension, each name once)
+local function file_names(files)
+	local names, seen = {}, {}
+	for _, file in ipairs(files) do
+		local n = string.match(file, "([^/\\]+)$") or file
+		n = string.gsub(n, "%.[^.]*$", "")
+		if n ~= "" and not seen[n] then
+			seen[n] = true
+			names[#names + 1] = n
+		end
+	end
+	return names
+end
 local function with_files(name, g)
 	local T = PC.text.panel
 	if g.member_files and #g.members > 0 and not (#g.members == 1 and g.members[1] == name) then
 		local lines = {}
 		for i, member in ipairs(g.members) do
-			local files = g.member_files[member] or {}
+			local files = file_names(g.member_files[member] or {})
 			lines[i] = #files > 0 and PC.fill(T.member_file, { name = member, file = table.concat(files, ", ") }) or member
 		end
 		return under(T.includes, lines)
 	end
 	local lines = {}
-	for _, file in ipairs(PC.line_files(g)) do lines[#lines + 1] = PC.fill(T.line_file, { file = file }) end
+	for _, file in ipairs(file_names(PC.line_files(g))) do lines[#lines + 1] = PC.fill(T.line_file, { file = file }) end
 	return #lines > 0 and lines or nil
 end
 -- (on: the mouse is in the line's cell, up to the grid's lines: asked for in play, so that no

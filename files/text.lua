@@ -156,11 +156,11 @@ T.panel = {
 	-- them under "Includes:" with its id
 	line_id = "({id})",
 	member_id = "{name} ({id})",
-	-- the same for an item's line: the game's file it is made from (one line for each file,
-	-- where several give the line), and for a line that is several as one each of them with
-	-- its files ({file}: several joined with ", ")
-	line_file = "File: {file}",
-	member_file = "{name} (File: {file})",
+	-- the same for an item's line: the name of the game's file it is made from, without its
+	-- folders and extension (one line for each, where several give the line), and for a line
+	-- that is several as one each of them with its files' ({file}: several joined with ", ")
+	line_file = "({file})",
+	member_file = "{name} ({file})",
 	-- Retrieve Misc Items, a stored item with something of its own that its line doesn't say
 	-- (T.item.state below): this, then that of the one a click gives back
 	next_out = "Next Retrieved:",
