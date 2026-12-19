@@ -6,6 +6,8 @@
 
 Potion Cellar Inventory is a mod for Noita. It stores what your flasks and pouches hold, by amount, and lists every liquid, powder and gas in the game, so you can see at a glance what you have and what you haven't found yet. You can mix new potions and powders from what you have stored, and store any other item you don't want to carry.
 
+**Press the tilde key `~` (left of 1) to open the cellar.**
+
 It is the sister mod of [Spellbook Inventory](https://github.com/nascentwisp/noita-spellbook), which does the same for spells.
 
 ## How it works
@@ -14,7 +16,7 @@ It is the sister mod of [Spellbook Inventory](https://github.com/nascentwisp/noi
 
 ### Opening the cellar
 
-Press the key left of 1 (the ` key on most keyboards) to open or close the POTION CELLAR. Its title bar holds its four pages. You can still walk while it is open, but clicking doesn't fire your wand.
+Press the **tilde key `~`**, left of 1, to open or close the POTION CELLAR. That is the default key: you can change it under "Keyboard Shortcuts" in the mod settings. The cellar's title bar holds its four pages. You can still walk while it is open, but clicking doesn't fire your wand.
 
 ### Storing items
 
@@ -42,6 +44,16 @@ Lists the items you've stored. Click one to take it back.
 
 What you store belongs to the run: a new game starts with an empty cellar.
 
+### Keyboard shortcuts
+
+Under "Keyboard Shortcuts" in the mod settings you can give a key to:
+
+* Open or close the cellar (`~` unless you change it).
+* Go to the previous or next page.
+* Put the cursor in the filter box.
+* Mix a new potion or powder, or reset the mixture, on the Mix page shown.
+* Tick or untick any of Browse Cellar's options.
+
 <!-- /shared -->
 
 ## Install
@@ -68,4 +80,4 @@ All design and testing done by me. All code written by Claude Opus 5.5 and Claud
 
 ## License
 
-[MIT](LICENSE), except `files/wiki_labels.lua`, which holds the wiki's names: CC BY-NC-SA 3.0.
+[MIT](LICENSE), except `files/wiki_labels.lua`, which holds the wiki's names and is under the wiki's license, [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/): see [LICENSE](LICENSE).

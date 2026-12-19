@@ -1,3 +1,22 @@
+Potion Cellar Inventory is under two licenses: the MIT License, for all of it except
+the file named below, and the license of the Noita Wiki's text, for that file.
+
+----------------------------------------------------------------------------------------
+
+The names of material variants from the Noita Wiki
+
+files/wiki_labels.lua holds the labels the Noita Wiki (https://noita.wiki.gg) gives to the
+game's materials that share a name, taken from the wiki's material pages. The wiki's text
+is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported
+License (https://creativecommons.org/licenses/by-nc-sa/3.0/). That file is an adaptation
+of it and is shared under the same license, not under the MIT License: it may not be used
+for commercial purposes, and an adaptation of it must be shared under the same license,
+crediting the Noita Wiki and its contributors.
+
+----------------------------------------------------------------------------------------
+
+Everything else
+
 MIT License
 
 Copyright (c) 2026 Rayne

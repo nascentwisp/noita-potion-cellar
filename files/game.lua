@@ -17,7 +17,8 @@ local ready = false               -- the first frame with a player has been run
 local was_open = false
 local inventory_pause = false     -- the game is paused by the inventory being open
 
--- The key: the one left of 1 (` and ~ on most keyboards), by its place on the keyboard.
+-- The key: to begin with the one left of 1 (` and ~ on most keyboards), by its place on the
+-- keyboard; another can be set in the mod settings (PC.key_of, files/keys.lua).
 PC.KEY_OPEN = 53
 local key_was_down = false
 PC.cellar_open = false
@@ -225,8 +226,10 @@ local function with_player()
 	-- play: it did nothing then; the box types nothing for this key, and gives the keyboard
 	-- back as the cellar closes, below). It opens the cellar only with the inventory closed
 	-- (seen in play: opened over the inventory, the inventory stayed open under it); with it
-	-- open it has the game close it first (Closing the inventory, above)
-	local key_down = InputIsKeyDown(PC.KEY_OPEN)
+	-- open it has the game close it first (Closing the inventory, above). A key set in the mod
+	-- settings that the box reads (a letter) is typed there instead while it has the keyboard
+	local open_key = PC.key_of("open")
+	local key_down = InputIsKeyDown(open_key) and not (PC.ui.search_focus and PC.search_reads(open_key))
 	local dead = dead_body(player)
 	if key_down and not key_was_down then
 		if PC.cellar_open then
@@ -262,7 +265,9 @@ local function with_player()
 	PC.infinite_frame()
 	if open then
 		darken(player)
-		-- the page shown, for this frame's drawing: a click on another page's name counts from here
+		-- the keyboard shortcuts; then the page shown, for this frame's drawing: a click on
+		-- another page's name counts from here
+		PC.run_shortcuts(player)
 		PC.page_frame()
 		PC.page_boxes()
 		PC.panel_place()

@@ -67,6 +67,102 @@ local T = {
 	version = { name = "Version " .. VERSION, tip = "The version of Potion Cellar Inventory that is installed." },
 }
 
+-- The keyboard shortcuts, under a heading that folds ("+ Keyboard Shortcuts"). A shortcut's
+-- line reads "Next Page: F", "Next Page: none", or "Next Page: Press a key..." once it is
+-- clicked. `how` is the last line of every shortcut's tooltip; `how_open` the cellar's own key's,
+-- which a right-click sets back to the usual key.
+T.shortcuts = {
+	heading = "Keyboard Shortcuts",
+	none = "none",
+	waiting = "Press a key...",
+	unknown_key = "key ",
+	how = "Left-click, then press a key. Right-click to unbind",
+	how_open = "Left-click, then press a key. Right-click to set it back to Tilde",
+}
+-- Each shortcut's line and the first line of its tooltip (files/keys.lua acts on them).
+T.key = {
+	open = { name = "Open Or Close The Cellar", tip = "Opens/closes the POTION CELLAR panel" },
+	page_prev = { name = "Previous Page", tip = "Switches to the previous page of the panel" },
+	page_next = { name = "Next Page", tip = "Switches to the next page of the panel" },
+	search = { name = "Filter By Name", tip = "Focuses the 'Filter By Name' bar" },
+	mix = { name = "Mix New Potion Or Powder", tip = "Mixes a new potion or powder on the Mix page shown" },
+	reset = { name = "Reset Mixture", tip = "Resets the mixture on the Mix page shown" },
+}
+for _, box in ipairs({ "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }) do
+	T.key[box] = { name = T[box].name, tip = "Triggers '" .. T[box].name .. "' setting above" }
+end
+
+-- Keyboard shortcuts (Spellbook's, for this mod) -----------------------------------------------
+-- Each is a setting "key_<id>" holding the key's SDL scancode as text ("" for none, as all but
+-- the cellar's own key are to begin with); files/keys.lua acts on them. A shortcut's line is a
+-- button: click it, then press the key (with the mouse still on the line; moving off it, or
+-- clicking again, leaves it as it was). Right-click for none, or for the cellar's own key the
+-- usual one. Escape isn't taken (it closes the menu). The heading folds the lines away; folded
+-- to begin with.
+local folded = { shortcuts = true }
+local GROUP_INDENT = 6   -- how far a group's lines are in from its heading
+local function heading(group, name)
+	return { id = "heading_" .. group, ui_name = name, ui_description = "", not_setting = true,
+		ui_fn = function(_, gui, _, im_id)
+			if GuiButton(gui, im_id, mod_setting_group_x_offset, 0, (folded[group] and "+ " or "- ") .. name) then
+				folded[group] = not folded[group]
+			end
+		end }
+end
+local KEY_ESCAPE = 41
+local KEY_NAMES = {
+	[40] = "Enter", [42] = "Backspace", [43] = "Tab", [44] = "Space", [45] = "-", [46] = "=", [47] = "[", [48] = "]",
+	[49] = "\\", [51] = ";", [52] = "'", [53] = "Tilde", [54] = ",", [55] = ".", [56] = "/", [57] = "Caps Lock",
+	[70] = "Print Screen", [71] = "Scroll Lock", [72] = "Pause", [73] = "Insert", [74] = "Home", [75] = "Page Up",
+	[76] = "Delete", [77] = "End", [78] = "Page Down", [79] = "Right", [80] = "Left", [81] = "Down", [82] = "Up",
+	[83] = "Num Lock", [84] = "Keypad /", [85] = "Keypad *", [86] = "Keypad -", [87] = "Keypad +", [88] = "Keypad Enter",
+	[98] = "Keypad 0", [99] = "Keypad .",
+	[224] = "Left Ctrl", [225] = "Left Shift", [226] = "Left Alt", [228] = "Right Ctrl", [229] = "Right Shift", [230] = "Right Alt",
+}
+for i = 0, 25 do KEY_NAMES[4 + i] = string.char(65 + i) end
+for i = 1, 9 do KEY_NAMES[29 + i] = tostring(i); KEY_NAMES[88 + i] = "Keypad " .. i end
+KEY_NAMES[39] = "0"
+for i = 1, 12 do KEY_NAMES[57 + i] = "F" .. i end
+local function key_name(code) return KEY_NAMES[code] or (T.shortcuts.unknown_key .. code) end
+local binding = nil   -- the id of the shortcut waiting for a key
+local function shortcut_ui(_, gui, _, im_id, setting)
+	if folded.shortcuts then
+		if binding == setting.id then binding = nil end
+		return
+	end
+	local key = mod_id .. "." .. setting.id
+	local code = tonumber(ModSettingGetNextValue(key))
+	local waiting = binding == setting.id
+	local shown = waiting and T.shortcuts.waiting or (code and key_name(code) or T.shortcuts.none)
+	local clicked, right_clicked = GuiButton(gui, im_id, mod_setting_group_x_offset + GROUP_INDENT, 0, setting.ui_name .. ": " .. shown)
+	local _, _, hovered = GuiGetPreviousWidgetInfo(gui)
+	GuiTooltip(gui, setting.ui_description, setting.how)
+	local function set(value)
+		ModSettingSetNextValue(key, value, false)
+		ModSettingSet(key, value)
+		binding = nil
+	end
+	if right_clicked then
+		set(setting.value_default)
+	elseif clicked then
+		binding = (not waiting) and setting.id or nil
+	elseif waiting and not hovered then
+		binding = nil
+	elseif waiting and InputIsKeyJustDown then
+		for k = 4, 231 do
+			if k ~= KEY_ESCAPE and InputIsKeyJustDown(k) then
+				set(tostring(k))
+				break
+			end
+		end
+	end
+end
+local function shortcut(id, usual)
+	return { id = "key_" .. id, ui_name = T.key[id].name, ui_description = T.key[id].tip, value_default = usual or "",
+		how = id == "open" and T.shortcuts.how_open or T.shortcuts.how,
+		scope = MOD_SETTING_SCOPE_RUNTIME, ui_fn = shortcut_ui }
+end
+
 -- "Infinite Cellar" is switched off (files/cellar.lua's PC.INFINITE_SETTING, the same
 -- switch): the line is put in the menu, above Panel Padding, only while this is true.
 local INFINITE_SETTING = false
@@ -189,6 +285,21 @@ mod_settings =
 		value_display_formatting = " $0",
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
+	heading("shortcuts", T.shortcuts.heading),
+	shortcut("open", "53"),
+	shortcut("page_prev"),
+	shortcut("page_next"),
+	shortcut("search"),
+	shortcut("mix"),
+	shortcut("reset"),
+	shortcut("show_unowned"),
+	shortcut("merge_display"),
+	shortcut("show_gases"),
+	shortcut("show_fire"),
+	shortcut("show_liquids"),
+	shortcut("show_solids"),
+	shortcut("show_static"),
+	shortcut("show_misc"),
 	{
 		-- (hidden, with no line in the menu yet: the panel's layer; empty for the usual one)
 		id = "panel_z",

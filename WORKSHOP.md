@@ -2,6 +2,8 @@
 
 Potion Cellar Inventory stores what your flasks and pouches hold, by amount, and lists every liquid, powder and gas in the game, so you can see at a glance what you have and what you haven't found yet. You can mix new potions and powders from what you have stored, and store any other item you don't want to carry.
 
+**Press the tilde key `~` (left of 1) to open the cellar.**
+
 It is the sister mod of [Spellbook Inventory](https://steamcommunity.com/sharedfiles/filedetails/?id=3840348207), which does the same for spells.
 
 ## How it works
