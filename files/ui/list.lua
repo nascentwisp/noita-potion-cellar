@@ -1,23 +1,24 @@
 -- Potion Cellar: the list in the panel: what the page shown lists (PC.view: files/core.lua)
--- and the filter box's text leaves. A substance has its picture (a flask or a pouch of it:
--- asked for in play), then its name, and right after the name how full it is (it was at the
--- column's right end, nearer the next column's picture than its own name: moved in play). One
--- there is none of is faded, its name grey, with no number (asked for in play: as a spell you
--- have none of is in the sister mod). On a Mix page a line is a slider (asked for in play:
--- see Picking, below). A stored item that isn't a flask or a pouch has its picture from the
--- inventory, its name, and how many of it there are when there are several; on the Retrieve
--- page a click on it puts one back in the inventory (asked for in play). Where what there is
--- none of is listed, the game's own such items none is stored of are listed too, faded as a
--- substance there is none of (asked for in play: files/game_items.lua). They are all one
--- list by name,
--- with lines between its rows and columns (asked for in play: see The grid, below), the
--- same on every page (asked for in play), and above it how many lines it has (the count),
--- in as many columns as the panel's width has room for (asked for in play), read across a
--- line and then across the next (chosen in play, after a try at reading down the columns). A line has a tooltip while its name is cut short: the whole name
--- (asked for in play, as many names are longer than a column; one on every line, with the
--- material's id, covered the names under it and was taken out in play); and one that is
--- several things as one, or a stored item with something of its own, has one with them too
--- (see A line's tooltip, below). The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
+-- and the filter box's text leaves, one list by name, the same on every page (asked for in
+-- play), in a grid of cells (see The grid, below): as many columns as the panel's width has
+-- room for (asked for in play), read across a line and then across the next (chosen in play,
+-- after a try at reading down the columns).
+--   * A substance's cell has its picture (a flask or a pouch of it: asked for in play), its
+--     name, and at the cell's right end how full it is, "66%" (asked for in play: the numbers
+--     of a column end in one line). One there is none of is faded, its name and its "0%" grey
+--     (as a spell you have none of is in the sister mod). On a Mix page a cell there is some
+--     of is a slider (asked for in play: see Picking, below).
+--   * A stored item that isn't a flask or a pouch has its picture from the inventory, its
+--     name, and how many of it there are, "x 2"; on the Retrieve page a click on it puts one
+--     back in the inventory (asked for in play). Where what there is none of is listed, the
+--     game's own such items none is stored of are listed too, faded (asked for in play:
+--     files/game_items.lua).
+-- A cell has a tooltip while its name is cut short: the whole name (asked for in play, as
+-- many names are longer than a column; one on every line, with the material's id, covered the
+-- names under it and was taken out in play); and one that is several things as one, or a
+-- stored item with something of its own, has one with them too (see A line's tooltip, below).
+-- How many cells the list has (the count) is drawn by files/ui/pages.lua, in the title bar.
+-- The panel (the panel kit's: files/kit/panel.lua) gives the list its place and size and
 -- draws what is around it; what it uses from here is PC.list, which files/ui/panel.lua hands
 -- to it. The list's scrolling and its scroll bar are the kit's too (files/kit/list_view.lua).
 
@@ -352,22 +353,19 @@ function List.least_height(rows) return LINE_H + PAD end
 function List.height_of_lines(n) return n * LINE_H + PAD end
 
 function List.gutter() return View.gutter() end
--- Whether there is a list this frame: none on the Store Items page, whose part above it then
--- has no solid cover (asked for in play: nothing scrolls under it there).
-function List.shown() return not PC.view().none end
 
 -- The panel's padding, for what else the mod draws in the panel (files/ui/store.lua).
 function List.padding() return PAD end
 
--- An empty flask's or pouch's picture, as the list has a line's (its outline, and the
--- picture in its own greys, as the game shows an empty flask), for the count of empty ones
--- under the title bar. kind: "flask" or "pouch"; id: the first of its two widget IDs. Text
--- beside it is List.PICTURE_TEXT_DOWN under its top, as a line's name is.
--- (For the large picture of a Mix page, files/ui/mix.lua: the pictures' files, the outline's
--- tint, how bright the game draws a flask's picture, and the game's rule for the fill level.)
-List.ICON, List.OUTLINE, List.OUTLINE_TINT, List.DIMMED = ICON, OUTLINE, OUTLINE_TINT, DIMMED
+-- An empty container's picture, as the list has a line's (its outline, and the picture in
+-- its own greys, as the game shows an empty flask), for the count of empty ones in a Mix
+-- page's row (files/ui/store.lua). kind: one of PC.CONTAINERS; id: the first of its two widget
+-- IDs.
+-- (For the large picture of a Mix page, files/ui/mix.lua: the outlines' files and their tint,
+-- and how bright the game draws a flask's picture; for what else is faded as one there is
+-- none of, how faded.)
+List.OUTLINE, List.OUTLINE_TINT, List.DIMMED = OUTLINE, OUTLINE_TINT, DIMMED
 List.UNOWNED_ALPHA = UNOWNED_ALPHA
-List.PICTURE_SIZE, List.PICTURE_TEXT_DOWN = ICON_SEEN, TEXT_DOWN
 -- (alpha: 1 unless given; one the cellar has none of is faded. outline: the outline's tint, the
 -- list's unless given)
 function List.draw_empty(gui, id, x, y, kind, z, alpha, scale, outline)
@@ -375,10 +373,10 @@ function List.draw_empty(gui, id, x, y, kind, z, alpha, scale, outline)
 	W.image(gui, id + 1, x, y, ICON[kind], alpha or 1, z, GLASS, scale)
 end
 
--- A carried flask or pouch (kind: one of PC.CONTAINERS) as a line's picture is drawn, filled
--- with what it holds (contents: by material id, how much) to how full it is, in the colour of
--- what it holds most of; scale times its size. The jar, the beer bottle and the alchemist's
--- flask have no pictures cut at the fill levels: they are drawn whole, in the colour.
+-- A flask or pouch with something in it (kind: one of PC.CONTAINERS) as a line's picture is
+-- drawn, filled with what it holds (contents: by material id, how much) to how full it is, in
+-- the colour of what it holds most of; scale times its size. The jar, the beer bottle and the
+-- alchemist's flask have no pictures cut at the fill levels: they are drawn whole, in the colour.
 -- id: the first of its three widget IDs.
 function List.draw_container(gui, id, x, y, kind, contents, z, alpha, scale)
 	local most, total = nil, 0
@@ -452,8 +450,7 @@ function List.draw(gui, player, rows, area, focus)
 		PC.ui.list_goal, PC.ui.list_scroll = to, to
 	end
 	PC.ui.list_cols = rows.cols
-	-- (a page with no list says nothing there)
-	if #rows == 0 and not PC.view().none then
+	if #rows == 0 then
 		W.text(gui, x, area.y + PAD - TEXT_TOP, PC.text.panel.list_hidden, W.DIM, area.z)
 	end
 	local scroll = View.scroll(gui, rows, List.height(rows), focus, nil)
@@ -535,70 +532,70 @@ function List.draw(gui, player, rows, area, focus)
 					end, cx, y, col_w)
 				end
 			else
-			local owned = cell.owned
-			if picking and owned and m then
-				-- the slider: a press in the cell holds the mouse, and the amount follows it
-				-- from then
-				if not pick and PC.buttons.pressed and View.mouse_in() and in_area(m[1], m[2], l, t, r, b) then
-					pick = { n = cell.n }
-					W.grab("pick", pick)
-					PC.sound("slider")
+				local owned = cell.owned
+				if picking and owned and m then
+					-- the slider: a press in the cell holds the mouse, and the amount follows it
+					-- from then
+					if not pick and PC.buttons.pressed and View.mouse_in() and in_area(m[1], m[2], l, t, r, b) then
+						pick = { n = cell.n }
+						W.grab("pick", pick)
+						PC.sound("slider")
+					end
+					if pick and pick.n == cell.n and PC.buttons.left then
+						-- (a tick for each tenth of the container crossed, PC.SOUNDS: files/core.lua)
+						local holds = PC.holds(cell.icon)
+						local tenth = math.floor(PC.picked_of(cell.s) * 10 / holds)
+						PC.set_picked(cell.s, amount_at(cell.s, m[1], box_x, box_w))
+						if pick.tenth and math.floor(PC.picked_of(cell.s) * 10 / holds) ~= tenth then PC.sound("slider") end
+						pick.tenth = true
+					end
 				end
-				if pick and pick.n == cell.n and PC.buttons.left then
-					-- (a tick for each tenth of the container crossed, PC.SOUNDS: files/core.lua)
+				local picked = picking and owned and PC.picked_of(cell.s) or 0
+				if picking and owned and bars then
+					-- (each bar on a layer of its own, behind the picture and the name)
 					local holds = PC.holds(cell.icon)
-					local tenth = math.floor(PC.picked_of(cell.s) * 10 / holds)
-					PC.set_picked(cell.s, amount_at(cell.s, m[1], box_x, box_w))
-					if pick.tenth and math.floor(PC.picked_of(cell.s) * 10 / holds) ~= tenth then PC.sound("slider") end
-					pick.tenth = true
+					local id = W.ID.LINE_ICON + IDS * cell.n
+					local has_w = infinite and box_w or math.max(1, math.floor(box_w * math.min(PC.amount(cell.s) / holds, 1) + 0.5))
+					W.rect(gui, id + 3, box_x, box_y, has_w, box_h, BAR_HAS_ALPHA, area.z + 3, BAR_HAS)
+					if picked > 0 then
+						local picked_w = math.max(1, math.floor(box_w * math.min(picked / holds, 1) + 0.5))
+						W.rect(gui, id + 4, box_x, box_y, picked_w, box_h, BAR_PICKED_ALPHA, area.z + 2, BAR_PICKED)
+					end
 				end
-			end
-			local picked = picking and owned and PC.picked_of(cell.s) or 0
-			if picking and owned and bars then
-				-- (each bar on a layer of its own, behind the picture and the name)
-				local holds = PC.holds(cell.icon)
-				local id = W.ID.LINE_ICON + IDS * cell.n
-				local has_w = infinite and box_w or math.max(1, math.floor(box_w * math.min(PC.amount(cell.s) / holds, 1) + 0.5))
-				W.rect(gui, id + 3, box_x, box_y, has_w, box_h, BAR_HAS_ALPHA, area.z + 3, BAR_HAS)
-				if picked > 0 then
-					local picked_w = math.max(1, math.floor(box_w * math.min(picked / holds, 1) + 0.5))
-					W.rect(gui, id + 4, box_x, box_y, picked_w, box_h, BAR_PICKED_ALPHA, area.z + 2, BAR_PICKED)
+				if icons then
+					-- (the outline's pixels are all outside the picture's, and the picture's two parts
+					-- are different rows of it, so all are on one layer)
+					local id = W.ID.LINE_ICON + IDS * cell.n
+					W.image(gui, id, cx, y, OUTLINE[cell.icon], owned and 1 or UNOWNED_ALPHA, area.z, OUTLINE_TINT)
+					if owned then
+						local at = fill_row(infinite and 1 or cell.percent / 100)
+						local t = cell.tint or W.WHITE
+						W.image(gui, id + 1, cx, y, cut(cell.icon, at, "top"), 1, area.z, GLASS)
+						W.image(gui, id + 2, cx, y, cut(cell.icon, at, "fill"), 1, area.z, { t[1] * DIMMED, t[2] * DIMMED, t[3] * DIMMED })
+					else
+						W.image(gui, id + 1, cx, y, ICON[cell.icon], UNOWNED_ALPHA, area.z, cell.tint)
+					end
 				end
-			end
-			if icons then
-				-- (the outline's pixels are all outside the picture's, and the picture's two parts
-				-- are different rows of it, so all are on one layer)
-				local id = W.ID.LINE_ICON + IDS * cell.n
-				W.image(gui, id, cx, y, OUTLINE[cell.icon], owned and 1 or UNOWNED_ALPHA, area.z, OUTLINE_TINT)
-				if owned then
-					local at = fill_row(infinite and 1 or cell.percent / 100)
-					local t = cell.tint or W.WHITE
-					W.image(gui, id + 1, cx, y, cut(cell.icon, at, "top"), 1, area.z, GLASS)
-					W.image(gui, id + 2, cx, y, cut(cell.icon, at, "fill"), 1, area.z, { t[1] * DIMMED, t[2] * DIMMED, t[3] * DIMMED })
-				else
-					W.image(gui, id + 1, cx, y, ICON[cell.icon], UNOWNED_ALPHA, area.z, cell.tint)
+				if names then
+					-- how full it is, at the cell's right end (asked for in play: the numbers of a
+					-- column end in one line, now that the cells have lines between them), with
+					-- how much is picked before it if any is; the name is cut to leave it room and
+					-- the padding. One there is none of: 0%, grey as its name is
+					-- (with no end of it: the sign for that in place of the number)
+					-- (what is picked of it in red, what storing would add in green)
+					local full = infinite and PC.text.panel.infinite or cell.percent
+					local added = 0
+					if adds then
+						for _, id in ipairs(cell.s.ids) do added = added + (adds.materials[id] or 0) end
+					end
+					local changes = { picked > 0 and -PC.percent_of(picked, cell.icon) or 0, added > 0 and PC.percent_of(added, cell.icon) or 0 }
+					local percent = List.changed(PC.text.panel.percent, { percent = full }, changes, owned and W.LABEL or W.DIM)
+					local name = fit(gui, cell.name, col_w - ICON_W - List.changed_width(gui, percent) - PAD)
+					local merged = includes(cell.name, cell.s.members) ~= nil
+					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, owned and (merged and MERGED or W.WHITE) or (merged and MERGED_DIM or W.DIM), area.z)
+					List.draw_changed(gui, cx + col_w - List.changed_width(gui, percent), y + TEXT_DOWN - TEXT_TOP, percent, area.z)
+					line_tip(cell.key, cell.name, name, function() return includes(cell.name, cell.s.members) end, cx, y, col_w)
 				end
-			end
-			if names then
-				-- how full it is, at the cell's right end (asked for in play: the numbers of a
-				-- column end in one line, now that the cells have lines between them), with
-				-- how much is picked before it if any is; the name is cut to leave it room and
-				-- the padding. One there is none of: 0%, grey as its name is
-				-- (with no end of it: the sign for that in place of the number)
-				-- (what is picked of it in red, what storing would add in green)
-				local full = infinite and PC.text.panel.infinite or cell.percent
-				local added = 0
-				if adds then
-					for _, id in ipairs(cell.s.ids) do added = added + (adds.materials[id] or 0) end
-				end
-				local changes = { picked > 0 and -PC.percent_of(picked, cell.icon) or 0, added > 0 and PC.percent_of(added, cell.icon) or 0 }
-				local percent = List.changed(PC.text.panel.percent, { percent = full }, changes, owned and W.LABEL or W.DIM)
-				local name = fit(gui, cell.name, col_w - ICON_W - List.changed_width(gui, percent) - PAD)
-				local merged = includes(cell.name, cell.s.members) ~= nil
-				W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, owned and (merged and MERGED or W.WHITE) or (merged and MERGED_DIM or W.DIM), area.z)
-				List.draw_changed(gui, cx + col_w - List.changed_width(gui, percent), y + TEXT_DOWN - TEXT_TOP, percent, area.z)
-				line_tip(cell.key, cell.name, name, function() return includes(cell.name, cell.s.members) end, cx, y, col_w)
-			end
 			end
 		end
 		y = y + row.height

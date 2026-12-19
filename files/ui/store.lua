@@ -1,11 +1,13 @@
 -- Potion Cellar: what the inventory holds, and storing it, on the pages that put items in it
 -- (asked for in play: the panel covers the game's inventory, so these pages show it; a page
 -- of its own for storing wasn't needed then): Mix Potions, Mix Powders, Retrieve Misc Items.
--- Their lines under the page names (the part of the panel between its title bar and its
--- options is the mod's own: files/ui/pages.lua) begin with this part (PC.carry):
+-- Their row under the list (the panel's bottom part is the mod's own: files/ui/pages.lua) has
+-- this part (PC.carry), under the heading "ITEMS" (asked for in play: as the inventory has
+-- over its own slots):
 --   [box] [box] [box] [box]   a button for each of the inventory's four slots for items, in
---   Store Empty Empty Empty   their order, drawn as the game draws an item slot, twice its
---   Item  Slot  Slot  Slot    size, with its item's picture in it, and under it "Store Item"
+--   Store Empty Empty Empty   their order, drawn as the game draws an item slot, two and a
+--   Item  Slot  Slot  Slot    half times its size (asked for in play: room for "Selected"),
+--                             with its item's picture in it, and under it "Store Item"
 --                             (asked for in play: the name the game gives the item and what it
 --                             holds are in its tooltip, "Potion Flask 66% Full", "Contains:",
 --                             "Water 66%"); all the buttons one size, as tall as the slots'
@@ -26,13 +28,13 @@
 --                             middle of their row on Retrieve Misc Items (asked for in play).
 --                             (A button that stored every item was taken out, asked for in
 --                             play.)
--- On a Mix page the part also draws, where the page puts it (files/ui/mix.lua: right of the
--- new flask), how many empty ones the cellar has of each container the page makes in (Mix
+-- On a Mix page the part also draws, where the page puts it (files/ui/mix.lua: at the row's
+-- left), how many empty ones the cellar has of each container the page makes in (Mix
 -- Potions: the flask's kind, Mix Powders: the pouch), in a grid two wide and three down (asked
 -- for in play: six places, one for each container there is), read across (the pouch alone on
 -- Mix Powders in the middle of that room, asked for in play):
 --   (flask) x 3  (jar) x 0     each its picture at twice the list's size and beside it its
---   (bottle) 1x  (...)         number, with no name (asked for in play: the name is in its
+--   (bottle) x 1 (...)         number, with no name (asked for in play: the name is in its
 --                              tooltip), also of the ones it has none of, which are faded.
 --                              While the mouse is on a Store button, each number has in green
 --                              how many more empty ones storing would give, "x 3+1"; while it
@@ -215,8 +217,8 @@ PC.part.wrap = wrap
 
 local function line_pitch() return TEXT_INK + PC.list.padding() end
 -- A button's width: its box, or its title where that is wider (asked for in play: the slots
--- close together), the box in its middle. (At the game's size "Store Item" and "Empty Slot",
--- 44: the boxes 2 in.)
+-- close together), the box in its middle. (At the game's size the box, 50: "Store Item" is
+-- 44 there.)
 local function column(gui)
 	local widest = BOX
 	for _, title in ipairs({ T.store_item, T.empty_slot }) do widest = math.max(widest, W.text_width(gui, title)) end
@@ -397,7 +399,6 @@ end
 -- making would take), preview (as draw_button's), choose (as draw_cells') }, or nil.
 function Carry.draw(gui, player, x, y, w, more)
 	more = more or {}
-	local pad = PC.list.padding()
 	local found = buttons_now(player)
 	local height = lay_out(gui, found)
 	local COLUMN = column(gui)

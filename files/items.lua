@@ -1,7 +1,7 @@
--- Potion Cellar: the player's items: reading what they are, taking them into the cellar (the
--- Store Items page's buttons: one item slot's item, or all of them), giving a stored one back, and making new flasks
--- and pouches from what the cellar holds. This is the one file that reads or changes the
--- game's items.
+-- Potion Cellar: the player's items: reading what they are, taking them into the cellar (a
+-- slot's Store button: that item slot's item), giving a stored one back, and making new
+-- flasks and pouches from what the cellar holds. This is the one file that reads or changes
+-- the game's items.
 --
 -- What the code relies on about the game (read in its files, and asked of the running game):
 --   * A carried item is a child of the player's "inventory_quick". The game's flask has the
@@ -33,7 +33,8 @@
 --     mActualActiveItem the one the game has taken in hand (its in-hand parts switched on),
 --     which it puts away once mActiveItem names another (seen in play, in the sister mod).
 --
--- Two ways of storing (the second asked for in play: the Store Items page is for all items, as the Browse Cellar page lists them all):
+-- Two ways of storing (the second asked for in play: every item can be stored, as the Browse
+-- Cellar page lists them all):
 --   * The game's plain flask and pouch (by tag and inventory picture) are poured into the
 --     cellar: what one holds is added to the amounts by material, and it is one more empty
 --     flask or pouch. The entity is removed. So are the game's other flasks (asked for in
@@ -253,7 +254,8 @@ local function is_pending(e)
 	return false
 end
 
--- What a Store button would take: one carried item (which: its entity). Returns it in a list,
+-- What a Store button would take: one carried item (which: its entity). Returns it in a list
+-- (a button once took several: PC.store and the Store buttons' drawing still go by a list),
 -- or nil and why the button can't be used now (for its tooltip; nil for none: an item on its
 -- way into the cellar, or one no longer carried).
 function PC.to_store(player, which)
@@ -469,8 +471,9 @@ end
 -- session) while no carried item is in it, else the first that none is in; nil for none.
 PC.chosen_slot = nil
 local function free_item_slot(player)
-	local taken = {}
-	for _, item in ipairs(EntityGetAllChildren(quick_inventory(player)) or {}) do
+	local taken, quick = {}, quick_inventory(player)
+	if not quick then return nil end
+	for _, item in ipairs(EntityGetAllChildren(quick) or {}) do
 		local ic = EntityGetFirstComponentIncludingDisabled(item, "ItemComponent")
 		if ic and EntityGetIsAlive(item) and not EntityHasTag(item, "wand") then
 			taken[(ComponentGetValue2(ic, "inventory_slot"))] = true

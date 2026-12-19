@@ -1,4 +1,5 @@
--- Potion Cellar: a tooltip of the mod's own, for the list's lines. The game's own (GuiTooltip)
+-- Potion Cellar: a tooltip of the mod's own, for the list's lines, the item slots and a Mix
+-- page's new flask and button. The game's own (GuiTooltip)
 -- is put, past the middle of the screen, left of what the mouse is on with every line aligned
 -- to the right, which reads badly with lines indented under a heading (seen in play): this
 -- one's lines are always aligned to the left (asked for in play).
@@ -17,8 +18,9 @@
 -- moved up, or right, as far as it takes to be on the screen. The box is drawn as a nine-piece
 -- the margin larger than the text on every side (a panel picture's border is 2 outside that).
 -- The widget is the one the list's line names (in the game, a square of the line's area). One
--- can be put above its widget instead, in the middle of it across (the Mix page's new flask:
--- asked for in play, so that it covers the list and not the Mix button or the item slots).
+-- can be put above its widget instead, in the middle of it across (asked for in play, for the
+-- item slots, the Mix page's new flask and its grey button: so that it covers the list and
+-- not the Mix button or the item slots).
 
 local W = PC.widgets
 

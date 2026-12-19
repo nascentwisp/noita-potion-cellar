@@ -1,7 +1,7 @@
 -- Potion Cellar: the pages, in two parts of the panel the panel kit gives a mod
 -- (files/kit/panel.lua).
--- In the title bar, right of the title (asked for in play), the pages' names: "(x) View
--- Items  ( ) Mix Potions  ( ) Mix Powders  ( ) Retrieve Misc Items", the one shown marked
+-- In the title bar, right of the title (asked for in play), the pages' names: "(x) Browse
+-- Cellar  ( ) Mix Potions  ( ) Mix Powders  ( ) Retrieve Misc Items", the one shown marked
 -- and white, the others grey; a click on another shows that page (PC.set_page:
 -- files/core.lua). They are on as few lines as the bar's width allows: one beside the other
 -- while they fit, twice the padding between them (on the game's screen all on one line).
@@ -78,10 +78,8 @@ function Bar.draw(gui, player, x, y, w, plain)
 	local pitch = TEXT_INK + pad
 	local at = y
 	local lines = laid_out or layout(gui, w)
-	if not PC.view().none then
-		local count = count_text()
-		W.text(gui, x + w - W.text_width(gui, count), y + (lines.count_at - 1) * pitch - TEXT_TOP, count, W.LABEL)
-	end
+	local count = count_text()
+	W.text(gui, x + w - W.text_width(gui, count), y + (lines.count_at - 1) * pitch - TEXT_TOP, count, W.LABEL)
 	for _, line in ipairs(lines) do
 		local as_text = plain(at - pad / 2, at - pad / 2 + pitch)
 		for _, name in ipairs(line) do

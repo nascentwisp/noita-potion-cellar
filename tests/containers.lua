@@ -147,7 +147,7 @@ step(2)
 
 printed = {}
 store_all(true)
-check(not EntityGetIsAlive(bottle) and not EntityGetIsAlive(thrown) and not EntityGetIsAlive(cocktail), "Store All: a beer bottle, an alchemist's flask and a cocktail are taken as the flask is")
+check(not EntityGetIsAlive(bottle) and not EntityGetIsAlive(thrown) and not EntityGetIsAlive(cocktail), "every item stored: a beer bottle, an alchemist's flask and a cocktail are taken as the flask is")
 check(PC.amounts.water == 3500 and PC.amounts.oil == 1200, "what they held is added to the amounts")
 check(PC.empties.bottle == 1 and PC.empties.alchemist == 1 and PC.empties.cocktail == 1 and PC.empties.flask == 2 and PC.empties.jar == 0, "and each is one more empty one of its own")
 check(globals["potion_cellar_empties"] == "2,1,0,1,1,1", "saved with the run, in the containers' order: " .. tostring(globals["potion_cellar_empties"]))

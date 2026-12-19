@@ -1,4 +1,4 @@
--- The panel as the mod opens it, on its Store Items page: drawn only while the cellar is open,
+-- The panel as the mod opens it, on its Browse Cellar page: drawn only while the cellar is open,
 -- in its usual place, with the mod's title, the filter box, the boxes and the game's substances
 -- by name; the filter box's text leaving the ones it names; that it doesn't collapse or hide
 -- its options; and what the mod keeps under its own name. (The pages: tests/pages.lua.)

@@ -63,7 +63,7 @@ mod_settings_version = 1
 mod_settings =
 {
 	{
-		-- (hidden: the page of the panel that is shown: view, store, mix_flask, mix_pouch or retrieve)
+		-- (hidden: the page of the panel that is shown: view, mix_flask, mix_pouch or retrieve)
 		id = "page",
 		value_default = "view",
 		hidden = true,

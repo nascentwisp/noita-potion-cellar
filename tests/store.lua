@@ -1,11 +1,11 @@
--- Storing a flask or a pouch, on the Store Items page (asked for in play): under the empty
--- containers, a large button for each of the inventory's four slots for items, with its item's
--- picture and "Store Item" (and no button that stores every item: asked for in play); a press
--- takes that item into the cellar: what each holds is added to the amounts and the flask or pouch
+-- Storing a flask or a pouch (asked for in play), on the pages that put items in the inventory
+-- (Mix Potions, Mix Powders, Retrieve Misc Items): in the row under the list, a large button
+-- for each of the inventory's four slots for items, with its item's picture and "Store Item"
+-- (and no button that stores every item: asked for in play); a press takes that item into the cellar: what each holds is added to the amounts and the flask or pouch
 -- itself to the empty ones, with nothing of it reaching the world. (Any other item is kept
 -- whole: tests/misc_items.lua.) The mouse on a button shows, after each container's number, in
--- green, how many more storing would give (tests/containers.lua has more of it). The View
--- Items page's list then shows how full each substance is, of one flask (or one pouch), as a
+-- green, how many more storing would give (tests/containers.lua has more of it). The Browse
+-- Cellar page's list then shows how full each substance is, of one flask (or one pouch), as a
 -- number and in its picture, as the game draws a carried flask; one there is none of is
 -- faded, and "Show Unowned" unticked leaves those out. What the cellar holds is saved with the
 -- run.

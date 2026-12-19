@@ -1,5 +1,5 @@
 -- How the panel is (chosen in play): the whole screen, its border just off it; of
--- the Store Items page's boxes the gases and the liquids are listed (the gases since asked
+-- the Browse Cellar page's boxes the gases and the liquids are listed (the gases since asked
 -- for in play), with the ones there is none of, variants merged. The panel is fixed (asked
 -- for in play): not moved, resized or collapsed, its title bar with no buttons but the
 -- pages' names and the count, and its filter box and boxes always shown. The other tests

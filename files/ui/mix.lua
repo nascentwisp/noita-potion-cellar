@@ -47,7 +47,6 @@ local LEAST = 3                             -- the picture: at least three times
 local ROWS = { flask = { 2, 13 }, pouch = { 1, 14 }, jar = { 2, 13 }, alchemist = { 2, 13 }, bottle = { 4, 11 }, cocktail = { 2, 13 } }
 -- (the cocktail has the flask's picture)
 local ROW_FILES = { cocktail = "flask" }
-local LIT = 1                               -- how bright the picture is
 
 -- The picture's outline and its area for the mouse (one square: the picture is square);
 -- Reset Mixture's box (its inside and four edges); the two buttons' areas (up to twenty squares
@@ -281,12 +280,12 @@ end
 
 -- The picture's strips: for each of its rows, the parts of it in each layer and in the glass
 -- above them, each exactly as tall as its share (the inside's height times what it holds).
-local function draw_layers(gui, container, x, top, scale, layers, alpha, bright)
+local function draw_layers(gui, container, x, top, scale, layers, alpha)
 	local z = W.z
 	local first, last = ROWS[container][1], ROWS[container][2]
 	local inside_top, bottom = top + first * scale, top + (last + 1) * scale
 	local height = bottom - inside_top
-	local glass = List.DIMMED * bright
+	local glass = List.DIMMED
 	-- the parts from the bottom: each layer from where the one under it ends, then the glass
 	local parts, from = {}, 0
 	for i, layer in ipairs(layers) do
@@ -330,8 +329,7 @@ function Lines.draw(gui, player, x, y, w, plain)
 	local on_picture = W.mouse_in(px, ptop, size, size)
 	local on = on_arrow(ax, atop, point, bw, bh)
 	local has_empty = PC.has_empty(container)
-	local layers, total = {}, 0
-	if has_empty then layers, total = PC.mix_layers(kind) end
+	local layers = has_empty and PC.mix_layers(kind) or {}
 	-- what the inventory holds, with what making it would change: the container it takes, the
 	-- slot it goes in; and the containers' grid
 	local more = { kind = kind, cells = { x = x + L.grid.x, y = y + L.grid.y } }
@@ -356,15 +354,13 @@ function Lines.draw(gui, player, x, y, w, plain)
 	if PC.ui.mix_clicked == kind and not on then PC.ui.mix_clicked = nil end
 	container = PC.container_for(kind)
 	has_empty = PC.has_empty(container)
-	if has_empty then layers, total = PC.mix_layers(kind) else layers, total = {}, 0 end
+	layers = has_empty and PC.mix_layers(kind) or {}
 	local lit = on and can
 	-- the picture: its outline, then its strips
-	local bright = LIT
 	local alpha = has_empty and 1 or List.UNOWNED_ALPHA
 	local z = W.z
-	local edge = List.OUTLINE_TINT
-	W.image(gui, W.ID.MIX_OUTLINE, px, ptop, List.OUTLINE[container], alpha, z, { edge[1] * bright, edge[2] * bright, edge[3] * bright }, scale)
-	draw_layers(gui, container, px, ptop, scale, layers, alpha, bright)
+	W.image(gui, W.ID.MIX_OUTLINE, px, ptop, List.OUTLINE[container], alpha, z, List.OUTLINE_TINT, scale)
+	draw_layers(gui, container, px, ptop, scale, layers, alpha)
 	W.hit_area(gui, W.ID.MIX_PICTURE_HIT, px, ptop, size, size, z - 2, nil)
 	-- the Mix button: the arrow, its lines of text in its body's middle (its label and how full
 	-- the new one will be; with nothing picked, that an empty one comes out; with no empty one,

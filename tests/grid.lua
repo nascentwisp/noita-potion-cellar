@@ -1,5 +1,4 @@
--- The Store Items page's list has a grid (asked for in play: lines that mark its rows and
--- columns): a faint line one wide, in the tan of the panel's border, in the space between each
+-- The list has a grid (asked for in play: lines that mark its rows and columns): a faint line one wide, in the tan of the panel's border, in the space between each
 -- two rows and between each two columns, behind the list's pictures and text. The rows' lines
 -- are as long as the list's lines are wide; the columns' go from the list's top to its end,
 -- or to its bottom edge when it goes on past it. Every page's list has it (asked for in play).

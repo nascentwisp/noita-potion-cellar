@@ -1,8 +1,8 @@
 -- Stand-ins for the parts of the Noita API that the mod uses, so its logic can be run outside
 -- the game with LuaJIT (the Lua Noita uses). Run the tests from the mod folder:
 --   sh tests/run_tests.sh
--- Taken from the sister mod Spellbook Inventory's tests (it has more than this mod uses yet:
--- spell cards, wands), with the game's substances added at the end.
+-- Begun from the sister mod Spellbook Inventory's tests, with the game's substances and items
+-- added.
 --
 -- Entities, components, globals and mod settings are plain tables. GUI calls record what
 -- would be drawn into `gui_log`, and tests "click" or "hover" widgets by label or sprite
@@ -36,12 +36,9 @@ function save_and_reopen()
   end
 end
 function ModSettingGet(k) return settings[k] end
-function ModLuaFileAppend() end
--- (the two perk names the wand-editing messages use, as the game has them in English)
-local PERK_NAMES = { ["$perk_edit_wands_everywhere"] = "Tinker With Wands Everywhere", ["$perk_no_wand_editing"] = "No Wand Tinkering" }
-function GameTextGetTranslatedOrNot(s) if PERK_NAMES[s] then return PERK_NAMES[s] end return (s:gsub("^%$action_", ""):gsub("^%$actiondesc_", "desc of ")) end
-persistent_flags = {}
-function HasFlagPersistent(f) return persistent_flags[f] == true end
+-- (the game's translation of a text key: here the key itself; the substances' and the items'
+-- names are added further down, and a test can have its own)
+function GameTextGetTranslatedOrNot(s) return s end
 function GamePrint(s) printed[#printed+1] = s end
 frame_num = 0
 -- (frozen_frame: the game's frame counter standing still at that number while it is set)
@@ -59,22 +56,7 @@ KEY_CELLAR = 53
 local loaded = {}
 function dofile_once(p)
   if loaded[p] then return end; loaded[p] = true
-  if p:match("^mods/potion_cellar/") then dofile(MOD_ROOT .. p:gsub("^mods/potion_cellar/", ""))
-  elseif p:match("gun_enums") then
-    ACTION_TYPE_PROJECTILE, ACTION_TYPE_MODIFIER, ACTION_TYPE_UTILITY = 0, 2, 6
-  elseif p:match("gun_actions") then
-    actions = {
-      { id="LIGHT_BULLET", name="$action_light_bullet", description="$actiondesc_light_bullet", sprite="lb.png", type=0 },
-      { id="BOMB", name="$action_bomb", description="$actiondesc_bomb", sprite="bomb.png", type=0, max_uses=3 },
-      { id="DAMAGE", name="$action_damage", description="$actiondesc_damage", sprite="dmg.png", type=2 },
-      { id="NUKE", name="$action_nuke", description="$actiondesc_nuke", sprite="nuke.png", type=0, max_uses=1, spawn_requires_flag="card_unlocked_nuke" },
-      { id="SPLITTER", name="$action_splitter", description="", sprite="split.png", type=0 },
-      { id="ACID_TRAIL", name="$action_acid_trail", description="", sprite="acid.png", type=0 },
-      { id="TELEPORT_PROJECTILE", name="$action_teleport", description="", sprite="tp.png", type=6 },
-    }
-    -- a test can add spells of its own (set EXTRA_ACTIONS before loading init.lua)
-    for _, a in ipairs(EXTRA_ACTIONS or {}) do actions[#actions + 1] = a end
-  end
+  if p:match("^mods/potion_cellar/") then dofile(MOD_ROOT .. p:gsub("^mods/potion_cellar/", "")) end
 end
 
 -- Entities
@@ -130,12 +112,6 @@ function EntityKill(e)
   end
   ents[e].dead = true; ents[e].listed = true; killed_this_frame[#killed_this_frame + 1] = e; EntityRemoveFromParent(e)
 end
--- The game keeps its own record of where each card in the spell row is: a script setting the
--- slot of a card already there is undone (seen in play: a card moved within the row and put back
--- by setting its slot went back to where it was dropped, every two frames). A new card takes the
--- slot it has when it first shows up there; the player moving one (set_slot in the tests) moves
--- the record too.
-game_slots = {}
 -- The game's inventory opens and closes when ControlsComponent.mButtonFrameInventory is the
 -- frame's number as the inventory is updated (read in the game's program: it compares the
 -- field with the counter GameGetFrameNum reads, and toggles InventoryGuiComponent.mActive,
@@ -161,43 +137,6 @@ function end_of_frame()
   end
   for k in pairs(tapped) do keys_down[k] = nil end; tapped = {}
   for _, e in ipairs(killed_this_frame) do ents[e].listed = nil end; killed_this_frame = {}
-  for _, e in ipairs(ents[INV_FULL] and ents[INV_FULL].children or {}) do
-    local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
-    local s = ic and comps[ic].f.inventory_slot
-    if s then
-      local r = game_slots[e]
-      if not r then game_slots[e] = { s[1], s[2] }
-      elseif r[1] ~= s[1] or r[2] ~= s[2] then comps[ic].f.inventory_slot = { r[1], r[2] } end
-    end
-  end
-end
-function make_card(id, uses)
-  local e = new_entity("card")
-  add_comp(e, "ItemActionComponent", { action_id = id })
-  add_comp(e, "ItemComponent", { uses_remaining = uses or -1, inventory_slot = {0,0} })
-  add_comp(e, "VelocityComponent", { mVelocity = {0,0} })
-  return e
-end
--- The uses the game gives a card it makes (read in the game's program): the spell's max uses as
--- the game has them, and with the Unlimited spells perk taken unlimited, unless the spell is
--- never_unlimited. The game has the spell list's numbers, unless a mod changed them on the way:
--- a test sets GAME_MAX_USES (spell id -> uses; a spell not in it has no limit) to stand for one.
-function game_max_uses(id)
-  if GAME_MAX_USES then return GAME_MAX_USES[id] or -1 end
-  for _, a in ipairs(actions or {}) do if a.id == id then return a.max_uses or -1 end end
-  return -1
-end
-local function game_never_unlimited(id)
-  for _, a in ipairs(actions or {}) do if a.id == id then return a.never_unlimited == true end end
-  return false
-end
-cards_made = 0   -- how many cards the game was asked to make
-function CreateItemActionEntity(id, x, y)
-  local uses = game_max_uses(id)
-  if comps[WORLD_STATE].f.perk_infinite_spells and not game_never_unlimited(id) then uses = -1 end
-  local c = make_card(id, uses); ents[c].x, ents[c].y = x or 0, y or 0
-  cards_made = cards_made + 1
-  return c
 end
 -- (a flask or a pouch goes into one of the inventory's four slots for items; with none free
 -- it stays where it is, and that is counted. The game chooses no slot for it (read in the
@@ -236,19 +175,6 @@ function GamePickUpInventoryItem(who, item, fx)
   end
   ents[item].parent = INV_FULL; table.insert(ents[INV_FULL].children, item)
 end
--- pick up from the world into the first free slot of the spell row
-function world_pickup(id, uses)
-  local taken = {}
-  for _, e in ipairs(ents[INV_FULL].children) do
-    taken[comps[EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")].f.inventory_slot[1]] = true
-  end
-  local x = 0 while taken[x] do x = x + 1 end
-  local c = make_card(id, uses)
-  GamePickUpInventoryItem(PLAYER, c)
-  comps[EntityGetFirstComponentIncludingDisabled(c, "ItemComponent")].f.inventory_slot = { x, 0 }
-  return c
-end
-
 PLAYER = new_entity("player")
 INV2 = add_comp(PLAYER, "Inventory2Component", { full_inventory_slots_x = 16, full_inventory_slots_y = 1 })
 CONTROLS = add_comp(PLAYER, "ControlsComponent", { enabled = true })
@@ -256,10 +182,8 @@ INVENTORY_GUI = add_comp(PLAYER, "InventoryGuiComponent", { mActive = false, mBa
 INV_QUICK = new_entity("inventory_quick", PLAYER)
 WAND = new_entity("wand", INV_QUICK)
 INV_FULL = new_entity("inventory_full", PLAYER)
--- the world state entity; perk_infinite_spells is set when the Unlimited spells perk is taken
-WORLD = new_entity("world_state")
-WORLD_STATE = add_comp(WORLD, "WorldStateComponent", { perk_infinite_spells = false })
-function GameGetWorldStateEntity() return WORLD end
+-- (the game's world state entity: nothing here reads it)
+new_entity("world_state")
 
 -- GUI: records widgets; scripted clicks target widgets by sprite or label.
 gui_log = {}
@@ -614,7 +538,7 @@ function ModTextFileGetContent(path) return MATERIAL_FILES[path] or GAME_FILES[p
 -- tests read where the panel is right after it opens); tests/open_key.lua puts the game's
 -- pace back to check the panel's appearing.
 -- The tests' panel: narrow, with two columns of the list, at 103,30, and every box of the
--- Store Items page ticked, so that the tests read every kind of line in a panel small enough
+-- Browse Cellar page ticked, so that the tests read every kind of line in a panel small enough
 -- to count in. The panel is fixed, so its place and size are given in the mod's table for
 -- them (the kit's usual: x, y, w, h); a test changes them there. The mod's own place, size
 -- and boxes are other ones (over the screen, the liquids alone): load_mod(true) leaves them,
@@ -638,7 +562,7 @@ function own_tip()
 end
 -- The Store buttons (files/ui/store.lua: on the pages that put items in the inventory, Mix
 -- Potions, Mix Powders, Retrieve Misc Items): the one whose title is that text
--- ("Store All", "Store Ukkoskivi", "Empty Slot"; its lines read as one, a space between two;
+-- ("Store Item", "Empty Slot"; its lines read as one, a space between two;
 -- n: the nth of that title), as drawn this frame: { x, y, w, h, title (its first line's text
 -- widget), text (the whole title), lines (its lines' widgets), edge (the colour of its top
 -- edge), picture (the first picture drawn in it, or nil), pictures (all of them), tip (the

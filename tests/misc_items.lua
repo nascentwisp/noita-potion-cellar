@@ -1,7 +1,7 @@
--- Items that are neither the game's plain flask nor its pouch (asked for in play: the Store
--- Items page is for all items, and the Retrieve Misc Items page gives one back on a click).
--- The Store Items page has a large button for each of the inventory's four item slots, with
--- its item's picture and name, and one for all of them.
+-- Items that are neither the game's plain flask nor its pouch (asked for in play: storing is
+-- for all items, and the Retrieve Misc Items page gives one back on a click). The pages that
+-- put items in the inventory have a large button for each of the inventory's four item slots,
+-- with its item's picture (tests/store.lua).
 -- Such an item is kept whole: the entity itself is moved from the inventory to a child of the
 -- player made for the kept ones, nothing of it changed, and moved back the same way. The one
 -- in the player's hand is put away by the game first. They are listed by name, with their

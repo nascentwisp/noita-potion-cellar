@@ -1,7 +1,7 @@
 -- Potion Cellar: the game's substances: every liquid, powder and gas, with the name the game
--- shows for it. Nothing is stored yet: this is the list the panel shows. (Gases are here
--- though no flask holds one: a liquid's gas is looked for beside it; asked for in play, when
--- Healium wasn't in the list.)
+-- shows for it: the lines of the panel's list (how much the cellar has of each is
+-- files/cellar.lua's). (Gases are here though nothing in the game takes one up into a flask:
+-- a liquid's gas is looked for beside it; asked for in play, when Healium wasn't in the list.)
 
 -- The game's own lists (without the static materials and the ones only used for particle
 -- effects), each material by its id. A material's name is its ui_name translated ("$mat_water"
@@ -120,8 +120,8 @@ local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { 
 -- Fungus - Secret); where the name alone is another line's ("Magical Liquid"), or two such
 -- sets of one name would both read it, the set keeps its first one's line. A material the
 -- files don't have is a line by itself.
--- The box that lists a material: "Show powders" for a powder (its line with the pouch),
--- "Show Gases" for a gas, "Show potions" for a liquid and for the flask's line of a powder
+-- The box that lists a material: "Show Powders" for a powder (its line with the pouch),
+-- "Show Gases" for a gas, "Show Liquids" for a liquid and for the flask's line of a powder
 -- the game fills flasks with.
 local function show_box(s)
 	if s.kind == "powder" and not s.potion then return "show_solids" end
@@ -283,9 +283,9 @@ function PC.substances_shown()
 	return list
 end
 
--- Whether the boxes leave a line in the list: its own box is ticked ("Show potions" for a
+-- Whether the boxes leave a line in the list: its own box is ticked ("Show Liquids" for a
 -- liquid and for the flask's line of a powder the game fills flasks with, "Show Gases" for a
--- gas, "Show powders" for a powder; a line that stands for materials of several of these,
+-- gas, "Show Powders" for a powder; a line that stands for materials of several of these,
 -- as "Smoke" does with its gases and its one liquid, while any of their boxes is), and
 -- there is some of it or "Show Unowned" is ticked, or (coming) the Store button under the
 -- mouse would give some (asked for in play: files/ui/list.lua).
