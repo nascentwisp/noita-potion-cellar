@@ -543,7 +543,12 @@ function List.draw(gui, player, rows, area, focus)
 		end
 		local icons, names = View.shown(y, ICON_SEEN), View.shown(y + TEXT_DOWN, TEXT_SEEN)
 		local box_y = y - PAD + grid_at + 1
-		local bars = View.shown(box_y, box_h)
+		-- (a bar: drawn as far as it is above the list's bottom, cut there, so that a line at
+		-- the bottom edge whose slider can be set has it, seen in play: its box is a pixel
+		-- taller than its picture. What is above the list's top is hidden behind the panel's
+		-- top part)
+		local bar_h = math.min(box_h, area.y + area.h - box_y)
+		local bars = bar_h > 0 and box_y + box_h > area.y
 		for i, cell in ipairs(row.cells) do
 			local cx = x + (i - 1) * (rows.col_w + PAD)
 			local l, t, r, b = cell_area(i, at, cx, y)
@@ -604,10 +609,10 @@ function List.draw(gui, player, rows, area, focus)
 					local holds = PC.holds(cell.icon)
 					local id = W.ID.LINE_ICON + IDS * cell.n
 					local has_w = infinite and box_w or math.max(1, math.floor(box_w * math.min(PC.amount(cell.s) / holds, 1) + 0.5))
-					W.rect(gui, id + 3, box_x, box_y, has_w, box_h, BAR_HAS_ALPHA, area.z + 3, BAR_HAS)
+					W.rect(gui, id + 3, box_x, box_y, has_w, bar_h, BAR_HAS_ALPHA, area.z + 3, BAR_HAS)
 					if picked > 0 then
 						local picked_w = math.max(1, math.floor(box_w * math.min(picked / holds, 1) + 0.5))
-						W.rect(gui, id + 4, box_x, box_y, picked_w, box_h, BAR_PICKED_ALPHA, area.z + 2, BAR_PICKED)
+						W.rect(gui, id + 4, box_x, box_y, picked_w, bar_h, BAR_PICKED_ALPHA, area.z + 2, BAR_PICKED)
 					end
 				end
 				if icons then
