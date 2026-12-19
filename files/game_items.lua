@@ -12,9 +12,13 @@
 -- name, else its AbilityComponent's ui_name, as the game translates it, every word with a
 -- capital as the list's other names are; its picture its ItemComponent's ui_sprite. That is
 -- how a carried item is read too (files/items.lua), so one that is stored takes the place of
--- its faded line. Several files with one name and one picture are one line (the game's five
--- Notes on Grand Alchemy). A file that can't be read, or gives no name or no picture, has
--- no line.
+-- its faded line. Several files with one name and one picture are one line, but where their
+-- texts (the ItemComponent's ui_description) differ: then they are different items, a line
+-- each, numbered in the files' order, the number after the name (asked for in play: the
+-- game's five Notes on Grand Alchemy, book_s_a to book_s_e, are five parts of one text:
+-- "Book - Notes On Grand Alchemy 1" to "... 5"). A stored item is known by the file it was
+-- made from (PC.item_part), not by the text it has now: the crystal key's changes as it is
+-- used. A file that can't be read, or gives no name or no picture, has no line.
 --
 -- Display variants (asked for in play). Some of the game's items are one item that only reads
 -- differently: in the game's files the emerald tablets are one definition with another name
@@ -72,9 +76,11 @@ local function label_of(name, family)
 end
 
 -- A line of the list for an item: { key, name (as the list shows it), lower, game_name (as
--- the game has it), sprite, family (its family's key, or nil), count = 0, entities = {} }.
--- has(what, value) says whether the item has a tag (what "tag").
-function PC.item_line(game_name, sprite, has)
+-- the game has it, with its number when it is one of several parts: PC.item_part), sprite,
+-- family (its family's key, or nil), count = 0, entities = {} }. has(what, value) says
+-- whether the item has a tag (what "tag"); part: its number, or nil.
+function PC.item_line(game_name, sprite, has, part)
+	if part then game_name = PC.fill(PC.text.item.form.part, { name = game_name, n = part }) end
 	local line = { key = PC.item_key(game_name, sprite), name = game_name, game_name = game_name, sprite = sprite, count = 0, entities = {} }
 	for _, family in ipairs(FAMILIES) do
 		if has("tag", family.tag) then
@@ -184,17 +190,18 @@ end
 local known = nil
 local gives = {}
 local known_files = {}   -- by a line's key: the game's files it is made from, in the list's order
+local parts = {}         -- by a file: its number, where it is one of several parts (above)
 function PC.known_items()
 	if known then return known end
 	known = {}
 	local read, has = 0, {}
 	-- (give: how a new one of it is made, for PC.item_give: of several files with one line,
 	-- the first's)
-	local function add(name, sprite, f, give)
+	local function add(name, sprite, f, give, part)
 		local line = PC.item_line(name, sprite, function(what, value)
 			if what == "tag" then return f.tags[value] == true end
 			return f.lua.script_kick == value
-		end)
+		end, part)
 		if not has[line.key] then
 			has[line.key] = true
 			known[#known + 1] = line
@@ -209,6 +216,9 @@ function PC.known_items()
 		return line
 	end
 	local forged = nil
+	-- (each file's item, then the parts: of the files with one name and picture, the ones
+	-- with another text each are numbered, by the first file of each text)
+	local items, by_look, looks = {}, {}, {}
 	for _, path in ipairs(PC.item_files or {}) do
 		local f = facts(path, 0)
 		if f then
@@ -216,24 +226,46 @@ function PC.known_items()
 			local name = (filled(f.item.item_name) and f.item.item_name) or (filled(f.info.name) and f.info.name) or f.ability.ui_name
 			local sprite = f.item.ui_sprite
 			if filled(name) and filled(sprite) then
-				local game_name = name
 				local shown = GameTextGetTranslatedOrNot(name)
-				name = PC.capitals(filled(shown) and shown or name)
-				local line = add(name, sprite, f, { file = path, facts = f })
-				if line.family == "tablet" and f.tags[FORGEABLE_TAG] then
-					if forged == nil then forged = facts(FORGED_FILE, 0) or false end
-					-- (the anvil gives its stone tablet the tablet's name and, by that name,
-					-- a text of its own: "$booktitle02" has "$bookdesc02_forged")
-					local number = string.match(game_name, "^%$booktitle(%d+)$")
-					if forged and filled(forged.item.ui_sprite) then
-						add(name, forged.item.ui_sprite, forged, { file = FORGED_FILE, item_name = game_name, description = number and ("$bookdesc" .. number .. "_forged") or nil })
-					end
-				end
+				local it = { path = path, f = f, game_name = name, name = PC.capitals(filled(shown) and shown or name), sprite = sprite, text = f.item.ui_description or "" }
+				items[#items + 1] = it
+				local look = PC.item_key(it.name, sprite)
+				if not by_look[look] then by_look[look] = {}; looks[#looks + 1] = by_look[look] end
+				table.insert(by_look[look], it)
+			end
+		end
+	end
+	for _, set in ipairs(looks) do
+		local number, n = {}, 0
+		for _, it in ipairs(set) do
+			if not number[it.text] then n = n + 1; number[it.text] = n end
+		end
+		if n > 1 then
+			for _, it in ipairs(set) do it.part = number[it.text]; parts[it.path] = it.part end
+		end
+	end
+	for _, it in ipairs(items) do
+		local path, f, sprite, name, game_name = it.path, it.f, it.sprite, it.name, it.game_name
+		local line = add(name, sprite, f, { file = path, facts = f }, it.part)
+		if line.family == "tablet" and f.tags[FORGEABLE_TAG] then
+			if forged == nil then forged = facts(FORGED_FILE, 0) or false end
+			-- (the anvil gives its stone tablet the tablet's name and, by that name,
+			-- a text of its own: "$booktitle02" has "$bookdesc02_forged")
+			local number = string.match(game_name, "^%$booktitle(%d+)$")
+			if forged and filled(forged.item.ui_sprite) then
+				add(name, forged.item.ui_sprite, forged, { file = FORGED_FILE, item_name = game_name, description = number and ("$bookdesc" .. number .. "_forged") or nil })
 			end
 		end
 	end
 	PC.log("the game's items: " .. read .. " of " .. #(PC.item_files or {}) .. " files read, " .. #known .. " lines by name and picture")
 	return known
+end
+
+-- The number of the part an item made from a file is (where several of the game's files
+-- have one name and picture and a text each: above), or nil.
+function PC.item_part(file)
+	PC.known_items()
+	return file and parts[file] or nil
 end
 
 -- The files a line's items are made from, for its tooltip (files/ui/list.lua; asked for in

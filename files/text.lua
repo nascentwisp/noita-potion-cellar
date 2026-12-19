@@ -239,6 +239,10 @@ T.item = {
 		-- one that only reads or looks different: "Emerald Tablet - Vol. II", "Stone Tablet
 		-- - Vol. II", "Book - The Key"
 		display = "{name} - {variant}",
+		-- one of several of the game's items with one name and picture and a text each, {n}
+		-- its number in the files' order: the five Notes on Grand Alchemy, "Notes On Grand
+		-- Alchemy 1" (so "Book - Notes On Grand Alchemy 1")
+		part = "{name} {n}",
 	},
 	-- A word of a {variant} written another way (the word in small letters, then what the
 	-- list has for it): the tablets' "Volume II" is "Vol. II".

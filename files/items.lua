@@ -164,7 +164,7 @@ local function line_of(item)
 			if ComponentGetValue2(c, "script_kick") == value then return true end
 		end
 		return false
-	end)
+	end, PC.item_part(EntityGetFilename(item)))
 end
 
 -- A carried item: { entity, kind, other_mod (the mod that still manages it, or nil), fixed
