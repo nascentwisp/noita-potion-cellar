@@ -219,11 +219,16 @@ local function kind_of(id)
 	local facts = PC.material_facts(id)
 	return facts and KIND[facts.type] or "solid"
 end
+-- Materials no run can give, left out of the game's lists (asked for in play): Steam - Trailer,
+-- whose only maker is Pressurized Wood (wood_static_gas), which nothing in the game's data puts
+-- in the world. One still has a line when the cellar or a carried flask holds some
+-- (PC.substance_know), as any material does.
+PC.NEVER_IN_RUN = { steam_trailer = true }
 local function read()
 	local found, by_name, by_line, has = {}, {}, {}, {}
-	local function add(kind, ids)
+	local function add(kind, ids, held)
 		for _, id in ipairs(ids or {}) do
-			if has[id] then goto next end
+			if has[id] or (PC.NEVER_IN_RUN[id] and not held) then goto next end
 			has[id] = true
 			local name = GameTextGetTranslatedOrNot(CellFactory_GetUIName(CellFactory_GetType(id)))
 			if name == nil or name == "" then name = id end
@@ -241,9 +246,8 @@ local function read()
 	-- what the game's reactions can make of those, and what was found in a flask
 	local listed = {}
 	for i, s in ipairs(found) do listed[i] = s.id end
-	for _, more in ipairs({ PC.reaction_products(listed), extra }) do
-		for _, id in ipairs(more) do add(kind_of(id), { id }) end
-	end
+	for _, id in ipairs(PC.reaction_products(listed)) do add(kind_of(id), { id }) end
+	for _, id in ipairs(extra) do add(kind_of(id), { id }, true) end
 	for _, group in pairs(by_name) do
 		if #group > 1 then tell_apart(group) end
 	end

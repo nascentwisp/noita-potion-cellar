@@ -33,7 +33,7 @@ for _, s in ipairs(list) do
   name_of[s.id] = s.name
   if #s.name > #longest then longest = s.name end
 end
-check(#list == 110 and twice == nil, "each has a line, and no two lines read the same" .. (twice and (": " .. twice) or ""))
+check(#list == 109 and twice == nil and name_of.steam_trailer == nil, "each has a line but Steam - Trailer, which no run can give (tests/never_in_run.lua), and no two lines read the same" .. (twice and (": " .. twice) or ""))
 check(PC.text.substance.label == nil, "the text gives no material a label of its own")
 -- the table: the game's 110 and no other
 local in_table, not_in_game, not_in_table = 0, {}, {}
