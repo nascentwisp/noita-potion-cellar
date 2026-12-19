@@ -399,6 +399,7 @@ function Lines.draw(gui, player, x, y, w, plain)
 	W.text(gui, rx + math.floor((rw - W.text_width(gui, T.reset)) / 2), reset_top + pad - TEXT_TOP, T.reset, reset_color, z - 1)
 	W.hit_area(gui, W.ID.MIX_RESET_HIT, rx, reset_top, rw, rh, z - 2, nil)
 	if on_reset and PC.buttons.pressed then
+		PC.sound("select")
 		PC.reset_picked(kind)
 		PC.save_cellar()
 	end

@@ -92,3 +92,19 @@ function PC.view()
 	if page == "retrieve" then view.show_misc = true end
 	return view
 end
+
+-- The panel's sounds (asked for in play: its actions had none), the game's own, from its
+-- interface's bank unless another is named, played by the kit (W.sound, files/kit/widgets.lua,
+-- which plays them only for a mod with PC.ui_sounds: init.lua). Making a flask or a pouch has
+-- none of these: the game's pickup gives it its sound. A sound's name, or { event, bank }.
+PC.ui_sounds = true
+PC.SOUNDS = {
+	store = "item_move_success",       -- items stored (a slot's Store Item)
+	retrieve = { "event_cues/pick_item_generic/create", "data/audio/Desktop/event_cues.bank" },   -- an item given back (the game's pickup cue; a new one, with everything unlimited, has the pickup's own)
+	select = "button_click",           -- an empty slot chosen, a container chosen, Reset Mixture
+	slider = "item_move_over_new_slot",   -- a press on an amount's slider, and each tenth of the container it then crosses
+}
+function PC.sound(name)
+	local s = PC.SOUNDS[name]
+	if type(s) == "table" then PC.widgets.sound(s[1], s[2]) else PC.widgets.sound(s) end
+end

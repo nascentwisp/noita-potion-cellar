@@ -138,7 +138,9 @@ check(entities_loaded[#entities_loaded] == "data/entities/items/pickup/potion_em
 EntityKill(made); EntityKill(last); step(2)
 PC.empties.jar = 1; PC.choose_container("flask", "jar"); step(2)
 check(large() and select(2, large()) == "jar_outline", "(a jar in the cellar and chosen)")
+local sounds_before = #sounds
 press_at(cell_at(1))
+check(sounds_since(sounds_before) == "data/audio/Desktop/ui.bank ui/button_click", "with the game's click (asked for in play: sounds): " .. sounds_since(sounds_before))
 check(select(2, large()) == "flask_outline" and cells():find("jar x 1" .. HALF, 1, true), "a press on the flask: the flask again")
 -- with no empty flask the jar isn't used unless it is chosen
 PC.empties.flask = 0; step(2)

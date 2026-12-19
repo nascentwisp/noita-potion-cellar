@@ -222,7 +222,10 @@ mouse_at(name[3] + 5, name[4] + 3); step(2)
 comps[EntityGetFirstComponentIncludingDisabled(sampo, "ItemComponent")].f.inventory_slot = { 0, 0 }
 printed = {}
 comps[INV2].f.mForceRefresh = false
+local sounds_before = #sounds
 press_at(name[3] + 5, name[4] + 3)
+check(sounds_since(sounds_before) == "data/audio/Desktop/event_cues.bank event_cues/pick_item_generic/create",
+  "with the game's sound for picking an item up (asked for in play: sounds): " .. sounds_since(sounds_before))
 local back = carried(stone2) and stone2 or stone1
 check(carried(back) and (kept(stone1) or kept(stone2)) and item_slot(back)[1] == 1, "a press on the line: one of the two is back in the inventory, in its first free slot for items")
 check(fields(back):find("^kiuaskivi data/ui_gfx/items/kiuaskivi.png [ab]$") and #ents[back].comps == 1, "as it was when it was stored")

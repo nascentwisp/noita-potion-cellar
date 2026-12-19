@@ -396,6 +396,14 @@ function InputGetMousePosOnScreen() return mouse_screen[1], mouse_screen[2] end
 mouse_world = { -10000, -10000 }
 function DEBUG_GetMouseWorld() return mouse_world[1], mouse_world[2] end
 function GameGetCameraPos() return 0, 0 end
+-- The sounds played, "bank event" each, from the start (sounds_since(n): those after the first n).
+sounds = {}
+function GamePlaySound(bank, event, x, y) sounds[#sounds + 1] = bank .. " " .. event end
+function sounds_since(n)
+  local out = {}
+  for i = n + 1, #sounds do out[#out + 1] = sounds[i] end
+  return table.concat(out, ", ")
+end
 local magic = { VIRTUAL_RESOLUTION_X = 320, VIRTUAL_RESOLUTION_Y = 180, VIRTUAL_RESOLUTION_OFFSET_X = -1, VIRTUAL_RESOLUTION_OFFSET_Y = -1 }
 function MagicNumbersGetValue(k) return magic[k] end
 function mouse_at_ui(x, y)

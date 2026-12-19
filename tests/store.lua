@@ -121,23 +121,28 @@ check(empties_drawn() == "potion x 0" .. G .. ", jar x 0" .. G .. ", bottle x 0"
   "Mix Potions: a flask with its number, then the game's other flasks (tests/containers.lua); Mix Powders: the pouch alone; none of each: " .. empties_drawn())
 PC.set_page("mix_flask"); step(2)
 check(not drawn("text", "Containers:"), "no label before the containers (asked for in play)")
-local box_bottom = store_buttons()[1].y + 40
+local box_bottom = store_buttons()[1].y + 50
 PC.set_page("retrieve"); step(2)
 check(titles() == "Selected Empty Slot, Empty Slot, Empty Slot, Empty Slot", "no item carried: four empty slots, the first the one a new item goes in, and nothing else (asked for in play: no Store All): " .. titles())
 local buttons = store_buttons()
 local first = store_button("Selected Empty Slot")
+-- (over the slots, as the inventory has over its own, asked for in play: 1 right of the first
+-- box, as the game's ITEMS is of its first item slot, the padding between its foot and the box)
+local heading = drawn("text", "ITEMS")
+check(heading and heading[3] == first.x + 1 and heading[4] + PC.widgets.TEXT_TOP + 6 + 4 == first.y and hex(heading.color) == "cccccc",
+  "ITEMS over the slots, in the grey of the game's own headings (asked for in play)")
 local same = true
-for i = 1, 4 do local b = buttons[i]; same = same and b.w == 40 and b.h == 40 and b.box[2] and b.box.sx == 2 end
-check(same, "the four slots' buttons the game's item slot picture at twice its size, 40 x 40 (asked for in play: one size, as the item slots)")
-check(first.lines[2][2] == "Empty Slot" and first.lines[2][4] + 2 == first.y + 40 + 4, "the title under the box, the padding between them")
-check(first.lines[1][2] == "Selected" and first.lines[1][4] > first.y and first.lines[1][4] < first.y + 40 and first.lines[1][3] >= first.x and first.lines[1][3] + 40 <= first.x + 40
+for i = 1, 4 do local b = buttons[i]; same = same and b.w == 50 and b.h == 50 and b.box[2] and b.box.sx == 2.5 end
+check(same, "the four slots' buttons the game's item slot picture at two and a half times its size, 50 x 50 (asked for in play: one size, as the item slots; larger, for Selected)")
+check(first.lines[2][2] == "Empty Slot" and first.lines[2][4] + 2 == first.y + 50 + 4, "the title under the box, the padding between them")
+check(first.lines[1][2] == "Selected" and first.lines[1][4] > first.y and first.lines[1][4] < first.y + 50 and first.lines[1][3] >= first.x + 2.5 and first.lines[1][3] + 40 <= first.x + 50 - 2.5
   and hex(first.lines[1].color) == "ffd966" and hex(first.lines[2].color) == "ffd966",
   "the slot a new item goes in: Selected inside its box (asked for in play), and Empty Slot under it, both gold")
--- (a button is as wide as its title, "Empty Slot" here, 50, its box in its middle: the padding
+-- (a button is as wide as its title, "Empty Slot" here, 50, as its box is: the padding
 -- between two, asked for in play: close together; the tests' panel, 300 wide, has them on one line)
 check(buttons[2].x == buttons[1].x + 50 + 4 and buttons[3].x == buttons[2].x + 54 and buttons[4].x == buttons[3].x + 54 and buttons[4].y == buttons[1].y,
   "the padding between two buttons, each as wide as its title")
-check(first.lines[2][3] == first.x - 5, "its title as wide as the button, the box in its middle")
+check(first.lines[2][3] == first.x, "its title as wide as the button, the box in its middle")
 PC.set_page("mix_flask"); step(2)
 local new_flask
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then new_flask = w end end
@@ -152,16 +157,16 @@ local function slot_colors()
 end
 check(slot_colors() == "ffd966 999999 999999 999999" and first.tip == nil and first.lit and first.ring == "ffd966" and not buttons[2].lit,
   "the first empty slot, the one a new item goes in, in gold, its box's outer edge gold too (asked for in play); the others grey; no tooltip: " .. slot_colors())
--- (the edge: the slot picture's own outer pixels, drawn twice their size: the top and bottom
+-- (the edge: the slot picture's own outer pixels, drawn as large as it is: the top and bottom
 -- rows 1 and 18 from column 2 to 17, the left and right columns 1 and 18 from row 2 to 17,
 -- but for the dark marks at 5, 8, 11 and 14 in each, which stay as the picture has them)
 local box = first.box
 local got, want = {}, {}
 for _, w in ipairs(gui_log) do
   if w[1] == "image" and w[6] >= 2500 and w[6] < 2520 then
-    local px, py = (w[3] - box[3]) / 2, (w[4] - box[4]) / 2
-    for dx = 0, math.floor(w.sx * 20 + 0.5) / 2 - 1 do
-      for dy = 0, math.floor(w.sy * 20 + 0.5) / 2 - 1 do got[#got + 1] = (px + dx) .. "," .. (py + dy) end
+    local px, py = (w[3] - box[3]) / 2.5, (w[4] - box[4]) / 2.5
+    for dx = 0, math.floor(w.sx * 20 + 0.5) / 2.5 - 1 do
+      for dy = 0, math.floor(w.sy * 20 + 0.5) / 2.5 - 1 do got[#got + 1] = (px + dx) .. "," .. (py + dy) end
     end
   end
 end
@@ -178,10 +183,12 @@ check(table.concat(got, " ") == table.concat(want, " ") and box[2] == "data/ui_g
 hover_store("Empty Slot", 2)
 local three = store_buttons()[3]
 check(slot_colors() == "ffd966 999999 ffffb3 999999" and three.lit and three.ring == "ffffb3", "the mouse on another: lit, in the game's yellow, its edge too: " .. slot_colors())
-check(three.text == "Select Empty Slot" and hex(three.lines[1].color) == "ffffb3" and three.lines[1][4] > three.y and three.lines[1][4] < three.y + 40
-  and three.lines[1][3] == three.x + math.floor((40 - 30) / 2) and store_buttons()[1].text == "Selected Empty Slot" and store_buttons()[2].text == "Empty Slot",
+check(three.text == "Select Empty Slot" and hex(three.lines[1].color) == "ffffb3" and three.lines[1][4] > three.y and three.lines[1][4] < three.y + 50
+  and three.lines[1][3] == three.x + math.floor((50 - 30) / 2) and store_buttons()[1].text == "Selected Empty Slot" and store_buttons()[2].text == "Empty Slot",
   "\"Select\" inside its box, where \"Selected\" is on the chosen one, in the game's yellow (asked for in play); the others as they were")
+local sounds_before = #sounds
 press_store("Select Empty Slot", true)
+check(sounds_since(sounds_before) == "data/audio/Desktop/ui.bank ui/button_click", "with the game's click (asked for in play: sounds): " .. sounds_since(sounds_before))
 check(PC.chosen_slot == 2 and PC.target_slot(PLAYER) == 2 and slot_colors() == "999999 999999 ffd966 999999" and store_buttons()[3].text == "Selected Empty Slot",
   "a press on it: it is the one now (slot 2, counted from 0), \"Selected Empty Slot\": " .. slot_colors())
 check(GlobalsGetValue("potion_cellar_debug_log", ""):find("new items go in item slot 2", 1, true), "and the log says so")
@@ -220,8 +227,8 @@ check(tip_lines() == "Potion Flask 66% Full / Contains: /     Water 66%", "and a
 -- over the slot's top; in the middle of it across, at least as far as its title is)
 local slot_b, tip_top, tip_bottom, tip_x = store_button("Store Water Potion (66% Full)"), nil, -1e9, nil
 for _, w in ipairs(gui_log) do if w[1] == "text" and w.z == -10100 then tip_bottom = math.max(tip_bottom, w[4] + 11); tip_x = tip_x or w[3] end end
--- (its widest line the first, 21 letters of 5; the slot's column 50 wide, its box 5 in)
-local tip_middle, column_middle = tip_x + 5 * 21 / 2, slot_b.x - 5 + 25
+-- (its widest line the first, 21 letters of 5; the slot's column 50 wide, as its box is)
+local tip_middle, column_middle = tip_x + 5 * 21 / 2, slot_b.x + 25
 check(tip_bottom <= slot_b.y - 10 and math.abs(tip_middle - column_middle) <= 1,
   "the tooltip above the slot, in the middle of its column: " .. tip_bottom .. " for " .. slot_b.y .. ", " .. tip_middle .. " for " .. column_middle)
 hover_store("Store Sand+Bone Dust Pouch (90% Full)")
@@ -234,7 +241,9 @@ check(select(2, store_containers()) == "pouch x 0<+1>#999999 faded", "on Mix Pow
 mouse_at_ui(20, 300); step(2)
 PC.set_page("retrieve"); step(2)
 printed = {}
+sounds_before = #sounds
 press_store("Store Water Potion (66% Full)")
+check(sounds_since(sounds_before) == "data/audio/Desktop/ui.bank ui/item_move_success", "storing has the game's sound for an item put in a slot (asked for in play): " .. sounds_since(sounds_before))
 check(not EntityGetIsAlive(water) and EntityGetIsAlive(oil) and EntityGetIsAlive(sand), "a press on it: that flask is gone from the inventory, the others stay")
 check(world_spills == 0 and world_shards == 0 and world_bursts == 0, "nothing of it reached the world: no spill, no shards, no burst")
 check(PC.amounts.water == 658 and PC.empties.flask == 1 and PC.empties.pouch == 0, "the cellar has what it held, and one more empty flask")

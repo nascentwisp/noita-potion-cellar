@@ -67,6 +67,9 @@ T.panel = {
 	empty_slot = "Empty Slot",
 	selected_slot = "Selected",
 	select_slot = "Select",
+	-- Above those four slots, at the left of the first, in the grey of the inventory's own
+	-- WANDS, ITEMS and SPELLS
+	items_heading = "ITEMS",
 	-- What something would change in a number ({change} in empty_count, percent and
 	-- item_count, below): more in green, less in red. While the mouse is on one of those
 	-- buttons, how many more empty containers storing would give ("x 3+1") and how much more of

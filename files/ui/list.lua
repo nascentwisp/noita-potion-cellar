@@ -542,9 +542,15 @@ function List.draw(gui, player, rows, area, focus)
 				if not pick and PC.buttons.pressed and View.mouse_in() and in_area(m[1], m[2], l, t, r, b) then
 					pick = { n = cell.n }
 					W.grab("pick", pick)
+					PC.sound("slider")
 				end
 				if pick and pick.n == cell.n and PC.buttons.left then
+					-- (a tick for each tenth of the container crossed, PC.SOUNDS: files/core.lua)
+					local holds = PC.holds(cell.icon)
+					local tenth = math.floor(PC.picked_of(cell.s) * 10 / holds)
 					PC.set_picked(cell.s, amount_at(cell.s, m[1], box_x, box_w))
+					if pick.tenth and math.floor(PC.picked_of(cell.s) * 10 / holds) ~= tenth then PC.sound("slider") end
+					pick.tenth = true
 				end
 			end
 			local picked = picking and owned and PC.picked_of(cell.s) or 0

@@ -213,8 +213,11 @@ check(PC.picked.flask.water == 500 and line_number("Water") == "66<-50>%", "a pr
 PC.reset_picked("flask"); PC.save_cellar(); step(2)
 
 -- Dragging -------------------------------------------------------------------------------------
+local sounds_before = #sounds
 drag("Water", 0.1, 0.5, true)
 check(PC.picked.flask.water == 500, "dragged to the middle of the track: half a flask of it is picked")
+check(sounds_since(sounds_before) == "data/audio/Desktop/ui.bank ui/item_move_over_new_slot, data/audio/Desktop/ui.bank ui/item_move_over_new_slot",
+  "a tick on the press, and one in the frame it crossed tenths of the flask (asked for in play: sounds): " .. sounds_since(sounds_before))
 check(line_number("Water") == "66<-50>%" and hex(drawn("text", "-50").color) == "ff7373", "the number reads what there is, and in red what is picked of it (asked for in play): 66-50%")
 check(width(bars("Water").picked) == math.floor(track_w * 0.5 + 0.5) and hex(bars("Water").picked.color) == "ffb333" and bars("Water").picked.z < bars("Water").has.z,
   "an amber bar reaches as far as is picked, in front of the faint one")
@@ -339,8 +342,10 @@ PC.set_page("mix_flask"); step(2)
 reset = drawn("text", "Reset Mixture")
 mouse_at(reset[3] + 2, reset[4] + 3); step(2)
 check(hex(drawn("text", "Reset Mixture").color) == LIT, "the mouse on Reset Mixture: lit")
+sounds_before = #sounds
 press_at(reset[3] + 2, reset[4] + 3)
 mouse_at(20, 300); step(2)
+check(sounds_since(sounds_before) == "data/audio/Desktop/ui.bank ui/button_click", "with the game's click: " .. sounds_since(sounds_before))
 check(PC.picked_total("flask") == 0 and select(2, mix_button())[2] == "Potion Flask" and drawn("text", "36%") and not bars("Water").picked and globals["potion_cellar_picked"] == "",
   "a press on Reset Mixture: nothing is picked for a flask any more")
 check(hex(drawn("text", "Reset Mixture").color) == "999999" and layers_drawn("flask") == shade(GLASS) .. "@0-100", "it is grey again, and the picture empty")

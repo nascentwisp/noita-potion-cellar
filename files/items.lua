@@ -397,6 +397,7 @@ function PC.store(player, which)
 		end
 	end
 	PC.save_cellar()
+	if stored > 0 then PC.sound("store") end
 	-- (the game's inventory shows an item gone only after a refresh)
 	if inv2 then ComponentSetValue2(inv2, "mForceRefresh", true) end
 	PC.log("stored: " .. table.concat(parts, "; "))
@@ -601,6 +602,7 @@ function PC.retrieve(player, key)
 			EntityAddChild(quick, e)
 			local inv2 = PC.inventory2(player)
 			if inv2 then ComponentSetValue2(inv2, "mForceRefresh", true) end
+			PC.sound("retrieve")
 			PC.log("retrieved: item " .. e .. " (" .. g.name .. "), item slot " .. tostring(slot))
 			PC.message(PC.fill(PC.text.message.retrieved, { name = g.name }))
 			return

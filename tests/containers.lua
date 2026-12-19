@@ -313,9 +313,10 @@ check(notch_ok and notch_tip[3] == a.x + a.point and notch_tip[4] == a.y + 2 * a
 check(a.h == 3 * 6 + 2 * 4 + 2 * 4 and a.h < PART_H, "smaller than the part (asked for in play): as tall as its longest label needs")
 check(a.x + (a.w + a.point) / 2 == 320 or a.x + (a.w + a.point) / 2 == 319.5, "its middle at the screen's middle (asked for in play): " .. a.x + (a.w + a.point) / 2)
 -- (a slot's column: as wide as its title, here 50, its box in its middle)
-check(slots[1].x - 5 == a.x + a.w + a.point + 8 and slots[2].x == slots[1].x + 54 and slots[4].x == slots[1].x + 3 * 54,
+check(slots[1].x == a.x + a.w + a.point + 8 and slots[2].x == slots[1].x + 54 and slots[4].x == slots[1].x + 3 * 54,
   "then the slots, twice the padding right, close together (asked for in play): each as wide as its title, the padding between")
-check(slots[1].y == part_top + math.floor((PART_H - (40 + 4 + 6)) / 2) and slots[4].y == slots[1].y, "in the middle of the part's height (asked for in play)")
+-- (with the heading over them: its letters, 6, and the padding)
+check(slots[1].y == part_top + math.floor((PART_H - (6 + 4 + 50 + 4 + 6)) / 2) + 6 + 4 and slots[4].y == slots[1].y, "in the middle of the part's height (asked for in play), with the heading")
 local list_bottom = image(PC.widgets.ID.BOTTOM_DIVIDER)
 check(list_bottom and list_bottom[4] + 1 + 4 == part_top and drawn("text", "Filter By Name...")[4] < list_bottom[4], "under the list (asked for in play): the divider, the padding, the part")
 PC.set_page("mix_pouch"); step(2)
@@ -330,7 +331,7 @@ PC.set_page("retrieve"); step(2)
 local panel_at
 for _, w in ipairs(gui_log) do if w[1] == "panel" then panel_at = w end end
 local b = store_buttons()
-local left, right = b[1].x - 5 - panel_at[2], panel_at[2] + panel_at[4] - (b[4].x - 5 + 50)
+local left, right = b[1].x - panel_at[2], panel_at[2] + panel_at[4] - (b[4].x + 50)
 check(b[1].y == slots[1].y and math.abs(left - right) <= 1 and #store_containers() == 0,
   "Retrieve Misc Items: the slots alone, as high as on the Mix pages, in the middle across (asked for in play): " .. left .. " left, " .. right .. " right")
 PC.set_page("mix_flask"); PC.panel_parts.usual.x, PC.panel_parts.usual.w = 103, 420; step(3)

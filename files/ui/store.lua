@@ -143,7 +143,7 @@ local function draw_cells(gui, kinds, x, y, changes, choose)
 				tip = container_tip(kind, T.container_select)
 				if W.mouse_in(px, py, cell, CELL_PICTURE) then
 					color, outline, alpha = W.VIEW, W.VIEW, 1
-					if PC.buttons.pressed then choose.pick(kind) end
+					if PC.buttons.pressed then PC.sound("select"); choose.pick(kind) end
 				end
 			else
 				tip = container_tip(kind, T.container_none)
@@ -172,7 +172,11 @@ for _, r in ipairs(RUNS) do
 end
 -- (the edges' widgets: twenty for each button, from the first slot's)
 W.ID.STORE_RING = 2500
-local BOX = 20 * BIG                          -- that picture (20 x 20), twice its size
+-- (that picture (20 x 20) at two and a half times its size, a little larger than the item
+-- pictures in it, so that "Selected" has room inside the box: asked for in play; one of its
+-- pixels is 15 of a 4K screen's)
+local SLOT_SCALE = 2.5
+local BOX = 20 * SLOT_SCALE
 local PICTURE = 16 * BIG                      -- the item's picture: twice the list's
 local EDGE, BACK = W.PANEL_EDGE, 0.1          -- a box button's edges, and its inside: white, this strong
 local UNUSABLE_ALPHA = PC.list.UNOWNED_ALPHA  -- the picture of an item that can't be stored
@@ -332,11 +336,11 @@ local function draw_button(gui, b, id, x, y, look, preview)
 	local COLUMN = column(gui)
 	local z = W.z
 	local bx = x + math.floor((COLUMN - BOX) / 2)
-	W.image(gui, id, bx, y, SLOT, 1, z + 1, nil, BIG)
+	W.image(gui, id, bx, y, SLOT, 1, z + 1, nil, SLOT_SCALE)
 	local ring = (look == "lit" and W.VIEW) or (look == "chosen" and W.GOLD) or nil
 	if ring then
 		local ring_id = W.ID.STORE_RING + (id - W.ID.STORE_BUTTON)
-		for k, r in ipairs(RING) do W.rect(gui, ring_id + k - 1, bx + r[1] * BIG, y + r[2] * BIG, r[3] * BIG, r[4] * BIG, 1, z, ring) end
+		for k, r in ipairs(RING) do W.rect(gui, ring_id + k - 1, bx + r[1] * SLOT_SCALE, y + r[2] * SLOT_SCALE, r[3] * SLOT_SCALE, r[4] * SLOT_SCALE, 1, z, ring) end
 	end
 	local px, py = bx + math.floor((BOX - PICTURE) / 2), y + math.floor((BOX - PICTURE) / 2)
 	local faded = look == "grey" and UNUSABLE_ALPHA or 1
@@ -367,10 +371,17 @@ local Carry = PC.carry
 
 local function containers(kind) return kind and PC.containers_shown(kind) or {} end
 
--- The buttons' height in a part w wide (nil: on one line).
+-- Above the slots, a heading as the inventory has over its own (asked for in play): its
+-- letters in the grey of the game's WANDS, ITEMS and SPELLS, 1 right of the first slot's box,
+-- as the game's are of its first item slot (measured in a screenshot), the padding between
+-- their foot and the boxes. Its height, with that padding.
+local HEADING_IN = 1
+local function heading_h() return TEXT_INK + PC.list.padding() end
+
+-- The buttons' height in a part w wide (nil: on one line), with the heading.
 function Carry.height(gui, player, w)
 	local found = buttons_now(player)
-	return (place_buttons(gui, found, lay_out(gui, found), w))
+	return heading_h() + (place_buttons(gui, found, lay_out(gui, found), w))
 end
 
 -- The least width, and the width it takes with nothing on a next line.
@@ -381,7 +392,7 @@ function Carry.full_width(gui, player)
 	return buttons
 end
 
--- x, y: the left and top of the buttons' first line. more: { kind (a Mix page's: the
+-- x, y: the left and top of the heading over the buttons' first line. more: { kind (a Mix page's: the
 -- containers shown), cells ({ x, y }: where their grid goes), taken (by container, how many
 -- making would take), preview (as draw_button's), choose (as draw_cells') }, or nil.
 function Carry.draw(gui, player, x, y, w, more)
@@ -391,6 +402,8 @@ function Carry.draw(gui, player, x, y, w, more)
 	local height = lay_out(gui, found)
 	local COLUMN = column(gui)
 	place_buttons(gui, found, height, w)
+	W.text(gui, x + math.floor((COLUMN - BOX) / 2) + HEADING_IN, y - TEXT_TOP, T.items_heading, W.LABEL, W.z - 1)
+	y = y + heading_h()
 	local target = player and PC.target_slot(player)
 	-- which button the mouse is on, and what it would store, before the containers and the
 	-- list are drawn with what that would add
@@ -430,6 +443,7 @@ function Carry.draw(gui, player, x, y, w, more)
 			elseif target and on == i then
 				look = "lit"
 				if pressed then
+					PC.sound("select")
 					PC.chosen_slot = b.slot - 1
 					PC.log("new items go in item slot " .. PC.chosen_slot)
 				end
