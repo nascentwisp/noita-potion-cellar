@@ -16,6 +16,10 @@ local T = {
 		name = "Show Gases",
 		tip = "List the gases. A flask holds a gas as it holds a liquid.",
 	},
+	show_fire = {
+		name = "Show Fire",
+		tip = "List the fires and sparks. Only reactions inside a flask make them.",
+	},
 	show_liquids = {
 		name = "Show Liquids",
 		tip = "List the liquids.",
@@ -27,10 +31,6 @@ local T = {
 	show_static = {
 		name = "Show Solids",
 		tip = "List the solids, such as rock. Only reactions inside a flask make them.",
-	},
-	show_fire = {
-		name = "Show Fire",
-		tip = "List the fires and sparks. Only reactions inside a flask make them.",
 	},
 	show_misc = {
 		name = "Show Misc Items",
@@ -101,6 +101,13 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
+		id = "show_fire",
+		ui_name = T.show_fire.name,
+		ui_description = T.show_fire.tip,
+		value_default = false,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
 		id = "show_liquids",
 		ui_name = T.show_liquids.name,
 		ui_description = T.show_liquids.tip,
@@ -118,13 +125,6 @@ mod_settings =
 		id = "show_static",
 		ui_name = T.show_static.name,
 		ui_description = T.show_static.tip,
-		value_default = false,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		id = "show_fire",
-		ui_name = T.show_fire.name,
-		ui_description = T.show_fire.tip,
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},

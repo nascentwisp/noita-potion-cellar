@@ -53,13 +53,13 @@ function PC.page_frame()
 end
 
 -- The Browse Cellar page's boxes, each a mod setting of the same name (settings.lua), ticked
--- or not as PC.BOX_USUAL has it until it is changed: "Show Gases", "Show Liquids", "Show Powders" (the powders: what has
--- a pouch; its setting is show_solids), "Show Solids" and "Show Fire" (what only a flask's
--- reactions make: rock, fire; the settings show_static and show_fire) and "Show Misc Items"
+-- or not as PC.BOX_USUAL has it until it is changed: "Show Gases", "Show Fire" (right after the gases: asked for in play),
+-- "Show Liquids", "Show Powders" (the powders: what has a pouch; its setting is show_solids), "Show Solids"
+-- (Fire and Solids: what only a flask's reactions make; the settings show_fire and show_static) and "Show Misc Items"
 -- (the stored items that aren't flasks or pouches) say what is listed; "Show Unowned" (the substances there is none of are listed too, faded);
 -- "Merge Visual Variants" (the things that are the same thing and only look or read
 -- different are one line). A click on a box says so in a message.
-PC.BOXES = { "show_unowned", "merge_display", "show_gases", "show_liquids", "show_solids", "show_static", "show_fire", "show_misc" }
+PC.BOXES = { "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }
 -- (how each is until it is changed, as settings.lua has it: the gases and the liquids are
 -- listed, chosen in play)
 PC.BOX_USUAL = { show_gases = true, show_liquids = true, show_solids = false, show_static = false, show_fire = false, show_misc = false, show_unowned = true, merge_display = true }

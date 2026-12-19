@@ -139,7 +139,7 @@ check(drawn("button", "(x) Browse Cellar") and boxes() == 8, "a page the mod has
 -- The settings menu's part ---------------------------------------------------------------------
 local f = assert(io.open("settings.lua", "rb")); local menu = f:read("*a"); f:close()
 local at, in_order = 0, true
-for _, id in ipairs({ "show_unowned", "merge_display", "show_gases", "show_liquids", "show_solids", "show_static", "show_fire", "show_misc" }) do
+for _, id in ipairs({ "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }) do
   local found = menu:find('id = "' .. id .. '"', 1, true)
   if not found or found < at then in_order = false else at = found end
   if not menu:find('name = "' .. PC.text.name[id] .. '"', 1, true) then in_order = false end

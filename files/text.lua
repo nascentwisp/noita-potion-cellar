@@ -11,14 +11,14 @@ POTION_CELLAR_TEXT = T
 T.name = {
 	-- lists the gases (they have a flask for their picture too)
 	show_gases = "Show Gases",
+	-- lists the fires, which only reactions inside a flask make
+	show_fire = "Show Fire",
 	-- lists the liquids
 	show_liquids = "Show Liquids",
 	-- lists the powders: what has a pouch
 	show_solids = "Show Powders",
 	-- lists the solids: what only reactions inside a flask make (rock, from lava and water)
 	show_static = "Show Solids",
-	-- lists the fires, which reactions inside a flask make too
-	show_fire = "Show Fire",
 	-- lists the stored items that aren't flasks or pouches
 	show_misc = "Show Misc Items",
 	-- lists the substances you have none of too, faded
@@ -49,16 +49,16 @@ T.panel = {
 	-- the filter box while it is empty
 	filter_empty = "Filter By Name...",
 	-- Browse Cellar, the second line of boxes: this label, then the six boxes that say what is
-	-- listed, each with its short name here: "Filter By Type: [x] Gases  [x] Liquids  [x] Powders
-	-- [x] Solids  [x] Fire  [x] Misc" (their messages and settings have the whole names, T.name
+	-- listed, each with its short name here: "Filter By Type: [x] Gases  [x] Fire  [x] Liquids
+	-- [x] Powders  [x] Solids  [x] Misc" (their messages and settings have the whole names, T.name
 	-- above)
 	show = "Filter By Type:",
 	show_box = {
 		show_gases = "Gases",
+		show_fire = "Fire",
 		show_liquids = "Liquids",
 		show_solids = "Powders",
 		show_static = "Solids",
-		show_fire = "Fire",
 		show_misc = "Misc",
 	},
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes
@@ -112,6 +112,9 @@ T.panel = {
 		cocktail = "Cocktail Flask",
 	},
 	container_holds = "Holds {percent}% of a potion",
+	-- and after that, in the tooltip of a container the game runs no reactions in (the cocktail
+	-- flask: what is mixed in one stays as it is)
+	container_no_reactions = "Materials inside do not react",
 	-- the tooltip of a slot's button with a flask or a pouch in it (the mouse on it), above the
 	-- slot: its first line, the container's name ({container}: as above) and how full it is, of what
 	-- it holds ({percent}, rounded up as the game rounds it); then this, and a line for each

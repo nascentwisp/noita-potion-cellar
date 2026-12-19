@@ -105,8 +105,8 @@ check(cells() == "potion x 2#" .. GOLD .. ", jar x 0#" .. GREY .. " faded, bottl
 local tips = {}
 for _, c in ipairs((store_containers())) do if c.tip then tips[#tips + 1] = c.tip end end
 check(not drawn("text", "Alchemist's Flask") and not drawn("text", "Jar") and not drawn("text", "Beer Bottle"), "no name beside a picture (asked for in play): it is in the tooltip")
-check(table.concat(tips, ", ") == "Potion Flask / Selected, Jar / The cellar has none, Beer Bottle / The cellar has none, Alchemist's Flask / Holds 50% of a potion\nThe cellar has none, Cocktail Flask / Holds 40% of a potion\nThe cellar has none",
-  "each has a tooltip (asked for in play): its name, what it holds when that isn't a flask's, and whether a click chooses it: " .. table.concat(tips, ", "))
+check(table.concat(tips, ", ") == "Potion Flask / Selected, Jar / The cellar has none, Beer Bottle / The cellar has none, Alchemist's Flask / Holds 50% of a potion\nThe cellar has none, Cocktail Flask / Holds 40% of a potion\nMaterials inside do not react\nThe cellar has none",
+  "each has a tooltip (asked for in play): its name, what it holds when that isn't a flask's, for the cocktail that the game runs no reactions in it (asked for in play), and whether a click chooses it: " .. table.concat(tips, ", "))
 PC.set_page("mix_pouch"); step(2)
 check(cells() == "pouch x 1" and store_containers()[1].tip == "Powder Pouch", "Mix Powders: the pouch alone, nothing to choose, its tooltip its name (it is drawn nowhere else)")
 PC.set_page("mix_flask"); step(2)

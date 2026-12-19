@@ -253,9 +253,13 @@ end
 -- material for each thing it names going in; one that needs air doesn't (a flask has none).
 -- What goes in or comes out is a material's name, "[tag]" (any material with the tag) or
 -- "[tag]_molten" (the material named so after one with the tag). A tag coming out that also
--- went in is the materials that went in; one that didn't is every material with it, which
--- may be more than the game makes (which of them it takes wasn't read): the list then has a
--- line too many, never one too few.
+-- went in is the materials that went in; one that didn't is every material with it. That is
+-- what the game's loader does (read in noita.exe, the build of 2025-02-27, at 0x703790: it
+-- looks for a tag in what goes in and in what comes out, and makes one reaction for each
+-- material with the tag, the tag replaced by that material everywhere; 0x7065c0 keeps every
+-- one of them, leaving out only a reaction that is the same in everything). So whiskey and
+-- lava, "[fire]" coming out, are 18 reactions, one for each fire and spark. How the game
+-- chooses among the reactions of one pair wasn't read.
 function PC.reaction_products(ids)
 	if not facts then facts = read() end
 	local has, made = {}, {}

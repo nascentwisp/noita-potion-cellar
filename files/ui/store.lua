@@ -80,13 +80,15 @@ end
 local function count_width(gui, kind, change) return List.changed_width(gui, count_parts(kind, change)) end
 
 -- A container's tooltip: its name, then how much it holds when that isn't what a flask holds,
--- then last (on Mix Potions: whether a click chooses it), or nil. The second part is "" for
--- nothing.
+-- then, for one the game runs no reactions in (PC.NO_REACTIONS: the cocktail), that it
+-- doesn't, then last (on Mix Potions: whether a click chooses it), or nil. The second part
+-- is "" for nothing.
 local function container_tip(kind, last)
 	local lines = {}
 	if PC.CAPACITY[kind] ~= PC.CAPACITY[PC.FILLED_AS[kind]] then
 		lines[#lines + 1] = PC.fill(T.container_holds, { percent = math.floor(PC.CAPACITY[kind] * 100 / PC.CAPACITY[PC.FILLED_AS[kind]] + 0.5) })
 	end
+	if PC.NO_REACTIONS[kind] then lines[#lines + 1] = T.container_no_reactions end
 	if last then lines[#lines + 1] = last end
 	return { T.container[kind], table.concat(lines, "\n") }
 end

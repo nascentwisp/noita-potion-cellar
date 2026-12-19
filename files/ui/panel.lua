@@ -54,10 +54,10 @@ local VIEW_BOXES = {
 	a_box(W.ID.SHOW_UNOWNED, "show_unowned", "how", function() return PC.infinite() end),
 	a_box(W.ID.MERGE_DISPLAY, "merge_display", "how"),
 	a_box(W.ID.SHOW_GASES, "show_gases", "what"),
+	a_box(W.ID.SHOW_FIRE, "show_fire", "what"),
 	a_box(W.ID.SHOW_LIQUIDS, "show_liquids", "what"),
 	a_box(W.ID.SHOW_SOLIDS, "show_solids", "what"),
 	a_box(W.ID.SHOW_STATIC, "show_static", "what"),
-	a_box(W.ID.SHOW_FIRE, "show_fire", "what"),
 	a_box(W.ID.SHOW_MISC, "show_misc", "what"),
 }
 VIEW_BOXES[1].label = PC.text.panel.options
