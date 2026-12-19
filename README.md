@@ -52,6 +52,7 @@ Under "Keyboard Shortcuts" in the mod settings you can give a key to:
 
 ## Install
 
+- **Steam Workshop:** [subscribe here](https://steamcommunity.com/sharedfiles/filedetails/?id=3859044233).
 - **By hand:** download [potion_cellar.zip](https://github.com/nascentwisp/noita-potion-cellar/releases/latest/download/potion_cellar.zip) (the latest version) and unzip it. Put the folder named **`potion_cellar`** that it holds (the one with `init.lua` in it) in Noita's `mods` folder. To find that folder, click "Open mod folder" in the game's Mods menu; on Windows it is usually `C:\Program Files (x86)\Steam\steamapps\common\Noita\mods`. Then enable "Potion Cellar Inventory" in the Mods menu.
 
 ## Other mods
@@ -60,7 +61,7 @@ Substances added by other mods are listed, though this hasn't been tested much. 
 
 ## Reporting a problem
 
-Open an [issue on GitHub](https://github.com/nascentwisp/noita-potion-cellar/issues).
+Open an [issue on GitHub](https://github.com/nascentwisp/noita-potion-cellar/issues) or leave a comment on the [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3859044233).
 
 Say what you did, what happened, and which version of the mod you have (it's at the bottom of the mod settings).
 
