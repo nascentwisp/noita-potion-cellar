@@ -83,6 +83,7 @@ mouse_down = true; step(); mouse_down = false; step()
 mouse_at(20, 470); step()
 check(carried(third) and not carried(stray), "a click on the third's line gives back that one")
 -- with everything unlimited, each part's line gives a new one of its own file
+PC.INFINITE_SETTING = true -- (switched off in the mod: tests/infinite_off.lua)
 settings["potion_cellar.infinite"] = true; step(2)
 loaded = #entities_loaded
 w = drawn("text", "Book - Notes On Grand Alchemy 2")

@@ -200,6 +200,7 @@ check(tip_on("Potion") == "Potion|Next Retrieved:\n" .. I .. "Fire 50%", "a kept
 check(tip_on("Kuu") == nil, "an item with nothing of its own has none")
 
 -- with everything unlimited, a new one is given: what a new one has
+PC.INFINITE_SETTING = true -- (switched off in the mod: tests/infinite_off.lua)
 settings["potion_cellar.infinite"] = true; step(2)
 check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Next Retrieved:\n" .. I .. "Inactive", "Infinite Cellar: a runestone as the game's file makes it, off")
 check(tip_on("Shiny Orb") == "Shiny Orb|Next Retrieved:\n" .. I .. "Never Kicked" and tip_on("Crystal Key") == "Crystal Key|Next Retrieved:\n" .. I .. "The key is voiceless.",

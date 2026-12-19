@@ -6,7 +6,7 @@
 dofile("data/scripts/lib/mod_settings.lua")
 
 -- The mod's version, the same as in files/version.lua (tests/panel.lua checks they agree).
-local VERSION = "0.1.0"
+local VERSION = "1.0.0"
 
 local mod_id = "potion_cellar"
 
@@ -65,6 +65,19 @@ local T = {
 		tip = "Keep a log of the mod's behaviour, for debugging and reporting issues.",
 	},
 	version = { name = "Version " .. VERSION, tip = "The version of Potion Cellar Inventory that is installed." },
+}
+
+-- "Infinite Cellar" is switched off (files/cellar.lua's PC.INFINITE_SETTING, the same
+-- switch): the line is put in the menu, above Panel Padding, only while this is true.
+local INFINITE_SETTING = false
+local infinite_line = {
+	-- everything unlimited (files/cellar.lua: PC.infinite); what the cellar really holds is
+	-- kept meanwhile
+	id = "infinite",
+	ui_name = T.infinite.name,
+	ui_description = T.infinite.tip,
+	value_default = false,
+	scope = MOD_SETTING_SCOPE_RUNTIME,
 }
 
 mod_settings_version = 1
@@ -133,15 +146,6 @@ mod_settings =
 		ui_name = T.show_misc.name,
 		ui_description = T.show_misc.tip,
 		value_default = true,
-		scope = MOD_SETTING_SCOPE_RUNTIME,
-	},
-	{
-		-- everything unlimited (files/cellar.lua: PC.infinite); what the cellar really holds is
-		-- kept meanwhile
-		id = "infinite",
-		ui_name = T.infinite.name,
-		ui_description = T.infinite.tip,
-		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -218,6 +222,12 @@ mod_settings =
 		end,
 	},
 }
+
+if INFINITE_SETTING then
+	for i, setting in ipairs(mod_settings) do
+		if setting.id == "panel_pad" then table.insert(mod_settings, i, infinite_line) break end
+	end
+end
 
 function ModSettingsUpdate( init_scope )
 	mod_settings_update( mod_id, mod_settings, init_scope )

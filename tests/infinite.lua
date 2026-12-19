@@ -100,6 +100,7 @@ check(empties_drawn() == "potion x 1#ffd966, jar x 0#" .. GREY .. " faded, bottl
   "and the containers it has: " .. empties_drawn())
 
 -- On -----------------------------------------------------------------------------------------------
+PC.INFINITE_SETTING = true -- (switched off in the mod: tests/infinite_off.lua)
 settings["potion_cellar.infinite"] = true
 step(2)
 local H = "#cccccc faded"

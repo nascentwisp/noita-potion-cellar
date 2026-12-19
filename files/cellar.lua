@@ -49,7 +49,12 @@ PC.NO_REACTIONS = { cocktail = true }
 -- nothing that is made or given is taken from what it holds. What it really holds is kept as
 -- it is all the while, still grows by what is stored, and is what the cellar has again once
 -- the setting is off.
-function PC.infinite() return PC.setting("infinite") == true end
+-- Switched off (asked for in play: it was for trying things out): the menu has no such line
+-- (settings.lua's INFINITE_SETTING, the same switch) and a value kept from before is not read.
+-- The code and its tests are kept (tests/infinite.lua switches it on; tests/infinite_off.lua
+-- checks it is off).
+PC.INFINITE_SETTING = false
+function PC.infinite() return PC.INFINITE_SETTING and PC.setting("infinite") == true end
 
 -- The containers to show the count of: of one kind of filling (kind: "flask" or "pouch") or
 -- of all (nil), also the ones the cellar has none of (asked for in play: the rare ones were
