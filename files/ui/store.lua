@@ -12,24 +12,32 @@
 --                             titles that take the most lines (one at the game's size),
 --                             whatever the slots hold. A slot with nothing in it is "Empty
 --                             Slot", grey; the one a new item goes in (PC.target_slot) has
---                             "Selected" inside its box and "Empty Slot" under it, in gold, and
+--                             "Selected" inside its box (not while the faded picture of what
+--                             would come is in it) and "Empty Slot" under it, in gold, and
 --                             another has "Select" inside its box while the mouse is on it, in
 --                             yellow (asked for in play), and a click on it chooses it (asked
 --                             for in play: choosing where a new item goes); while the mouse is
 --                             on what would give one, its picture is in that slot, faded. The
---                             slots are in one place on every page. (A button that stored every
---                             item was taken out, asked for in play.)
+--                             slot's outer edge is gold for the slot a new item goes in and the
+--                             game's yellow under the mouse (asked for in play: one shape and
+--                             one kind of mark for both, as the containers' outlines are; the
+--                             game's own picture for a slot under the mouse is of another
+--                             shape). The slots are in one place on both Mix pages, and in the
+--                             middle of their row on Retrieve Misc Items (asked for in play).
+--                             (A button that stored every item was taken out, asked for in
+--                             play.)
 -- On a Mix page the part also draws, where the page puts it (files/ui/mix.lua: right of the
 -- new flask), how many empty ones the cellar has of each container the page makes in (Mix
 -- Potions: the flask's kind, Mix Powders: the pouch), in a grid two wide and three down (asked
--- for in play: six places, one for each container there is), read across:
---   (flask) 3x   (jar) 0x      each its picture at twice the list's size and beside it its
+-- for in play: six places, one for each container there is), read across (the pouch alone on
+-- Mix Powders in the middle of that room, asked for in play):
+--   (flask) x 3  (jar) x 0     each its picture at twice the list's size and beside it its
 --   (bottle) 1x  (...)         number, with no name (asked for in play: the name is in its
 --                              tooltip), also of the ones it has none of, which are faded.
 --                              While the mouse is on a Store button, each number has in green
---                              how many more empty ones storing would give, "3+1x"; while it
---                              is on what makes a new one, in red the one it takes, "3-1x"
---                              (also with everything unlimited, asked for in play: "∞-1x"). On
+--                              how many more empty ones storing would give, "x 3+1"; while it
+--                              is on what makes a new one, in red the one it takes, "x 3-1"
+--                              (also with everything unlimited, asked for in play: "x ∞-1"). On
 --                              Mix Potions a press on another container chooses what the new
 --                              potion is made in: the one it is made in is gold (its number and
 --                              its picture's outline) while the cellar has one of it (asked for
@@ -60,7 +68,7 @@ local Part = PC.part
 
 -- How many of a container the cellar has, as a number with its change (PC.list.changed): what
 -- storing would add, "+1", or making would take, "-1". With everything unlimited
--- (PC.infinite) the number is the sign for that, and the change is still shown ("∞-1x").
+-- (PC.infinite) the number is the sign for that, and the change is still shown ("x ∞-1").
 local List = PC.list
 local MOST_ADDED = 4                -- (storing gives at most four: the inventory's item slots)
 local function count_parts(kind, change, color)
@@ -112,7 +120,13 @@ function Part.grid_size(gui)
 end
 local function draw_cells(gui, kinds, x, y, changes, choose)
 	local pad = PC.list.padding()
-	local cell = grid(gui)
+	local cell, gw, gh = grid(gui)
+	-- (one alone, the pouch: in the middle of the grid's room, its picture and its number as
+	-- they are with nothing to change)
+	if #kinds == 1 then
+		local w = CELL_PICTURE + pad + count_width(gui, kinds[1], 0)
+		x, y = x + math.floor((gw - w) / 2), y + math.floor((gh - CELL_PICTURE) / 2)
+	end
 	for i, kind in ipairs(kinds) do
 		local px = x + ((i - 1) % COLUMNS) * (cell + pad)
 		local py = y + math.floor((i - 1) / COLUMNS) * (CELL_PICTURE + pad)
@@ -144,7 +158,9 @@ end
 -- The Store buttons ---------------------------------------------------------------------------------
 
 local SLOT = "data/ui_gfx/inventory/full_inventory_box.png"               -- the game's item slot
-local SLOT_LIT = "data/ui_gfx/inventory/full_inventory_box_highlight.png" -- and under the mouse
+-- (that picture's outer edge, in its own pixels: the top and bottom rows 1 and 18 from column
+-- 2 to 17, the left and right columns 1 and 18 from row 2 to 17; the corners are cut)
+local RING = { { 2, 1, 16, 1 }, { 2, 18, 16, 1 }, { 1, 2, 1, 16 }, { 18, 2, 1, 16 } }
 local BOX = 20 * BIG                          -- that picture (20 x 20), twice its size
 local PICTURE = 16 * BIG                      -- the item's picture: twice the list's
 local EDGE, BACK = W.PANEL_EDGE, 0.1          -- a box button's edges, and its inside: white, this strong
@@ -295,14 +311,20 @@ local function item_picture(gui, id, x, y, c, alpha, size, scale)
 end
 
 -- look: "can" (white), "lit" (the mouse on it: the game's yellow), "chosen" (the slot a new
--- item goes in: gold), "grey". An empty slot that is lit is one a click would choose. preview(gui, id, x, y, alpha): draws the faded picture of what
--- would come into an empty slot, where an item's picture is.
+-- item goes in: gold), "grey". An empty slot that is lit is one a click would choose. The two
+-- marked have the slot's outer edge in their colour (id + 1 to + 4). preview(gui, id, x, y,
+-- alpha): draws the faded picture of what would come into an empty slot, where an item's
+-- picture is.
 local function draw_button(gui, b, id, x, y, look, preview)
 	local pad = PC.list.padding()
 	local COLUMN = column(gui)
 	local z = W.z
 	local bx = x + math.floor((COLUMN - BOX) / 2)
-	W.image(gui, id, bx, y, (look == "lit" or look == "chosen") and SLOT_LIT or SLOT, 1, z + 1, nil, BIG)
+	W.image(gui, id, bx, y, SLOT, 1, z + 1, nil, BIG)
+	local ring = (look == "lit" and W.VIEW) or (look == "chosen" and W.GOLD) or nil
+	if ring then
+		for k, r in ipairs(RING) do W.rect(gui, id + k, bx + r[1] * BIG, y + r[2] * BIG, r[3] * BIG, r[4] * BIG, 1, z, ring) end
+	end
 	local px, py = bx + math.floor((BOX - PICTURE) / 2), y + math.floor((BOX - PICTURE) / 2)
 	local faded = look == "grey" and UNUSABLE_ALPHA or 1
 	if preview then
@@ -311,9 +333,10 @@ local function draw_button(gui, b, id, x, y, look, preview)
 		item_picture(gui, id + 5, px, py, b.item, faded, PICTURE, BIG)
 	end
 	local color = (look == "grey" and W.DIM) or (look == "lit" and W.VIEW) or (look == "chosen" and W.GOLD) or W.WHITE
-	-- (the slot a new item goes in: "Selected" inside its box, in front of what would come
-	-- there; asked for in play, so that the titles under the boxes are short)
-	local inside = (b.selected and T.selected_slot) or (b.slot and not b.item and look == "lit" and T.select_slot) or nil
+	-- (the slot a new item goes in: "Selected" inside its box, asked for in play, so that the
+	-- titles under the boxes are short; not while the picture of what would come is there,
+	-- also asked for in play)
+	local inside = (b.selected and not preview and T.selected_slot) or (b.slot and not b.item and look == "lit" and T.select_slot) or nil
 	if inside then
 		W.text(gui, bx + math.floor((BOX - W.text_width(gui, inside)) / 2), y + math.floor((BOX - TEXT_INK) / 2) - TEXT_TOP, inside, b.selected and W.GOLD or W.VIEW, z - 2)
 	end
@@ -428,9 +451,9 @@ function Carry.draw(gui, player, x, y, w, more)
 	end
 end
 
--- The Retrieve Misc Items page's lines: the slots alone, where they are on the Mix pages
--- (PC.part_layout: files/ui/mix.lua; asked for in play: the slots in one place on every page),
--- the part as tall as it is there. While the mouse is on a line of the list, its item's picture
+-- The Retrieve Misc Items page's lines: the slots alone, in the middle of the part across
+-- (asked for in play) and as high as they are on the Mix pages (PC.part_layout:
+-- files/ui/mix.lua), the part as tall as it is there. While the mouse is on a line of the list, its item's picture
 -- is in the slot it would go in, faded (the list is drawn before this: it is the line it was
 -- on in this frame or the last, PC.ui.retrieve_on).
 PC.retrieve_lines = {}
@@ -447,5 +470,6 @@ function Retrieve.draw(gui, player, x, y, w, plain)
 	local L = PC.part_layout(gui, player, laid_w, PC.screen_middle(gui) - x)
 	local g = PC.ui.retrieve_on
 	local preview = g and g.sprite and function(gui, id, px, py, alpha) Part.sprite(gui, id, px, py, g.sprite, alpha) end or nil
-	Carry.draw(gui, player, x + L.slots.x, y + L.slots.y, L.slots.w, { preview = preview })
+	local sx = L.slots.w < w and math.floor((w - L.slots.w) / 2) or L.slots.x
+	Carry.draw(gui, player, x + sx, y + L.slots.y, L.slots.w, { preview = preview })
 end

@@ -637,7 +637,7 @@ end
 -- tooltip given on its area, or nil) }, or nil.
 -- The containers above them (files/ui/store.lua), as drawn this frame, in their order:
 -- { kind (its picture's file name, "potion"), picture, outline, name (its text widget), count
--- (its number's text, the green or red part in <>: "2<+1>x", "2<-1>x"), count_widget (its
+-- (its number's text, the green or red part in <>: "x 2<+1>", "x 2<-1>"), count_widget (its
 -- first part), tip },
 -- and the same as one text: "potion 2x, pouch 1x#999999 faded, ..." (the number's colour
 -- after # when it isn't white, "faded" when its picture is).
@@ -692,16 +692,17 @@ function line_number(name)
 end
 
 -- The Store buttons drawn in the last frame, each { x, y, w, h (its box: the game's item slot
--- picture), lit (the picture for one under the mouse), box (that image), lines (its title's
+-- picture), lit (its outer edge marked: under the mouse, or the slot a new item goes in), ring
+-- (that edge's colour, "ffffb3" or "ffd966"), box (that image), lines (its title's
 -- texts, under the box, and "Selected" or "Select" inside it first), title (the first),
 -- color (the title's), text (the title's lines joined), pictures (the images in the box: an
 -- item's), picture (the first), tip (the tooltip of its area, if any) }.
-local SLOT_PICTURES = { ["data/ui_gfx/inventory/full_inventory_box.png"] = "box", ["data/ui_gfx/inventory/full_inventory_box_highlight.png"] = "lit" }
+local SLOT_PICTURES = { ["data/ui_gfx/inventory/full_inventory_box.png"] = "box" }
 function store_buttons()
   local found = {}
   for i, w in ipairs(gui_log) do
     if w[1] == "image" and SLOT_PICTURES[w[2]] and w[6] >= 2300 and w[6] < 2400 and (w[6] - 2300) % 20 == 0 then
-      local b = { x = w[3], y = w[4], w = 20 * (w.sx or 1), h = 20 * (w.sy or 1), lit = SLOT_PICTURES[w[2]] == "lit", box = w, lines = {}, pictures = {} }
+      local b = { x = w[3], y = w[4], w = 20 * (w.sx or 1), h = 20 * (w.sy or 1), lit = false, box = w, lines = {}, pictures = {} }
       local j = i + 1
       while gui_log[j] do
         local v = gui_log[j]
@@ -710,6 +711,10 @@ function store_buttons()
           break
         end
         if v[1] == "image" and v[6] and v[6] >= w[6] + 5 and v[6] < w[6] + 10 then b.pictures[#b.pictures + 1] = v end
+        if v[1] == "image" and v[6] and v[6] >= w[6] + 1 and v[6] < w[6] + 5 then
+          b.lit = true
+          b.ring = b.ring or string.format("%02x%02x%02x", math.floor(v.color[1] * 255 + 0.5), math.floor(v.color[2] * 255 + 0.5), math.floor(v.color[3] * 255 + 0.5))
+        end
         if v[1] == "text" then b.lines[#b.lines + 1] = v end
         j = j + 1
       end

@@ -100,25 +100,28 @@ local function cut(icon, row, part) return PC.kit.gfx .. string.format("fill/%s_
 local UNOWNED_ALPHA = 0.3
 
 -- Picking (asked for in play: a slider for each substance). A line there is some of is a
--- slider for how much of it goes into a new flask (or pouch: as its picture is), dragged
--- sideways. Its track is the line beside the picture, from the name's left to the column's
--- right end, and stands for one flask's worth: behind the name a faint bar reaches as far as
--- there is of the substance, and an amber one as far as is picked. The mouse's place on the
--- track is the amount, in whole hundredths of a flask, and no more than PC.pick_max allows
--- (what there is, and what the other lines leave of the one flask); at that most it is all
--- of it. The number after the name then reads "50/66%".
--- A press alone changes nothing: only once the mouse has moved sideways by DRAG_START does
--- the amount follow it (a click on the list gives the panel focus, and isn't to pick). The
--- mouse is held meanwhile, as by the panel's other dragged controls ("pick": n, the line's
--- substance; x, where it was pressed; moved); files/game.lua lets it go.
-local BAR_TOP, BAR_H = 2, 12      -- the bars, within the picture's 16 rows
+-- slider for how much of it goes into a new flask (or pouch: as its picture is). Its track is
+-- the whole cell, inside the grid's lines around it (asked for in play), and stands for one
+-- flask's worth: behind the picture and the name a faint bar reaches as far as there is of the
+-- substance, and an amber one as far as is picked. The mouse's place across the track is the
+-- amount, in whole hundredths of a flask, and no more than PC.pick_max allows (what there is,
+-- and what the other lines leave of the one flask); at that most it is all of it. The number
+-- after the name then reads "50/66%".
+-- A press anywhere in the cell takes its slider (the cells' areas meet with no gap: see A
+-- cell's area, below), and while the button is held the amount follows the mouse across, also
+-- off the cell: no other slider moves (asked for in play). A press alone changes nothing: only
+-- once the mouse has moved sideways by DRAG_START does the amount follow it (a click on the
+-- list gives the panel focus, and isn't to pick). The mouse is held meanwhile, as by the
+-- panel's other dragged controls ("pick": n, the line's substance; x, where it was pressed;
+-- moved); files/game.lua lets it go.
 local BAR_HAS, BAR_PICKED = { 1, 1, 1 }, { 1, 0.7, 0.2 }
 local BAR_HAS_ALPHA, BAR_PICKED_ALPHA = 0.12, 0.5
 local DRAG_START = 2
 
--- The amount for the mouse at mx on a track from x, w wide, for a line's substance.
+-- The amount for the mouse at mx on a track from x, w wide (its last pixel the most), for a
+-- line's substance.
 local function amount_at(s, mx, x, w)
-	local hundredths = math.floor(math.max(0, math.min((mx - x) / w, 1)) * 100 + 0.5)
+	local hundredths = math.floor(math.max(0, math.min((mx - x) / math.max(1, w - 1), 1)) * 100 + 0.5)
 	local amount, most = hundredths * PC.holds(s.icon) / 100, PC.pick_max(s)
 	return amount >= most and most or amount
 end
@@ -459,8 +462,8 @@ function List.draw(gui, player, rows, area, focus)
 	local scroll = View.scroll(gui, rows, List.height(rows), focus, nil)
 	local y = area.y + PAD - scroll   -- the top of what is seen of the first line's picture
 	local col_w = rows.col_w
-	local track_w = col_w - ICON_W
 	local pick, m = W.grabbed("pick"), PC.mouse
+	if pick and m and PC.buttons.left then pick.moved = pick.moved or math.abs(m[1] - pick.x) >= DRAG_START end
 	local view = PC.view()
 	local picking, retrieving = view.pick ~= nil, view.page == "retrieve"
 	-- (the Retrieve line under the mouse, for the picture of it in the slot it would go in:
@@ -470,6 +473,22 @@ function List.draw(gui, player, rows, area, focus)
 	local adds = PC.ui.store_adds
 	PC.ui.store_adds = nil
 	local grid_at = math.floor((PAD - 1) / 2)   -- a grid line's place in the space between two rows or columns
+	-- A cell's area (asked for in play: moving the mouse across the list goes from one cell to
+	-- the next with no gap between them and no place in two): from the grid line before it to
+	-- the one after, the line before counted in it, and the same down; the first column's and
+	-- row's from the list's own edge, the last's to it. Its box, the slider's track: the same
+	-- inside the grid's lines.
+	local function cell_area(i, at, cx, cy)
+		local left = i == 1 and area.x or cx - PAD + grid_at
+		local right = i == rows.cols and area.x + area.w or cx + col_w + grid_at
+		local top = at == 1 and area.y or cy - PAD + grid_at
+		local bottom = at == #rows and area.y + area.h or cy + ICON_SEEN + grid_at
+		return left, top, right, bottom
+	end
+	local function in_area(mx, my, l, t, r, b)
+		return mx >= math.max(l, area.x) and mx < math.min(r, area.x + area.w) and my >= math.max(t, area.y) and my < math.min(b, area.y + area.h)
+	end
+	local box_w, box_h = col_w + PAD - 1, ICON_SEEN + PAD - 1
 	if #rows > 0 then
 		local bottom = math.min(area.y + area.h, area.y + List.height(rows) - scroll)
 		for i = 1, rows.cols - 1 do
@@ -483,9 +502,12 @@ function List.draw(gui, player, rows, area, focus)
 			W.rect(gui, W.ID.GRID_ROW + at, x, y + ICON_SEEN + grid_at, list_w, 1, GRID_ALPHA, area.z + 5, GRID_TINT)
 		end
 		local icons, names = View.shown(y, ICON_SEEN), View.shown(y + TEXT_DOWN, TEXT_SEEN)
-		local bars = View.shown(y + BAR_TOP, BAR_H)
+		local box_y = y - PAD + grid_at + 1
+		local bars = View.shown(box_y, box_h)
 		for i, cell in ipairs(row.cells) do
 			local cx = x + (i - 1) * (rows.col_w + PAD)
+			local l, t, r, b = cell_area(i, at, cx, y)
+			local box_x = cx - PAD + grid_at + 1
 			if cell.item then
 				-- an item: its picture as large as fits the 16 x 16, in their middle; its
 				-- name; how many there are, or the sign for no end of it; one there is none
@@ -494,7 +516,7 @@ function List.draw(gui, player, rows, area, focus)
 				-- it gives one back
 				local g = cell.item
 				local owned = g.count > 0 or cell.unlimited
-				local on = owned and retrieving and View.mouse_in() and W.mouse_in(cx, y, col_w, ICON_SEEN)
+				local on = owned and retrieving and View.mouse_in() and m ~= nil and in_area(m[1], m[2], l, t, r, b)
 				if on then retrieve_on = g end
 				if on and PC.buttons.pressed then PC.retrieve(player, g.key) end
 				if icons and g.sprite then
@@ -518,29 +540,27 @@ function List.draw(gui, player, rows, area, focus)
 				end
 			else
 			local owned = cell.owned
-			local track_x = cx + ICON_W
 			if picking and owned and m then
-				-- the slider: a press on the line's track holds the mouse; once it has moved, the
+				-- the slider: a press in the cell holds the mouse; once it has moved, the
 				-- amount follows it
-				if not pick and PC.buttons.pressed and View.mouse_in() and W.mouse_in(track_x, y, track_w, ICON_SEEN) then
+				if not pick and PC.buttons.pressed and View.mouse_in() and in_area(m[1], m[2], l, t, r, b) then
 					pick = { n = cell.n, x = m[1], moved = false }
 					W.grab("pick", pick)
 				end
-				if pick and pick.n == cell.n and PC.buttons.left then
-					pick.moved = pick.moved or math.abs(m[1] - pick.x) >= DRAG_START
-					if pick.moved then PC.set_picked(cell.s, amount_at(cell.s, m[1], track_x, track_w)) end
+				if pick and pick.n == cell.n and pick.moved and PC.buttons.left then
+					PC.set_picked(cell.s, amount_at(cell.s, m[1], box_x, box_w))
 				end
 			end
 			local picked = picking and owned and PC.picked_of(cell.s) or 0
 			if picking and owned and bars then
-				-- (each bar on a layer of its own, behind the name)
+				-- (each bar on a layer of its own, behind the picture and the name)
 				local holds = PC.holds(cell.icon)
 				local id = W.ID.LINE_ICON + IDS * cell.n
-				local has_w = infinite and track_w or math.max(1, math.floor(track_w * math.min(PC.amount(cell.s) / holds, 1) + 0.5))
-				W.rect(gui, id + 3, track_x, y + BAR_TOP, has_w, BAR_H, BAR_HAS_ALPHA, area.z + 3, BAR_HAS)
+				local has_w = infinite and box_w or math.max(1, math.floor(box_w * math.min(PC.amount(cell.s) / holds, 1) + 0.5))
+				W.rect(gui, id + 3, box_x, box_y, has_w, box_h, BAR_HAS_ALPHA, area.z + 3, BAR_HAS)
 				if picked > 0 then
-					local picked_w = math.max(1, math.floor(track_w * math.min(picked / holds, 1) + 0.5))
-					W.rect(gui, id + 4, track_x, y + BAR_TOP, picked_w, BAR_H, BAR_PICKED_ALPHA, area.z + 2, BAR_PICKED)
+					local picked_w = math.max(1, math.floor(box_w * math.min(picked / holds, 1) + 0.5))
+					W.rect(gui, id + 4, box_x, box_y, picked_w, box_h, BAR_PICKED_ALPHA, area.z + 2, BAR_PICKED)
 				end
 			end
 			if icons then

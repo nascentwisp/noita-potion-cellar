@@ -69,12 +69,12 @@ T.panel = {
 	select_slot = "Select",
 	-- What something would change in a number ({change} in empty_count, percent and
 	-- item_count, below): more in green, less in red. While the mouse is on one of those
-	-- buttons, how many more empty containers storing would give ("3+1x") and how much more of
-	-- each substance and item that is listed ("66+40%", "2+1x"); on a Mix page, how much is
+	-- buttons, how many more empty containers storing would give ("x 3+1") and how much more of
+	-- each substance and item that is listed ("66+40%", "x 2+1"); on a Mix page, how much is
 	-- picked of each substance for the new one ("66-50%"), and while the mouse is on the new
-	-- one or its Mix button, the container it takes ("3-1x"); on Retrieve Misc Items, while the
-	-- mouse is on an item's line, the one a click gives back ("2-1x"). With "Infinite Cellar"
-	-- on too: "∞-1x"
+	-- one or its Mix button, the container it takes ("x 3-1"); on Retrieve Misc Items, while the
+	-- mouse is on an item's line, the one a click gives back ("x 2-1"). With "Infinite Cellar"
+	-- on too: "x ∞-1"
 	added = "+{n}",
 	taken = "-{n}",
 	-- Browse Cellar, the first line of boxes: this label, then the two boxes that say how
@@ -83,10 +83,10 @@ T.panel = {
 	-- The Mix pages, under the item slots: how many empty containers the cellar has: each
 	-- container's picture, its name, and under it its number (on Mix Potions the ones a potion
 	-- can be made in, on Mix Powders the pouch). {change}: above
-	empty_count = "{n}{change}x",
+	empty_count = "x {n}{change}",
 	-- with the mod setting "Infinite Cellar" on: in place of the number in how many of a
 	-- container there are, above, and in how full a substance is and in how many of an item
-	-- there are, below: "∞x", "∞%", "50/∞%" (the game's font has the sign: it is 10 wide, a
+	-- there are, below: "x ∞", "∞%", "50/∞%" (the game's font has the sign: it is 10 wide, a
 	-- digit 6)
 	infinite = "∞",
 	-- on that line, a container's tooltip: its name (the flask's and the pouch's are the
@@ -124,7 +124,7 @@ T.panel = {
 	percent = "{percent}{change}%",
 	-- after a stored item's name in the list (one that isn't a flask or a pouch): how many
 	-- of it there are, for one too, and 0 for one there is none of. {change}: above
-	item_count = "{n}{change}x",
+	item_count = "x {n}{change}",
 	-- a stored item the game has no name for
 	item_unnamed = "Item",
 	-- A line's tooltip, the mouse on its picture or its name: its whole name first (while the
@@ -181,8 +181,8 @@ T.mix = {
 	-- while nothing is picked (an empty one comes out): its first line, and under it this
 	tip_new = "{container}",
 	tip_empty = "Empty",
-	-- the big button, grey, while the cellar has no empty flask (or pouch) to fill: in place
-	-- of its lines (on as many lines as it takes in the button), with no tooltip
+	-- the big button's tooltip while it is grey because the cellar has no empty flask (or
+	-- pouch) to fill (the button then reads button_flask, or button_pouch, alone)
 	no_empty_flask = "No Empty Potion Flasks",
 	no_empty_pouch = "No Empty Powder Pouches",
 	-- the big button, grey, while every one of the inventory's slots for items is taken: in

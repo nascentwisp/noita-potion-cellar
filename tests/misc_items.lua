@@ -77,7 +77,7 @@ for _, l in ipairs(b1.lines) do inside = inside and l[3] >= b1.x - 20 and l[3] +
 check(b1.title[4] > b1.y + b1.h and inside and b1.text == "Store Item", "the title under the box, in the button's 80: Store Item")
 check(b1.box[2] == "data/ui_gfx/inventory/full_inventory_box.png" and not b1.lit, "its box the game's item slot (asked for in play: the buttons look as the item slots)")
 hover_store("Store Kiuaskivi")
-check(store_button("Store Kiuaskivi").lit and hex(store_button("Store Kiuaskivi").title.color) == "ffffb3", "the mouse on one: lit, the game's picture for a slot under the mouse, its title in the game's yellow")
+check(store_button("Store Kiuaskivi").lit and store_button("Store Kiuaskivi").ring == "ffffb3" and hex(store_button("Store Kiuaskivi").title.color) == "ffffb3", "the mouse on one: lit, its box's edge and its title in the game's yellow")
 mouse_at(20, 470); step()
 
 -- Stored ------------------------------------------------------------------------------------
@@ -101,8 +101,8 @@ check(#store_buttons() == 0 and not drawn("text", "Containers:"), "(the Browse C
 check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
   "the Browse Cellar page lists them by name among the substances, a capital on each word, the two alike as one line: " .. listed())
 local function all_texts(s) local o = {}; for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == s then o[#o + 1] = w end end; return o end
-local name, count = drawn("text", "Kiuaskivi"), drawn("text", "2x")
-check(hex(name.color) == "ffffff" and count and count[4] == name[4] and count[3] + 10 == name[3] - 20 + 130 and #all_texts("1x") == 1, "white, with how many at the cell's right end (the cell is 130 wide here, from its picture's left): x2, and x1 on the one tablet's line")
+local name, count = drawn("text", "Kiuaskivi"), drawn("text", "x 2")
+check(hex(name.color) == "ffffff" and count and count[4] == name[4] and count[3] + 15 == name[3] - 20 + 130 and #all_texts("x 1") == 1, "white, with how many at the cell's right end (the cell is 130 wide here, from its picture's left): x 2, and x 1 on the one tablet's line")
 local icon = drawn("image", "data/ui_gfx/items/kiuaskivi.png")
 -- (the stand-in's pictures are 20 x 20: drawn at 0.8, 16 x 16, where a substance's picture is)
 check(icon and icon[3] == name[3] - 20 and icon[4] == name[4] + 2 - 5 and icon.sx == 0.8 and icon[5] == 1, "its picture from the inventory at the line's left, made to fit a line's picture")
@@ -192,19 +192,32 @@ local function in_list(text)
   for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == text and w.z and w.z > -1100 then return w end end
 end
 check(listed() == "Emerald Tablet, Kiuaskivi, Last Stone, My Stone, Other Stone, Stuck Stone, Ukkoskivi", "the Retrieve page lists the kept items alone, by name: " .. listed())
-check(drawn("text", "2x") and drawn("image", "data/ui_gfx/items/kiuaskivi.png"), "with how many and their pictures")
+check(drawn("text", "x 2") and drawn("image", "data/ui_gfx/items/kiuaskivi.png"), "with how many and their pictures")
 name = in_list("Kiuaskivi")
 mouse_at(name[3] + 5, name[4] + 3); step(2)
 check(hex(in_list("Kiuaskivi").color) == hex(PC.widgets.VIEW) and hex(in_list("Emerald Tablet").color) == "ffffff", "the line under the mouse is lit")
-check(line_number("Kiuaskivi") == "2<-1>x" and line_number("Emerald Tablet") == "1x", "with in red the one a click gives back: 2-1x")
+check(line_number("Kiuaskivi") == "x 2<-1>" and line_number("Emerald Tablet") == "x 1", "with in red the one a click gives back: x 2-1")
 -- (the containers' and the grey Store buttons' tooltips are on areas of their own above)
 local tips = 0
 for _, w in ipairs(gui_log) do if w[1] == "tooltip" and (tostring(w[2]) .. tostring(w[3])):find("Kiuaskivi", 1, true) then tips = tips + 1 end end
 check(tips == 0 and own_tip() == nil, "with no tooltip")
 -- (the line under the mouse in the last frame: its picture faded in the slot it would go in)
 local target = store_buttons()[PC.target_slot(PLAYER) + 1]
-check(target.text == "Selected Empty Slot" and target.picture and target.picture[2] == "data/ui_gfx/items/kiuaskivi.png" and target.picture[5] == 0.5 and target.picture.sx == 1.6,
-  "and its picture, faded, in the empty slot it would go in")
+check(target.text == "Empty Slot" and target.picture and target.picture[2] == "data/ui_gfx/items/kiuaskivi.png" and target.picture[5] == 0.5 and target.picture.sx == 1.6,
+  "and its picture, faded, in the empty slot it would go in, with no Selected in front of it (asked for in play)")
+-- (a line's area, asked for in play: no gap between one line's and the next; the line is 16
+-- tall from its picture's top (the name 3 under it here), the padding 4 under it with the grid
+-- line in it 1 down: the line's own to that grid line; its cell 130 wide from its picture's
+-- left, the grid line 1 right of it)
+local lit_now = function() return hex(in_list("Kiuaskivi").color) == hex(PC.widgets.VIEW) end
+local top, left = name[4] - 3, name[3] - 20
+mouse_at(left + 5, top + 16.5); step(2)
+local under_lit = lit_now() and store_buttons()[PC.target_slot(PLAYER) + 1].picture ~= nil
+mouse_at(left + 130.5, top + 5); step(2)
+local right_lit = lit_now()
+mouse_at(left + 5, top + 17.5); step(2)
+check(under_lit and right_lit and not lit_now(), "the padding under a line and right of it are the line's (its picture still in the slot), up to the grid's lines")
+mouse_at(name[3] + 5, name[4] + 3); step(2)
 -- (the Sampo is in the first slot for items: the first free one is the second)
 comps[EntityGetFirstComponentIncludingDisabled(sampo, "ItemComponent")].f.inventory_slot = { 0, 0 }
 printed = {}
@@ -217,10 +230,10 @@ check(printed[#printed] == "Potion Cellar: Kiuaskivi retrieved" and comps[INV2].
 step(2)
 name = in_list("Kiuaskivi")
 local its_one = false
-for _, w in ipairs(all_texts("1x")) do if name and w[4] == name[4] and w[3] + 10 == name[3] - 20 + 130 then its_one = true end end
-check(name and not drawn("text", "2x") and its_one, "the line is still there for the other one, now with x1 at its cell's right end")
+for _, w in ipairs(all_texts("x 1")) do if name and w[4] == name[4] and w[3] + 15 == name[3] - 20 + 130 then its_one = true end end
+check(name and not drawn("text", "x 2") and its_one, "the line is still there for the other one, now with x 1 at its cell's right end")
 hover_store("Store Kiuaskivi")
-check(line_number("Kiuaskivi") == "1<+1>x", "the mouse on its Store button: in green the one storing it gives back to the line: 1+1x")
+check(line_number("Kiuaskivi") == "x 1<+1>", "the mouse on its Store button: in green the one storing it gives back to the line: x 1+1")
 mouse_at_ui(20, 790); step(2)
 name = in_list("Kiuaskivi")
 press_at(name[3] + 5, name[4] + 3)

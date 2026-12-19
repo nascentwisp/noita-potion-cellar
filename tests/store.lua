@@ -81,11 +81,13 @@ for _, page in ipairs({ "mix_flask", "mix_pouch", "retrieve" }) do
   else
     check(#cells > 0 and cells[1].picture[4] < first.y and filter_box[4] < cells[1].picture[4], "the containers before the Store buttons (on the tests' narrow panel a line above them: tests/containers.lua), under the list")
   end
-  -- (asked for in play: the slots don't move from page to page)
+  -- (asked for in play: the slots don't move between the Mix pages; on Retrieve Misc Items they
+  -- are in the middle across, as high: tests/containers.lua)
+  local at = page == "retrieve" and tostring(first.y) or (first.x .. "," .. first.y)
   slots_at = slots_at or (first.x .. "," .. first.y)
-  check(slots_at == first.x .. "," .. first.y, "the first slot's button in the same place on every page: " .. first.x .. "," .. first.y)
+  check(at == (page == "retrieve" and slots_at:match(",(.*)") or slots_at), "the first slot's button in the same place on both Mix pages, as high on Retrieve: " .. first.x .. "," .. first.y)
 end
--- the empty ones: each container's picture and number (store_containers: "potion 2x, ..."),
+-- the empty ones: each container's picture and number (store_containers: "potion x 2, ..."),
 -- those of Mix Potions, then of Mix Powders
 local function empties_drawn()
   local was = PC.page()
@@ -115,7 +117,7 @@ end
 local G = "#999999 faded"
 -- (none of the flask either: it isn't gold, chosen, as a new potion can't be made in it; asked
 -- for in play)
-check(empties_drawn() == "potion 0x" .. G .. ", jar 0x" .. G .. ", bottle 0x" .. G .. ", potion_alchemist 0x" .. G .. ", potion 0x" .. G .. ", pouch 0x" .. G,
+check(empties_drawn() == "potion x 0" .. G .. ", jar x 0" .. G .. ", bottle x 0" .. G .. ", potion_alchemist x 0" .. G .. ", potion x 0" .. G .. ", pouch x 0" .. G,
   "Mix Potions: a flask with its number, then the game's other flasks (tests/containers.lua); Mix Powders: the pouch alone; none of each: " .. empties_drawn())
 PC.set_page("mix_flask"); step(2)
 check(not drawn("text", "Containers:"), "no label before the containers (asked for in play)")
@@ -141,19 +143,29 @@ local new_flask
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then new_flask = w end end
 -- (the panel here has no room for the whole row on one line: the containers and the new flask
 -- first, the slots on a line under them; on one line as on the game's panel: tests/containers.lua)
-check(store_containers()[1].picture[4] < store_buttons()[1].y and new_flask[3] == store_containers()[1].picture[3] + 2 * 60 - 4 + 4, "the containers, then the new flask right of them (asked for in play), the slots under them")
+check(store_containers()[1].picture[4] < store_buttons()[1].y and new_flask[3] == store_containers()[1].picture[3] + 2 * 65 - 4 + 4, "the containers, then the new flask right of them (asked for in play), the slots under them")
 PC.set_page("retrieve"); step(2)
 local function slot_colors()
   local t = {}
   for i = 1, 4 do t[i] = hex(store_buttons()[i].title.color) end
   return table.concat(t, " ")
 end
-check(slot_colors() == "ffd966 999999 999999 999999" and first.tip == nil and first.lit and not buttons[2].lit,
-  "the first empty slot, the one a new item goes in, in gold, its box the game's lit one; the others grey; no tooltip: " .. slot_colors())
+check(slot_colors() == "ffd966 999999 999999 999999" and first.tip == nil and first.lit and first.ring == "ffd966" and not buttons[2].lit,
+  "the first empty slot, the one a new item goes in, in gold, its box's outer edge gold too (asked for in play); the others grey; no tooltip: " .. slot_colors())
+-- (the edge: the slot picture's own outer pixels, twice their size: the top and bottom rows 1
+-- and 18 from column 2 to 17, the left and right columns 1 and 18 from row 2 to 17)
+local ring, box = {}, first.box
+for _, w in ipairs(gui_log) do
+  if w[1] == "image" and w[6] > box[6] and w[6] <= box[6] + 4 then
+    ring[#ring + 1] = string.format("%d,%d %dx%d", w[3] - box[3], w[4] - box[4], math.floor(w.sx * 20 + 0.5), math.floor(w.sy * 20 + 0.5))
+  end
+end
+check(table.concat(ring, "; ") == "4,2 32x2; 4,36 32x2; 2,4 2x32; 36,4 2x32" and box[2] == "data/ui_gfx/inventory/full_inventory_box.png",
+  "on the game's own slot picture, in that picture's shape (asked for in play: the game's picture for a slot under the mouse is of another shape): " .. table.concat(ring, "; "))
 -- choosing another (asked for in play: where a new potion or a retrieved item goes)
 hover_store("Empty Slot", 2)
 local three = store_buttons()[3]
-check(slot_colors() == "ffd966 999999 ffffb3 999999" and three.lit, "the mouse on another: lit, in the game's yellow: " .. slot_colors())
+check(slot_colors() == "ffd966 999999 ffffb3 999999" and three.lit and three.ring == "ffffb3", "the mouse on another: lit, in the game's yellow, its edge too: " .. slot_colors())
 check(three.text == "Select Empty Slot" and hex(three.lines[1].color) == "ffffb3" and three.lines[1][4] > three.y and three.lines[1][4] < three.y + 40
   and three.lines[1][3] == three.x + math.floor((40 - 30) / 2) and store_buttons()[1].text == "Selected Empty Slot" and store_buttons()[2].text == "Empty Slot",
   "\"Select\" inside its box, where \"Selected\" is on the chosen one, in the game's yellow (asked for in play); the others as they were")
@@ -184,7 +196,7 @@ check(b.pictures[1][2]:find("flask_outline", 1, true) and b.pictures[1].sx == 2 
   "its picture: the flask at twice the list's size, filled as the list draws it, in the water's colour: " .. tostring(fill and fill[2]))
 PC.set_page("mix_flask"); step(2)
 hover_store("Store Water Potion (66% Full)")
-check(select(2, store_containers()):find("^potion 0<%+1>x#999999 faded, jar 0x") ~= nil, "the mouse on it: a green +1 in the flasks' number")
+check(select(2, store_containers()):find("^potion x 0<%+1>#999999 faded, jar x 0") ~= nil, "the mouse on it: a green +1 in the flasks' number")
 -- (what it holds: the mod's own tooltip, its lines at the game's tooltips' layer)
 local function tip_lines()
   local t = {}
@@ -198,7 +210,7 @@ mouse_at_ui(20, 300); step(2)
 check(not select(2, store_containers()):find("<", 1, true) and tip_lines() == "", "and none of it once the mouse has left it")
 PC.set_page("mix_pouch"); step(2)
 hover_store("Store Sand+Bone Dust Pouch (90% Full)")
-check(select(2, store_containers()) == "pouch 0<+1>x#999999 faded", "on Mix Powders, the pouch's button: +1 pouch: " .. select(2, store_containers()))
+check(select(2, store_containers()) == "pouch x 0<+1>#999999 faded", "on Mix Powders, the pouch's button: +1 pouch: " .. select(2, store_containers()))
 mouse_at_ui(20, 300); step(2)
 PC.set_page("retrieve"); step(2)
 printed = {}
@@ -208,7 +220,7 @@ check(world_spills == 0 and world_shards == 0 and world_bursts == 0, "nothing of
 check(PC.amounts.water == 658 and PC.empties.flask == 1 and PC.empties.pouch == 0, "the cellar has what it held, and one more empty flask")
 check(globals["potion_cellar_amounts"] == "water=658" and globals["potion_cellar_empties"] == "1,0", "saved with the run")
 check(printed[#printed] == "Potion Cellar: flask stored" and comps[inv2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again")
-check(empties_drawn():find("^potion 1x#ffd966, jar") ~= nil and empties_drawn():find("pouch 0x", 1, true), "the panel counts the empty flask: " .. empties_drawn())
+check(empties_drawn():find("^potion x 1#ffd966, jar") ~= nil and empties_drawn():find("pouch x 0", 1, true), "the panel counts the empty flask: " .. empties_drawn())
 PC.set_page("retrieve"); step(2)
 check(titles():find("^Selected Empty Slot, Store Oil Potion") ~= nil, "its slot is empty now, the first empty one: " .. titles())
 PC.set_page("view"); step(2)
@@ -242,7 +254,7 @@ check(PC.empties.flask == 2 and PC.empties.pouch == 1 and globals["potion_cellar
   "the flask and the pouch are counted, and all of it saved: " .. tostring(globals["potion_cellar_amounts"]))
 check(printed[#printed - 1] == "Potion Cellar: flask stored" and printed[#printed] == "Potion Cellar: pouch stored", "each with its message: " .. tostring(printed[#printed]))
 step()
-check(empties_drawn():find("^potion 2x#ffd966, jar") ~= nil and empties_drawn():find("pouch 1x$") ~= nil, "the panel counts them: " .. empties_drawn())
+check(empties_drawn():find("^potion x 2#ffd966, jar") ~= nil and empties_drawn():find("pouch x 1$") ~= nil, "the panel counts them: " .. empties_drawn())
 check(drawn("text", "100%") and pictures("Oil").fill[2] == GFX .. "fill/flask_03_fill.png" and pictures("Oil").top[2] == GFX .. "fill/flask_03_top.png",
   "a full flask's worth: 100%, the colour from row 3, the rim above it grey")
 -- (1307 of a pouch's 1500 is 87.2 in a hundred: 88; 30 is 2)

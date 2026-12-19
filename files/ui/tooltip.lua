@@ -16,7 +16,9 @@
 -- left; right of the widget while the box has room on the screen there, else left of it; and
 -- moved up, or right, as far as it takes to be on the screen. The box is drawn as a nine-piece
 -- the margin larger than the text on every side (a panel picture's border is 2 outside that).
--- The widget is the one the list's line names (in the game, a square of the line's area).
+-- The widget is the one the list's line names (in the game, a square of the line's area). One
+-- can be put above its widget instead, in the middle of it across (the Mix page's new flask:
+-- asked for in play, so that it covers the list and not the Mix button or the item slots).
 
 local W = PC.widgets
 
@@ -41,8 +43,8 @@ local due = nil                          -- the one asked for this frame
 local shown_key, shown_frame = nil, nil  -- the one drawn, and when last
 
 -- Asks for a tooltip this frame: key (what it is of: another key starts it anew), title (its
--- first line), lines (the lines under it, or nil), at { x, y, w, h } (the widget the mouse is
--- on).
+-- first line), lines (the lines under it, or nil), at { x, y, w, h, above } (the widget the
+-- mouse is on, or the one it is put above).
 function Tip.show(key, title, lines, at)
 	due = { key = key, title = title, lines = lines or {}, at = at }
 end
@@ -65,10 +67,16 @@ function Tip.draw(gui, sw, sh)
 	elseif #t.lines > 1 then h = h + BETWEEN + PITCH * #t.lines end
 	local edge = MARGIN + BORDER   -- from the text to the box's outer edge
 	local at = t.at
-	local x = at.x + at.w + GAP
-	if x + w + edge > sw then x = at.x - GAP - w end
-	x = math.max(edge, x)
-	local y = math.max(edge, math.min(at.y, sh - edge - h))
+	local x, y
+	if at.above then
+		x = math.max(edge, math.min(at.x + math.floor((at.w - w) / 2), sw - edge - w))
+		y = math.max(edge, at.y - GAP - h)
+	else
+		x = at.x + at.w + GAP
+		if x + w + edge > sw then x = at.x - GAP - w end
+		x = math.max(edge, x)
+		y = math.max(edge, math.min(at.y, sh - edge - h))
+	end
 	GuiAnimateBegin(gui)
 	GuiAnimateAlphaFadeIn(gui, W.ID.TIP_FADE, FADE, 0, anew)
 	GuiAnimateScaleIn(gui, W.ID.TIP_SCALE, SCALE, anew)

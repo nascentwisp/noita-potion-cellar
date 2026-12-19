@@ -113,9 +113,9 @@ add_comp(rune, "LuaComponent", { script_kick = "data/scripts/items/runestones/ru
 step(2)
 printed = {}
 store_all()
-check(listed(1) == "Emerald Tablet, Runestone Of Edges, Stone Tablet" and listed(0.6) == "Book, Kuu, Runestone Of Weight" and drawn("text", "2x"), "two tablets, a stone tablet and a runestone stored, merged: the tablets' line is white with x2, the other two white: " .. listed(1))
+check(listed(1) == "Emerald Tablet, Runestone Of Edges, Stone Tablet" and listed(0.6) == "Book, Kuu, Runestone Of Weight" and drawn("text", "x 2"), "two tablets, a stone tablet and a runestone stored, merged: the tablets' line is white with x2, the other two white: " .. listed(1))
 PC.set_box("merge_display", false); step(2)
-check(listed(1) == "Emerald Tablet - Thoth, Emerald Tablet - Vol. II, Runestone Of Edges, Stone Tablet - Vol. IV" and not drawn("text", "2x"),
+check(listed(1) == "Emerald Tablet - Thoth, Emerald Tablet - Vol. II, Runestone Of Edges, Stone Tablet - Vol. IV" and not drawn("text", "x 2"),
   "not merged: each is the white line of its own name, taking its faded line's place: " .. listed(1))
 check(listed(0.6) == "Book - A Cunning Contraption, Book - Notes On Grand Alchemy, Book - The Key, Emerald Tablet - Tabula Smaragdina, Emerald Tablet - Vol. IV, Kuu, Runestone Of Weight, Stone Tablet - Vol. II",
   "the others still faded: " .. listed(0.6))

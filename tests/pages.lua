@@ -78,8 +78,9 @@ step(2)
 local filter = drawn("text", "Filter By Name...")
 check(boxes() == 0 and #store_containers() == 0 and #store_buttons() == 4 and filter and filter[4] < store_buttons()[1].y and not drawn("text", "Oil") and drawn("text", "All Items Hidden"),
   "Retrieve Misc Items: the Store buttons and no containers (asked for in play), the filter box and the list above them, no boxes; nothing stored: the list says all are hidden")
--- (where the Store buttons are: the first one's box)
-local function slots_place() local b = store_buttons()[1]; return b.x .. "," .. b.y end
+-- (how high the Store buttons are: the first one's box; across, they are in the middle on the
+-- Retrieve page and right of the Mix button on the Mix pages, asked for in play)
+local function slots_place() local b = store_buttons()[1]; return b.y end
 local slots_at = slots_place()
 local count_shown = false
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("Displayed") then count_shown = true end end
@@ -109,7 +110,7 @@ check(names():find("(x) Mix Potions", 1, true) and hex(drawn("button", "(x) Mix 
 check(boxes() == 0 and #store_buttons() == 4 and #store_containers() == 5 and drawn("text", "Retrieve Empty") and drawn("text", "Oil") and drawn("text", "Water") and not drawn("text", "Sand") and not drawn("text", "Whiskey"),
   "Mix Potions: no boxes, the containers, the Store buttons and the Mix button, and the liquids there is some of")
 check(slots_place() == slots_at and store_containers()[1].picture[3] < store_buttons()[1].x,
-  "the Store buttons where they are on the Retrieve page (asked for in play), the containers left of them (the panel as wide as the screen)")
+  "the Store buttons as high as on the Retrieve page (asked for in play), the containers left of them (the panel as wide as the screen)")
 check(drawn("text", "Filter By Name..."), "with the filter box")
 PC.set_filter("wa"); step(2)
 check(drawn("text", "Water") and not drawn("text", "Oil"), "whose text leaves the lines it names")
@@ -118,7 +119,7 @@ check(settings["potion_cellar.page"] == "mix_pouch" and PC.filter_text == "wa" a
   "Mix Powders: the filter box's text is still there, and leaves no powder: the list says all are hidden")
 PC.set_filter(""); step(2)
 check(boxes() == 0 and drawn("text", "Retrieve Empty") and #store_containers() == 1 and drawn("text", "Sand") and not drawn("text", "Oil") and not drawn("text", "Bone Dust"), "emptied: the powders there is some of")
-check(slots_place() == slots_at, "and the Store buttons in the same place again")
+check(slots_place() == slots_at, "and the Store buttons as high again")
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "retrieve" and printed[#printed] == "Potion Cellar: Retrieve Misc Items selected", "Retrieve Misc Items: " .. tostring(printed[#printed]))
 check(boxes() == 0 and #store_buttons() == 4 and not drawn("text", "Mix Potion") and not drawn("text", "Mix Powder") and not drawn("text", "Sand") and not drawn("text", "Oil"),
