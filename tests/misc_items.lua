@@ -74,7 +74,7 @@ check(b1.picture and b1.picture[2] == "data/ui_gfx/items/kiuaskivi.png" and b1.p
   "each slot's button has its item's picture from the inventory in its box, at most twice its size; the empty slot's none")
 local inside = true
 for _, l in ipairs(b1.lines) do inside = inside and l[3] >= b1.x - 20 and l[3] + 5 * #l[2] <= b1.x - 20 + 80 end
-check(b1.title[4] > b1.y + b1.h and inside and b1.text == "Store Item", "the title under the box, in the button's 80: Store Item")
+check(b1.title[4] > b1.y + b1.h and inside and b1.text == "Item Slot", "the title under the box, in the button's 80: Item Slot")
 check(b1.box[2] == "data/ui_gfx/inventory/full_inventory_box.png" and not b1.lit, "its box the game's item slot (asked for in play: the buttons look as the item slots)")
 hover_store("Store Kiuaskivi")
 check(store_button("Store Kiuaskivi").lit and store_button("Store Kiuaskivi").ring == "ffffb3" and hex(store_button("Store Kiuaskivi").title.color) == "ffffb3", "the mouse on one: lit, its box's edge and its title in the game's yellow")

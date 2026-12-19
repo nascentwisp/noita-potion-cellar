@@ -2,8 +2,8 @@
 -- gases; Mix Powders: a new pouch of the powders), in this order (asked for in play):
 --   FLASKS                                                             ITEMS
 --   (flask) x 3  (jar) x 0  (bottle) x 1  (the new        [ Mix New Potion \  [slot] [slot] [slot] [slot]
---   (...)        (...)                     flask, large)  [      61%      /  Store  Empty  Empty  Empty
---                                         [Reset Mixture]                    Item   Slot   Slot   Slot
+--   (...)        (...)                     flask, large)  [      61%      /  Item   Empty  Empty  Empty
+--                                         [Reset Mixture]                    Slot   Slot   Slot   Slot
 -- How many empty ones the cellar has of each container the page makes in (PC.carry draws them
 -- there; on Mix Powders the pouch alone, in the middle of the grid's room: asked for in play),
 -- with on Mix Potions a press on a container's cell choosing what the new potion is

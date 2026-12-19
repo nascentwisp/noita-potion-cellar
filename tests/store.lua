@@ -1,6 +1,6 @@
 -- Storing a flask or a pouch (asked for in play), on the pages that put items in the inventory
 -- (Mix Potions, Mix Powders, Retrieve Misc Items): in the row under the list, a large button
--- for each of the inventory's four slots for items, with its item's picture and "Store Item"
+-- for each of the inventory's four slots for items, with its item's picture and "Item Slot"
 -- (and no button that stores every item: asked for in play); a press takes that item into the cellar: what each holds is added to the amounts and the flask or pouch
 -- itself to the empty ones, with nothing of it reaching the world. (Any other item is kept
 -- whole: tests/misc_items.lua.) The mouse on a button shows, after each container's number, in
@@ -207,7 +207,7 @@ PC.set_page("retrieve"); step(2)
 check(titles() == "Store Water Potion (66% Full), Store Oil Potion (100% Full), Store Sand+Bone Dust Pouch (90% Full), Selected Empty Slot",
   "(two flasks and a pouch carried, in the slots' order, named by the stand-in as the game names them while held: " .. titles() .. ")")
 local b = store_button("Store Water Potion (66% Full)")
-check(#b.lines == 1 and b.text == "Store Item" and store_button("Store Sand+Bone Dust Pouch (90% Full)").text == "Store Item", "each slot's button with an item says Store Item (asked for in play), on one line")
+check(#b.lines == 1 and b.text == "Item Slot" and store_button("Store Sand+Bone Dust Pouch (90% Full)").text == "Item Slot", "each slot's button with an item says Item Slot (asked for in play), on one line, with nothing written in its box")
 check(hex(b.title.color) == "ffffff" and b.tip == nil, "white, with no tooltip of the game's")
 local fill = nil
 for _, w in ipairs(b.pictures) do if w[2]:find("_fill.png", 1, true) then fill = w end end
@@ -216,6 +216,14 @@ check(b.pictures[1][2]:find("flask_outline", 1, true) and b.pictures[1].sx == 2 
 PC.set_page("mix_flask"); step(2)
 hover_store("Store Water Potion (66% Full)")
 check(select(2, store_containers()):find("^potion x 0<%+1>#999999 faded, jar x 0") ~= nil, "the mouse on it: a green +1 in the flasks' number")
+-- (the word Store in its box, over the item's picture: asked for in play)
+local lit_b = store_button("Store Water Potion (66% Full)")
+local word, under = lit_b.lines[1], lit_b.lines[2]
+check(#lit_b.lines == 2 and word[2] == "Store" and under[2] == "Item Slot" and hex(word.color) == "ffffb3" and hex(under.color) == "ffffb3",
+  "and the word Store in its box, over Item Slot under it, both in the game's yellow: " .. lit_b.text)
+check(word[3] == lit_b.x + math.floor((50 - 5 * 5) / 2) and word[4] > lit_b.y and word[4] + 9 < lit_b.y + lit_b.h and word.z < lit_b.pictures[1].z,
+  "in the box's middle, in front of the item's picture")
+check(#store_button("Store Oil Potion (100% Full)").lines == 1, "no other slot has it")
 -- (what it holds: the mod's own tooltip, its lines at the game's tooltips' layer)
 local function tip_lines()
   local t = {}
@@ -234,7 +242,7 @@ check(tip_bottom <= slot_b.y - 10 and math.abs(tip_middle - column_middle) <= 1,
 hover_store("Store Sand+Bone Dust Pouch (90% Full)")
 check(tip_lines() == "Powder Pouch 90% Full / Contains: /     Sand 88% /     Bone Dust 2%", "the pouch's, the most first, each number rounded up (1307 of 1500 is 88%): " .. tip_lines())
 mouse_at_ui(20, 300); step(2)
-check(not select(2, store_containers()):find("<", 1, true) and tip_lines() == "", "and none of it once the mouse has left it")
+check(not select(2, store_containers()):find("<", 1, true) and tip_lines() == "" and not drawn("text", "Store"), "and none of it once the mouse has left it, the word Store neither")
 PC.set_page("mix_pouch"); step(2)
 hover_store("Store Sand+Bone Dust Pouch (90% Full)")
 check(select(2, store_containers()) == "pouch x 0<+1>#999999 faded", "on Mix Powders, the pouch's button: +1 pouch: " .. select(2, store_containers()))

@@ -1,4 +1,4 @@
--- A Store button with an item in its slot says "Store Item", on one line at the game's size
+-- A Store button with an item in its slot says "Item Slot", on one line at the game's size
 -- (asked for in play: the item's name had three lines kept for it, too much room under the
 -- buttons), and the buttons' row is as tall whatever the slots hold. What the item is and
 -- holds is in the button's tooltip (asked for in play): a flask or a pouch "Potion Flask
@@ -33,7 +33,7 @@ local before = places()
 local potion = make_container("flask", { magic_liquid_unstable_teleportation = 400, magic_liquid_teleportation = 300, cursed_liquid = 300 })
 step(2)
 local b = store_buttons()[1]
-check(b.text == "Store Item" and #b.lines == 1, "the button says Store Item: " .. b.text)
+check(b.text == "Item Slot" and #b.lines == 1, "the button says Item Slot: " .. b.text)
 check(places() == before, "the containers and the list under the buttons where they were: " .. places() .. " for " .. before)
 hover_store("Store Exceedingly Unstable Teleportatium+Teleportatium+Greed Cursed Liquid Potion (100% Full)")
 check(tip_lines() == "Potion Flask 100% Full / Contains: /     Exceedingly Unstable Teleportatium 40% /     Teleportatium 30% /     Greed Cursed Liquid 30%",
@@ -68,7 +68,7 @@ EntityKill(pouch); end_of_frame()
 -- any other item
 make_item("Kiuaskivi", { sprite = "data/ui_gfx/items/kiuaskivi.png" })
 step(2)
-check(store_buttons()[1].text == "Store Item", "any other item: Store Item too")
+check(store_buttons()[1].text == "Item Slot", "any other item: Item Slot too")
 hover_store("Store Kiuaskivi")
 check(tip_lines():find("^Kiuaskivi") ~= nil, "its tooltip begins with the name the game gives it: " .. tip_lines())
 io.write("\nall checks passed\n")

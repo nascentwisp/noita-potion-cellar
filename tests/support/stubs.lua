@@ -574,7 +574,7 @@ function own_tip()
 end
 -- The Store buttons (files/ui/store.lua: on the pages that put items in the inventory, Mix
 -- Potions, Mix Powders, Retrieve Misc Items): the one whose title is that text
--- ("Store Item", "Empty Slot"; its lines read as one, a space between two;
+-- ("Item Slot", "Empty Slot"; its lines read as one, a space between two;
 -- n: the nth of that title), as drawn this frame: { x, y, w, h, title (its first line's text
 -- widget), text (the whole title), lines (its lines' widgets), edge (the colour of its top
 -- edge), picture (the first picture drawn in it, or nil), pictures (all of them), tip (the
@@ -668,7 +668,7 @@ function store_buttons()
       for k, v in ipairs(b.lines) do parts[k] = v[2] end
       b.text = table.concat(parts, " ")
       -- (a slot's button with an item: also "Store" and the name the game gives the item while
-      -- it is held, which the button's title had before it was "Store Item": the tests name
+      -- it is held, which the button's title had before it was "Item Slot": the tests name
       -- the buttons so)
       local slot = (w[6] - 2300) / 20 + 1
       local c = slot and slot <= 4 and PC.item_slots(PLAYER)[slot]
@@ -726,13 +726,13 @@ function new_flask_tip()
   return tip
 end
 -- Every item carried stored, as the Store buttons store them: a press on each slot's
--- "Store Item" in turn (that can be used), as press_store (stay as there).
+-- "Item Slot" in turn (that can be used), as press_store (stay as there).
 function store_all(stay)
   local was = PC.page()
   if not HAS_STORE[was] then settings["potion_cellar.page"] = "retrieve"; run(2) end
   for slot = 1, 4 do
     local b = store_buttons()[slot]
-    if b and b.text == "Store Item" and b.tip == nil and hex_of(b.color) ~= "999999" then
+    if b and b.text == "Item Slot" and b.tip == nil and hex_of(b.color) ~= "999999" then
       mouse_to(b.x + b.w / 2, b.y + b.h / 2); run()
       mouse_down = true; run(); mouse_down = false; run()
       mouse_to(1, screen_ui[2] - 1); run()

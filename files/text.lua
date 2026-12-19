@@ -66,11 +66,14 @@ T.panel = {
 	list_hidden = "All Items Hidden",
 	-- The Mix pages and Retrieve Misc Items, in the row under the list: a button for each of the
 	-- inventory's four slots for items, drawn as the game's item slot, with its item's picture
-	-- in it and under it this; for a slot with nothing in it, the next one (grey); the slot a
+	-- in it and under it this, and while the mouse is on it the next one inside its box, over
+	-- the picture, both in yellow (a click stores the item); for a slot with nothing in it, the
+	-- one after (grey); the slot a
 	-- new item goes in has the one after inside its box, and the next one under it, both gold;
 	-- another empty one has the last inside its box while the mouse is on it, in yellow (a
 	-- click chooses it)
-	store_item = "Store Item",
+	item_slot = "Item Slot",
+	store_slot = "Store",
 	empty_slot = "Empty Slot",
 	selected_slot = "Selected",
 	select_slot = "Select",

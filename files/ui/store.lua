@@ -5,9 +5,10 @@
 -- this part (PC.carry), under the heading "ITEMS" (asked for in play: as the inventory has
 -- over its own slots):
 --   [box] [box] [box] [box]   a button for each of the inventory's four slots for items, in
---   Store Empty Empty Empty   their order, drawn as the game draws an item slot, two and a
---   Item  Slot  Slot  Slot    half times its size (asked for in play: room for "Selected"),
---                             with its item's picture in it, and under it "Store Item"
+--   Item  Empty Empty Empty   their order, drawn as the game draws an item slot, two and a
+--   Slot  Slot  Slot  Slot    half times its size (asked for in play: room for "Selected"),
+--                             with its item's picture in it, and under it "Item Slot", with
+--                             the word "Store" over the picture while the mouse is on it
 --                             (asked for in play: the name the game gives the item and what it
 --                             holds are in its tooltip, "Potion Flask 66% Full", "Contains:",
 --                             "Water 66%"); all the buttons one size, as tall as the slots'
@@ -233,11 +234,11 @@ PC.part.wrap = wrap
 
 local function line_pitch() return TEXT_INK + PC.list.padding() end
 -- A button's width: its box, or its title where that is wider (asked for in play: the slots
--- close together), the box in its middle. (At the game's size the box, 50: "Store Item" is
--- 44 there.)
+-- close together), the box in its middle. (At the game's size the box, 50: "Empty Slot" is
+-- 43 there.)
 local function column(gui)
 	local widest = BOX
-	for _, title in ipairs({ T.store_item, T.empty_slot }) do widest = math.max(widest, W.text_width(gui, title)) end
+	for _, title in ipairs({ T.item_slot, T.empty_slot }) do widest = math.max(widest, W.text_width(gui, title)) end
 	return widest
 end
 
@@ -248,7 +249,7 @@ local function buttons_now(player)
 	local found = {}
 	local target = player and PC.target_slot(player)
 	for slot, c in ipairs(player and PC.item_slots(player) or { false, false, false, false }) do
-		local title = c and T.store_item or T.empty_slot
+		local title = c and T.item_slot or T.empty_slot
 		found[slot] = { key = "slot" .. slot, slot = slot, which = c and c.entity or nil, title = title, item = c or nil, selected = not c and target == slot - 1 }
 	end
 	return found
@@ -259,7 +260,7 @@ end
 -- play). Each button's title lines are kept in it (b.lines).
 local function title_lines(gui)
 	local most = 1
-	for _, title in ipairs({ T.store_item, T.empty_slot }) do most = math.max(most, #wrap(gui, title, column(gui))) end
+	for _, title in ipairs({ T.item_slot, T.empty_slot }) do most = math.max(most, #wrap(gui, title, column(gui))) end
 	return most
 end
 local function lay_out(gui, found)
@@ -371,7 +372,9 @@ local function draw_button(gui, b, id, x, y, look, preview)
 	-- (the slot a new item goes in: "Selected" inside its box, asked for in play, so that the
 	-- titles under the boxes are short; not while the picture of what would come is there,
 	-- also asked for in play)
-	local inside = (b.selected and not preview and T.selected_slot) or (b.slot and not b.item and look == "lit" and T.select_slot) or nil
+	-- (a slot with an item, the mouse on it: "Store" over its picture, asked for in play)
+	local inside = (b.selected and not preview and T.selected_slot) or (b.slot and not b.item and look == "lit" and T.select_slot)
+		or (b.item and look == "lit" and T.store_slot) or nil
 	if inside then
 		W.text(gui, bx + math.floor((BOX - W.text_width(gui, inside)) / 2), y + math.floor((BOX - TEXT_INK) / 2) - TEXT_TOP, inside, b.selected and W.GOLD or W.VIEW, z - 2)
 	end

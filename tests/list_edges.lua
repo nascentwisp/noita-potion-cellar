@@ -28,7 +28,7 @@ tap(KEY_CELLAR)
 step(3)
 
 -- What storing would bring ------------------------------------------------------------------------
-local b = texts("Store Item")[1]
+local b = texts("Item Slot")[1]
 mouse_at_ui(b[3] + 10, b[4] - 20); step(2)
 check(adds() ~= "", "(the mouse on a Store button: the list has what storing would bring: " .. adds() .. ")")
 mouse_down = true; step()
