@@ -285,7 +285,10 @@ function PC.item_state(what)
 	local contents = what.contents
 	if contents then
 		for _, c in ipairs(contents) do
-			local percent = math.floor(c.n * 100 / (c.holds > 0 and c.holds or 1000) + 0.5)
+			-- (rounded up, as how full the flask is and as the Mix pages' numbers are: what is
+			-- there is never 0%. Reported from play: a cocktail mixed with 1% of a material
+			-- read 0% of it once made.)
+			local percent = math.ceil(c.n * 100 / (c.holds > 0 and c.holds or 1000))
 			lines[#lines + 1] = PC.fill(S.holds, { name = material_name(c.id), percent = percent })
 		end
 		if #contents == 0 and contents.container then lines[#lines + 1] = S.empty end

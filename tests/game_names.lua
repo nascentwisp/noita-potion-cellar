@@ -73,8 +73,8 @@ check(name_of["shock_powder"] == "Fungal Soil - Shock", "the wiki's Shock Powder
 -- a name a liquid or a powder shares with a solid or a fire
 check(name_of["ice_static"] == "Ice - Static" and name_of["concrete_sand"] == "Concrete" and name_of["concrete_static"] == "Concrete - Static" and name_of["endslime_blood"] == "Hell Slime" and name_of["endslime"] == "Hell Slime - Static",
   "a powder's name that a solid has too: the powder is the name alone, the solid has the wiki's Static: Ice, Concrete, Hell Slime")
-check(name_of["fire"] == "Fire" and name_of["liquid_fire"] == "Fire - Liquid" and name_of["fire_blue"] == "Fire - Blue" and name_of["flame"] == "Fire - Flame",
-  "the game's name for the fires and for a liquid: Fire is the fire, the liquid Fire - Liquid")
+check(name_of["fire"] == "Fire" and name_of["liquid_fire"] == "Fire - Potion" and name_of["fire_blue"] == "Fire - Blue" and name_of["flame"] == "Fire - Flame",
+  "the game's name for the fires and for a liquid: Fire is the fire, the liquid Fire - Potion (chosen in play: the wiki's tab reads Generic (Potion), and Liquid Fire is another material's name)")
 check(name_of["spark"] == "Spark" and name_of["spark_blue_dark"] == "Spark - Dark Blue" and name_of["spark_player"] == "Spark - Player", "the sparks: the wiki's tabs")
 io.write("    the longest: ", longest, " (", #longest, " letters)\n")
 io.write("\nall checks passed\n")

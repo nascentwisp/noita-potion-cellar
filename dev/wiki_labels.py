@@ -54,7 +54,7 @@ BY_HAND_SOLIDS = {
     "concrete_sand": ("Dust", ""),                    # Concrete: the name alone
     "concrete_static": ("", "Static"),                # Concrete - Static: the wiki's word for the solid Ice
     "endslime_blood": ("Blood", ""),                  # Hell Slime: the name alone (the solid is Static)
-    "liquid_fire": ("Generic (Potion)", "Liquid"),    # Fire - Liquid: its page's title; Fire is the fire
+    "liquid_fire": ("Generic (Potion)", "Potion"),    # Fire - Potion (chosen in play; Liquid Fire is another material's name); Fire is the fire
 }
 BY_HAND.update(BY_HAND_SOLIDS)
 

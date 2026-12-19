@@ -232,7 +232,7 @@ local tip_middle, column_middle = tip_x + 5 * 21 / 2, slot_b.x + 25
 check(tip_bottom <= slot_b.y - 10 and math.abs(tip_middle - column_middle) <= 1,
   "the tooltip above the slot, in the middle of its column: " .. tip_bottom .. " for " .. slot_b.y .. ", " .. tip_middle .. " for " .. column_middle)
 hover_store("Store Sand+Bone Dust Pouch (90% Full)")
-check(tip_lines() == "Powder Pouch 90% Full / Contains: /     Sand 87% /     Bone Dust 2%", "the pouch's, the most first: " .. tip_lines())
+check(tip_lines() == "Powder Pouch 90% Full / Contains: /     Sand 88% /     Bone Dust 2%", "the pouch's, the most first, each number rounded up (1307 of 1500 is 88%): " .. tip_lines())
 mouse_at_ui(20, 300); step(2)
 check(not select(2, store_containers()):find("<", 1, true) and tip_lines() == "", "and none of it once the mouse has left it")
 PC.set_page("mix_pouch"); step(2)

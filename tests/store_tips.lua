@@ -49,6 +49,22 @@ check(tip_lines() == "Potion Flask /     Empty", "an empty flask: its name, and 
 mouse_at_ui(20, 300); step(2)
 EntityKill(empty); end_of_frame()
 
+-- a little of a material (reported from play: a cocktail made of water and the least there can
+-- be of another material read 0% of that one, and the Mix page had said 1%): each number is
+-- rounded up, as the flask's own is and as the Mix page's are, so what is there is never 0%
+local cocktail = make_container("flask", { water = 400, oil = 1 }, { name = "$item_cocktail", no_tag = true, ui_name = "$item_cocktail", holds = 401 })
+step(2)
+hover_item(cocktail)
+check(tip_lines() == "Cocktail Flask 100% Full / Contains: /     Water 100% /     Oil 1%", "a cocktail of 400 water and 1 oil, of its 401: 1% of oil, not 0%: " .. tip_lines())
+mouse_at_ui(20, 300); step(2)
+EntityKill(cocktail); end_of_frame()
+local pouch = make_container("pouch", { sand = 1307, bone = 31 })
+step(2)
+hover_item(pouch)
+check(tip_lines() == "Powder Pouch 90% Full / Contains: /     Sand 88% /     Bone Dust 3%", "a pouch: each of its materials rounded up too: " .. tip_lines())
+mouse_at_ui(20, 300); step(2)
+EntityKill(pouch); end_of_frame()
+
 -- any other item
 make_item("Kiuaskivi", { sprite = "data/ui_gfx/items/kiuaskivi.png" })
 step(2)

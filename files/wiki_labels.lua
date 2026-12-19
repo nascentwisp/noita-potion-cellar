@@ -129,7 +129,7 @@ PC.wiki_labels = {
 	fire = "",
 	fire_blue = "Blue",
 	flame = "Flame",
-	liquid_fire = "Liquid",
+	liquid_fire = "Potion",
 	-- hell slime
 	endslime_blood = "",
 	endslime = "Static",
