@@ -97,7 +97,7 @@ local function picture(kind)
   if not outline then return nil end
   local rows = {}
   for _, w in ipairs(gui_log) do
-    if w[1] == "image" and w[2]:find(GFX .. "rows/" .. kind .. "_", 1, true) and w[6] < PC.widgets.ID.MIX_LEVEL then rows[#rows + 1] = { y = w[4] - outline[4], h = w.sy, color = hex(w.color), alpha = w[5], sx = w.sx, file = w[2] } end
+    if w[1] == "image" and w[2]:find(GFX .. "rows/" .. kind .. "_", 1, true) then rows[#rows + 1] = { y = w[4] - outline[4], h = w.sy, color = hex(w.color), alpha = w[5], sx = w.sx, file = w[2] } end
   end
   table.sort(rows, function(a, b) return a.y < b.y end)
   return outline, rows, outline.sx
@@ -197,7 +197,6 @@ check(point == math.floor((bh - 1) / 4) and tip_column[3] == body_x + body_w - 1
   "the Mix button an arrow pointing right, to the item slots (asked for in play), as tall as its longest label needs: its point a column for every four rows of its body, each two rows shorter at each end: " .. point .. " columns")
 check(body_top[4] > GRID_TOP + GRID_H and store_buttons()[1].y > body_bottom[4], "here on a line of its own under them, and the slots on the next")
 check(layers_drawn("flask") == shade(GLASS) .. "@0-100", "nothing picked: all of it in the glass's greys, as bright as the list's pictures: " .. layers_drawn("flask"))
-check(#(function() local n = {} for _, w in ipairs(gui_log) do if w[6] and w[6] >= PC.widgets.ID.MIX_LEVEL and w[6] < PC.widgets.ID.MIX_LEVEL + 64 then n[#n + 1] = w end end return n end)() == 0, "and no surface line")
 local name, percent = mix_button()
 check(name and name[2] == "Retrieve Empty" and percent[2] == "Potion Flask" and name[3] > body_x and name[3] + 5 * #name[2] < body_x + body_w and percent[4] == name[4] + 10 and hex(name.color) == "ffffff",
   "in the arrow's body its lines, white; with nothing picked it reads Retrieve Empty Potion Flask, on two lines here (asked for in play): " .. tostring(name and name[2]) .. " / " .. tostring(percent and percent[2]))
@@ -246,36 +245,6 @@ drag("Oil", 0.2, 1)
 check(PC.picked.flask.oil == 700 and line_number("Oil") == "100<-70>%" and select(2, mix_button())[2] == "100%", "the other line then has what is left of the flask: 70 hundredths")
 
 -- In layers --------------------------------------------------------------------------------------
--- The surface's line (asked for in play: a pale substance hard to see filling it): white, 1
--- tall, just above the top layer, as wide as the picture's row there, in front of the strips;
--- at the top above the inside, over the neck.
-local function level_lines()
-  local found = {}
-  for _, w in ipairs(gui_log) do
-    if w[1] == "image" and w[6] and w[6] >= PC.widgets.ID.MIX_LEVEL and w[6] < PC.widgets.ID.MIX_LEVEL + 64 then found[#found + 1] = w end
-  end
-  return found
-end
-do
-  local outline, rows, scale = picture("flask")
-  local inside_top = outline[4] + INSIDE.flask[1] * scale
-  local lines = level_lines()
-  local l = lines[1]
-  check(#lines == 1 and hex(l.color) == "ffffff" and math.abs(l.sy - 1) < 1e-6 and math.abs(l[4] + 1 - inside_top) < 1e-6
-    and l[2] == GFX .. "rows/flask_02.png" and l.z < outline.z,
-    "full: the surface's line is white, 1 tall, just above the inside, as wide as its top row, in front: " .. #lines)
-end
-drag("Oil", 1, 0.2)
-do
-  local outline, _, scale = picture("flask")
-  local bottom = outline[4] + (INSIDE.flask[2] + 1) * scale
-  local height = (INSIDE.flask[2] - INSIDE.flask[1] + 1) * scale
-  local surface = bottom - PC.mix_layers("flask")[#PC.mix_layers("flask")].to * height
-  local top, tall = math.huge, 0
-  for _, l in ipairs(level_lines()) do top = math.min(top, l[4]); tall = tall + l.sy end
-  check(math.abs(top + 1 - surface) < 1e-6 and math.abs(tall - 1) < 1e-6, "part full: the line just above the top layer's surface")
-end
-drag("Oil", 0.2, 1)
 -- (the water was added first: it is at the bottom, to 0.3 of the inside; the oil on it, to
 -- the top)
 check(layers_drawn("flask") == shade(OIL) .. "@30-100 " .. shade(WATER) .. "@0-30",

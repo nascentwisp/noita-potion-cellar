@@ -60,11 +60,6 @@ W.ID.MIX_RESET = 2280
 W.ID.MIX_BUTTON_HIT, W.ID.MIX_RESET_HIT = 2200, 2220
 W.ID.MIX_STRIP = 10000
 W.ID.MIX_ARROW = 11200
--- (the surface's line: one for each row it is in, MIX_LEVEL + row)
-W.ID.MIX_LEVEL = 11100
--- The surface's line: white, this tall, just above the top layer, so that a pale substance can
--- be seen filling the picture (asked for in play); at the top it is over the picture's neck.
-local LEVEL_H = 1
 local MOST_POINT = 60
 local MOST_LAYERS = 63
 
@@ -315,18 +310,6 @@ local function draw_layers(gui, container, x, top, scale, layers, alpha)
 			if y2 > y1 then
 				W.image(gui, W.ID.MIX_STRIP + 64 * row + p.n, x, y1, row_file(container, row), alpha, z, p.color, scale, y2 - y1)
 			end
-		end
-	end
-	-- the line, in each row it is in as wide as that row's inside (above the inside, as its top
-	-- row), in front of the strips
-	if from <= 0 or #layers == 0 then return end
-	local surface = bottom - math.min(from, 1) * height
-	for row = first - 1, last do
-		local row_top, row_bottom = top + row * scale, top + (row + 1) * scale
-		local y1, y2 = math.max(row_top, surface - LEVEL_H), math.min(row_bottom, surface)
-		if row < first then row_bottom = inside_top; y2 = math.min(y2, inside_top) end
-		if y2 > y1 then
-			W.image(gui, W.ID.MIX_LEVEL + row, x, y1, row_file(container, math.max(row, first)), alpha, z - 1, W.WHITE, scale, y2 - y1)
 		end
 	end
 end
