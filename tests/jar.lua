@@ -118,6 +118,7 @@ press_at(arrow_at())
 local made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(#entities_loaded == loaded + 1 and entities_loaded[#entities_loaded] == "mods/potion_cellar/files/entities/jar_empty.xml", "a press on the Mix button: the mod's empty jar is made, once")
 check(carried(made) and sprite(made) == "data/ui_gfx/items/jar.png" and contents(made) == "water=300", "and given to the player: a jar, holding what was picked: " .. contents(made))
+check(comps[INV2].f.mActiveItem == made and comps[INV2].f.mActualActiveItem == made, "and taken in hand (asked for in play)")
 check(PC.empties.jar == 1 and PC.empties.flask == 3 and PC.amounts.water == 458, "the cellar has one empty jar fewer, the same flasks, and that much less water")
 check(printed[#printed] == "Potion Cellar: jar made" and globals["potion_cellar_empties"] == "3,1,1", "with a message, and saved: " .. tostring(printed[#printed]))
 -- the last jar

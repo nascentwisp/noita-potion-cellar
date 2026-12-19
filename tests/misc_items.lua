@@ -229,6 +229,8 @@ check(sounds_since(sounds_before) == "data/audio/Desktop/event_cues.bank event_c
 local back = carried(stone2) and stone2 or stone1
 check(carried(back) and (kept(stone1) or kept(stone2)) and item_slot(back)[1] == 1, "a press on the line: one of the two is back in the inventory, in its first free slot for items")
 check(fields(back):find("^kiuaskivi data/ui_gfx/items/kiuaskivi.png [ab]$") and #ents[back].comps == 1, "as it was when it was stored")
+check(comps[INV2].f.mActiveItem == back and comps[INV2].f.mActualActiveItem == back and GlobalsGetValue("potion_cellar_debug_log", ""):find("item " .. back .. " taken in hand", 1, true),
+  "and taken in hand (asked for in play), the game told to hold it")
 check(printed[#printed] == "Potion Cellar: Kiuaskivi retrieved" and comps[INV2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again: " .. tostring(printed[#printed]))
 step(2)
 name = in_list("Kiuaskivi")
@@ -239,14 +241,27 @@ hover_store("Store Kiuaskivi")
 check(line_number("Kiuaskivi") == "x 1<+1>", "the mouse on its Store button: in green the one storing it gives back to the line: x 1+1")
 mouse_at_ui(20, 790); step(2)
 name = in_list("Kiuaskivi")
-press_at(name[3] + 5, name[4] + 3)
-check(carried(stone1) and carried(stone2) and item_slot(stone1)[1] ~= item_slot(stone2)[1], "a press again: the other one too, in a slot of its own")
+-- (the button held a while: the item is taken in hand only once it is let go)
+mouse_at(name[3] + 5, name[4] + 3); step()
+mouse_down = true; step(4)
+check(carried(stone1) and carried(stone2) and comps[INV2].f.mActiveItem == back, "a press again: the other one too; while the button is held, the one in hand stays there")
+mouse_down = false; step(2)
+local other = back == stone1 and stone2 or stone1
+check(comps[INV2].f.mActiveItem == other and comps[INV2].f.mActualActiveItem == other, "let go: the new one is taken in hand")
+mouse_at(20, screen_ui[2] - 80); step()
+check(item_slot(stone1)[1] ~= item_slot(stone2)[1], "each in a slot of its own")
 step(2)
 check(listed() == "Emerald Tablet, Last Stone, My Stone, Other Stone, Stuck Stone, Ukkoskivi", "and the line is gone: " .. listed())
 -- the inventory's four slots for items: the Sampo, the two stones, one more
 name = in_list("Emerald Tablet")
+-- (a game that doesn't take it in hand: told each frame for 30, then left, with a log line)
+hand_stuck = true
 press_at(name[3] + 5, name[4] + 3)
 check(carried(tablet), "(a fourth item retrieved: the inventory's slots for items are full)")
+step(35)
+check(comps[INV2].f.mActiveItem == tablet and GlobalsGetValue("potion_cellar_debug_log", ""):find("item " .. tablet .. " NOT taken in hand: the game didn't hold it in 30 frames", 1, true),
+  "a game that doesn't take it in hand: told to for 30 frames, then the log says so")
+hand_stuck = false; step(2)
 printed = {}
 name = in_list("Ukkoskivi")
 press_at(name[3] + 5, name[4] + 3)

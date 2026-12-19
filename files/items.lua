@@ -546,10 +546,46 @@ function PC.make(player, kind)
 	local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
 	if slot and ic then ComponentSetValue2(ic, "inventory_slot", slot, 0) end
 	GamePickUpInventoryItem(player, e, false)
+	PC.equip(e)
 	PC.settle_picked()
 	PC.save_cellar()
 	PC.log("made: " .. container .. " " .. e .. " (" .. (#parts > 0 and table.concat(parts, ", ") or "empty") .. "), item slot " .. tostring(slot) .. (infinite and ", everything unlimited: nothing taken from the cellar" or ""))
 	PC.message(PC.text.message["made_" .. container])
+end
+
+-- An item given back or made is taken in hand (asked for in play): the game is told to hold it
+-- (mActiveItem, with a refresh, as when an item held is stored, above), from the frame after it
+-- was given, once it is in the inventory and no mouse button is held (the press that gave it
+-- may still be), each frame until the game has it in hand (mActualActiveItem), for at most
+-- EQUIP_FRAMES. A later one takes the place of one still waiting.
+local EQUIP_FRAMES = 30
+local equipping = nil   -- { entity, tries }
+function PC.equip(e) equipping = { entity = e, tries = 0 } end
+function PC.equip_pending(player)
+	local q = equipping
+	if not q then return end
+	local e, inv2 = q.entity, PC.inventory2(player)
+	if not inv2 or not EntityGetIsAlive(e) or EntityGetParent(e) ~= quick_inventory(player) then
+		PC.log("item " .. e .. " not taken in hand: it isn't carried")
+		equipping = nil
+		return
+	end
+	if PC.button_held() then return end
+	if ComponentGetValue2(inv2, "mActualActiveItem") == e then
+		PC.log("item " .. e .. " taken in hand")
+		equipping = nil
+		return
+	end
+	if q.tries >= EQUIP_FRAMES then
+		PC.log("item " .. e .. " NOT taken in hand: the game didn't hold it in " .. EQUIP_FRAMES .. " frames")
+		equipping = nil
+		return
+	end
+	q.tries = q.tries + 1
+	ComponentSetValue2(inv2, "mActiveItem", e)
+	ComponentSetValue2(inv2, "mForceRefresh", true)
+	-- (the kit's note of the held item, for a turn of the wheel: it is to follow this)
+	PC.kept = nil
 end
 
 -- Retrieve Misc Items: one of the kept items of a line (key: as PC.kept_items has it) is put
@@ -581,6 +617,7 @@ local function give_new(player, give, name)
 	local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
 	if slot and ic then ComponentSetValue2(ic, "inventory_slot", slot, 0) end
 	GamePickUpInventoryItem(player, e, false)
+	PC.equip(e)
 	PC.log("given new (everything unlimited): item " .. e .. " (" .. name .. ") from " .. give.file .. ", item slot " .. tostring(slot))
 	PC.message(PC.fill(PC.text.message.retrieved, { name = name }))
 end
@@ -603,6 +640,7 @@ function PC.retrieve(player, key)
 			local inv2 = PC.inventory2(player)
 			if inv2 then ComponentSetValue2(inv2, "mForceRefresh", true) end
 			PC.sound("retrieve")
+			PC.equip(e)
 			PC.log("retrieved: item " .. e .. " (" .. g.name .. "), item slot " .. tostring(slot))
 			PC.message(PC.fill(PC.text.message.retrieved, { name = g.name }))
 			return
