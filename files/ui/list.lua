@@ -107,7 +107,7 @@ local UNOWNED_ALPHA = 0.3
 -- substance, and an amber one as far as is picked. The mouse's place across the track is the
 -- amount, in whole hundredths of a flask, and no more than PC.pick_max allows (what there is,
 -- and what the other lines leave of the one flask); at that most it is all of it. The number
--- after the name then reads "50/66%".
+-- after the name then reads "66-50%": what there is, and in red what is picked of it.
 -- A press anywhere in the cell takes its slider (the cells' areas meet with no gap: see A
 -- cell's area, below) and sets it where the mouse is (asked for in play: a click alone sets
 -- it), and while the button is held the amount follows the mouse across, also off the cell:
@@ -469,13 +469,15 @@ function List.draw(gui, player, rows, area, focus)
 	-- A cell's area (asked for in play: moving the mouse across the list goes from one cell to
 	-- the next with no gap between them and no place in two): from the grid line before it to
 	-- the one after, the line before counted in it, and the same down; the first column's and
-	-- row's from the list's own edge, the last's to it. Its box, the slider's track: the same
-	-- inside the grid's lines.
+	-- row's from the list's own edge, the last column's to it. The last row's ends where a
+	-- grid line after it would be: the room under a list shorter than its space is no cell's
+	-- (a press there moved the last line's bar, or gave its item back). Its box, the slider's
+	-- track: the same inside the grid's lines.
 	local function cell_area(i, at, cx, cy)
 		local left = i == 1 and area.x or cx - PAD + grid_at
 		local right = i == rows.cols and area.x + area.w or cx + col_w + grid_at
 		local top = at == 1 and area.y or cy - PAD + grid_at
-		local bottom = at == #rows and area.y + area.h or cy + ICON_SEEN + grid_at
+		local bottom = cy + ICON_SEEN + grid_at
 		return left, top, right, bottom
 	end
 	local function in_area(mx, my, l, t, r, b)

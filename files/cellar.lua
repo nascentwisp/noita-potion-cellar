@@ -115,7 +115,11 @@ local function settle_order(kind)
 end
 
 -- Reads what the run has saved ("water=658;oil=300" and "3,1": flasks, pouches; "3,1,2" with
--- two jars, and so on in PC.CONTAINERS' order up to the last there is one of).
+-- two jars, and so on in PC.CONTAINERS' order up to the last there is one of). What is picked
+-- is read as far as it can still be made: not a material the game no longer has (a mod that
+-- added it switched off since; what the cellar holds of it is kept, and no line shows it), and,
+-- unless everything is unlimited, no more than the cellar holds (PC.settle_picked: the setting
+-- may have been switched off since the run was saved).
 function PC.load_cellar()
 	PC.amounts = {}
 	for id, n in string.gmatch(GlobalsGetValue(AMOUNTS_KEY, ""), "([^=;]+)=([%d%.]+)") do
@@ -130,11 +134,12 @@ function PC.load_cellar()
 	PC.picked, PC.pick_order = { flask = {}, pouch = {} }, { flask = {}, pouch = {} }
 	for kind, id, n in string.gmatch(GlobalsGetValue(PICKED_KEY, ""), "(%a+):([^=;]+)=([%d%.]+)") do
 		n = tonumber(n)
-		if PC.picked[kind] and n and n > 0 and not PC.picked[kind][id] then
+		if PC.picked[kind] and n and n > 0 and not PC.picked[kind][id] and CellFactory_GetType(id) >= 0 then
 			PC.picked[kind][id] = n
 			table.insert(PC.pick_order[kind], id)
 		end
 	end
+	PC.settle_picked()
 	local kinds = 0
 	for _ in pairs(PC.amounts) do kinds = kinds + 1 end
 	local others = 0

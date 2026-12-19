@@ -179,9 +179,11 @@ end
 -- as the list has it and its picture in the inventory, or nil), held_name (the name the game
 -- gives it while it is held: PC.game_item_name), key and family (its list line's: PC.item_line)
 -- }, and
---   * kind "flask" or "pouch", the game's plain one holding only materials the list has:
---     contents (by material id: how much) and total;
---   * kind "misc", anything else.
+--   * kind "flask", "pouch", "jar", "bottle", "alchemist" or "cocktail" (KINDS, above), one
+--     holding only materials the list has: contents (by material id: how much) and total;
+--   * kind "misc", anything else: also one of those holding a material the list hasn't (a
+--     solid or a fire: cursed rock that lava and Greed Cursed Liquid made in the bottle),
+--     which is kept whole under the game's name for it.
 -- nil for a wand and for what isn't alive.
 local function item_of(item)
 	if not item or item == 0 or not EntityGetIsAlive(item) or EntityHasTag(item, "wand") then return nil end
@@ -357,11 +359,11 @@ function PC.store(player, which)
 	local going = {}
 	for _, c in ipairs(found) do going[c.entity] = true end
 	-- (what the game is to hold in place of a held item that goes: a wand, else an item that
-	-- stays, else none)
+	-- stays (not one on its way into the cellar already), else none)
 	local function instead(e)
 		local other = 0
 		for _, o in ipairs(EntityGetAllChildren(quick) or {}) do
-			if o ~= e and not going[o] and EntityGetIsAlive(o) and (other == 0 or (EntityHasTag(o, "wand") and not EntityHasTag(other, "wand"))) then other = o end
+			if o ~= e and not going[o] and not is_pending(o) and EntityGetIsAlive(o) and (other == 0 or (EntityHasTag(o, "wand") and not EntityHasTag(other, "wand"))) then other = o end
 		end
 		return other
 	end
@@ -558,9 +560,10 @@ end
 
 -- An item given back or made is taken in hand (asked for in play): the game is told to hold it
 -- (mActiveItem, with a refresh, as when an item held is stored, above), from the frame after it
--- was given, once it is in the inventory and no mouse button is held (the press that gave it
--- may still be), each frame until the game has it in hand (mActualActiveItem), for at most
--- EQUIP_FRAMES. A later one takes the place of one still waiting.
+-- was given, while no mouse button is held (the press that gave it may still be), each frame
+-- until the game is told so and has it in hand (mActualActiveItem), for at most EQUIP_FRAMES.
+-- One that isn't carried when its turn comes (the inventory had no room for it) is left. A
+-- later one takes the place of one still waiting.
 local EQUIP_FRAMES = 30
 local equipping = nil   -- { entity, tries }
 function PC.equip(e) equipping = { entity = e, tries = 0 } end
@@ -574,7 +577,7 @@ function PC.equip_pending(player)
 		return
 	end
 	if PC.button_held() then return end
-	if ComponentGetValue2(inv2, "mActualActiveItem") == e then
+	if ComponentGetValue2(inv2, "mActualActiveItem") == e and ComponentGetValue2(inv2, "mActiveItem") == e then
 		PC.log("item " .. e .. " taken in hand")
 		equipping = nil
 		return

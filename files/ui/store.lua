@@ -72,7 +72,7 @@ local Part = PC.part
 -- storing would add, "+1", or making would take, "-1". With everything unlimited
 -- (PC.infinite) the number is the sign for that, and the change is still shown ("x ∞-1").
 local List = PC.list
-local MOST_ADDED = 4                -- (storing gives at most four: the inventory's item slots)
+local MOST_ADDED = 4                -- (the room kept for a change's number: up to "+4")
 local function count_parts(kind, change, color)
 	local n = PC.infinite() and T.infinite or tostring(PC.empties[kind])
 	return List.changed(T.empty_count, { n = n }, { change or 0 }, color)
@@ -476,6 +476,8 @@ function Carry.draw(gui, player, x, y, w, more)
 	end
 	if pressed and found[on].found then
 		PC.store(player, found[on].which)
+		-- (the amounts have it now: the next frame's list isn't to show it as still to come)
+		PC.ui.store_adds = nil
 		PC.ui.store_clicked = found[on].key
 	end
 end
