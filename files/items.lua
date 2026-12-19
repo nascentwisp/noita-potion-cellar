@@ -668,6 +668,20 @@ function PC.retrieve_state(g)
 	return entity_state(e)
 end
 
+-- How full a carried flask or pouch is, as the game says it in its name: what it holds of
+-- its MaterialSuckerComponent's barrel_size, times a hundred, rounded up; nil for one that
+-- holds nothing.
+function PC.carried_fullness(e)
+	local mi = EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")
+	if not mi then return nil end
+	local counts, total = ComponentGetValue2(mi, "count_per_material_type"), 0
+	for i, n in ipairs(type(counts) == "table" and counts or {}) do if i > 1 then total = total + n end end
+	if total <= 0 then return nil end
+	local sucker = EntityGetFirstComponentIncludingDisabled(e, "MaterialSuckerComponent")
+	local holds = sucker and ComponentGetValue2(sucker, "barrel_size") or total
+	return math.ceil(total / holds * 100)
+end
+
 -- What a carried item has of its own, for its Store button's tooltip: the materials it holds,
 -- most first, or what else it has; nil for nothing (an empty flask: its name says so).
 function PC.carried_state(e)

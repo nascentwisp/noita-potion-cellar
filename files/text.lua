@@ -59,11 +59,10 @@ T.panel = {
 	list_hidden = "All Items Hidden",
 	-- The Mix pages and Retrieve Misc Items, at their top: a button for each of the
 	-- inventory's four slots for items, drawn as the game's item slot, with its item's picture
-	-- in it and under it this, {name} the name the game gives the item while it is held
-	-- ("Water Potion (100% Full)"); for a slot with nothing in it, the next one (grey), and on
-	-- the slot a new item goes in the one after (gold); and last the button that stores every
+	-- in it and under it this; for a slot with nothing in it, the next one (grey), and on the
+	-- slot a new item goes in the one after (gold); and last the button that stores every
 	-- item
-	store_item = "Store {name}",
+	store_item = "Store Item",
 	empty_slot = "Empty Slot",
 	selected_slot = "Selected Empty Slot",
 	store_every = "Store All",
@@ -102,6 +101,14 @@ T.panel = {
 		cocktail = "Cocktail Flask",
 	},
 	container_holds = "Holds {percent}% of a potion",
+	-- the tooltip of a Store button with a flask or a pouch in its slot (the mouse on it): its
+	-- first line, the container's name ({container}: as above) and how full it is, of what
+	-- it holds ({percent}, rounded up as the game rounds it); then this, and a line for each
+	-- material in it (as item.state.holds below, after tip_indent), the most first. An empty
+	-- one: its name alone, and under it item.state.empty. (Any other item: the name the game
+	-- gives it, and under it what it has of its own, as on the Retrieve page)
+	store_tip_full = "{container} {percent}% Full",
+	store_tip_contains = "Contains:",
 	-- Mix Potions, a container's tooltip, after those: on one a potion can be made in, on the
 	-- one it is made in now, and on one the cellar has no empty one of
 	container_select = "Click to select",

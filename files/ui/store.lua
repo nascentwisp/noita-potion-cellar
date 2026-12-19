@@ -5,13 +5,13 @@
 -- options is the mod's own: files/ui/pages.lua) begin with this part (PC.carry):
 --   [box] [box] [box] [box]   [ooo o ]  a button for each of the inventory's four slots for
 --   Store Empty Empty Empty   [Store ]  items, in their order, drawn as the game draws an item
---   Water Slot  Slot  Slot    [ All  ]  slot, twice its size, with its item's picture in it,
---   Potion                              and under it "Store" and the name the game gives the
---   (66%                                item while it is held (PC.game_item_name), in three
---   Full)                               lines at the most (asked for in play: nothing moves
---                                       with a long name), cut short with "..." where it
---                                       takes more, keeping "(66% Full)"; all the buttons one
---                                       size whatever their names; and, a little apart,
+--   Item  Slot  Slot  Slot    [ All  ]  slot, twice its size, with its item's picture in it,
+--                                       and under it "Store Item" (asked for in play: the
+--                                       name the game gives the item and what it holds are in
+--                                       its tooltip, "Potion Flask 66% Full", "Contains:",
+--                                       "Water 66%"); all the buttons one size, as tall as the
+--                                       slots' titles that take the most lines (one at the
+--                                       game's size), whatever the slots hold; and, a little apart,
 --                                       one that stores every item, a box button (asked for in
 --                                       play: not like a fifth slot) with the four items'
 --                                       pictures in a row at the list's size. A slot with
@@ -172,8 +172,6 @@ local SMALL = 16                              -- Store All's pictures of the ite
 local EDGE, BACK = W.PANEL_EDGE, 0.1          -- a box button's edges, and its inside: white, this strong
 local UNUSABLE_ALPHA = PC.list.UNOWNED_ALPHA  -- the picture of an item that can't be stored
 local PREVIEW_ALPHA = 0.5                     -- the picture of what would come into an empty slot
-local TITLE_LINES = 3                         -- the titles' room: always three lines (asked for in play: no shifting)
-local MORE = "..."                            -- the end of a title cut short
 
 -- A word wider than the width in pieces that fit: after each "+" (the game joins a potion's
 -- materials with it), and where a piece is still too wide, letter by letter.
@@ -206,34 +204,6 @@ local function wrap(gui, text, width)
 end
 PC.part.wrap = wrap
 
--- A line cut short to fit with "..." after it.
-local function cut(gui, line, width)
-	while line ~= "" and W.text_width(gui, line .. MORE) > width do line = line:gsub("[%z\1-\127\194-\244][\128-\191]*$", "") end
-	return line .. MORE
-end
--- A title in at most that many lines: as it wraps, or, when it takes more, cut short with
--- "...", keeping the part in brackets at its end whole ("(66% Full)"): the whole name is in the
--- button's tooltip.
-local function fit_title(gui, text, width, most)
-	local lines = wrap(gui, text, width)
-	if #lines <= most then return lines end
-	local head, tail = text:match("^(.-)%s*(%b())%s*$")
-	local tail_lines = tail and wrap(gui, tail, width) or {}
-	if not head or head == "" or #tail_lines >= most then head, tail_lines = text, {} end
-	local keep = most - #tail_lines
-	local head_lines = wrap(gui, head, width)
-	local out = {}
-	for i = 1, keep do out[i] = head_lines[i] end
-	if #head_lines > keep then
-		-- (the last line kept with as much of the rest as fits: the lines joined again, with no
-		-- space after a "+")
-		local rest = head_lines[keep]
-		for i = keep + 1, #head_lines do rest = rest .. (rest:sub(-1) == "+" and "" or " ") .. head_lines[i] end
-		out[keep] = cut(gui, rest, width)
-	end
-	for _, t in ipairs(tail_lines) do out[#out + 1] = t end
-	return out
-end
 local function line_pitch() return TEXT_INK + PC.list.padding() end
 
 -- The five buttons as they are this frame: { key (its name in PC.ui.store_clicked), slot (an
@@ -243,21 +213,28 @@ local function buttons_now(player)
 	local found, items = {}, {}
 	local target = player and PC.target_slot(player)
 	for slot, c in ipairs(player and PC.item_slots(player) or { false, false, false, false }) do
-		local title = c and PC.fill(T.store_item, { name = c.held_name }) or (target == slot - 1 and T.selected_slot) or T.empty_slot
+		local title = c and T.store_item or (target == slot - 1 and T.selected_slot) or T.empty_slot
 		found[slot] = { key = "slot" .. slot, slot = slot, which = c and c.entity or nil, title = title, item = c or nil }
 		items[slot] = c or nil
 	end
 	found[#found + 1] = { key = "every", which = "all", title = T.store_every, items = items }
 	return found
 end
--- The buttons' one height: the box, the padding, and three lines of title, whatever the
--- titles are (asked for in play: an item with a long name mustn't move what is under the
--- buttons). Each button's title lines are kept in it (b.lines).
+-- The buttons' one height: the box, the padding, and the lines of the slots' titles that
+-- take the most, whatever the slots hold (asked for in play: nothing under the buttons
+-- moves; at the game's size one line: the item's name is in the tooltip, also asked for in
+-- play). Each button's title lines are kept in it (b.lines).
+local function title_lines(gui)
+	local most = 1
+	for _, title in ipairs({ T.store_item, T.empty_slot, T.selected_slot }) do most = math.max(most, #wrap(gui, title, COLUMN)) end
+	return most
+end
 local function lay_out(gui, found)
+	local most = title_lines(gui)
 	for _, b in ipairs(found) do
-		b.lines = b.items and { b.title } or fit_title(gui, b.title, COLUMN, TITLE_LINES)
+		b.lines = b.items and { b.title } or wrap(gui, b.title, COLUMN)
 	end
-	return BOX + PC.list.padding() + TEXT_INK + (TITLE_LINES - 1) * line_pitch()
+	return BOX + PC.list.padding() + TEXT_INK + (most - 1) * line_pitch()
 end
 -- Where each goes in a part w wide (nil: all on one line): x from the part's left, line from 0;
 -- the padding between two buttons, four times that before Store All (a little apart: asked for
@@ -464,14 +441,25 @@ function Carry.draw(gui, player, x, y, w, more)
 		end
 		draw_button(gui, b, id, x + b.x, b.y, look, preview)
 		W.hit_area(gui, id + 10, x + b.x, b.y, COLUMN, b.h, W.z - 2, why and { why } or nil)
-		-- what its item holds, in the mod's own tooltip (its lines aligned to the left)
+		-- what its item is and holds, in the mod's own tooltip (its lines aligned to the left;
+		-- asked for in play): a flask or a pouch "Potion Flask 66% Full", "Contains:" and its
+		-- materials; any other item its name and what it has of its own
 		if on == i and can and b.item and not pressed then
-			local state = PC.carried_state(b.item.entity)
-			if state then
-				local lines = {}
-				for n, text in ipairs(state) do lines[n] = T.tip_indent .. text end
-				PC.tooltip.show("store " .. b.item.entity, b.item.held_name, lines, { x = x + b.x, y = b.y, w = COLUMN, h = b.h })
+			local c = b.item
+			local state = PC.carried_state(c.entity)
+			local title, lines = c.held_name, {}
+			if c.kind ~= "misc" then
+				local full = PC.carried_fullness(c.entity)
+				title = T.container[c.kind] or c.held_name
+				if full then
+					title = PC.fill(T.store_tip_full, { container = title, percent = full })
+					lines[1] = T.store_tip_contains
+				else
+					state = { PC.text.item.state.empty }
+				end
 			end
+			for _, text in ipairs(state or {}) do lines[#lines + 1] = T.tip_indent .. text end
+			if title then PC.tooltip.show("store " .. c.entity, title, lines, { x = x + b.x, y = b.y, w = COLUMN, h = b.h }) end
 		end
 	end
 	if pressed and found[on].found then

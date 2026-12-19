@@ -727,6 +727,12 @@ function store_buttons()
       local parts = {}
       for k, v in ipairs(b.lines) do parts[k] = v[2] end
       b.text = table.concat(parts, " ")
+      -- (a slot's button with an item: also "Store" and the name the game gives the item while
+      -- it is held, which the button's title had before it was "Store Item": the tests name
+      -- the buttons so)
+      local slot = not every and (w[6] - 2300) / 20 + 1
+      local c = slot and slot <= 4 and PC.item_slots(PLAYER)[slot]
+      b.named = c and c.held_name and ("Store " .. c.held_name) or nil
       found[#found + 1] = b
     end
   end
@@ -735,7 +741,7 @@ end
 function store_button(title, n)
   local k = 0
   for _, b in ipairs(store_buttons()) do
-    if b.text == title then
+    if b.text == title or b.named == title then
       k = k + 1
       if k == (n or 1) then return b end
     end

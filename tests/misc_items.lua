@@ -76,7 +76,7 @@ check(#every.pictures == 3 and every.pictures[1][2] == "data/ui_gfx/items/kiuask
   "Store All's box: the three items' pictures at the list's size (16), two by two in the slots' order")
 local inside = true
 for _, l in ipairs(b1.lines) do inside = inside and l[3] >= b1.x - 20 and l[3] + 5 * #l[2] <= b1.x - 20 + 80 end
-check(b1.title[4] > b1.y + b1.h and inside and b1.text == "Store Kiuaskivi", "the title under the box, in the button's 80, on as many lines as it takes")
+check(b1.title[4] > b1.y + b1.h and inside and b1.text == "Store Item", "the title under the box, in the button's 80: Store Item")
 check(b1.box[2] == "data/ui_gfx/inventory/full_inventory_box.png" and not b1.lit, "its box the game's item slot (asked for in play: the buttons look as the item slots)")
 hover_store("Store Kiuaskivi")
 check(store_button("Store Kiuaskivi").lit and hex(store_button("Store Kiuaskivi").title.color) == "ffffb3", "the mouse on one: lit, the game's picture for a slot under the mouse, its title in the game's yellow")

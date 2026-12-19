@@ -99,7 +99,7 @@ end
 -- the Store buttons, in the order they are drawn: each one's title
 local function titles()
   local found = {}
-  for i, b in ipairs(store_buttons()) do found[i] = b.text end
+  for i, b in ipairs(store_buttons()) do found[i] = b.named or b.text end
   return table.concat(found, ", ")
 end
 -- the pictures drawn in a button, at twice their size
@@ -140,7 +140,7 @@ local bottom, right = 0, 0
 for _, b in ipairs(store_buttons()) do bottom = math.max(bottom, b.y + 40 + 4 + 6 + 10); right = math.max(right, b.x + (b.w == 40 and 60 or 80)) end
 local new_flask
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then new_flask = w end end
-check(store_containers()[1].picture[4] == bottom + 10 + 4, "the containers the padding under the buttons' three lines of title (asked for in play: less room between): " .. store_containers()[1].picture[4] .. " for " .. bottom)
+check(store_containers()[1].picture[4] == bottom + 4, "the containers the padding under the buttons' titles, as many lines as the slots' titles take, here two (Selected Empty Slot; asked for in play: no room kept for more): " .. store_containers()[1].picture[4] .. " for " .. bottom)
 check(new_flask and new_flask[3] >= right + 16 and new_flask[4] >= store_buttons()[1].y, "the new flask right of them (asked for in play)")
 check(store_containers()[1].picture[3] == store_buttons()[1].x, "the containers begin under the first slot's box (asked for in play)")
 PC.set_page("retrieve"); step(2)
@@ -172,9 +172,9 @@ PC.set_page("retrieve"); step(2)
 -- (the name the game gives each while it is held: its material, most first, then how full,
 -- rounded up: 658 of 1000 is 66%; the pouch 1337 of 1500, 90%)
 check(titles() == "Store Water Potion (66% Full), Store Oil Potion (100% Full), Store Sand+Bone Dust Pouch (90% Full), Selected Empty Slot, Store All",
-  "two flasks and a pouch carried: each slot's button has the name the game gives it while held: " .. titles())
+  "(two flasks and a pouch carried, in the slots' order, named by the stand-in as the game names them while held: " .. titles() .. ")")
 local b = store_button("Store Water Potion (66% Full)")
-check(#b.lines > 1 and b.lines[1][2] == "Store Water" and b.lines[2][4] == b.lines[1][4] + 10, "a title too wide for the button on as many lines as it takes, 10 apart: " .. b.lines[1][2])
+check(#b.lines == 1 and b.text == "Store Item" and store_button("Store Sand+Bone Dust Pouch (90% Full)").text == "Store Item", "each slot's button with an item says Store Item (asked for in play), on one line")
 check(hex(b.title.color) == "ffffff" and b.tip == nil and hex(store_button("Store All").title.color) == "ffffff", "white, with no tooltip of the game's; Store All too")
 local fill = nil
 for _, w in ipairs(b.pictures) do if w[2]:find("_fill.png", 1, true) then fill = w end end
@@ -189,9 +189,9 @@ local function tip_lines()
   for _, w in ipairs(gui_log) do if w[1] == "text" and w.z == -10100 then t[#t + 1] = w[2] end end
   return table.concat(t, " / ")
 end
-check(tip_lines() == "Water Potion (66% Full) /     Water 66%", "and a tooltip: its name, then each material it holds and how full of it: " .. tip_lines())
+check(tip_lines() == "Potion Flask 66% Full / Contains: /     Water 66%", "and a tooltip (asked for in play): the container and how full, Contains:, then each material it holds and how full of it: " .. tip_lines())
 hover_store("Store Sand+Bone Dust Pouch (90% Full)")
-check(tip_lines() == "Sand+Bone Dust Pouch (90% Full) /     Sand 87% /     Bone Dust 2%", "the pouch's, the most first: " .. tip_lines())
+check(tip_lines() == "Powder Pouch 90% Full / Contains: /     Sand 87% /     Bone Dust 2%", "the pouch's, the most first: " .. tip_lines())
 mouse_at_ui(20, 300); step(2)
 check(not select(2, store_containers()):find("<", 1, true) and tip_lines() == "", "and none of it once the mouse has left it")
 hover_store("Store All")
