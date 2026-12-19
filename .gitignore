@@ -7,3 +7,6 @@ CLAUDE.md
 
 # Python's cache
 __pycache__/
+
+# the zip for a release (dev/make_zip.ps1)
+/dev/potion_cellar.zip
