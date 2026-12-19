@@ -76,8 +76,8 @@ PC.panel_parts.usual.w = nil; step(3)
 PC.panel_parts.usual.h = 600
 step(2)
 local filter = drawn("text", "Filter By Name...")
-check(boxes() == 0 and #store_containers() == 0 and #store_buttons() == 4 and filter and filter[4] < store_buttons()[1].y and not drawn("text", "Oil") and drawn("text", "All Items Hidden"),
-  "Retrieve Misc Items: the Store buttons and no containers (asked for in play), the filter box and the list above them, no boxes; nothing stored: the list says all are hidden")
+check(boxes() == 0 and #store_containers() == 0 and #store_buttons() == 4 and filter and filter[4] < store_buttons()[1].y and not drawn("text", "Oil") and drawn("text", "No Misc Items In The Cellar"),
+  "Retrieve Misc Items: the Store buttons and no containers (asked for in play), the filter box and the list above them, no boxes; nothing stored: the list says the cellar has no misc items")
 -- (how high the Store buttons are: the first one's box; across, they are in the middle on the
 -- Retrieve page and right of the Mix button on the Mix pages, asked for in play)
 local function slots_place() local b = store_buttons()[1]; return b.y end
@@ -129,7 +129,7 @@ PC.panel_parts.usual.h = nil; step(2)
 -- The page is kept -------------------------------------------------------------------------------
 tap(KEY_CELLAR); step(2)
 tap(KEY_CELLAR); step(3)
-check(drawn("button", "(x) Retrieve Misc Items") and drawn("text", "All Items Hidden"), "the cellar closed and opened: the same page")
+check(drawn("button", "(x) Retrieve Misc Items") and drawn("text", "No Misc Items In The Cellar"), "the cellar closed and opened: the same page")
 check(drawn("text", "Filter By Name..."), "the filter box on the Retrieve page too")
 PC.set_page("mix_flask"); step(2)
 check(drawn("text", "Retrieve Empty") and #store_containers() > 0 and drawn("text", "Filter By Name..."), "and on a Mix page, with its flask and button")

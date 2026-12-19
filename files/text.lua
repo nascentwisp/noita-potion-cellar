@@ -61,9 +61,18 @@ T.panel = {
 		show_static = "Solid",
 		show_misc = "Misc",
 	},
-	-- in place of the list, on every page, when nothing is left to list: the page's boxes
-	-- leave nothing, the filter box's text does, or the cellar holds nothing the page lists
+	-- in place of the list, on every page, when nothing is left to list and something is
+	-- hidden: the Browse Cellar page's boxes or the filter box's text leave out what the page
+	-- would list
 	list_hidden = "All Items Hidden",
+	-- and when nothing is hidden: the cellar holds nothing the page lists (Browse Cellar with
+	-- "Show Unowned" unticked; Mix Potions; Mix Powders; Retrieve Misc Items)
+	list_none = {
+		view = "No Items In The Cellar",
+		mix_flask = "No Potions In The Cellar",
+		mix_pouch = "No Powders In The Cellar",
+		retrieve = "No Misc Items In The Cellar",
+	},
 	-- The Mix pages and Retrieve Misc Items, in the row under the list: a button for each of the
 	-- inventory's four slots for items, drawn as the game's item slot, with its item's picture
 	-- in it and under it this, and while the mouse is on it the next one inside its box, over

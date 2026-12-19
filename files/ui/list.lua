@@ -472,6 +472,30 @@ function List.draw_changed(gui, x, y, parts, z)
 		x = x + W.text_width(gui, p[1])
 	end
 end
+-- What the list says with no line (asked for in play). That all items are hidden, only when
+-- some are: on the Browse Cellar page with "Show Unowned" ticked (its boxes or the filter
+-- box's text leave nothing of all there is), and on any page while the cellar holds something
+-- of what the page is for (Browse Cellar: anything; a Mix page: its potions or powders;
+-- Retrieve: the misc items), which the boxes or the text then leave out. Otherwise what the
+-- cellar has none of, by the page: what a page lists by itself is no filter here.
+local TYPE_BOXES = { "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }
+local function none_text()
+	local view = PC.view()
+	local hidden = PC.text.panel.list_hidden
+	if view.page == "view" and view.show_unowned then return hidden end
+	local lists = {}   -- the page's kinds, whatever its boxes say
+	for _, box in ipairs(TYPE_BOXES) do lists[box] = view.page == "view" or view[box] end
+	if lists.show_misc and #PC.kept_items(PC.player_now) > 0 then return hidden end
+	for _, s in ipairs(PC.substances()) do
+		if PC.owned(s) then
+			for box in pairs(s.shows) do
+				if lists[box] then return hidden end
+			end
+		end
+	end
+	return PC.text.panel.list_none[view.page]
+end
+
 -- What a Store button under the mouse would add to the list's lines (files/ui/store.lua sets
 -- it as it draws the Store buttons, which are under the list, so in the last frame):
 -- { materials (by id, how much), items (by a line's key, how many) }, or nil.
@@ -481,7 +505,7 @@ PC.ui.store_adds = nil
 -- View.set takes it). No line is selected, so the list never scrolls by itself.
 -- A line's picture and its name are each drawn once all that is seen of them is above the
 -- list's bottom edge (the kit's rule: nothing is under the list to hide the rest).
--- With no line, the list says so, in the one way whatever left none (chosen in play).
+-- With no line, the list says why (none_text, below).
 -- When the panel is made wider or narrower and the number of columns changes, the list stays
 -- at the substance that was at its top left: the line that one is in now is the top one (the
 -- kit keeps how far the list is scrolled in PC.ui.list_goal and PC.ui.list_scroll).
@@ -496,7 +520,7 @@ function List.draw(gui, player, rows, area, focus)
 	end
 	PC.ui.list_cols = rows.cols
 	if #rows == 0 then
-		W.text(gui, x, area.y + PAD - TEXT_TOP, PC.text.panel.list_hidden, W.DIM, area.z)
+		W.text(gui, x, area.y + PAD - TEXT_TOP, none_text(), W.DIM, area.z)
 	end
 	local scroll = View.scroll(gui, rows, List.height(rows), focus, nil)
 	local y = area.y + PAD - scroll   -- the top of what is seen of the first line's picture
