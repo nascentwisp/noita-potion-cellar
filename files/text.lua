@@ -49,16 +49,16 @@ T.panel = {
 	-- the filter box while it is empty
 	filter_empty = "Filter By Name...",
 	-- Browse Cellar, the second line of boxes: this label, then the six boxes that say what is
-	-- listed, each with its short name here: "Filter By Type: [x] Gases  [x] Fire  [x] Liquids
-	-- [x] Powders  [x] Solids  [x] Misc" (their messages and settings have the whole names, T.name
+	-- listed, each with its short name here: "Filter By Type: [x] Gas  [x] Fire  [x] Liquid
+	-- [x] Powder  [x] Solid  [x] Misc" (their messages and settings have the whole names, T.name
 	-- above)
 	show = "Filter By Type:",
 	show_box = {
-		show_gases = "Gases",
+		show_gases = "Gas",
 		show_fire = "Fire",
-		show_liquids = "Liquids",
-		show_solids = "Powders",
-		show_static = "Solids",
+		show_liquids = "Liquid",
+		show_solids = "Powder",
+		show_static = "Solid",
 		show_misc = "Misc",
 	},
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes

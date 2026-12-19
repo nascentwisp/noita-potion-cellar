@@ -38,16 +38,17 @@ check(drawn("text", "Filter By Name..."), "its filter box, empty")
 -- The boxes, all ticked to begin with, on the Browse Cellar page, in the order asked for in
 -- play: first "Display Options:", with "Show Unowned" (what there is none of is listed too) and "Merge
 -- Visual Variants" (one line of the things that only look or read different); then "Filter By
--- Type:" (it was "Show:"), with "Gases", "Liquids", "Powders", "Solids" and "Fire" (what only a
+-- Type:" (it was "Show:"), with "Gas", "Fire", "Liquid", "Powder", "Solid" (the names asked for
+-- in play; they were "Gases", "Liquids", "Powders", "Solids"; Fire and Solid are what only a
 -- flask's reactions make: tests/reaction_products.lua; unticked here, as they begin) and "Misc"
 -- (the stored items that are neither a flask nor a pouch), each box's short name after the
 -- label; then the filter box.
 -- Twice the padding between two boxes, a group going on on the next line, under its first box,
 -- where the panel's width hasn't room.
-local boxes, last, in_order = { "Show Unowned", "Merge Visual Variants", "Gases", "Fire", "Liquids", "Powders", "Solids", "Misc" }, nil, true
+local boxes, last, in_order = { "Show Unowned", "Merge Visual Variants", "Gas", "Fire", "Liquid", "Powder", "Solid", "Misc" }, nil, true
 local function box(name) return drawn("button", "[x] " .. name) or drawn("button", "[ ] " .. name) end
 for _, name in ipairs(boxes) do
-  local w = drawn("button", ((name == "Solids" or name == "Fire") and "[ ] " or "[x] ") .. name)
+  local w = drawn("button", ((name == "Solid" or name == "Fire") and "[ ] " or "[x] ") .. name)
   if not w or (last and (w[4] < last[4] or (w[4] == last[4] and w[3] <= last[3]))) then in_order = false end
   last = w
 end
@@ -55,10 +56,10 @@ check(in_order, "the eight boxes, in their order, read across and then down: tic
 -- (the stand-in's letters are 5 wide: "Display Options:" is 80, then the padding, 4; its
 -- boxes are 80 and 125, 8 between them: the second doesn't fit beside the first in the usual
 -- panel's 264. "Filter By Type:" is 75 (a label about as wide: asked for in play, so that the
--- two lines' boxes begin about level); the first three of its boxes are 45, 40 and 55; the
--- fourth, 55, doesn't fit with them, and begins the next line, with the 50 and 40 after it)
-local gases, liquids, solids, misc, unowned, merge = box("Gases"), box("Liquids"), box("Powders"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
-local rock, fire = box("Solids"), box("Fire")
+-- two lines' boxes begin about level); the first three of its boxes are 35, 40 and 50; the
+-- fourth, 50, doesn't fit with them, and begins the next line, with the 45 and 40 after it)
+local gases, liquids, solids, misc, unowned, merge = box("Gas"), box("Liquid"), box("Powder"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
+local rock, fire = box("Solid"), box("Fire")
 local options, show = drawn("text", "Display Options:"), drawn("text", "Filter By Type:")
 check(options and options[4] == unowned[4] and unowned[3] == options[3] + 80 + 4 and math.abs(options.color[1] - 0.8) < 0.001,
   "the first line: the label Display Options:, then Show Unowned, in the grey of the panel's labels")
@@ -66,14 +67,14 @@ check(merge[4] == unowned[4] + 10 and merge[3] == unowned[3], "Merge Visual Vari
 check(show and show[4] == merge[4] + 10 and show[3] == options[3] and gases[4] == show[4] and gases[3] == show[3] + 75 + 4 and math.abs(show.color[1] - 0.8) < 0.001,
   "the next line: the label Filter By Type: before the first box, the padding between them")
 check(not drawn("button", "[x] Show Gases") and not drawn("text", "[x] Show Gases"), "the boxes after it are their short names, with no Show before them")
-check(fire[4] == gases[4] and liquids[4] == gases[4] and fire[3] == gases[3] + 45 + 8 and liquids[3] == fire[3] + 40 + 8,
-  "the usual width: the first three of its boxes on one line, Fire right after Gases (asked for in play), twice the padding between two")
+check(fire[4] == gases[4] and liquids[4] == gases[4] and fire[3] == gases[3] + 35 + 8 and liquids[3] == fire[3] + 40 + 8,
+  "the usual width: the first three of its boxes on one line, Fire right after Gas (asked for in play), twice the padding between two")
 check(solids[4] == gases[4] + 10 and solids[3] == gases[3], "the fourth, which doesn't fit there, on the next line, under the first box")
-check(rock[4] == solids[4] and rock[3] == solids[3] + 55 + 8 and misc[4] == solids[4] and misc[3] == rock[3] + 50 + 8, "the fifth and the sixth after it on that line")
+check(rock[4] == solids[4] and rock[3] == solids[3] + 50 + 8 and misc[4] == solids[4] and misc[3] == rock[3] + 45 + 8, "the fifth and the sixth after it on that line")
 check(drawn("text", "Filter By Name...")[4] > misc[4], "the filter box under them")
 PC.panel_parts.usual.w = 480; step(3)
-gases, misc, unowned, merge = box("Gases"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
-check(misc[4] == gases[4] and box("Solids")[4] == gases[4] and gases[4] == unowned[4] + 10 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "a wider panel: the two options on one line, and the label's six boxes on the next")
+gases, misc, unowned, merge = box("Gas"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
+check(misc[4] == gases[4] and box("Solid")[4] == gases[4] and gases[4] == unowned[4] + 10 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "a wider panel: the two options on one line, and the label's six boxes on the next")
 PC.panel_parts.usual.w = nil; step(3)
 click = { match = "[x] Merge Visual Variants" }; step(2); click = nil
 check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge Visual Variants"), "a click on the last unticks it")
@@ -107,7 +108,7 @@ screen_ui = { 640, 480 }
 PC.panel_parts.usual.h = 435
 printed = {}
 PC.set_box("show_solids", false); step()
-check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Powders unticked" and drawn("button", "[ ] Powders"),
+check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Powders unticked" and drawn("button", "[ ] Powder"),
   "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
 listed_are({ "Chilly Water", "Exceedingly Unstable Teleport..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
   "Show Powders unticked: the liquids and the gas, a line for each material (the two Waters apart), in the order of the names, whatever their case")
@@ -129,7 +130,7 @@ check(#names_listed() == 1 and drawn("text", "All Items Hidden"), "all three unt
 PC.set_box("show_solids", true); PC.set_box("show_gases", true); PC.set_box("show_liquids", true); step()
 check(printed[#printed] == "Potion Cellar: Show Liquids ticked", "ticked again: " .. tostring(printed[#printed]))
 -- a click on a box does the same
-click = { match = "[x] Powders" }; step(2)
+click = { match = "[x] Powder" }; step(2)
 check(settings["potion_cellar.show_solids"] == false, "a click on a box unticks it")
 PC.set_box("show_solids", true); step()
 check(not drawn("text", "oil") and not drawn("text", "bone dust") and not drawn("text", "Bone dust"), "no name is listed as the game has it, with a word without a capital")
@@ -163,7 +164,7 @@ mouse_at_ui(20, 300); mouse_point = nil; step(2)
 -- not collapsed, its options not hidden: the panel is fixed (asked for in play; tests/usual.lua)
 printed = {}
 PC.set_panel_collapsed(PLAYER, true); PC.set_show_options(PLAYER, false); step()
-check(#printed == 0 and not PC.panel_collapsed() and PC.show_options() and drawn("text", "Oil") and drawn("text", "Filter By Name...") and drawn("button", "[x] Liquids") and drawn("text", "Filter By Type:"),
+check(#printed == 0 and not PC.panel_collapsed() and PC.show_options() and drawn("text", "Oil") and drawn("text", "Filter By Name...") and drawn("button", "[x] Liquid") and drawn("text", "Filter By Type:"),
   "told to collapse or to hide its options: the panel as it was, and no message")
 
 -- closed again

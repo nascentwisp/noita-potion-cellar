@@ -97,7 +97,7 @@ check(boxes() == 8 and #store_containers() == 0 and #store_buttons() == 0 and dr
 local options, by_type = drawn("text", "Display Options:"), drawn("text", "Filter By Type:")
 filter = drawn("text", "Filter By Name...")
 check(options and by_type and filter and options[4] < by_type[4] and by_type[4] < filter[4], "the options first, then the boxes of what is listed, then the filter box")
-check(drawn("button", "[x] Show Unowned")[4] == options[4] and drawn("button", "[x] Merge Visual Variants")[4] == options[4] and drawn("button", "[x] Gases")[4] == by_type[4],
+check(drawn("button", "[x] Show Unowned")[4] == options[4] and drawn("button", "[x] Merge Visual Variants")[4] == options[4] and drawn("button", "[x] Gas")[4] == by_type[4],
   "each group of boxes on the line of its label")
 check(options[4] == drawn("button", "(x) Browse Cellar")[4] + under_names, "the options right under the bar (one line of names: the panel as wide as the screen)")
 -- (asked for in play: no line between the page's own lines and the boxes)

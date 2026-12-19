@@ -1,7 +1,7 @@
 -- What a flask can come to hold that nothing takes up from the world (asked for in play, when
 -- a flask of lava and Greed Cursed Liquid had turned to cursed rock): the game runs its
 -- reactions inside a flask, so the list has every material those can make of the liquids,
--- powders and gases, by the game's files: the solids, as rock, under the box "Solids", and
+-- powders and gases, by the game's files: the solids, as rock, under the box "Solid", and
 -- the fires under "Fire", both unticked to begin with. They are substances as the others
 -- are: stored from a flask, told apart with the dash, the ones alike as one line, and picked
 -- on Mix Potions (not on Mix Powders: a pouch runs no reactions). A material that neither the
@@ -93,11 +93,11 @@ check(PC.substance_of("steam").kind == "gas" and PC.substance_of("lava").kind ==
 check(log():find("7 of them solids and fires, which a flask can come to hold", 1, true), "the log says how many there are")
 
 -- Their boxes --------------------------------------------------------------------------------------
-check(PC.box("show_static") == false and PC.box("show_fire") == false and drawn("button", "[ ] Solids") and drawn("button", "[ ] Fire"),
+check(PC.box("show_static") == false and PC.box("show_fire") == false and drawn("button", "[ ] Solid") and drawn("button", "[ ] Fire"),
   "the boxes Solids and Fire, unticked to begin with")
 check(has("Lava") and has("Steam") and has("Ice") and not has("Rock") and not has("Ice - Static") and not has("Fire") and not has("Spark"), "unticked: no solid and no fire in the list: " .. lines())
-click = { match = "[ ] Solids" }; step(2); click = nil
-check(settings["potion_cellar.show_static"] == true and drawn("button", "[x] Solids") and has("Rock") and has("Ice - Static") and not has("Fire"), "Solids ticked: the solids: " .. lines())
+click = { match = "[ ] Solid" }; step(2); click = nil
+check(settings["potion_cellar.show_static"] == true and drawn("button", "[x] Solid") and has("Rock") and has("Ice - Static") and not has("Fire"), "Solids ticked: the solids: " .. lines())
 check(drawn("text", "Rock") ~= nil, "(drawn in the list)")
 click = { match = "[ ] Fire" }; step(2); click = nil
 check(settings["potion_cellar.show_fire"] == true and has("Fire") and has("Spark"), "Fire ticked: the fires: " .. lines())

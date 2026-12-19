@@ -30,7 +30,7 @@ end
 check(same, "settings.lua gives each box the same value to begin with")
 tap(KEY_CELLAR)
 step(3)
-check(drawn("button", "[x] Gases") and drawn("button", "[x] Liquids") and drawn("button", "[ ] Powders") and drawn("button", "[ ] Misc")
+check(drawn("button", "[x] Gas") and drawn("button", "[x] Liquid") and drawn("button", "[ ] Powder") and drawn("button", "[ ] Misc")
   and drawn("button", "[x] Show Unowned") and drawn("button", "[x] Merge Visual Variants"), "the boxes are drawn so")
 check(drawn("text", "Water") and drawn("text", "Oil") and drawn("text", "Healium") and not drawn("text", "Sand"), "and the list has the gases and the liquids, no powder")
 
@@ -85,7 +85,7 @@ check(bar and not buttons and title[3] == p[2] + 3 and title[4] + W.TEXT_TOP == 
 check(view[4] == title[4] and drawn("button", "( ) Retrieve Misc Items")[4] == title[4], "the pages' names on the title's line")
 -- (the stand-in's letters are 5 wide; the right end is 3 inside the area)
 check(count and count[4] == title[4] and count[3] + 5 * #count[2] == p[2] + p[4] - 3, "the count on it too, at its right end: " .. tostring(count and count[3]))
-check(not PC.panel_collapsed() and PC.show_options() and drawn("text", "Filter By Name...") and drawn("button", "[x] Liquids"),
+check(not PC.panel_collapsed() and PC.show_options() and drawn("text", "Filter By Name...") and drawn("button", "[x] Liquid"),
   "not collapsed, its filter box and boxes shown")
 -- (a place, a size, collapsing or hidden options kept in the settings by an earlier version
 -- of the mod: none is read)
