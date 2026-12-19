@@ -179,17 +179,18 @@ T.mix = {
 	-- panel.container) and how full it will be ({percent}, as on the button); then
 	-- panel.store_tip_contains, and a line for each substance in it, bottom layer first, after
 	-- panel.tip_indent ({name}, and {percent} of what the new one holds)
-	tip_full = "New {container} {percent}% Full",
+	tip_full = "{container} {percent}% Full",
 	tip_line = "{name} {percent}%",
 	-- while nothing is picked (an empty one comes out): its first line, and under it this
-	tip_new = "New {container}",
+	tip_new = "{container}",
 	tip_empty = "Empty",
-	-- why the Mix button is grey: its tooltip then, and nothing else
-	-- the cellar has no empty flask (or pouch) to fill
-	no_empty_flask = "The cellar has no empty flask",
-	no_empty_pouch = "The cellar has no empty pouch",
-	-- every one of the inventory's slots for items is taken (also the message when a click
-	-- on the Retrieve page finds no room)
+	-- the big button, grey, while the cellar has no empty flask (or pouch) to fill: in place
+	-- of its lines (on as many lines as it takes in the button), with no tooltip
+	no_empty_flask = "No Empty Potion Flasks",
+	no_empty_pouch = "No Empty Powder Pouches",
+	-- why the Mix button is grey otherwise: its tooltip then, and nothing else. Every one of
+	-- the inventory's slots for items is taken (also the message when a click on the Retrieve
+	-- page finds no room)
 	no_slot = "Your inventory has no free item slot",
 }
 

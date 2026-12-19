@@ -497,7 +497,7 @@ end
 PC.target_slot = free_item_slot
 
 -- Whether a new flask or pouch (kind) can be made now: the cellar has an empty one, and the
--- inventory a free slot for it. Otherwise nil and why (for the button's tooltip).
+-- inventory a free slot for it. Otherwise nil and why (the button says it, or its tooltip does).
 function PC.can_make(player, kind)
 	local S = PC.text.mix
 	if not PC.has_empty(PC.container_for(kind)) then return nil, S["no_empty_" .. kind] end

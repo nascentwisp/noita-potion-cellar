@@ -120,10 +120,11 @@ end
 local function shade(rgb, lit) local k = 0.85 * (lit and 1 or 0.7); return hex({ rgb[1] * k, rgb[2] * k, rgb[3] * k }) end
 local WATER, OIL, GLASS = { 0x37 / 255, 0x62 / 255, 0x59 / 255 }, { 0x3b / 255, 0x3b / 255, 0x3c / 255 }, { 1, 1, 1 }
 -- The Mix button: its two lines of text ("Mix Potion" and how full; with nothing picked
--- "Retrieve Empty" and "Potion Flask", the stand-in's letters being 5 wide).
+-- "Retrieve Empty" and "Potion Flask"; with no empty one "No Empty" and "Potion Flasks"; the
+-- stand-in's letters being 5 wide).
 local function mix_button()
   local name, percent
-  for i, w in ipairs(gui_log) do if w[1] == "text" and (w[2] == "Mix Potion" or w[2] == "Mix Powder" or w[2] == "Retrieve Empty") then name, percent = w, gui_log[i + 1] end end
+  for i, w in ipairs(gui_log) do if w[1] == "text" and (w[2] == "Mix Potion" or w[2] == "Mix Powder" or w[2] == "Retrieve Empty" or w[2] == "No Empty") then name, percent = w, gui_log[i + 1] end end
   return name, percent
 end
 -- (the tooltips of the picture and the buttons: not the containers' own, their names, nor
@@ -183,7 +184,7 @@ check(reset and hex(reset.color) == "999999" and tip_of("text", "Reset Mixture")
   "under the button: Reset Mixture, a box button of its own (asked for in play), grey with no tooltip while nothing is picked, its box ending where the part does")
 check(drawn("text", "Filter By Name...")[4] > part_bottom, "all of it above the filter box")
 local mix_box = { box_edge(PC.widgets.ID.MIX_BACK + 2)[4], box_edge(PC.widgets.ID.MIX_BACK + 4)[3], outline[3], outline[4], scale }
-check(#tips() == 0 and new_flask_tip() == "New Potion Flask / Empty", "the picture and the button have one tooltip, the mod's own, as a filled item slot's (asked for in play): a new potion flask, empty")
+check(#tips() == 0 and new_flask_tip() == "Potion Flask / Empty", "the picture and the button have one tooltip, the mod's own, as a filled item slot's (asked for in play): a new potion flask, empty")
 check(line("Water") and drawn("text", "66%") and width(bars("Water").has) == math.floor(track_w * 0.658 + 0.5) and width(bars("Oil").has) == track_w,
   "a line has a faint bar as far as there is of it, of one flask")
 check(bars("Water").has.z > line("Water").z and not bars("Water").picked, "behind its name, and no other bar while nothing is picked")
@@ -222,7 +223,7 @@ check(PC.picked.flask.oil == 700 and line_number("Oil") == "100<-70>%" and selec
 -- the top)
 check(layers_drawn("flask") == shade(OIL) .. "@30-100 " .. shade(WATER) .. "@0-30",
   "the picture in layers, the first added at the bottom: " .. layers_drawn("flask"))
-check(new_flask_tip() == "New Potion Flask 100% Full / Contains: / Water 30% / Oil 70%", "the tooltip: how full, then Contains: and each, the bottom layer first: " .. tostring(new_flask_tip()))
+check(new_flask_tip() == "Potion Flask 100% Full / Contains: / Water 30% / Oil 70%", "the tooltip: how full, then Contains: and each, the bottom layer first: " .. tostring(new_flask_tip()))
 check(globals["potion_cellar_picked"] == "flask:water=300;flask:oil=700", "saved in the order they were added: " .. tostring(globals["potion_cellar_picked"]))
 local ids, twice = {}, nil
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] >= 2200 and w[6] < 2300 then twice = twice or (ids[w[6]] and w[6]); ids[w[6]] = true end end
@@ -277,7 +278,7 @@ check(box_edge(PC.widgets.ID.MIX_BACK + 2)[4] == mix_box[1] and box_edge(PC.widg
 drag("Sand", 0, 1)
 check(PC.picked.pouch.sand == 1307 and line_number("Sand") == "88<-88>%" and select(2, mix_button())[2] == "88%" and PC.picked_total("flask") == 600,
   "a line is picked for a pouch, of its 1500: all the sand there is, the flask's as it was")
-check(new_flask_tip() == "New Powder Pouch 88% Full / Contains: / Sand 88%", "the tooltip: a new powder pouch: " .. tostring(new_flask_tip()))
+check(new_flask_tip() == "Powder Pouch 88% Full / Contains: / Sand 88%", "the tooltip: a new powder pouch: " .. tostring(new_flask_tip()))
 name = mix_button()
 press_at(name[3] + 2, name[4] + 3)
 local pouch = ents[INV_QUICK].children[#ents[INV_QUICK].children]
@@ -289,7 +290,8 @@ check(PC.amounts.sand == nil and PC.empties.pouch == 0 and PC.picked.pouch.sand 
 check(hex(mix_button().color) == "999999" and #tips() == 0 and mod_tip() == "", "no empty pouch left: the button is grey, with no tooltip while the mouse hasn't left it")
 mouse_at(20, 300); step(2)
 mouse_at(name[3] + 2, name[4] + 3); step(2)
-check(hex(mix_button().color) == "999999" and tips()[1] == "The cellar has no empty pouch" and #tips() >= 2, "the mouse back on it: still grey, the tooltip of the button and of the picture saying only why")
+check(hex(mix_button().color) == "999999" and #tips() == 0 and mod_tip() == "" and drawn("text", "No Empty") and drawn("text", "Powder Pouches"),
+  "the mouse back on it: still grey, with no tooltip; the button says No Empty Powder Pouches (asked for in play)")
 outline, rows = picture("pouch")
 check(outline[5] == 0.3 and rows[1].alpha == 0.3 and layers_drawn("pouch") == shade(GLASS) .. "@0-100", "and the picture is faded and empty: " .. layers_drawn("pouch"))
 press_at(outline[3] + 20, outline[4] + 20)
@@ -331,12 +333,12 @@ press_at(name[3] + 2, name[4] + 3)
 local empty = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(empty ~= pouch and carried(empty) and contents(empty) == "" and PC.empties.flask == 0, "Mix with nothing picked: an empty flask, out of the cellar")
 mouse_at(20, 300); step(2)
-check(tips()[1] == "The cellar has no empty flask" and hex(mix_button().color) == "999999", "no empty flask left: grey, the tooltip saying why")
+check(#tips() == 0 and drawn("text", "No Empty") and drawn("text", "Potion Flasks") and hex(drawn("text", "Potion Flasks").color) == "999999", "no empty flask left: grey, the button saying so, with no tooltip")
 
 -- No free slot ---------------------------------------------------------------------------------
 PC.empties.flask = 1
 step()
-check(hex(mix_button().color) == "ffffff" and new_flask_tip() == "New Potion Flask / Empty", "(an empty flask in the cellar, three items carried: the button is white)")
+check(hex(mix_button().color) == "ffffff" and new_flask_tip() == "Potion Flask / Empty", "(an empty flask in the cellar, three items carried: the button is white)")
 local fourth = new_entity("stone", INV_QUICK)
 step()
 check(tips()[1] == "Your inventory has no free item slot" and hex(mix_button().color) == "999999" and picture("flask")[5] == 1, "the inventory's four slots for items taken: grey, its tooltip saying why; the picture not faded, the cellar has an empty one")

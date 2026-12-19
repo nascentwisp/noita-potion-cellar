@@ -25,11 +25,12 @@
 -- A click on the picture or on the Mix button makes the new flask, in the slot chosen for it
 -- (PC.target_slot). The picture is drawn darker than the list's, and at full brightness while
 -- the mouse is on it or on the button; the button is lit while the mouse is on either. Both
--- have the one tooltip, the mod's own, as a filled item slot's (asked for in play): "New
--- Potion Flask 100% Full", "Contains:" and what goes in, bottom layer first; with nothing
--- picked "New Potion Flask" and "Empty". While it can't be made (the cellar
--- has no empty one, or the inventory no free item slot) the button is grey, the tooltip says
--- only why, and with no empty one the picture is faded and empty. A button that a click on it
+-- have the one tooltip, the mod's own, as a filled item slot's (asked for in play): "Potion
+-- Flask 100% Full", "Contains:" and what goes in, bottom layer first; with nothing picked
+-- "Potion Flask" and "Empty". While it can't be made the button is grey: with no empty one in
+-- the cellar it says so itself ("No Empty Potion Flasks"), with no tooltip, and the picture
+-- is faded and empty (asked for in play); with no free item slot the game's tooltip says only
+-- why. A button that a click on it
 -- has just greyed out doesn't show that tooltip until the mouse has moved off it, as the
 -- Store buttons.
 -- What is picked stays picked when one is made (asked for in play): Reset Mixture un-picks it.
@@ -217,8 +218,9 @@ function Lines.draw(gui, player, x, y, w, plain)
 	has_empty = PC.has_empty(container)
 	if has_empty then layers, total = PC.mix_layers(kind) else layers, total = {}, 0 end
 	local lit = on and can
-	-- (why it can't be made: the game's tooltip, that alone)
-	local tooltip = not can and why and { why, "" } or nil
+	-- (why it can't be made: the game's tooltip, that alone; with no empty one the button
+	-- says so itself, with no tooltip: asked for in play)
+	local tooltip = not can and why and has_empty and { why, "" } or nil
 	-- the picture: its outline, then its strips
 	local bright = lit and LIT or RESTING
 	local alpha = has_empty and 1 or List.UNOWNED_ALPHA
@@ -232,7 +234,9 @@ function Lines.draw(gui, player, x, y, w, plain)
 	-- (its lines: its label and how full the new one will be; with nothing picked, that an
 	-- empty one comes out, asked for in play)
 	local lines
-	if PC.picked_total(kind) > 0 then
+	if not has_empty then
+		lines = PC.part.wrap(gui, T["no_empty_" .. kind], bw - 2 * pad)
+	elseif PC.picked_total(kind) > 0 then
 		lines = { label(kind), PC.fill(T.percent, { percent = math.ceil(PC.picked_total(kind) * 100 / PC.room(kind)) }) }
 	else
 		lines = PC.part.wrap(gui, T["retrieve_" .. container], bw - 2 * pad)

@@ -45,7 +45,7 @@ step(2)
 pick("alcohol", 609); pick("oil", 1000)
 check(PC.picked.flask.alcohol == 609 and PC.picked.flask.oil == 391, "(all 609 of the one picked, and 391 of the other: one flask's 1000)")
 check(numbers() == "61-61% 66-40% Mix 100%", "they read 61 and 40, each rounded up, beside the button's 100: " .. numbers())
-check(new_flask_tip() == "New Potion Flask 100% Full / Contains: / Whiskey 61% / Oil 40%", "and so does the new flask's tooltip: " .. tostring(new_flask_tip()))
+check(new_flask_tip() == "Potion Flask 100% Full / Contains: / Whiskey 61% / Oil 40%", "and so does the new flask's tooltip: " .. tostring(new_flask_tip()))
 
 -- A whole number of hundredths is shown as it is.
 PC.reset_picked("flask"); pick("water_temp", 600); pick("oil", 391)

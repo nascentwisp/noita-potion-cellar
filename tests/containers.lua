@@ -194,7 +194,7 @@ check(globals["potion_cellar_picked"] == "flask:water=300;flask:oil=200", "and s
 check(line_number("Water") == "350<-30>%" and line_number("Oil") == "120<-20>%", "the list's numbers are still of a flask, whatever the new one is made in (asked for in play): water 350%, 30 of it picked; oil 120%, 20: " .. line_number("Water") .. ", " .. line_number("Oil"))
 check(mix_percent() == "100%", "and half a flask's worth fills this one: the Mix button says 100% (asked for in play)")
 local new_tip = new_flask_tip()
-check(new_tip == "New Alchemist's Flask 100% Full / Contains: / Water 60% / Oil 40%", "the new flask's tooltip: of what it holds, as the Mix button (asked for in play): " .. tostring(new_tip))
+check(new_tip == "Alchemist's Flask 100% Full / Contains: / Water 60% / Oil 40%", "the new flask's tooltip: of what it holds, as the Mix button (asked for in play): " .. tostring(new_tip))
 check(PC.pick_max(PC.substance_of("oil")) == 200, "no more can be picked than it holds")
 -- (nothing picked: the Mix button says an empty one of it comes out, on as many lines as it
 -- takes: the stand-in's letters are 5 wide)
