@@ -8,12 +8,21 @@
 
 local W = PC.widgets
 
--- Its place and size, which don't change (the panel is fixed): the whole screen, its border
--- just off the screen's edges (asked for in play; the kit draws the border 2 outside the
--- panel's area, and works the rest out from the screen's size).
+-- Its place and size, which the player doesn't move or change (the panel is fixed): the whole
+-- screen, its border just off the screen's edges (asked for in play; the kit draws the border
+-- 2 outside the panel's area, and works the rest out from the screen's size), and the mod
+-- setting "Screen Edge Padding" further in from all four edges (asked for in play; 0: as it
+-- was), read before each frame's drawing (files/game.lua).
 local PANEL_MARGIN = -2    -- from the screen's left, right and bottom edges to its border
 local PANEL_TOP = 0        -- its area's top: the screen's
+local SCREEN_PAD_MOST = 60 -- (the setting's slider's end, in settings.lua)
 local usual = { margin = PANEL_MARGIN, top = PANEL_TOP }
+function PC.panel_place()
+	local n = math.floor((tonumber(PC.setting("screen_pad")) or 0) + 0.5)
+	n = math.max(0, math.min(SCREEN_PAD_MOST, n))
+	usual.margin, usual.top = PANEL_MARGIN + n, PANEL_TOP + n
+end
+PC.panel_place()
 
 -- Its usual layer: in front of the game's own tooltips, the one of a wand in the inventory
 -- among them (asked for in play: under the mouse on a wand, that tooltip covered the panel).

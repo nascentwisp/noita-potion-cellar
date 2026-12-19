@@ -238,6 +238,7 @@ local function with_player()
 		-- the page shown, for this frame's drawing: a click on another page's name counts from here
 		PC.page_frame()
 		PC.page_boxes()
+		PC.panel_place()
 		PC.player_now, PC.gui_now = player, gui
 		-- (a drag on a substance's line ends when the button is let go, whatever is drawn then)
 		if PC.widgets.grabbed("pick") and not PC.buttons.left then

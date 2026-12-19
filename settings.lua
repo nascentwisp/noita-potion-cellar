@@ -44,6 +44,10 @@ local T = {
 		name = "Panel Padding",
 		tip = "The space around and between the things in the POTION CELLAR panel.",
 	},
+	screen_pad = {
+		name = "Screen Edge Padding",
+		tip = "The space between the POTION CELLAR panel and the edges of the screen.\nAt 0 the panel fills the screen, its border just off the edges.",
+	},
 	column_width = {
 		name = "Column Width",
 		tip = "The least width of a column in the POTION CELLAR panel's list.\nThe list has as many columns as fit, sharing its width alike.",
@@ -127,6 +131,19 @@ mod_settings =
 		value_default = 4,
 		value_min = 2,
 		value_max = 8,
+		value_display_formatting = " $0",
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		-- the space between the panel and the screen's edges, all four (files/ui/panel.lua;
+		-- asked for in play): 0 for the panel the whole screen, its border just off it. The
+		-- slider gives fractions; the panel takes the nearest whole number
+		id = "screen_pad",
+		ui_name = T.screen_pad.name,
+		ui_description = T.screen_pad.tip,
+		value_default = 0,
+		value_min = 0,
+		value_max = 60,
 		value_display_formatting = " $0",
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},

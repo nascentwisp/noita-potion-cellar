@@ -56,6 +56,17 @@ p = panel()
 check(p[2] == 0 and p[3] == 0 and p[4] == 960 and p[5] == 405, "on a screen 960 x 405: the whole screen too: " .. p[4] .. " x " .. p[5])
 screen_ui = { 640, 360 }
 step(3)
+-- the mod setting Screen Edge Padding (asked for in play): that far in from all four edges
+check(menu:match('id = "screen_pad",.-value_default = (%d+),') == "0", "Screen Edge Padding is 0 to begin with: as above")
+settings["potion_cellar.screen_pad"] = "10"; step(3)
+p = panel()
+check(p[2] == 10 and p[3] == 10 and p[4] == 620 and p[5] == 340, "at 10: the area 10 in from each edge: " .. p[2] .. "," .. p[3] .. ", " .. p[4] .. " x " .. p[5])
+settings["potion_cellar.screen_pad"] = "2.4"; step(3)
+p = panel()
+check(p[2] == 2 and p[3] == 2 and p[4] == 636 and p[5] == 356, "at 2.4 (the slider gives fractions): 2, the border then touching the screen's edges")
+settings["potion_cellar.screen_pad"] = nil; step(3)
+p = panel()
+check(p[2] == 0 and p[3] == 0 and p[4] == 640 and p[5] == 360, "unset again: the whole screen")
 
 -- Fixed ---------------------------------------------------------------------------------------------
 -- Its title bar, with no arrow and no button for the options: the title, then the pages'
