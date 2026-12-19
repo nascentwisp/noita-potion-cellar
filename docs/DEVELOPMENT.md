@@ -299,4 +299,4 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] Entangled Worlds: the cellar not opening while dead, the kept items after a revive.
 - [ ] Screen Edge Padding well above its usual value; a screen of another size than 640 by
   360 units.
-- [ ] `dev/use_copy.ps1` switching copies.
+- [ ] `dev/use_copy.ps1 -Sync` and `-Restore`.
