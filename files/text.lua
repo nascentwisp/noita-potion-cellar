@@ -157,8 +157,8 @@ T.panel = {
 	line_id = "({id})",
 	member_id = "{name} ({id})",
 	-- the same for an item's line: the name of the game's file it is made from, without its
-	-- folders and extension (one line for each, where several give the line), and for a line
-	-- that is several as one each of them with its files' ({file}: several joined with ", ")
+	-- folders and extension, and for a line that is several as one each of them with its
+	-- files' ({file}: several joined with ", ", where several files give the line)
 	line_file = "({file})",
 	member_file = "{name} ({file})",
 	-- Retrieve Misc Items, a stored item with something of its own that its line doesn't say

@@ -181,8 +181,8 @@ check(tip_on("Runestone Of Weight") == "Runestone Of Weight|(runestone_slow)",
 -- (and a kept one from a file of that name in another folder: the name once)
 local stone2 = make_item("$item_moon", { sprite = "data/ui_gfx/items/moon.png", file = "mods/another/files/moon_of_another_mod.xml" })
 step(); store_all(); step(2)
-check(tip_on("Kuu") == "Kuu|(moon)\n(moon_of_another_mod)",
-  "one kept from another file than the game's for its line: both, the game's first: " .. tostring(tip_on("Kuu")))
+check(tip_on("Kuu") == "Kuu|(moon, moon_of_another_mod)",
+  "one kept from another file than the game's for its line: both on one line, the game's first (seen in play: Notes On Grand Alchemy, five of the game's files, had five lines): " .. tostring(tip_on("Kuu")))
 check(tip_on("Potion") == nil, "a kept item made from no file (here a flask of another look the stand-in makes so): none, its name being whole")
 
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil

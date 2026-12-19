@@ -221,9 +221,10 @@ local function with_files(name, g)
 		end
 		return under(T.includes, lines)
 	end
-	local lines = {}
-	for _, file in ipairs(file_names(PC.line_files(g))) do lines[#lines + 1] = PC.fill(T.line_file, { file = file }) end
-	return #lines > 0 and lines or nil
+	-- (several files on one line: Notes On Grand Alchemy is five of the game's, one name and
+	-- picture with five texts, seen in play)
+	local names = file_names(PC.line_files(g))
+	return #names > 0 and { PC.fill(T.line_file, { file = table.concat(names, ", ") }) } or nil
 end
 -- (on: the mouse is in the line's cell, up to the grid's lines: asked for in play, so that no
 -- place between two cells has no tooltip)
