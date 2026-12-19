@@ -108,15 +108,12 @@ local UNOWNED_ALPHA = 0.3
 -- and what the other lines leave of the one flask); at that most it is all of it. The number
 -- after the name then reads "50/66%".
 -- A press anywhere in the cell takes its slider (the cells' areas meet with no gap: see A
--- cell's area, below), and while the button is held the amount follows the mouse across, also
--- off the cell: no other slider moves (asked for in play). A press alone changes nothing: only
--- once the mouse has moved sideways by DRAG_START does the amount follow it (a click on the
--- list gives the panel focus, and isn't to pick). The mouse is held meanwhile, as by the
--- panel's other dragged controls ("pick": n, the line's substance; x, where it was pressed;
--- moved); files/game.lua lets it go.
+-- cell's area, below) and sets it where the mouse is (asked for in play: a click alone sets
+-- it), and while the button is held the amount follows the mouse across, also off the cell:
+-- no other slider moves (asked for in play). The mouse is held meanwhile, as by the panel's
+-- other dragged controls ("pick": n, the line's substance); files/game.lua lets it go.
 local BAR_HAS, BAR_PICKED = { 1, 1, 1 }, { 1, 0.7, 0.2 }
 local BAR_HAS_ALPHA, BAR_PICKED_ALPHA = 0.12, 0.5
-local DRAG_START = 2
 
 -- The amount for the mouse at mx on a track from x, w wide (its last pixel the most), for a
 -- line's substance.
@@ -463,7 +460,6 @@ function List.draw(gui, player, rows, area, focus)
 	local y = area.y + PAD - scroll   -- the top of what is seen of the first line's picture
 	local col_w = rows.col_w
 	local pick, m = W.grabbed("pick"), PC.mouse
-	if pick and m and PC.buttons.left then pick.moved = pick.moved or math.abs(m[1] - pick.x) >= DRAG_START end
 	local view = PC.view()
 	local picking, retrieving = view.pick ~= nil, view.page == "retrieve"
 	-- (the Retrieve line under the mouse, for the picture of it in the slot it would go in:
@@ -541,13 +537,13 @@ function List.draw(gui, player, rows, area, focus)
 			else
 			local owned = cell.owned
 			if picking and owned and m then
-				-- the slider: a press in the cell holds the mouse; once it has moved, the
-				-- amount follows it
+				-- the slider: a press in the cell holds the mouse, and the amount follows it
+				-- from then
 				if not pick and PC.buttons.pressed and View.mouse_in() and in_area(m[1], m[2], l, t, r, b) then
-					pick = { n = cell.n, x = m[1], moved = false }
+					pick = { n = cell.n }
 					W.grab("pick", pick)
 				end
-				if pick and pick.n == cell.n and pick.moved and PC.buttons.left then
+				if pick and pick.n == cell.n and PC.buttons.left then
 					PC.set_picked(cell.s, amount_at(cell.s, m[1], box_x, box_w))
 				end
 			end

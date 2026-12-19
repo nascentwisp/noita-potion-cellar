@@ -22,7 +22,7 @@
 --                             game's yellow under the mouse (asked for in play: one shape and
 --                             one kind of mark for both, as the containers' outlines are; the
 --                             game's own picture for a slot under the mouse is of another
---                             shape). The slots are in one place on both Mix pages, and in the
+--                             shape), with the edge's dark marks kept (asked for in play). The slots are in one place on both Mix pages, and in the
 --                             middle of their row on Retrieve Misc Items (asked for in play).
 --                             (A button that stored every item was taken out, asked for in
 --                             play.)
@@ -48,10 +48,10 @@
 -- While the mouse is on a Store button, the list's lines it would add to have in green how
 -- much more (PC.ui.store_adds, read by files/ui/list.lua).
 --
--- A Store button is lit while the mouse is on it and it can be used (the game's own picture
--- for an item slot under the mouse, its title in the game's yellow), with the mod's own
--- tooltip of what its item holds (or has of its own) when there is any. Otherwise its title
--- is grey with the game's tooltip that says why it can't be used: only that. A button that a
+-- A Store button is lit while the mouse is on it and it can be used (its edge and its title
+-- in the game's yellow), with the mod's own tooltip of what its item holds (or has of its own)
+-- when there is any. Otherwise its title is grey with the mod's tooltip that says why it
+-- can't be used: only that. Both tooltips are above the slot (asked for in play). A button that a
 -- click on it has just greyed out doesn't show that tooltip until the mouse has moved off it
 -- (PC.ui.store_clicked: which one), as the Mix page's Mix button.
 
@@ -159,8 +159,19 @@ end
 
 local SLOT = "data/ui_gfx/inventory/full_inventory_box.png"               -- the game's item slot
 -- (that picture's outer edge, in its own pixels: the top and bottom rows 1 and 18 from column
--- 2 to 17, the left and right columns 1 and 18 from row 2 to 17; the corners are cut)
-local RING = { { 2, 1, 16, 1 }, { 2, 18, 16, 1 }, { 1, 2, 1, 16 }, { 18, 2, 1, 16 } }
+-- 2 to 17, the left and right columns 1 and 18 from row 2 to 17, the corners cut; in each the
+-- pixels 5, 8, 11 and 14 are dark marks, as the inside is, and stay so: the edge is the five
+-- runs between them)
+local RUNS = { { 2, 3 }, { 6, 2 }, { 9, 2 }, { 12, 2 }, { 15, 3 } }
+local RING = {}
+for _, r in ipairs(RUNS) do
+	RING[#RING + 1] = { r[1], 1, r[2], 1 }
+	RING[#RING + 1] = { r[1], 18, r[2], 1 }
+	RING[#RING + 1] = { 1, r[1], 1, r[2] }
+	RING[#RING + 1] = { 18, r[1], 1, r[2] }
+end
+-- (the edges' widgets: twenty for each button, from the first slot's)
+W.ID.STORE_RING = 2500
 local BOX = 20 * BIG                          -- that picture (20 x 20), twice its size
 local PICTURE = 16 * BIG                      -- the item's picture: twice the list's
 local EDGE, BACK = W.PANEL_EDGE, 0.1          -- a box button's edges, and its inside: white, this strong
@@ -312,7 +323,8 @@ end
 
 -- look: "can" (white), "lit" (the mouse on it: the game's yellow), "chosen" (the slot a new
 -- item goes in: gold), "grey". An empty slot that is lit is one a click would choose. The two
--- marked have the slot's outer edge in their colour (id + 1 to + 4). preview(gui, id, x, y,
+-- marked have the slot's outer edge in their colour (W.ID.STORE_RING, as id is from
+-- W.ID.STORE_BUTTON). preview(gui, id, x, y,
 -- alpha): draws the faded picture of what would come into an empty slot, where an item's
 -- picture is.
 local function draw_button(gui, b, id, x, y, look, preview)
@@ -323,7 +335,8 @@ local function draw_button(gui, b, id, x, y, look, preview)
 	W.image(gui, id, bx, y, SLOT, 1, z + 1, nil, BIG)
 	local ring = (look == "lit" and W.VIEW) or (look == "chosen" and W.GOLD) or nil
 	if ring then
-		for k, r in ipairs(RING) do W.rect(gui, id + k, bx + r[1] * BIG, y + r[2] * BIG, r[3] * BIG, r[4] * BIG, 1, z, ring) end
+		local ring_id = W.ID.STORE_RING + (id - W.ID.STORE_BUTTON)
+		for k, r in ipairs(RING) do W.rect(gui, ring_id + k - 1, bx + r[1] * BIG, y + r[2] * BIG, r[3] * BIG, r[4] * BIG, 1, z, ring) end
 	end
 	local px, py = bx + math.floor((BOX - PICTURE) / 2), y + math.floor((BOX - PICTURE) / 2)
 	local faded = look == "grey" and UNUSABLE_ALPHA or 1
@@ -423,7 +436,8 @@ function Carry.draw(gui, player, x, y, w, more)
 			end
 		end
 		draw_button(gui, b, id, x + b.x, b.y, look, preview)
-		W.hit_area(gui, id + 10, x + b.x, b.y, COLUMN, b.h, W.z - 2, why and { why } or nil)
+		W.hit_area(gui, id + 10, x + b.x, b.y, COLUMN, b.h, W.z - 2, nil)
+		if why and on == i then PC.tooltip.show("store why " .. b.key, why, nil, { x = x + b.x, y = b.y, w = COLUMN, h = b.h, above = true }) end
 		-- what its item is and holds, in the mod's own tooltip (its lines aligned to the left;
 		-- asked for in play): a flask or a pouch "Potion Flask 66% Full", "Contains:" and its
 		-- materials; any other item its name and what it has of its own
@@ -442,7 +456,7 @@ function Carry.draw(gui, player, x, y, w, more)
 				end
 			end
 			for _, text in ipairs(state or {}) do lines[#lines + 1] = T.tip_indent .. text end
-			if title then PC.tooltip.show("store " .. c.entity, title, lines, { x = x + b.x, y = b.y, w = COLUMN, h = b.h }) end
+			if title then PC.tooltip.show("store " .. c.entity, title, lines, { x = x + b.x, y = b.y, w = COLUMN, h = b.h, above = true }) end
 		end
 	end
 	if pressed and found[on].found then

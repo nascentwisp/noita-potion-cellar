@@ -219,8 +219,10 @@ local made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(entities_loaded[#entities_loaded] == "mods/potion_cellar/files/entities/alchemist_empty.xml" and item(made).ui_sprite == "data/ui_gfx/items/potion_alchemist.png", "a press on the Mix button: the mod's empty alchemist's flask is made")
 check(contents(made) == "oil=200;water=300" and PC.empties.alchemist == 0 and printed[#printed] == "Potion Cellar: alchemist's flask made", "holding the 500 picked, with its message: " .. contents(made))
 step(2)
-check(select(2, large()) == "flask_outline" and mix_percent() == "50%", "none left: the flask again, and what is picked is half a flask now: " .. tostring(mix_percent()))
-check(PC.pick_max(PC.substance_of("oil")) == 700, "(and a flask's worth can be picked again)")
+check(PC.container_for("flask") == "cocktail" and select(2, large()) == "flask_outline" and mix_percent() == "100%" and PC.picked.flask.oil == 101,
+  "none left: the next container the cellar has, from it and round (asked for in play), the cocktail, chosen, what is picked cut to its 401: " .. tostring(mix_percent()))
+PC.choose_container("flask", "flask"); step(2)
+check(PC.pick_max(PC.substance_of("oil")) == 700 and mix_percent() == "41%", "(the flask chosen again: a flask's worth can be picked again)")
 EntityKill(made); step(2)
 
 -- The cocktail: made from the game's own file, which comes holding something --------------------------
@@ -296,6 +298,17 @@ check(reset_top[4] == pic[4] + size + 4 and reset_top[3] == pic[3] and reset_rig
 check(pic[4] == part_top + math.floor((PART_H - (size + 4 + 14)) / 2), "the two in the middle of the part's height")
 check(a.x == pic[3] + size + 8 and a.y == part_top + math.floor((PART_H - a.h) / 2), "then the arrow, twice the padding right, in the middle of the part's height")
 check(a.point == math.floor((a.h - 1) / 4) and a.tip_x == a.x + a.w - 1 + a.point and a.tip_y == a.y + 2 * a.point, "pointing right, to the slots (asked for in play)")
+-- (its back: a notch of the point's shape, as many columns, each one's arms two rows longer than
+-- the one left of it, their inner edges the two rows after 2k at the top, before at the bottom;
+-- the body's first column the notch's tip)
+local notch_ok = true
+for k = 0, a.point - 1 do
+  local top_edge, bottom_edge = image(PC.widgets.ID.MIX_ARROW + 200 + 4 * k + 2), image(PC.widgets.ID.MIX_ARROW + 200 + 4 * k + 3)
+  notch_ok = notch_ok and top_edge and top_edge[3] == a.x + k and top_edge[4] == a.y + 2 * k and bottom_edge[4] == a.y + a.h - 2 * (k + 1)
+end
+local notch_tip = image(PC.widgets.ID.MIX_ARROW + 3)
+check(notch_ok and notch_tip[3] == a.x + a.point and notch_tip[4] == a.y + 2 * a.point and not image(PC.widgets.ID.MIX_ARROW + 200 + 4 * a.point + 2),
+  "its back arrow-shaped too, the same arrow (asked for in play): a notch " .. a.point .. " columns deep")
 -- (as tall as the label that takes the most lines needs: three, "Retrieve Empty", "Alchemist's", "Flask")
 check(a.h == 3 * 6 + 2 * 4 + 2 * 4 and a.h < PART_H, "smaller than the part (asked for in play): as tall as its longest label needs")
 check(a.x + (a.w + a.point) / 2 == 320 or a.x + (a.w + a.point) / 2 == 319.5, "its middle at the screen's middle (asked for in play): " .. a.x + (a.w + a.point) / 2)

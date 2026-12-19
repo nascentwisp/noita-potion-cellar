@@ -138,12 +138,6 @@ end
 local OTHERS = { ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail Flask"] = true }
 for _, why in pairs(PC.text.store) do OTHERS[why] = true end
 local function tips() local t = {}; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not OTHERS[w[2]] then t[#t + 1] = w[2] .. (w[3] ~= "" and (": " .. w[3]:gsub("\n", ", ")) or "") end end; return t end
--- (the one tooltip text of those, an area of several squares having it on each, or nil)
-local function one_tip()
-  local t = tips()
-  for i = 2, #t do if t[i] ~= t[1] then return nil end end
-  return t[1]
-end
 local function press_at(x, y)
   mouse_at(x, y); step()
   mouse_down = true; step(); mouse_down = false; step()
@@ -213,9 +207,10 @@ check(line("Water") and drawn("text", "66%") and width(bars("Water").has) == mat
 check(bars("Water").has.z > line("Water").z and math.floor(bars("Water").has.sy * 20 + 0.5) == 19 and not bars("Water").picked,
   "behind its picture and name, as tall as the cell inside the grid's lines (16 and the padding 4, less the line), and no other bar while nothing is picked")
 
--- A press alone picks nothing ------------------------------------------------------------------
+-- A press alone --------------------------------------------------------------------------------
 drag("Water", 0.5, 0.5)
-check(PC.picked_total("flask") == 0 and line_number("Water") == "66%", "a press on a line and letting go, the mouse not moved: nothing is picked")
+check(PC.picked.flask.water == 500 and line_number("Water") == "66<-50>%", "a press on a line and letting go, the mouse not moved: the slider is set where the mouse is (asked for in play)")
+PC.reset_picked("flask"); PC.save_cellar(); step(2)
 
 -- Dragging -------------------------------------------------------------------------------------
 drag("Water", 0.1, 0.5, true)
@@ -269,7 +264,7 @@ check(hex(mix_button().color) == "ffffff" and not empties_drawn():find("<", 1, t
   "and the Mix button not lit, nothing it would change shown (asked for in play: the picture is no part of the button)")
 name = mix_button()
 mouse_at(name[3] + 2, name[4] + 3); step(2)
-check(hex(mix_button().color) == LIT and mod_tip() == on_picture_tip and tip_above(), "the mouse on the button: lit, with the same tooltip, above the picture")
+check(hex(mix_button().color) == LIT and mod_tip() == "", "the mouse on the button: lit, with no tooltip (asked for in play: the new flask's is the picture's alone)")
 -- what making it would change (asked for in play): the flask it takes, the slot it goes in
 check(empties_drawn():find("^potion x 2<%-1>#ffd966, jar") ~= nil, "and -1 in red in the flasks' number: " .. empties_drawn())
 local minus
@@ -327,8 +322,8 @@ check(hex(mix_button().color) == "999999" and mix_button()[2] == "Mix Powder" an
   "no empty pouch left: the button is grey and reads Mix Powder alone (asked for in play), with no tooltip while the mouse hasn't left it")
 mouse_at(20, 300); step(2)
 mouse_at(name[3] + 2, name[4] + 3); step(2)
-check(hex(mix_button().color) == "999999" and one_tip() == "No Empty Powder Pouches" and mod_tip() == "" and not drawn("text", "No Empty"),
-  "the mouse back on it: still grey, the game's tooltip saying why, No Empty Powder Pouches (asked for in play)")
+check(hex(mix_button().color) == "999999" and #tips() == 0 and mod_tip() == "No Empty Pouches" and not drawn("text", "No Empty"),
+  "the mouse back on it: still grey, the mod's tooltip saying why, No Empty Pouches (asked for in play)")
 outline, rows = picture("pouch")
 check(outline[5] == 0.3 and rows[1].alpha == 0.3 and layers_drawn("pouch") == shade(GLASS) .. "@0-100", "and the picture is faded and empty: " .. layers_drawn("pouch"))
 press_at(outline[3] + 20, outline[4] + 20)
@@ -373,7 +368,10 @@ mouse_at(20, 300); step(2)
 local grey = mix_button()
 check(grey[2] == "Mix Potion" and hex(grey.color) == "999999" and not drawn("text", "No Empty"), "no empty flask left: grey, reading Mix Potion alone (asked for in play)")
 mouse_at(grey[3] + 2, grey[4] + 3); step(2)
-check(one_tip() == "No Empty Potion Flasks" and mod_tip() == "", "the mouse on it: the game's tooltip says why (asked for in play), and nothing of the new flask")
+local why_bottom = -1e9
+for _, w in ipairs(gui_log) do if w[1] == "text" and w.z == -10100 then why_bottom = math.max(why_bottom, w[4] + 11) end end
+check(#tips() == 0 and mod_tip() == "No Empty Flasks" and why_bottom <= box_edge(ARROW + 1)[4] - 10,
+  "the mouse on it: the mod's tooltip above the button says why (asked for in play), and nothing of the new flask")
 PC.set_picked(of("Water"), 100); step(2)
 check(mix_button()[2] == "Mix Potion" and not drawn("text", "10%"), "and with something picked, still Mix Potion alone, with no number")
 PC.reset_picked("flask"); mouse_at(20, 300); step(2)
@@ -388,7 +386,7 @@ name, percent = mix_button()
 check(#tips() == 0 and name[2] == "No Free" and percent[2] == "Item Slots" and hex(name.color) == "999999" and picture("flask")[5] == 1,
   "the inventory's four slots for items taken: grey, the button saying why, No Free Item Slots, on two even lines, with no tooltip (asked for in play); the picture not faded, the cellar has an empty one")
 mouse_at(name[3] + 2, name[4] + 3); step(2)
-check(#tips() == 0 and mod_tip() == "Potion Flask / Empty", "nor with the mouse on it: only the new flask's own tooltip")
+check(#tips() == 0 and mod_tip() == "", "nor with the mouse on it")
 mouse_at(20, 300); step(2)
 PC.make(PLAYER, "flask")
 check(PC.empties.flask == 1 and pickups_refused == 0 and #ents[INV_QUICK].children == 5, "and nothing is made then")

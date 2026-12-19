@@ -152,16 +152,28 @@ local function slot_colors()
 end
 check(slot_colors() == "ffd966 999999 999999 999999" and first.tip == nil and first.lit and first.ring == "ffd966" and not buttons[2].lit,
   "the first empty slot, the one a new item goes in, in gold, its box's outer edge gold too (asked for in play); the others grey; no tooltip: " .. slot_colors())
--- (the edge: the slot picture's own outer pixels, twice their size: the top and bottom rows 1
--- and 18 from column 2 to 17, the left and right columns 1 and 18 from row 2 to 17)
-local ring, box = {}, first.box
+-- (the edge: the slot picture's own outer pixels, drawn twice their size: the top and bottom
+-- rows 1 and 18 from column 2 to 17, the left and right columns 1 and 18 from row 2 to 17,
+-- but for the dark marks at 5, 8, 11 and 14 in each, which stay as the picture has them)
+local box = first.box
+local got, want = {}, {}
 for _, w in ipairs(gui_log) do
-  if w[1] == "image" and w[6] > box[6] and w[6] <= box[6] + 4 then
-    ring[#ring + 1] = string.format("%d,%d %dx%d", w[3] - box[3], w[4] - box[4], math.floor(w.sx * 20 + 0.5), math.floor(w.sy * 20 + 0.5))
+  if w[1] == "image" and w[6] >= 2500 and w[6] < 2520 then
+    local px, py = (w[3] - box[3]) / 2, (w[4] - box[4]) / 2
+    for dx = 0, math.floor(w.sx * 20 + 0.5) / 2 - 1 do
+      for dy = 0, math.floor(w.sy * 20 + 0.5) / 2 - 1 do got[#got + 1] = (px + dx) .. "," .. (py + dy) end
+    end
   end
 end
-check(table.concat(ring, "; ") == "4,2 32x2; 4,36 32x2; 2,4 2x32; 36,4 2x32" and box[2] == "data/ui_gfx/inventory/full_inventory_box.png",
-  "on the game's own slot picture, in that picture's shape (asked for in play: the game's picture for a slot under the mouse is of another shape): " .. table.concat(ring, "; "))
+local MARK = { [5] = true, [8] = true, [11] = true, [14] = true }
+for n = 2, 17 do
+  if not MARK[n] then
+    for _, p in ipairs({ { n, 1 }, { n, 18 }, { 1, n }, { 18, n } }) do want[#want + 1] = p[1] .. "," .. p[2] end
+  end
+end
+table.sort(got); table.sort(want)
+check(table.concat(got, " ") == table.concat(want, " ") and box[2] == "data/ui_gfx/inventory/full_inventory_box.png",
+  "on the game's own slot picture, in that picture's shape, its dark marks kept (asked for in play: the game's picture for a slot under the mouse is of another shape): " .. #got .. " pixels")
 -- choosing another (asked for in play: where a new potion or a retrieved item goes)
 hover_store("Empty Slot", 2)
 local three = store_buttons()[3]
@@ -204,6 +216,14 @@ local function tip_lines()
   return table.concat(t, " / ")
 end
 check(tip_lines() == "Potion Flask 66% Full / Contains: /     Water 66%", "and a tooltip (asked for in play): the container and how full, Contains:, then each material it holds and how full of it: " .. tip_lines())
+-- (above the slot, asked for in play: every text of it, as the game reports a line 11 tall,
+-- over the slot's top; in the middle of it across, at least as far as its title is)
+local slot_b, tip_top, tip_bottom, tip_x = store_button("Store Water Potion (66% Full)"), nil, -1e9, nil
+for _, w in ipairs(gui_log) do if w[1] == "text" and w.z == -10100 then tip_bottom = math.max(tip_bottom, w[4] + 11); tip_x = tip_x or w[3] end end
+-- (its widest line the first, 21 letters of 5; the slot's column 50 wide, its box 5 in)
+local tip_middle, column_middle = tip_x + 5 * 21 / 2, slot_b.x - 5 + 25
+check(tip_bottom <= slot_b.y - 10 and math.abs(tip_middle - column_middle) <= 1,
+  "the tooltip above the slot, in the middle of its column: " .. tip_bottom .. " for " .. slot_b.y .. ", " .. tip_middle .. " for " .. column_middle)
 hover_store("Store Sand+Bone Dust Pouch (90% Full)")
 check(tip_lines() == "Powder Pouch 90% Full / Contains: /     Sand 87% /     Bone Dust 2%", "the pouch's, the most first: " .. tip_lines())
 mouse_at_ui(20, 300); step(2)
@@ -326,10 +346,10 @@ local fire = make_container("flask", { water = 100, fire = 5 })
 local other = make_container("flask", { oil = 10 }); add_tag(other, "ew_des")
 PC.set_page("retrieve"); step(2)
 local theirs = store_button("Store Oil Potion (1% Full)")
-check(titles() == "Store Water Potion (10% Full), Store Water Potion (10% Full), Store Water Potion (11% Full), Store Oil Potion (1% Full)" and theirs and hex(theirs.title.color) == "999999" and theirs.tip == "Entangled Worlds has not finished with this item",
+check(titles() == "Store Water Potion (10% Full), Store Water Potion (10% Full), Store Water Potion (11% Full), Store Oil Potion (1% Full)" and theirs and hex(theirs.title.color) == "999999" and store_tip("Store Oil Potion (1% Full)") == "Entangled Worlds has not finished with this item",
   "a flask another mod still manages: grey, and the tooltip names the mod: " .. titles())
 local mimics = store_button("Store Water Potion (10% Full)", 2)
-check(hex(mimics.title.color) == "999999" and mimics.tip == "This item can't be stored", "the mimic: grey, its tooltip saying it can't be stored")
+check(hex(mimics.title.color) == "999999" and store_tip("Store Water Potion (10% Full)", 2) == "This item can't be stored", "the mimic: grey, its tooltip saying it can't be stored")
 PC.set_page("view"); step(2)
 printed = {}
 store_all()

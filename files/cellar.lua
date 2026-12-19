@@ -59,13 +59,27 @@ end
 -- Whether the cellar has an empty one of a container.
 function PC.has_empty(c) return PC.infinite() or PC.empties[c] > 0 end
 
--- The container a new one of a kind is made in: the one chosen on its Mix page while the
--- cellar has an empty one of it, else the kind's own (the flask, the pouch). The choice is
--- for the session: it isn't saved.
+-- The container a new one of a kind is made in: the one chosen on its Mix page (at first the
+-- kind's own, the flask, the pouch). When the cellar has no empty one of it left, the next one
+-- it has, in the Mix page's order from it and round, is chosen in its place (asked for in
+-- play: running out of flasks left the button grey until another was chosen); with none of
+-- any, the kind's own. The choice is for the session: it isn't saved.
 PC.chosen_container = {}
 function PC.container_for(kind)
 	local c = PC.chosen_container[kind]
-	if c and c ~= kind and PC.FILLED_AS[c] == kind and PC.has_empty(c) then return c end
+	if not (c and PC.FILLED_AS[c] == kind) then c = kind end
+	if PC.has_empty(c) then return c end
+	local shown, at = PC.containers_shown(kind), 1
+	for i, s in ipairs(shown) do if s == c then at = i end end
+	for k = 1, #shown - 1 do
+		local n = shown[(at - 1 + k) % #shown + 1]
+		if PC.has_empty(n) then
+			PC.chosen_container[kind] = n
+			PC.fit_picked(kind, n)
+			PC.log("no empty " .. c .. " left: a new " .. kind .. " is made in: " .. n)
+			return n
+		end
+	end
 	return kind
 end
 -- What the numbers of a kind are of: one flask, one pouch (PC.HOLDS), whatever container is
@@ -216,18 +230,23 @@ end
 -- Nothing is picked for a new one of that kind any more.
 function PC.reset_picked(kind) PC.picked[kind], PC.pick_order[kind] = {}, {} end
 
--- A press on a container of a Mix page: a new one of the kind is made in it from now on.
--- What is picked is cut to what it holds, the last added first.
-function PC.choose_container(kind, container)
-	if PC.FILLED_AS[container] ~= kind or PC.container_for(kind) == container then return end
-	PC.chosen_container[kind] = container
-	local room = PC.CAPACITY[PC.container_for(kind)]
+-- What is picked for a new one of a kind, cut to what a container holds, the last added
+-- first.
+function PC.fit_picked(kind, container)
+	local room = PC.CAPACITY[container]
 	for _, p in ipairs(PC.picked_list(kind)) do
 		local n = math.min(p.amount, room)
 		PC.picked[kind][p.id] = n > 0 and n or nil
 		room = room - n
 	end
 	settle_order(kind)
+end
+-- A press on a container of a Mix page: a new one of the kind is made in it from now on, and
+-- what is picked is cut to what it holds.
+function PC.choose_container(kind, container)
+	if PC.FILLED_AS[container] ~= kind or PC.container_for(kind) == container then return end
+	PC.chosen_container[kind] = container
+	PC.fit_picked(kind, PC.container_for(kind))
 	PC.log("a new " .. kind .. " is made in: " .. PC.container_for(kind))
 end
 

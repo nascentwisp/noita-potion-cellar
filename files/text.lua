@@ -181,10 +181,11 @@ T.mix = {
 	-- while nothing is picked (an empty one comes out): its first line, and under it this
 	tip_new = "{container}",
 	tip_empty = "Empty",
-	-- the big button's tooltip while it is grey because the cellar has no empty flask (or
-	-- pouch) to fill (the button then reads button_flask, or button_pouch, alone)
-	no_empty_flask = "No Empty Potion Flasks",
-	no_empty_pouch = "No Empty Powder Pouches",
+	-- the big button's tooltip, above it, while it is grey because the cellar has no empty
+	-- flask of any kind (or pouch) to fill (the button then reads button_flask, or
+	-- button_pouch, alone)
+	no_empty_flask = "No Empty Flasks",
+	no_empty_pouch = "No Empty Pouches",
 	-- the big button, grey, while every one of the inventory's slots for items is taken: in
 	-- place of its lines, as those, with no tooltip
 	no_slot_button = "No Free Item Slots",

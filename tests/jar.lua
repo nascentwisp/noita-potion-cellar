@@ -142,7 +142,10 @@ press_at(cell_at(1))
 check(select(2, large()) == "flask_outline" and cells():find("jar x 1" .. HALF, 1, true), "a press on the flask: the flask again")
 -- with no empty flask the jar isn't used unless it is chosen
 PC.empties.flask = 0; step(2)
-check(select(2, large()) == "flask_outline" and PC.can_make(PLAYER, "flask") == nil, "no empty flask and the jar not chosen: nothing is made in the jar by itself")
+check(select(2, large()) == "jar_outline" and PC.container_for("flask") == "jar" and PC.can_make(PLAYER, "flask") == true,
+  "no empty flask left: the jar, which the cellar has, is chosen in its place (asked for in play)")
+PC.empties.jar = 0; step(2)
+check(select(2, large()) == "flask_outline" and PC.can_make(PLAYER, "flask") == nil, "none of any: the flask, and nothing can be made")
 PC.set_page("mix_pouch"); step(3)
 check(cells() == "pouch x 1", "Mix Powders: the pouch alone, nothing to choose: " .. cells())
 PC.set_page("retrieve"); step(3)

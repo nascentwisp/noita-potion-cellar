@@ -711,7 +711,7 @@ function store_buttons()
           break
         end
         if v[1] == "image" and v[6] and v[6] >= w[6] + 5 and v[6] < w[6] + 10 then b.pictures[#b.pictures + 1] = v end
-        if v[1] == "image" and v[6] and v[6] >= w[6] + 1 and v[6] < w[6] + 5 then
+        if v[1] == "image" and v[6] and v[6] >= w[6] + 200 and v[6] < w[6] + 220 then
           b.lit = true
           b.ring = b.ring or string.format("%02x%02x%02x", math.floor(v.color[1] * 255 + 0.5), math.floor(v.color[2] * 255 + 0.5), math.floor(v.color[3] * 255 + 0.5))
         end
@@ -808,6 +808,13 @@ function hover_item(e)
     end
   end
   error("no item slot holds " .. tostring(e), 2)
+end
+-- The mod's tooltip of that button: the mouse put on it, the tooltip read, the mouse moved off.
+function store_tip(title, n)
+  hover_store(title, n)
+  local tip = mod_tip()
+  mouse_to(1, screen_ui[2] - 1); run(2)
+  return tip
 end
 function hover_store(title, n)
   if not HAS_STORE[PC.page()] then settings["potion_cellar.page"] = "retrieve"; run(2) end

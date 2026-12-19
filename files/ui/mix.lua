@@ -24,15 +24,17 @@
 -- picture's rows from its first with a pixel to its last), and the glass's greys above them.
 -- A click on the Mix button makes the new flask, in the slot chosen for it (PC.target_slot);
 -- the picture is no part of the button (asked for in play) and is at full brightness always.
--- Both have the one tooltip, the mod's own, as a filled item slot's, above the picture (asked
--- for in play: so that it covers the list, not the button or the slots): "Potion Flask 100%
--- Full", "Contains:" and what goes in, bottom layer first; with nothing picked "Potion Flask"
--- and "Empty".
--- While it can't be made the button is grey: with no empty flask (or pouch) it reads "Mix
--- Potion" (or "Mix Powder") alone, with the game's tooltip "No Empty Potion Flasks" (asked for
--- in play), and the picture is faded and empty; with no free item slot it says so itself, "No
--- Free Item Slots", with no tooltip. A press that has just greyed it out shows no tooltip
--- until the mouse has moved off it (PC.ui.mix_clicked), as a Store button.
+-- The picture has a tooltip (the button not: asked for in play), the mod's own, as a filled
+-- item slot's, above the picture (asked for in play: so that it covers the list, not the
+-- button or the slots): "Potion Flask 100% Full", "Contains:" and what goes in, bottom layer
+-- first; with nothing picked "Potion Flask" and "Empty".
+-- While it can't be made the button is grey: with no empty flask of any kind (or pouch) it
+-- reads "Mix Potion" (or "Mix Powder") alone, with the mod's tooltip above it, "No Empty
+-- Flasks" (asked for in play), and the picture is faded and empty; with no free item slot it
+-- says so itself, "No Free Item Slots", with no tooltip. A press that has just greyed it out
+-- shows no tooltip until the mouse has moved off it (PC.ui.mix_clicked), as a Store button.
+-- (When the cellar has none left of the container chosen and has another, that one is chosen:
+-- PC.container_for.)
 -- What is picked stays picked when one is made (asked for in play): Reset Mixture un-picks it.
 
 local W = PC.widgets
@@ -51,7 +53,8 @@ local LIT = 1                               -- how bright the picture is
 -- Reset Mixture's box (its inside and four edges); the two buttons' areas (up to twenty squares
 -- each); the picture's strips: 64 for each of its rows (MIX_STRIP + 64 * row + n: the glass's,
 -- then each layer's); the Mix button's arrow (its body's inside and edges, six, then three for
--- each column of its point, up to MOST_POINT of them).
+-- each column of its point, up to MOST_POINT of them, then from + 200 four for each column of
+-- the notch at its back).
 W.ID.MIX_OUTLINE, W.ID.MIX_PICTURE_HIT = 2260, 2262
 W.ID.MIX_RESET = 2280
 W.ID.MIX_BUTTON_HIT, W.ID.MIX_RESET_HIT = 2200, 2220
@@ -157,7 +160,7 @@ function PC.part_layout(gui, player, w, middle)
 	local L = {
 		grid = { w = gw, h = gh },
 		block = { w = block_w, h = size + pad + rh, size = size, scale = scale },
-		arrow = { w = point + bw, h = bh, point = point, bw = bw },
+		arrow = { w = point + bw + point, h = bh, point = point, bw = bw },
 		slots = { w = slots_w, h = slots_h },
 	}
 	local pieces = { L.grid, L.block, L.arrow, L.slots }
@@ -216,21 +219,37 @@ function Lines.height()
 end
 function Lines.min_width(gui) return PC.part_min_width(gui, PC.player_now) end
 
--- The Mix button: an arrow pointing right, to the item slots (asked for in play), its body bw
--- wide and bh tall at x, its point right of that (drawn as Reset Mixture's box is: an inside,
--- white and faint, and edges in the tan of the panel's border, the game's yellow while lit,
--- grey while it can't be used). look: "can", "lit", "grey". Returns the colour for its text.
+-- The Mix button: an arrow pointing right, to the item slots (asked for in play), at x: at its
+-- back a notch of the point's shape (asked for in play: the back arrow-shaped too), point
+-- columns wide, each column's arms two rows longer than the one left of it; then its body, bw
+-- wide (its text in it) and bh tall; then its point (drawn as Reset Mixture's box is: an
+-- inside, white and faint, and edges in the tan of the panel's border, the game's yellow while
+-- lit, grey while it can't be used). look: "can", "lit", "grey". Returns the colour for its
+-- text.
 local EDGE, BACK = W.PANEL_EDGE, 0.1
 local function draw_arrow(gui, x, y, point, bw, bh, look)
 	local z = W.z
 	local id = W.ID.MIX_ARROW
 	local line = (look == "grey" and W.DIM) or (look == "lit" and W.VIEW) or EDGE
-	W.rect(gui, id, x, y, bw, bh, BACK, z + 1, W.WHITE)
-	W.rect(gui, id + 1, x, y, bw, 1, 1, z, line)
-	W.rect(gui, id + 2, x, y + bh - 1, bw, 1, 1, z, line)
-	W.rect(gui, id + 3, x, y + 1, 1, bh - 2, 1, z, line)
+	-- the notch's columns: an arm at the top and one at the bottom, 2 (k + 1) rows each, their
+	-- inner two rows edge
+	for k = 0, point - 1 do
+		local arm, nid = 2 * (k + 1), id + 200 + 4 * k
+		if arm > 2 then
+			W.rect(gui, nid, x + k, y + 1, 1, arm - 3, BACK, z + 1, W.WHITE)
+			W.rect(gui, nid + 1, x + k, y + bh - arm + 2, 1, arm - 3, BACK, z + 1, W.WHITE)
+		end
+		W.rect(gui, nid + 2, x + k, y + arm - 2, 1, 2, 1, z, line)
+		W.rect(gui, nid + 3, x + k, y + bh - arm, 1, 2, 1, z, line)
+	end
+	local bx = x + point
+	W.rect(gui, id, bx, y, bw, bh, BACK, z + 1, W.WHITE)
+	W.rect(gui, id + 1, x, y, point + bw, 1, 1, z, line)
+	W.rect(gui, id + 2, x, y + bh - 1, point + bw, 1, 1, z, line)
+	-- (the notch's tip: the body's first column, where the notch's last column left rows out)
+	W.rect(gui, id + 3, bx, y + 2 * point, 1, bh - 4 * point, 1, z, line)
 	-- (the body's last column: its edges two rows, as the point's columns have)
-	local last = x + bw - 1
+	local last = bx + bw - 1
 	W.rect(gui, id + 4, last, y + 1, 1, 1, 1, z, line)
 	W.rect(gui, id + 5, last, y + bh - 2, 1, 1, 1, z, line)
 	for d = 1, point do
@@ -246,11 +265,16 @@ local function draw_arrow(gui, x, y, point, bw, bh, look)
 	end
 	return (look == "grey" and W.DIM) or (look == "lit" and W.VIEW) or W.WHITE
 end
--- Whether the mouse is on the arrow: on its body, or on one of its point's columns.
+-- Whether the mouse is on the arrow: on its body, on one of its notch's arms, or on one of its
+-- point's columns.
 local function on_arrow(x, y, point, bw, bh)
-	if W.mouse_in(x, y, bw, bh) then return true end
+	if W.mouse_in(x + point, y, bw, bh) then return true end
+	for k = 0, point - 1 do
+		local arm = 2 * (k + 1)
+		if W.mouse_in(x + k, y, 1, arm) or W.mouse_in(x + k, y + bh - arm, 1, arm) then return true end
+	end
 	for d = 1, point do
-		if W.mouse_in(x + bw - 1 + d, y + 2 * d, 1, bh - 4 * d) then return true end
+		if W.mouse_in(x + point + bw - 1 + d, y + 2 * d, 1, bh - 4 * d) then return true end
 	end
 	return false
 end
@@ -359,10 +383,11 @@ function Lines.draw(gui, player, x, y, w, plain)
 	end
 	local text_top = atop + math.floor((bh - (#lines * TEXT_INK + (#lines - 1) * pad)) / 2)
 	for i, text in ipairs(lines) do
-		W.text(gui, ax + math.floor((bw - W.text_width(gui, text)) / 2), text_top + (i - 1) * (TEXT_INK + pad) - TEXT_TOP, text, color, z - 1)
+		W.text(gui, ax + point + math.floor((bw - W.text_width(gui, text)) / 2), text_top + (i - 1) * (TEXT_INK + pad) - TEXT_TOP, text, color, z - 1)
 	end
-	W.hit_area(gui, W.ID.MIX_BUTTON_HIT, ax, atop, A.w, bh, z - 2, button_tip)
-	if has_empty and (on_picture or on) then
+	W.hit_area(gui, W.ID.MIX_BUTTON_HIT, ax, atop, A.w, bh, z - 2, nil)
+	if button_tip and on then PC.tooltip.show("mix why " .. kind, button_tip[1], nil, { x = ax, y = atop, w = A.w, h = bh, above = true }) end
+	if has_empty and on_picture then
 		local title, lines = tip(kind, container, layers)
 		PC.tooltip.show("mix " .. kind, title, lines, { x = px, y = ptop, w = size, h = size, above = true })
 	end
