@@ -73,7 +73,7 @@ local Part = PC.part
 -- storing would add, "+1", or making would take, "-1". With everything unlimited
 -- (PC.infinite) the number is the sign for that, and the change is still shown ("x ∞-1").
 local List = PC.list
-local MOST_ADDED = 4                -- (the room kept for a change's number: up to "+4")
+local MOST_ADDED = 1                -- (the room kept for a change's number: a button stores one item, "+1")
 local function count_parts(kind, change, color)
 	local n = PC.infinite() and T.infinite or tostring(PC.empties[kind])
 	return List.changed(T.empty_count, { n = n }, { change or 0 }, color)
@@ -97,7 +97,10 @@ end
 -- A grid of cells, COLUMNS wide (three, in two rows: asked for in play), as many rows as the
 -- six containers take, the padding between two each way; a cell is a container's picture at
 -- twice the list's size, the padding, and its number (with room for what storing would add,
--- so nothing moves when it is shown), every cell as wide as the widest needs. Above it a
+-- so nothing moves when it is shown), every cell of a column as wide as the column's widest
+-- needs (not all the cells alike: the grid is then no wider than its numbers make it, and the
+-- Mix button, right of it and the new flask, keeps its place at the screen's middle with ten
+-- or more of one container). Above it a
 -- heading, as the item slots have (asked for in play: FLASKS at the top left), which the
 -- grid's room always has. choose (Mix Potions: what the new potion is made in): { chosen,
 -- pick(container) }. A cell's tooltip is the mod's own, above the grid's first row, over the
@@ -117,15 +120,24 @@ local HALF = { 0.8, 0.8, 0.8 }                  -- and its number, half dimmed
 W.ID.STORE_EMPTY = 2400
 local CELL_ID = {}
 for i, c in ipairs(PC.CONTAINERS) do CELL_ID[c] = W.ID.STORE_EMPTY + 10 * (i - 1) end
--- The grid's cell width, and its width and height: laid out for all six containers, so that
--- it is the same on both Mix pages.
+-- The grid's columns ({ x from its left, w } each), and its width and height: laid out for
+-- Mix Potions' containers, so that it is the same on both Mix pages.
 local function grid(gui)
 	local pad = PC.list.padding()
-	local number = 0
-	for _, kind in ipairs(PC.CONTAINERS) do number = math.max(number, count_width(gui, kind, MOST_ADDED)) end
-	local cell = CELL_PICTURE + pad + number
-	local rows = math.ceil(#PC.CONTAINERS / COLUMNS)
-	return cell, COLUMNS * cell + (COLUMNS - 1) * pad, heading_h() + rows * CELL_PICTURE + (rows - 1) * pad
+	local kinds = PC.containers_shown("flask")
+	local cols = {}
+	for i, kind in ipairs(kinds) do
+		local c = (i - 1) % COLUMNS + 1
+		cols[c] = cols[c] or { w = 0 }
+		cols[c].w = math.max(cols[c].w, CELL_PICTURE + pad + count_width(gui, kind, MOST_ADDED))
+	end
+	local at = 0
+	for c, col in ipairs(cols) do
+		col.x = at + (c > 1 and pad or 0)
+		at = col.x + col.w
+	end
+	local rows = math.ceil(#kinds / COLUMNS)
+	return cols, at, heading_h() + rows * CELL_PICTURE + (rows - 1) * pad
 end
 function Part.grid_size(gui)
 	local _, w, h = grid(gui)
@@ -133,7 +145,7 @@ function Part.grid_size(gui)
 end
 local function draw_cells(gui, kinds, x, y, changes, choose, heading)
 	local pad = PC.list.padding()
-	local cell, gw, gh = grid(gui)
+	local cols, gw, gh = grid(gui)
 	-- (one alone, the pouch: in the middle of the grid's room, its picture and its number as
 	-- they are with nothing to change, and no heading)
 	if #kinds == 1 then
@@ -144,7 +156,10 @@ local function draw_cells(gui, kinds, x, y, changes, choose, heading)
 		y = y + heading_h()
 	end
 	for i, kind in ipairs(kinds) do
-		local px = x + ((i - 1) % COLUMNS) * (cell + pad)
+		-- (the pouch alone: its own cell, as wide as it is drawn)
+		local col = #kinds > 1 and cols[(i - 1) % COLUMNS + 1] or { x = 0, w = CELL_PICTURE + pad + count_width(gui, kind, MOST_ADDED) }
+		local cell = col.w
+		local px = x + col.x
 		local py = y + math.floor((i - 1) / COLUMNS) * (CELL_PICTURE + pad)
 		local has = PC.has_empty(kind)
 		local color, alpha, outline = has and W.WHITE or W.DIM, has and 1 or PC.list.UNOWNED_ALPHA, nil

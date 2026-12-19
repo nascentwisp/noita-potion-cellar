@@ -350,13 +350,14 @@ check(slots[1].x == a.x + a.w + a.point + 8 and slots[2].x == slots[1].x + 54 an
 check(slots[1].y == found[1].picture[4] and slots[4].y == slots[1].y, "their top level with the grid's, the two headings on one line: the slots' boxes as high as the first row")
 local list_bottom = image(PC.widgets.ID.BOTTOM_DIVIDER)
 check(list_bottom and list_bottom[4] + 1 + 4 == part_top and drawn("text", "Filter By Name...")[4] < list_bottom[4], "under the list (asked for in play): the divider, the padding, the part")
--- (ten or more of a container: every cell is wider by the number's second figure, and the grid
--- and the new flask then leave the arrow no room at the screen's middle: it is as near as they do)
+-- (ten or more of a container: its column alone is wider, by the number's second figure, 5
+-- here; the rest of the row moves only where the arrow has no room left at the screen's middle)
 local flasks_had = PC.empties.flask
 PC.empties.flask = 12; step(2)
 local wide, a12 = store_containers(), arrow()
-check(wide[2].picture[3] == wide[1].picture[3] + 70 and a12.x == wide[1].picture[3] + 3 * 70 - 4 + 4 + RESET_W + 8 and a12.x > a.x,
-  "twelve empty flasks: the cells wider, the arrow twice the padding right of the new flask, right of the screen's middle by " .. a12.x - a.x)
+check(wide[2].picture[3] == wide[1].picture[3] + 70 and wide[3].picture[3] == wide[2].picture[3] + 65 and wide[4].picture[3] == wide[1].picture[3] and wide[5].picture[3] == wide[2].picture[3],
+  "twelve empty flasks: the first column wider by the number's second figure, the others as they were")
+check(a12.x == math.max(a.x, wide[1].picture[3] + 70 + 2 * 65 - 4 + 4 + RESET_W + 8), "and the arrow still at the screen's middle, or as near as the grid and the new flask leave room: moved by " .. a12.x - a.x)
 PC.empties.flask = flasks_had; step(2)
 PC.set_page("mix_pouch"); step(2)
 local pouch = store_containers()

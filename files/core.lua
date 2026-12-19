@@ -60,9 +60,9 @@ end
 -- "Merge Visual Variants" (the things that are the same thing and only look or read
 -- different are one line). A click on a box says so in a message.
 PC.BOXES = { "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }
--- (how each is until it is changed, as settings.lua has it: the gases and the liquids are
--- listed, chosen in play)
-PC.BOX_USUAL = { show_gases = true, show_liquids = true, show_solids = false, show_static = false, show_fire = false, show_misc = false, show_unowned = true, merge_display = true }
+-- (how each is until it is changed, as settings.lua has it: all ticked, the settings in use
+-- in play when they were made the usual ones, asked for in play)
+PC.BOX_USUAL = { show_gases = true, show_liquids = true, show_solids = true, show_static = true, show_fire = true, show_misc = true, show_unowned = true, merge_display = true }
 function PC.box(id)
 	local on = PC.setting(id)
 	if on == nil then return PC.BOX_USUAL[id] end

@@ -104,7 +104,7 @@ mod_settings =
 		id = "show_fire",
 		ui_name = T.show_fire.name,
 		ui_description = T.show_fire.tip,
-		value_default = false,
+		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -118,21 +118,21 @@ mod_settings =
 		id = "show_solids",
 		ui_name = T.show_solids.name,
 		ui_description = T.show_solids.tip,
-		value_default = false,
+		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		id = "show_static",
 		ui_name = T.show_static.name,
 		ui_description = T.show_static.tip,
-		value_default = false,
+		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
 		id = "show_misc",
 		ui_name = T.show_misc.name,
 		ui_description = T.show_misc.tip,
-		value_default = false,
+		value_default = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -158,12 +158,14 @@ mod_settings =
 	},
 	{
 		-- the space between the panel and the screen's edges, all four (files/ui/panel.lua;
-		-- asked for in play): 0 for the panel the whole screen, its border just off it. The
-		-- slider gives fractions; the panel takes the nearest whole number
+		-- asked for in play): 0 for the panel the whole screen, its border just off it. To
+		-- begin with: 10, the setting in use in play when its settings were made the usual
+		-- ones (asked for in play). The slider gives fractions; the panel takes the nearest
+		-- whole number
 		id = "screen_pad",
 		ui_name = T.screen_pad.name,
 		ui_description = T.screen_pad.tip,
-		value_default = 0,
+		value_default = 10,
 		value_min = 0,
 		value_max = 60,
 		value_display_formatting = " $0",
