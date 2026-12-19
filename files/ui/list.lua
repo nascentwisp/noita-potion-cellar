@@ -472,8 +472,8 @@ function List.draw_changed(gui, x, y, parts, z)
 		x = x + W.text_width(gui, p[1])
 	end
 end
--- What the list says with no line (asked for in play). That all items are hidden, only when
--- some are: on the Browse Cellar page with "Show Unowned" ticked (its boxes or the filter
+-- What the list says with no line (asked for in play). That all items are hidden (on another
+-- page than Browse Cellar: all potions, powders or misc items), only when some are: on the Browse Cellar page with "Show Unowned" ticked (its boxes or the filter
 -- box's text leave nothing of all there is), and on any page while the cellar holds something
 -- of what the page is for (Browse Cellar: anything; a Mix page: its potions or powders;
 -- Retrieve: the misc items), which the boxes or the text then leave out. Otherwise what the
@@ -481,7 +481,7 @@ end
 local TYPE_BOXES = { "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }
 local function none_text()
 	local view = PC.view()
-	local hidden = PC.text.panel.list_hidden
+	local hidden = PC.text.panel.list_hidden[view.page]
 	if view.page == "view" and view.show_unowned then return hidden end
 	local lists = {}   -- the page's kinds, whatever its boxes say
 	for _, box in ipairs(TYPE_BOXES) do lists[box] = view.page == "view" or view[box] end

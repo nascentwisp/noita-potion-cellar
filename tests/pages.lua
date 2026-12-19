@@ -115,8 +115,8 @@ check(drawn("text", "Filter By Name..."), "with the filter box")
 PC.set_filter("wa"); step(2)
 check(drawn("text", "Water") and not drawn("text", "Oil"), "whose text leaves the lines it names")
 click = { match = "( ) Mix Powders" }; step(3); click = nil
-check(settings["potion_cellar.page"] == "mix_pouch" and PC.filter_text == "wa" and drawn("text", "All Items Hidden") and not drawn("text", "Sand"),
-  "Mix Powders: the filter box's text is still there, and leaves no powder: the list says all are hidden")
+check(settings["potion_cellar.page"] == "mix_pouch" and PC.filter_text == "wa" and drawn("text", "All Powders Hidden") and not drawn("text", "Sand"),
+  "Mix Powders: the filter box's text is still there, and leaves no powder: the list says all powders are hidden")
 PC.set_filter(""); step(2)
 check(boxes() == 0 and drawn("text", "Retrieve Empty") and #store_containers() == 1 and drawn("text", "Sand") and not drawn("text", "Oil") and not drawn("text", "Bone Dust"), "emptied: the powders there is some of")
 check(slots_place() == slots_at, "and the Store buttons as high again")

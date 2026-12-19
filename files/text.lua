@@ -63,8 +63,13 @@ T.panel = {
 	},
 	-- in place of the list, on every page, when nothing is left to list and something is
 	-- hidden: the Browse Cellar page's boxes or the filter box's text leave out what the page
-	-- would list
-	list_hidden = "All Items Hidden",
+	-- would list (Browse Cellar; Mix Potions; Mix Powders; Retrieve Misc Items)
+	list_hidden = {
+		view = "All Items Hidden",
+		mix_flask = "All Potions Hidden",
+		mix_pouch = "All Powders Hidden",
+		retrieve = "All Misc Items Hidden",
+	},
 	-- and when nothing is hidden: the cellar holds nothing the page lists (Browse Cellar with
 	-- "Show Unowned" unticked; Mix Potions; Mix Powders; Retrieve Misc Items)
 	list_none = {
