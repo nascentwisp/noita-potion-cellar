@@ -10,9 +10,11 @@ It is the sister mod of [Spellbook Inventory](https://github.com/nascentwisp/noi
 
 ## How it works
 
+<!-- shared: features -->
+
 ### Opening the cellar
 
-Press the key left of 1 (`` ` `` on most keyboards) to open or close the POTION CELLAR. Its title bar holds its four pages. You can still walk while it is open, but clicking doesn't fire your wand.
+Press the key left of 1 (the ` key on most keyboards) to open or close the POTION CELLAR. Its title bar holds its four pages. You can still walk while it is open, but clicking doesn't fire your wand.
 
 ### Storing items
 
@@ -39,6 +41,8 @@ Lists the items you've stored. Click one to take it back.
 "Panel Padding", "Screen Edge Padding" and "Column Width" change the panel's layout. The mod settings also let you choose which types Browse Cellar lists to begin with.
 
 What you store belongs to the run: a new game starts with an empty cellar.
+
+<!-- /shared -->
 
 ## Install
 

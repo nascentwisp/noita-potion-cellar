@@ -1,0 +1,7 @@
+<Mod
+	name="Potion Cellar Inventory"
+	description=""
+	tags="quality of life,alchemy,items"
+	dont_upload_folders="tests|dev|docs"
+>
+</Mod>

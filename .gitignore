@@ -10,3 +10,6 @@ __pycache__/
 
 # the zip for a release (dev/make_zip.ps1)
 /dev/potion_cellar.zip
+
+# the Workshop page's text, made at each release (dev/workshop_description.lua)
+/dev/workshop_description.txt
