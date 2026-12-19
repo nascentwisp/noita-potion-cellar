@@ -13,7 +13,7 @@
 -- the list changes.
 -- Under the title bar, the page's own lines: on the pages that put items in the inventory,
 -- what it holds and storing it (files/ui/store.lua), with a Mix page's new flask
--- (files/ui/mix.lua); the View Collection page has none.
+-- (files/ui/mix.lua); the Browse Cellar page has none.
 
 local W = PC.widgets
 local T = PC.text.panel

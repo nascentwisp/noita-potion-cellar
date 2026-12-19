@@ -767,6 +767,23 @@ function press_store(title, stay, n)
 end
 -- The mouse on that button, and left there (Retrieve Misc Items shown, if the page shown
 -- has no Store buttons).
+-- The mod's own tooltip drawn this frame (files/ui/tooltip.lua: its lines at the game's
+-- tooltips' layer), its lines joined with " / ", each without the spaces it begins with.
+function mod_tip()
+  local t = {}
+  for _, w in ipairs(gui_log) do if w[1] == "text" and w.z == -10100 then t[#t + 1] = (w[2]:gsub("^%s+", "")) end end
+  return table.concat(t, " / ")
+end
+-- The new flask's tooltip on a Mix page: the mouse put on its picture, then off again.
+function new_flask_tip()
+  local pic
+  for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.MIX_OUTLINE then pic = w end end
+  if not pic then return nil end
+  mouse_to(pic[3] + 20, pic[4] + 20); run(2)
+  local tip = mod_tip()
+  mouse_to(1, screen_ui[2] - 1); run(2)
+  return tip
+end
 function hover_store(title, n)
   if not HAS_STORE[PC.page()] then settings["potion_cellar.page"] = "retrieve"; run(2) end
   local b = store_button(title, n)

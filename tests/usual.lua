@@ -73,7 +73,7 @@ check(p[2] == 0 and p[3] == 0 and p[4] == 640 and p[5] == 360, "unset again: the
 -- names on its line (all on one line on the game's screen), and the count at its right end.
 p = panel()
 local W = PC.widgets
-local title, view = drawn("text", "POTION CELLAR"), drawn("button", "(x) View Collection")
+local title, view = drawn("text", "POTION CELLAR"), drawn("button", "(x) Browse Cellar")
 local count
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:match("^%d+ Items Displayed$") then count = w end end
 local bar, buttons

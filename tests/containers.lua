@@ -152,7 +152,7 @@ step(2)
 local HALF = "cccccc"
 check(cells() == "potion 2x#" .. GOLD .. ", jar 0x#" .. GREY .. " faded, bottle 1x#" .. HALF .. " faded, potion_alchemist 1x#" .. HALF .. " faded, potion 1x#" .. HALF .. " faded",
   "the count has them now: the ones a click would choose half dimmed, the jar still dimmed more (the cocktail's picture is the flask's, as in the game): " .. cells())
-for _, c in ipairs((store_containers())) do if c.kind == "bottle" then check(c.picture[5] == 0.65 and c.tip == "Beer Bottle / Click to select", "(half: 0.65; its tooltip: its name, and that a click chooses it)") end end
+for _, c in ipairs((store_containers())) do if c.kind == "bottle" then check(c.picture[5] == 0.65 and c.tip == "Beer Bottle / Click to use", "(half: 0.65; its tooltip: its name, and that a click chooses it)") end end
 local bottle_cell
 for _, c in ipairs((store_containers())) do if c.kind == "bottle" then bottle_cell = c end end
 mouse_at_ui(bottle_cell.picture[3] + 16, bottle_cell.picture[4] + 16); step(2)
@@ -193,11 +193,8 @@ check(PC.picked.flask.water == 300 and PC.picked.flask.oil == 200, "what is pick
 check(globals["potion_cellar_picked"] == "flask:water=300;flask:oil=200", "and saved so: " .. tostring(globals["potion_cellar_picked"]))
 check(line_number("Water") == "350<-30>%" and line_number("Oil") == "120<-20>%", "the list's numbers are still of a flask, whatever the new one is made in (asked for in play): water 350%, 30 of it picked; oil 120%, 20: " .. line_number("Water") .. ", " .. line_number("Oil"))
 check(mix_percent() == "100%", "and half a flask's worth fills this one: the Mix button says 100% (asked for in play)")
-mouse_at_ui(large()[3] + 20, large()[4] + 20); step(2)
-local new_tip
-for _, w in ipairs(gui_log) do if w[1] == "tooltip" and w[2] == "New alchemist's flask" then new_tip = w[3] end end
-check(new_tip == "Water 60%\nOil 40%", "the new flask's tooltip: of what it holds, as the Mix button (asked for in play): " .. tostring(new_tip))
-mouse_at_ui(20, 300); step(2)
+local new_tip = new_flask_tip()
+check(new_tip == "New Alchemist's Flask 100% Full / Contains: / Water 60% / Oil 40%", "the new flask's tooltip: of what it holds, as the Mix button (asked for in play): " .. tostring(new_tip))
 check(PC.pick_max(PC.substance_of("oil")) == 200, "no more can be picked than it holds")
 -- (nothing picked: the Mix button says an empty one of it comes out, on as many lines as it
 -- takes: the stand-in's letters are 5 wide)
@@ -253,7 +250,7 @@ check(globals["potion_cellar_empties"] == "2,1,0,0,0,1", "saved: the cocktail le
 PC.empties.alchemist = 1; PC.choose_container("flask", "alchemist"); step(2)
 PC.set_page("view"); PC.set_box("show_unowned", false); step(3)
 check(PC.amounts.water == 2600 and PC.amounts.oil == 199 and drawn("text", "260%") and drawn("text", "20%") and not drawn("text", "520%"),
-  "the View Collection page with the alchemist's flask chosen on Mix Potions: the substances' numbers are of a flask (water 2600: 260%, oil 199: 20%)")
+  "the Browse Cellar page with the alchemist's flask chosen on Mix Potions: the substances' numbers are of a flask (water 2600: 260%, oil 199: 20%)")
 check(PC.holds("flask") == 1000 and PC.holds("pouch") == 1500, "(what a flask and a pouch hold, off the Mix pages)")
 
 -- A narrow panel: the containers go on on a next line ----------------------------------------------------

@@ -137,7 +137,7 @@ local function press_at(x, y)
 end
 
 -- The page ---------------------------------------------------------------------------------------
-check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) View Collection") and not drawn("button", "( ) Store Items") and drawn("button", "( ) Mix Powders") and drawn("button", "( ) Retrieve Misc Items"),
+check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) Browse Cellar") and not drawn("button", "( ) Store Items") and drawn("button", "( ) Mix Powders") and drawn("button", "( ) Retrieve Misc Items"),
   "the pages' names, Mix Potions the one shown (no Store Items page: storing is on this one)")
 local function empties_drawn() return select(2, store_containers()) end
 local G = "#999999 faded"
@@ -183,7 +183,7 @@ check(reset and hex(reset.color) == "999999" and tip_of("text", "Reset Mixture")
   "under the button: Reset Mixture, a box button of its own (asked for in play), grey with no tooltip while nothing is picked, its box ending where the part does")
 check(drawn("text", "Filter By Name...")[4] > part_bottom, "all of it above the filter box")
 local mix_box = { box_edge(PC.widgets.ID.MIX_BACK + 2)[4], box_edge(PC.widgets.ID.MIX_BACK + 4)[3], outline[3], outline[4], scale }
-check(tips()[1] == "New potion: Empty" and #tips() >= 2, "the picture and the button have one tooltip: a new potion, empty")
+check(#tips() == 0 and new_flask_tip() == "New Potion Flask / Empty", "the picture and the button have one tooltip, the mod's own, as a filled item slot's (asked for in play): a new potion flask, empty")
 check(line("Water") and drawn("text", "66%") and width(bars("Water").has) == math.floor(track_w * 0.658 + 0.5) and width(bars("Oil").has) == track_w,
   "a line has a faint bar as far as there is of it, of one flask")
 check(bars("Water").has.z > line("Water").z and not bars("Water").picked, "behind its name, and no other bar while nothing is picked")
@@ -222,7 +222,7 @@ check(PC.picked.flask.oil == 700 and line_number("Oil") == "100<-70>%" and selec
 -- the top)
 check(layers_drawn("flask") == shade(OIL) .. "@30-100 " .. shade(WATER) .. "@0-30",
   "the picture in layers, the first added at the bottom: " .. layers_drawn("flask"))
-check(tips()[1] == "New potion: Water 30%, Oil 70%", "the tooltip lists them, the bottom layer first: " .. tostring(tips()[1]))
+check(new_flask_tip() == "New Potion Flask 100% Full / Contains: / Water 30% / Oil 70%", "the tooltip: how full, then Contains: and each, the bottom layer first: " .. tostring(new_flask_tip()))
 check(globals["potion_cellar_picked"] == "flask:water=300;flask:oil=700", "saved in the order they were added: " .. tostring(globals["potion_cellar_picked"]))
 local ids, twice = {}, nil
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] >= 2200 and w[6] < 2300 then twice = twice or (ids[w[6]] and w[6]); ids[w[6]] = true end end
@@ -277,7 +277,7 @@ check(box_edge(PC.widgets.ID.MIX_BACK + 2)[4] == mix_box[1] and box_edge(PC.widg
 drag("Sand", 0, 1)
 check(PC.picked.pouch.sand == 1307 and line_number("Sand") == "88<-88>%" and select(2, mix_button())[2] == "88%" and PC.picked_total("flask") == 600,
   "a line is picked for a pouch, of its 1500: all the sand there is, the flask's as it was")
-check(tips()[1] == "New pouch: Sand 88%", "the tooltip: a new pouch: " .. tostring(tips()[1]))
+check(new_flask_tip() == "New Powder Pouch 88% Full / Contains: / Sand 88%", "the tooltip: a new powder pouch: " .. tostring(new_flask_tip()))
 name = mix_button()
 press_at(name[3] + 2, name[4] + 3)
 local pouch = ents[INV_QUICK].children[#ents[INV_QUICK].children]
@@ -286,7 +286,7 @@ check(contents(pouch) == "sand=1307", "holding the sand and nothing else (the ga
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(not log:find("came holding", 1, true) and not log:find("switched off", 1, true), "it came empty, its filling script off: nothing had to be undone")
 check(PC.amounts.sand == nil and PC.empties.pouch == 0 and PC.picked.pouch.sand == nil and printed[#printed] == "Potion Cellar: pouch made", "the cellar has no sand left, no empty pouch, and nothing of it picked")
-check(hex(mix_button().color) == "999999" and #tips() == 0, "no empty pouch left: the button is grey, with no tooltip while the mouse hasn't left it")
+check(hex(mix_button().color) == "999999" and #tips() == 0 and mod_tip() == "", "no empty pouch left: the button is grey, with no tooltip while the mouse hasn't left it")
 mouse_at(20, 300); step(2)
 mouse_at(name[3] + 2, name[4] + 3); step(2)
 check(hex(mix_button().color) == "999999" and tips()[1] == "The cellar has no empty pouch" and #tips() >= 2, "the mouse back on it: still grey, the tooltip of the button and of the picture saying only why")
@@ -336,7 +336,7 @@ check(tips()[1] == "The cellar has no empty flask" and hex(mix_button().color) =
 -- No free slot ---------------------------------------------------------------------------------
 PC.empties.flask = 1
 step()
-check(hex(mix_button().color) == "ffffff" and tips()[1] == "New potion: Empty", "(an empty flask in the cellar, three items carried: the button is white)")
+check(hex(mix_button().color) == "ffffff" and new_flask_tip() == "New Potion Flask / Empty", "(an empty flask in the cellar, three items carried: the button is white)")
 local fourth = new_entity("stone", INV_QUICK)
 step()
 check(tips()[1] == "Your inventory has no free item slot" and hex(mix_button().color) == "999999" and picture("flask")[5] == 1, "the inventory's four slots for items taken: grey, its tooltip saying why; the picture not faded, the cellar has an empty one")
@@ -344,12 +344,12 @@ PC.make(PLAYER, "flask")
 check(PC.empties.flask == 1 and pickups_refused == 0 and #ents[INV_QUICK].children == 5, "and nothing is made then")
 EntityKill(fourth); end_of_frame()
 
--- The View Collection page has no sliders ------------------------------------------------------------
+-- The Browse Cellar page has no sliders ------------------------------------------------------------
 PC.set_page("view"); step(2)
 -- (the bars' IDs are among the lines' pictures', from 3000; the list's grid lines' are from 7900)
 local sliders = 0
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == "data/debug/whitebox.png" and w[6] >= 3000 and w[6] < 7900 then sliders = sliders + 1 end end
-check(line("Water") and sliders == 0, "on the View Collection page a line has no bar")
+check(line("Water") and sliders == 0, "on the Browse Cellar page a line has no bar")
 drag("Water", 0.1, 0.5)
 check(PC.picked_total("flask") == 0 and PC.widgets.grabbed() == nil, "and a drag on it picks nothing")
 

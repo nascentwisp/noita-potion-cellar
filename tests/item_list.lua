@@ -1,5 +1,5 @@
 -- The game's own items there is none of (asked for in play): with "Show Misc Items" and "Show
--- unowned" ticked, the View Collection page has a faded line for each item of the game's that a
+-- unowned" ticked, the Browse Cellar page has a faded line for each item of the game's that a
 -- player carries and that is neither a flask, a pouch nor a wand, until one of it is stored.
 -- What each is called and its picture are read from the game's files in the game, by the paths
 -- in files/item_files.lua (made by dev/game_looks.py).
@@ -77,7 +77,7 @@ step(3)
 
 -- The faded lines --------------------------------------------------------------------------------
 check(listed(1) == "" and listed(0.6) == "Bone Dust, Chilly Water, Emerald Tablet Vo.., Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Kuu, Notes On Grand Al.., Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
-  "the View Collection page, nothing stored: the game's items are listed by name among the substances, grey: " .. listed(0.6))
+  "the Browse Cellar page, nothing stored: the game's items are listed by name among the substances, grey: " .. listed(0.6))
 local name, icon = drawn("text", "Kiuaskivi"), drawn("image", "data/ui_gfx/items/brimstone.png")
 check(icon and icon[5] == 0.3 and icon[3] == name[3] - 20 and icon.sx == 0.8, "each with its picture from the inventory, faded as a substance there is none of")
 check(drawn("image", "data/ui_gfx/items/emerald_tablet.png") and drawn("image", "data/items_gfx/book_s.png") and drawn("image", "data/ui_gfx/items/moon.png"),

@@ -25,7 +25,9 @@
 -- A click on the picture or on the Mix button makes the new flask, in the slot chosen for it
 -- (PC.target_slot). The picture is drawn darker than the list's, and at full brightness while
 -- the mouse is on it or on the button; the button is lit while the mouse is on either. Both
--- have the one tooltip: what goes in, bottom layer first. While it can't be made (the cellar
+-- have the one tooltip, the mod's own, as a filled item slot's (asked for in play): "New
+-- Potion Flask 100% Full", "Contains:" and what goes in, bottom layer first; with nothing
+-- picked "New Potion Flask" and "Empty". While it can't be made (the cellar
 -- has no empty one, or the inventory no free item slot) the button is grey, the tooltip says
 -- only why, and with no empty one the picture is faded and empty. A button that a click on it
 -- has just greyed out doesn't show that tooltip until the mouse has moved off it, as the
@@ -74,13 +76,18 @@ function PC.mix_layers(kind)
 	return layers, total / PC.room(kind)
 end
 
--- The tooltip's two parts: what the new one is and how full, then its layers; or why it can't
--- be made, alone.
-local function tip(container, layers, total, why)
-	if why then return why, "" end
+-- The tooltip (the mod's own, its lines aligned to the left, as a filled item slot's: asked
+-- for in play): what the new one is made in and how full, then "Contains:" and its layers;
+-- with nothing picked its name and "Empty".
+local function tip(kind, container, layers)
+	local P = PC.text.panel
+	local name = P.container[container]
 	local lines = {}
-	for i, layer in ipairs(layers) do lines[i] = PC.fill(T.tip_line, { name = layer.name, percent = layer.percent }) end
-	return T["tip_" .. container], #lines > 0 and table.concat(lines, "\n") or T.tip_empty
+	if #layers == 0 then return PC.fill(T.tip_new, { container = name }), { P.tip_indent .. T.tip_empty } end
+	lines[1] = P.store_tip_contains
+	for _, layer in ipairs(layers) do lines[#lines + 1] = P.tip_indent .. PC.fill(T.tip_line, { name = layer.name, percent = layer.percent }) end
+	local full = math.ceil(PC.picked_total(kind) * 100 / PC.room(kind))
+	return PC.fill(T.tip_full, { container = name, percent = full }), lines
 end
 
 local function label(kind) return T["button_" .. (kind or "flask")] end
@@ -210,8 +217,8 @@ function Lines.draw(gui, player, x, y, w, plain)
 	has_empty = PC.has_empty(container)
 	if has_empty then layers, total = PC.mix_layers(kind) else layers, total = {}, 0 end
 	local lit = on and can
-	local title, text = tip(container, layers, total, not can and why or nil)
-	local tooltip = (can or why) and { title, text } or nil
+	-- (why it can't be made: the game's tooltip, that alone)
+	local tooltip = not can and why and { why, "" } or nil
 	-- the picture: its outline, then its strips
 	local bright = lit and LIT or RESTING
 	local alpha = has_empty and 1 or List.UNOWNED_ALPHA
@@ -235,6 +242,11 @@ function Lines.draw(gui, player, x, y, w, plain)
 		W.text(gui, bx + math.floor((bw - W.text_width(gui, text)) / 2), text_top + (i - 1) * (TEXT_INK + pad) - TEXT_TOP, text, color, z - 1)
 	end
 	W.hit_area(gui, W.ID.MIX_BUTTON_HIT, bx, top, bw, bh, z - 2, tooltip)
+	if can and on then
+		local title, lines = tip(kind, container, layers)
+		local at = W.mouse_in(px, ptop, size, size) and { x = px, y = ptop, w = size, h = size } or { x = bx, y = top, w = bw, h = bh }
+		PC.tooltip.show("mix " .. kind, title, lines, at)
+	end
 	-- Reset Mixture: a box under it, grey while nothing is picked
 	local can_reset = PC.picked_total(kind) > 0
 	local on_reset = can_reset and W.mouse_in(bx, reset_top, bw, rh)

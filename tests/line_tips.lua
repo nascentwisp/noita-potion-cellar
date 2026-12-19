@@ -1,5 +1,5 @@
 -- A line's tooltip, beyond the whole name of a name cut short (each asked for in play):
---   * on the View Collection page, a line that is several things as one (Merge Visual Variants):
+--   * on the Browse Cellar page, a line that is several things as one (Merge Visual Variants):
 --     its name, then "Includes:" and each of them on a line of its own, indented;
 --   * on the Retrieve Misc Items page, a stored item with something of its own that its line
 --     doesn't say: its name, then "Next Retrieved:" and that of the one a click gives back (a
@@ -152,7 +152,7 @@ step()
 press_store("Store All")
 check(EntityGetParent(flask) == holder() and EntityGetParent(key) == holder(), "(the key, the flask and the stone are kept)")
 step(2)
-check(tip_on("Runestone Of Weight") == nil and tip_on("Shiny Orb") == nil, "on the View Collection page a kept item has no such tooltip")
+check(tip_on("Runestone Of Weight") == nil and tip_on("Shiny Orb") == nil, "on the Browse Cellar page a kept item has no such tooltip")
 
 click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
 check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Next Retrieved:\n" .. I .. "Inactive",

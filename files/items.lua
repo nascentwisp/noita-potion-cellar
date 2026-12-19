@@ -33,7 +33,7 @@
 --     mActualActiveItem the one the game has taken in hand (its in-hand parts switched on),
 --     which it puts away once mActiveItem names another (seen in play, in the sister mod).
 --
--- Two ways of storing (the second asked for in play: the Store Items page is for all items, as the View Collection page lists them all):
+-- Two ways of storing (the second asked for in play: the Store Items page is for all items, as the Browse Cellar page lists them all):
 --   * The game's plain flask and pouch (by tag and inventory picture) are poured into the
 --     cellar: what one holds is added to the amounts by material, and it is one more empty
 --     flask or pouch. The entity is removed. So are the game's other flasks (asked for in

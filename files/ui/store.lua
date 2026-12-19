@@ -16,8 +16,9 @@
 --                                       play: not like a fifth slot) with the four items'
 --                                       pictures in a row at the list's size. A slot with
 --                                       nothing in it is "Empty Slot", grey; the one a new
---                                       item goes in (PC.target_slot) is "Selected Empty
---                                       Slot", in gold, and a click on another chooses it
+--                                       item goes in (PC.target_slot) has "Selected" inside
+--                                       its box and "Empty Slot" under it, in gold (asked for
+--                                       in play), and a click on another chooses it
 --                                       (asked for in play: choosing where a new item goes);
 --                                       while the mouse is on what would give one, its picture
 --                                       is in that slot, faded. The slots are in one place on
@@ -213,8 +214,8 @@ local function buttons_now(player)
 	local found, items = {}, {}
 	local target = player and PC.target_slot(player)
 	for slot, c in ipairs(player and PC.item_slots(player) or { false, false, false, false }) do
-		local title = c and T.store_item or (target == slot - 1 and T.selected_slot) or T.empty_slot
-		found[slot] = { key = "slot" .. slot, slot = slot, which = c and c.entity or nil, title = title, item = c or nil }
+		local title = c and T.store_item or T.empty_slot
+		found[slot] = { key = "slot" .. slot, slot = slot, which = c and c.entity or nil, title = title, item = c or nil, selected = not c and target == slot - 1 }
 		items[slot] = c or nil
 	end
 	found[#found + 1] = { key = "every", which = "all", title = T.store_every, items = items }
@@ -226,7 +227,7 @@ end
 -- play). Each button's title lines are kept in it (b.lines).
 local function title_lines(gui)
 	local most = 1
-	for _, title in ipairs({ T.store_item, T.empty_slot, T.selected_slot }) do most = math.max(most, #wrap(gui, title, COLUMN)) end
+	for _, title in ipairs({ T.store_item, T.empty_slot }) do most = math.max(most, #wrap(gui, title, COLUMN)) end
 	return most
 end
 local function lay_out(gui, found)
@@ -342,6 +343,11 @@ local function draw_button(gui, b, id, x, y, look, preview)
 		item_picture(gui, id + 5, px, py, b.item, faded, PICTURE, BIG)
 	end
 	local color = (look == "grey" and W.DIM) or (look == "lit" and W.VIEW) or (look == "chosen" and W.GOLD) or W.WHITE
+	-- (the slot a new item goes in: "Selected" inside its box, in front of what would come
+	-- there; asked for in play, so that the titles under the boxes are short)
+	if b.selected then
+		W.text(gui, bx + math.floor((BOX - W.text_width(gui, T.selected_slot)) / 2), y + math.floor((BOX - TEXT_INK) / 2) - TEXT_TOP, T.selected_slot, W.GOLD, z - 2)
+	end
 	local top = y + BOX + pad
 	for _, text in ipairs(b.lines) do
 		W.text(gui, x + math.floor((COLUMN - W.text_width(gui, text)) / 2), top - TEXT_TOP, text, color, z - 1)
@@ -359,11 +365,22 @@ local Carry = PC.carry
 
 local function containers(kind) return kind and PC.containers_shown(kind) or {} end
 local INDENT = (COLUMN - BOX) / 2               -- (the containers' left: the first box's)
+-- How far left of the part the buttons' columns begin (asked for in play: less room left of
+-- the first slot): the first column's title, the wider of the slots' titles, then begins at
+-- the part's left (at the game's size "Store Item", 44 wide: its box 2 in).
+local function shift(gui)
+	local widest = BOX
+	for _, title in ipairs({ T.store_item, T.empty_slot }) do
+		for _, line in ipairs(wrap(gui, title, COLUMN)) do widest = math.max(widest, W.text_width(gui, line)) end
+	end
+	return math.floor((COLUMN - widest) / 2)
+end
 
 -- The buttons' part's height, and the containers' part's (0 for none), in a part w wide.
 local function rows(gui, found, w, kind)
-	local buttons = place_buttons(found, lay_out(gui, found), w)
-	return buttons, cells_height(gui, containers(kind), w and w - INDENT)
+	local s = shift(gui)
+	local buttons = place_buttons(found, lay_out(gui, found), w and w + s)
+	return buttons, cells_height(gui, containers(kind), w and w + s - INDENT)
 end
 
 function Carry.height(gui, player, w, kind)
@@ -376,13 +393,13 @@ function Carry.min_width(gui, player, kind)
 	local kinds = containers(kind)
 	local cell = 0
 	for _, p in ipairs((cell_layout(gui, kinds, 1))) do cell = math.max(cell, INDENT + p.width) end
-	return math.max(cell, COLUMN)
+	return math.max(cell, COLUMN) - shift(gui)
 end
 function Carry.full_width(gui, player, kind)
 	local found = buttons_now(player)
 	local _, buttons = place_buttons(found, lay_out(gui, found), nil)
 	local _, _, cells = cell_layout(gui, containers(kind), nil)
-	return math.max(buttons, cells > 0 and INDENT + cells or 0)
+	return math.max(buttons, cells > 0 and INDENT + cells or 0) - shift(gui)
 end
 
 -- x, y: the left and top of the buttons' first line. more: { kind (a Mix page's: the
@@ -393,8 +410,11 @@ function Carry.draw(gui, player, x, y, w, more)
 	local pad = PC.list.padding()
 	local found = buttons_now(player)
 	local height = lay_out(gui, found)
-	place_buttons(found, height, w)
 	local row_a = rows(gui, found, w, more.kind)
+	-- (the buttons' columns from left of the part: shift)
+	local s = shift(gui)
+	x, w = x - s, w and w + s
+	place_buttons(found, height, w)
 	local target = player and PC.target_slot(player)
 	-- which button the mouse is on, and what it would store, before the containers and the
 	-- list are drawn with what that would add (Store All's area is its box)
