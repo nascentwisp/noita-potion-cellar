@@ -205,4 +205,33 @@ check(PC.cellar_open == false and panel() == nil and covers(true) == nil and log
 check(sounds_since(sounds_before) == "", "with no sound of the mod's: the game plays its own for the inventory opening")
 inventory_open = false; step(2)
 check(PC.cellar_open == false, "and stays closed when the inventory is closed again")
+
+-- The body Entangled Worlds gives a dead player ----------------------------------------------------
+-- Read in that mod's files: when its player dies it keeps the player's entity in a run value,
+-- kills it, and gives the player another entity, tagged ew_notplayer and with the player's
+-- tag too, which it kills in turn on a revive. What the cellar keeps is under the player's own
+-- entity, and an item kept under the other one would go with it. So the cellar isn't opened
+-- in that body, and closes when the player comes to be in it (asked for in play).
+add_tag(PLAYER, "ew_notplayer")
+printed = {}
+sounds_before = #sounds
+tap(KEY_CELLAR); step(2)
+check(PC.cellar_open == false and panel() == nil, "the key in that body: the cellar isn't opened")
+check(printed[#printed] == "Potion Cellar: can't be opened while dead" and sounds_since(sounds_before) == "" and log():find("the key in another mod's body for a dead player (ew_notplayer): not opened", 1, true),
+  "a message says so, with no sound, and the log has it: " .. tostring(printed[#printed]))
+inventory_open = true; step(2)
+local asked_before = comps[CONTROLS].f.mButtonFrameInventory
+tap(KEY_CELLAR); step(2)
+check(inventory_open and comps[CONTROLS].f.mButtonFrameInventory == asked_before, "with the inventory open: the key doesn't close it either")
+inventory_open = false; step(2)
+tags[PLAYER].ew_notplayer = nil
+tap(KEY_CELLAR); step(2)
+check(PC.cellar_open, "the player's own body again: the key opens it")
+add_tag(PLAYER, "ew_notplayer")
+sounds_before = #sounds
+step()
+check(PC.cellar_open == false and panel() == nil and covers(true) == nil and log():find("the player is in another mod's body for a dead player (ew_notplayer)", 1, true),
+  "open as the player comes to be in that body: it closes, its square gone")
+check(sounds_since(sounds_before) == "data/audio/Desktop/ui.bank ui/inventory_close", "with its closing sound")
+tags[PLAYER].ew_notplayer = nil
 io.write("\nall checks passed\n")

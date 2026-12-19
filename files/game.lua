@@ -120,6 +120,20 @@ local function held_fire_frame(player, open)
 	for _, line in ipairs(FIRE_LINES) do ComponentSetValue2(cc, line, 0) end
 end
 
+-- The body another mod gives a dead player: Entangled Worlds (read in its files) keeps the
+-- player's entity in a run value on a death, kills it and gives the player another entity,
+-- tagged ew_notplayer and with the player's tag too, which it kills in turn on a revive.
+-- What the cellar keeps is under the player's own entity (files/items.lua), and an item kept
+-- under the other would go with it. So the cellar isn't opened in such a body, and closes
+-- when the player comes to be in one (asked for in play). The tag it has, or nil.
+local DEAD_BODY_TAGS = { "ew_notplayer" }
+local function dead_body(player)
+	for _, tag in ipairs(DEAD_BODY_TAGS) do
+		if EntityHasTag(player, tag) then return tag end
+	end
+	return nil
+end
+
 -- Opened, the panel has focus at once, as after a press on it (asked for in play: the wheel
 -- scrolled the list only after a click on the panel). A press elsewhere still takes it away.
 local function open_cellar(player)
@@ -213,9 +227,13 @@ local function with_player()
 	-- (seen in play: opened over the inventory, the inventory stayed open under it); with it
 	-- open it has the game close it first (Closing the inventory, above)
 	local key_down = InputIsKeyDown(PC.KEY_OPEN)
+	local dead = dead_body(player)
 	if key_down and not key_was_down then
 		if PC.cellar_open then
 			close_cellar(player)
+		elseif dead then
+			PC.log("the key in another mod's body for a dead player (" .. dead .. "): not opened")
+			PC.message(PC.text.message.dead)
 		elseif not GameIsInventoryOpen() then
 			open_cellar(player)
 		elseif not closing_inventory then
@@ -228,6 +246,10 @@ local function with_player()
 	if PC.cellar_open and GameIsInventoryOpen() then
 		PC.log("the inventory opened")
 		close_cellar(player, true)
+	end
+	if PC.cellar_open and dead then
+		PC.log("the player is in another mod's body for a dead player (" .. dead .. ")")
+		close_cellar(player)
 	end
 	local open = PC.cellar_open
 	held_fire_frame(player, open)

@@ -1,6 +1,8 @@
 -- A line's tooltip, beyond the whole name of a name cut short (each asked for in play):
---   * on the Browse Cellar page, a line that is several things as one (Merge Visual Variants):
---     its name, then "Includes:" and each of them on a line of its own, indented;
+--   * on the Browse Cellar page, every substance's line: its name, then the game's id of its
+--     material ("ID: water_ice"), so that it can be looked up;
+--   * there, a line that is several things as one (Merge Visual Variants): its name, then
+--     "Includes:" and each of them on a line of its own, indented, a material with its id;
 --   * on the Retrieve Misc Items page, a stored item with something of its own that its line
 --     doesn't say: its name, then "Next Retrieved:" and that of the one a click gives back (a
 --     runestone on or off, how often an orb was kicked, the crystal key's description, what a
@@ -75,9 +77,9 @@ tap(KEY_CELLAR)
 step(3)
 
 -- Includes ---------------------------------------------------------------------------------------
-check(tip_on("Water") == "Water|Includes:\n" .. I .. "Water\n" .. I .. "Water - Temp",
-  "Merge Visual Variants ticked: the line that is Water and its colour has its name, then Includes: and each of them on a line of its own, indented")
-check(tip_on("Chilly Water") == nil, "a line that is one thing, its name whole, has none")
+check(tip_on("Water") == "Water|Includes:\n" .. I .. "Water (ID: water)\n" .. I .. "Water - Temp (ID: water_temp)",
+  "Merge Visual Variants ticked: the line that is Water and its colour has its name, then Includes: and each of them on a line of its own, indented, with the game's id of each: " .. tostring(tip_on("Water")))
+check(tip_on("Chilly Water") == "Chilly Water|ID: water_ice", "a line that is one material: its name, and the game's id of it on the next line (asked for in play): " .. tostring(tip_on("Chilly Water")))
 check(tip_on("Emerald Tablet") == "Emerald Tablet|Includes:\n" .. I .. "Emerald Tablet - Thoth\n" .. I .. "Emerald Tablet - Vol. II",
   "a set of items that only read differently, as one line: the same, with each item's own line")
 check(tip_on("Kuu") == nil, "an item on its own has none")
@@ -100,7 +102,7 @@ check(t.texts[1][3] == line_x + 16 + 16 + 10 and t.texts[2][3] == t.texts[1][3] 
   "right of the square under the mouse, 10 from it, every line beginning where the first does")
 check(t.texts[1][4] == water[4] - 5 + 2 and t.texts[2][4] == t.texts[1][4] + 11 + 2 and t.texts[3][4] == t.texts[2][4] + 13,
   "level with the line's top; the lines under the name 2 under it and 13 apart, as the game has them")
-check(t.box and t.box[2] == t.texts[1][3] - 5 and t.box[4] == 5 * #(I .. "Water - Temp") + 10 and t.box.z == -10099,
+check(t.box and t.box[2] == t.texts[1][3] - 5 and t.box[4] == 5 * #(I .. "Water - Temp (ID: water_temp)") + 10 and t.box.z == -10099,
   "in a box of data/ui_gfx/decorations/9piece0_gray.png 5 larger on every side, behind the text: " .. tostring(t.box and t.box[4]))
 local function anim(kind) for i = #anim_log, 1, -1 do if anim_log[i][1] == kind then return anim_log[i] end end end
 check(anim("fade")[2] == PC.widgets.ID.TIP_FADE and anim("fade")[3] == 0.1 and anim("fade")[5] == false and anim("scale")[3] == 0.07,
@@ -117,7 +119,7 @@ PC.panel_parts.usual.x = 520; step(3)
 water = drawn("text", "Water")
 mouse_at(water[3] + 2, water[4] + 3); step(2)
 t = own_tip()
-local width = 5 * #(I .. "Water - Temp")
+local width = 5 * #(I .. "Water - Temp (ID: water_temp)")
 check(t.texts[1][3] == water[3] - 20 + 16 - 10 - width and t.texts[2][3] == t.texts[1][3] and t.texts[3][3] == t.texts[1][3],
   "with no room for it right of the square: left of it, 10 from it, its lines still aligned to the left: " .. t.texts[1][3])
 mouse_at(20, 470); step()
@@ -125,7 +127,8 @@ PC.panel_parts.usual.x = TEST_PLACE.x; step(3)
 
 PC.set_box("merge_display", false); step(2)
 check(color_of("Water") == "0.6,0.6,0.6" and color_of("Water - Temp") == "1,1,1", "unmerged: no touch of gold, owned or not")
-check(tip_on("Water") == nil and tip_on("Emerald Tablet - Thoth") == nil, "Merge Visual Variants unticked: the lines are each one thing, with none")
+check(tip_on("Water") == "Water|ID: water" and tip_on("Water - Temp") == "Water - Temp|ID: water_temp" and tip_on("Emerald Tablet - Thoth") == nil,
+  "Merge Visual Variants unticked: the lines are each one thing: a material's with its id, an item's with none")
 PC.set_box("merge_display", true); step(2)
 
 -- Next Retrieved ---------------------------------------------------------------------------------

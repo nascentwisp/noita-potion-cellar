@@ -3,7 +3,8 @@
 -- Column Width: tests/columns.lua). Every line has its number after its name (0% for a substance there is
 -- none of: asked for in play), which takes its width and the padding from the name's room. A
 -- line whose name is cut short has a tooltip while the mouse is on it, the whole name; a
--- line whose name is whole has none.
+-- line whose name is whole has none, but on the Browse Cellar page, where every substance's
+-- line has one, for the game's id under the name (asked for in play: tests/line_tips.lua).
 dofile("tests/support/stubs.lua")
 local NAMES = { "Unstable Teleportatium", "Unstable Teleportat", "Water", "Oil" }
 function CellFactory_GetAllLiquids() return { "m1", "m2", "m3", "m4" } end
@@ -41,15 +42,15 @@ check(tips() == "", "the mouse off the list: no line has a tooltip")
 mouse_on(cut_name())
 check(tips() == "Unstable Teleportatium", "the mouse on a line whose name is cut: a tooltip, the whole name: " .. tips())
 mouse_on(drawn("text", "Unstable Teleportat"))
-check(tips() == "", "on a line whose name is whole: none: " .. tips())
+check(tips() == "Unstable Teleportat" and own_tip().lines[1] == "ID: m2", "on a line whose name is whole, on Browse Cellar: its name too, for the game's id under it: " .. tips())
 mouse_on(drawn("text", "Water"))
-check(tips() == "", "nor on a short one")
+check(tips() == "Water" and own_tip().lines[1] == "ID: m3", "and on a short one")
 
 -- A wider column: the longer name fits, and has no tooltip any more.
 PC.panel_parts.usual.w = 300; step(3)
 check(drawn("text", "Unstable Teleportatium"), "a wider panel: the longer name is whole")
 mouse_on(drawn("text", "Unstable Teleportatium"))
-check(tips() == "", "and has no tooltip")
+check(tips() == "Unstable Teleportatium", "with its tooltip, for the id")
 PC.panel_parts.usual.w = 270; step(3)
 
 -- One there is some of: how full it is takes some of the name's room, so its name is cut
@@ -68,4 +69,7 @@ cut = nil
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Unstable Tele") and w[2]:find("%.%.$") then cut = w end end
 mouse_on(cut)
 check(tips() == "Unstable Teleportatium", "a Mix page's line: the same: " .. tips())
+PC.amounts.m3 = 500; step(2)
+mouse_on(drawn("text", "Water"))
+check(tips() == "", "and there a line whose name is whole has none (no id: the cell is a slider)")
 io.write("\nall checks passed\n")

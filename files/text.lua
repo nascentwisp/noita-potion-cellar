@@ -151,6 +151,11 @@ T.panel = {
 	-- Browse Cellar, a line that is several things as one (with Merge Visual Variants ticked):
 	-- this, then each of them ("Sand", "Sand - Surface", "Blue Sand", ...)
 	includes = "Includes:",
+	-- Browse Cellar, a substance's line (always, not only while its name is cut short): under
+	-- its name the game's id of its material; and for a line that is several as one, each of
+	-- them under "Includes:" with its id
+	line_id = "ID: {id}",
+	member_id = "{name} (ID: {id})",
 	-- Retrieve Misc Items, a stored item with something of its own that its line doesn't say
 	-- (T.item.state below): this, then that of the one a click gives back
 	next_out = "Next Retrieved:",
@@ -287,6 +292,9 @@ T.substance = {
 -- message in place of {message}.
 T.message = {
 	all = "Potion Cellar: {message}",
+	-- the cellar's key pressed while the player is dead in Entangled Worlds (in the body
+	-- that mod gives a dead player): the cellar isn't opened
+	dead = "can't be opened while dead",
 	-- a click on one of the panel's boxes, {box} its name: "Show powders unticked"
 	ticked = "{box} ticked",
 	unticked = "{box} unticked",

@@ -185,14 +185,20 @@ local function merge(found)
 			m.name, m.form, m.variant, m.label = name, nil, nil, ""
 		end
 		m.lower, m.ids, m.shows = string.lower(m.name), {}, {}
-		-- (members: the lines it is, as the list has them unmerged, for its tooltip, by name)
-		m.members = {}
+		-- (members: the lines it is, as the list has them unmerged, for its tooltip, by name;
+		-- member_ids: each one's material, in the same order)
+		local members = {}
 		for _, s in ipairs(set) do
 			m.ids[#m.ids + 1] = s.id
 			m.shows[show_box(s)] = true
-			m.members[#m.members + 1] = merged_line(s)
+			members[#members + 1] = { merged_line(s), s.id }
 		end
-		table.sort(m.members, function(a, b) return string.lower(a) < string.lower(b) end)
+		table.sort(members, function(a, b)
+			if string.lower(a[1]) ~= string.lower(b[1]) then return string.lower(a[1]) < string.lower(b[1]) end
+			return a[2] < b[2]
+		end)
+		m.members, m.member_ids = {}, {}
+		for i, member in ipairs(members) do m.members[i], m.member_ids[i] = member[1], member[2] end
 		merged[#merged + 1] = m
 	end
 	table.sort(merged, function(a, b)

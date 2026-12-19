@@ -161,6 +161,9 @@ W.ID.GRID_ROW = 8000      -- + 1..: the line under that row
 
 -- A line's tooltip, while the mouse is on the line (its picture and its name's room, in the
 -- list's view): the whole name, and under it (each asked for in play):
+--   * on the Browse Cellar page, a substance's line: the game's id of its material (so that
+--     it can be looked up; a line that is several as one: each of them with its id, under
+--     "Includes:");
 --   * a line that is several things as one (Merge Visual Variants: only the Browse Cellar page
 --     merges): "Includes:" and each of them, by name;
 --   * on the Retrieve Misc Items page, a stored item with something of its own that the line
@@ -182,6 +185,17 @@ end
 local function includes(name, members)
 	if not members or #members == 0 or (#members == 1 and members[1] == name) then return nil end
 	return under(PC.text.panel.includes, members)
+end
+-- (a substance's line on Browse Cellar: its material's id, or its members with theirs)
+local function with_ids(name, s)
+	local T = PC.text.panel
+	local members = s.members
+	if not members or #members == 0 or (#members == 1 and members[1] == name) then
+		return { PC.fill(T.line_id, { id = s.ids and s.ids[1] or s.id }) }
+	end
+	local lines = {}
+	for i, member in ipairs(members) do lines[i] = PC.fill(T.member_id, { name = member, id = s.member_ids[i] }) end
+	return under(T.includes, lines)
 end
 local function line_tip(key, name, shown, more, x, y, w)
 	if not (View.mouse_in() and W.mouse_in(x, y, w, ICON_SEEN)) then return end
@@ -596,7 +610,10 @@ function List.draw(gui, player, rows, area, focus)
 					local merged = includes(cell.name, cell.s.members) ~= nil
 					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, owned and (merged and MERGED or W.WHITE) or (merged and MERGED_DIM or W.DIM), area.z)
 					List.draw_changed(gui, cx + col_w - List.changed_width(gui, percent), y + TEXT_DOWN - TEXT_TOP, percent, area.z)
-					line_tip(cell.key, cell.name, name, function() return includes(cell.name, cell.s.members) end, cx, y, col_w)
+					line_tip(cell.key, cell.name, name, function()
+						if picking then return includes(cell.name, cell.s.members) end
+						return with_ids(cell.name, cell.s)
+					end, cx, y, col_w)
 				end
 			end
 		end

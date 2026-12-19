@@ -103,10 +103,10 @@ end
 -- or more of one container). Above it a
 -- heading, as the item slots have (asked for in play: FLASKS at the top left), which the
 -- grid's room always has. choose (Mix Potions: what the new potion is made in): { chosen,
--- pick(container) }. A cell's tooltip is the mod's own, above the grid's first row, over the
--- cell (so it covers the list and the heading, as an item slot's does, and no container):
--- the game's own went down from the cell, off the screen's bottom with the cocktail's four
--- lines (seen in play).
+-- pick(container) }. A cell's tooltip is the mod's own, above the cell as an item slot's is
+-- (the second row's over the first row then: above the first row it read as the first
+-- row's, seen in play): the game's own went down from the cell, off the screen's bottom
+-- with the cocktail's four lines (seen in play).
 local BIG = 2                                   -- the pictures here: twice the list's
 local CELL_PICTURE = 16 * BIG
 local COLUMNS = 3
@@ -184,7 +184,7 @@ local function draw_cells(gui, kinds, x, y, changes, choose, heading)
 		List.draw_changed(gui, px + CELL_PICTURE + pad, py + math.floor((CELL_PICTURE - TEXT_INK) / 2) - TEXT_TOP, count_parts(kind, changes and changes[kind], color))
 		W.hit_area(gui, CELL_ID[kind] + 2, px, py, cell, CELL_PICTURE, W.z - 2)
 		if W.mouse_in(px, py, cell, CELL_PICTURE) then
-			PC.tooltip.show("container " .. kind, tip[1], tip[2], { x = px, y = y, w = cell, h = CELL_PICTURE, above = true })
+			PC.tooltip.show("container " .. kind, tip[1], tip[2], { x = px, y = py, w = cell, h = CELL_PICTURE, above = true })
 		end
 	end
 end

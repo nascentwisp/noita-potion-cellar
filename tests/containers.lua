@@ -103,27 +103,27 @@ local GOLD = "ffd966"
 check(cells() == "potion x 2#" .. GOLD .. ", jar x 0#" .. GREY .. " faded, bottle x 0#" .. GREY .. " faded, potion_alchemist x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded",
   "none of them in the cellar: every container is there all the same, the ones there is none of with a grey x 0 and their pictures faded: " .. cells())
 -- a container's tooltip: the mod's own (mod_tip), with the mouse on the container's picture;
--- lowest and highest: how far down and up its lines go
-local tip_bottom, tip_top, tip_game = 0, math.huge, false
+-- tip_top: how far up any of them goes; tip_above: every one's lines end 10 above its own cell
+local tip_top, tip_above, tip_game = math.huge, true, false
 local function tip_of(n)
   local p = store_containers()[n].picture
   mouse_at_ui(p[3] + 16, p[4] + 16); step(2)
-  local tip = mod_tip()
+  local tip, bottom = mod_tip(), 0
   for _, w in ipairs(gui_log) do
-    if w[1] == "text" and w.z == -10100 then tip_bottom, tip_top = math.max(tip_bottom, w[4] + 11), math.min(tip_top, w[4]) end
+    if w[1] == "text" and w.z == -10100 then bottom, tip_top = math.max(bottom, w[4] + 11), math.min(tip_top, w[4]) end
     tip_game = tip_game or w[1] == "tooltip"
   end
-  local first_row = store_containers()[1].picture[4]
+  tip_above = tip_above and bottom > 0 and bottom <= p[4] - 10 and bottom >= p[4] - 14
   mouse_at_ui(1, screen_ui[2] - 1); step(2)
-  return tip, first_row
+  return tip
 end
-local tips, first_row = {}, nil
-for n = 1, #store_containers() do tips[n], first_row = tip_of(n) end
+local tips = {}
+for n = 1, #store_containers() do tips[n] = tip_of(n) end
 check(not drawn("text", "Alchemist's Flask") and not drawn("text", "Jar") and not drawn("text", "Beer Bottle"), "no name beside a picture (asked for in play): it is in the tooltip")
 check(table.concat(tips, ", ") == "Potion Flask / Selected, Jar / The cellar has none, Beer Bottle / The cellar has none, Alchemist's Flask / Holds 50% of a potion / The cellar has none, Cocktail Flask / Holds 40% of a potion / Materials inside do not react / The cellar has none",
   "each has a tooltip (asked for in play): its name, what it holds when that isn't a flask's, for the cocktail that the game runs no reactions in it (asked for in play), and whether a click chooses it: " .. table.concat(tips, ", "))
-check(not tip_game and tip_top >= 7 and tip_bottom + 7 <= first_row - 3,
-  "the mod's own tooltip, above the grid's first row, so all of it is on the screen and it covers no container (seen in play: the game's own went down from the cell, the cocktail's off the screen's bottom): lines from " .. tip_top .. " to " .. tip_bottom .. ", the first row at " .. first_row)
+check(not tip_game and tip_top >= 7 and tip_above,
+  "the mod's own tooltip, right above the container's own cell (asked for in play: the second row's read as the first row's from above the first row), so all of it is on the screen (seen in play: the game's own went down from the cell, the cocktail's off the screen's bottom): the highest line at " .. tip_top)
 PC.set_page("mix_pouch"); step(2)
 check(cells() == "pouch x 1" and tip_of(1) == "Powder Pouch", "Mix Powders: the pouch alone, nothing to choose, its tooltip its name (it is drawn nowhere else)")
 PC.set_page("mix_flask"); step(2)
