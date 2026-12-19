@@ -1,10 +1,10 @@
-**Every potion and powder in one place.**
+**Every item in one place.**
 
-Potion Cellar Inventory stores what your flasks and pouches hold, by amount, and lists every liquid, powder and gas in the game, so you can see at a glance what you have and what you haven't found yet. You can mix new potions and powders from what you have stored, and store any other item you don't want to carry.
+Potion Cellar Inventory stores all your flasks and pouches, their contents, and multiple copies of other miscellaneous items. It lists every liquid, powder, gas, fire, solid and other item in the game, so you can see at a glance what you have and what you haven't found yet. You can mix new potions and powders from what you have stored, and retrieve any stored item in a few clicks.
 
-**Press the tilde key `~` (left of 1) to open the cellar.**
+**Press the tilde key `~` (left of 1) to open the Cellar.**
 
-It is the sister mod of [Spellbook Inventory](https://steamcommunity.com/sharedfiles/filedetails/?id=3840348207), which does the same for spells.
+This is the sister mod of [Spellbook Inventory](https://steamcommunity.com/sharedfiles/filedetails/?id=3840348207). What Potion Cellar does for ITEMS, Spellbook does for SPELLS.
 
 ## How it works
 
@@ -12,7 +12,7 @@ It is the sister mod of [Spellbook Inventory](https://steamcommunity.com/sharedf
 
 ## Other mods
 
-Substances added by other mods are listed, though this hasn't been tested much. Other inventory mods aren't guaranteed to work alongside this one.
+Substances added by other mods are listed, though this hasn't been tested much. Other inventory mods aren't guaranteed to work alongside this one, except of course Spellbook Inventory.
 
 ## Reporting a problem
 
