@@ -6,7 +6,8 @@ The wiki (https://noita.wiki.gg, text under CC BY-NC-SA 3.0) has a page for a ma
 a box at its top right that has a tab for each material the page covers: the tab's label, the
 material's name and its id. This reads every page with such a box through the wiki's API and
 gives each material of tests/support/game_materials.txt (the game's own list of the ones
-with a shared name) a label by one rule:
+with a shared name, and the solids and fires a flask's reactions make that share one) a
+label by one rule:
 
   * the label is its tab's label (its name on the wiki where it has no tab and the wiki's
     name isn't the game's), without the words the game's name has already ("Molten Red" on
@@ -46,6 +47,16 @@ BY_HAND = {
     "steel_static_molten": ("Static", ""),     # Molten Steel: the name alone (its solid is the game's "steel")
     "ceiling_plant_material": ("Ceiling", ""), # Seed: the name alone (the vines, met in most biomes)
 }
+# The same, for a name that a liquid or a powder shares with a solid or a fire (what only a
+# flask's reactions make): set so that the liquid or powder, the one a player meets, is the
+# name alone as far as it can be, as Ice is above. (Not chosen in play.)
+BY_HAND_SOLIDS = {
+    "concrete_sand": ("Dust", ""),                    # Concrete: the name alone
+    "concrete_static": ("", "Static"),                # Concrete - Static: the wiki's word for the solid Ice
+    "endslime_blood": ("Blood", ""),                  # Hell Slime: the name alone (the solid is Static)
+    "liquid_fire": ("Generic (Potion)", "Liquid"),    # Fire - Liquid: its page's title; Fire is the fire
+}
+BY_HAND.update(BY_HAND_SOLIDS)
 
 
 def ask(params):
@@ -182,7 +193,8 @@ def main():
         "-- another: the material's id, then its label among the materials of that name (\"\" for",
         "-- the one that is the name alone). Made by dev/wiki_labels.py, which has the rule, from",
         "-- the wiki's material pages as they were on " + today + ": not edited by hand.",
-        "-- (" + ", ".join(sorted(BY_HAND)) + ": as the script's own list has them, chosen in play.)",
+        "-- (" + ", ".join(sorted(set(BY_HAND) - set(BY_HAND_SOLIDS))) + ": as the script's own list has them, chosen in play.)",
+        "-- (" + ", ".join(sorted(BY_HAND_SOLIDS)) + ": as its second list has them, so that a liquid or powder is the name alone beside a solid or a fire.)",
         "-- The labels are the wiki's (https://noita.wiki.gg, CC BY-NC-SA 3.0).",
         "PC.wiki_labels = {",
     ]

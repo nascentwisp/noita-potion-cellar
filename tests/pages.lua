@@ -90,8 +90,8 @@ click = { match = "(x) Retrieve Misc Items" }; step(3); click = nil
 check(#printed == 0 and settings["potion_cellar.page"] == "retrieve", "a click on the name of the page shown does nothing")
 click = { match = "( ) Browse Cellar" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "view" and printed[#printed] == "Potion Cellar: Browse Cellar selected", "a click on another: kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
-check(boxes() == 6 and #store_containers() == 0 and #store_buttons() == 0 and drawn("text", "Bone Dust") and drawn("text", "Oil"),
-  "Browse Cellar: no lines of its own, the six boxes, and the substances")
+check(boxes() == 8 and #store_containers() == 0 and #store_buttons() == 0 and drawn("text", "Bone Dust") and drawn("text", "Oil"),
+  "Browse Cellar: no lines of its own, the eight boxes, and the substances")
 -- (asked for in play: "Display Options:" and its two boxes, then "Filter By Type:" and its four, then
 -- the filter box)
 local options, by_type = drawn("text", "Display Options:"), drawn("text", "Filter By Type:")
@@ -134,15 +134,15 @@ check(drawn("text", "Filter By Name..."), "the filter box on the Retrieve page t
 PC.set_page("mix_flask"); step(2)
 check(drawn("text", "Retrieve Empty") and #store_containers() > 0 and drawn("text", "Filter By Name..."), "and on a Mix page, with its flask and button")
 settings["potion_cellar.page"] = "cupboard"; step(3)
-check(drawn("button", "(x) Browse Cellar") and boxes() == 6, "a page the mod hasn't, in the setting: Browse Cellar")
+check(drawn("button", "(x) Browse Cellar") and boxes() == 8, "a page the mod hasn't, in the setting: Browse Cellar")
 
 -- The settings menu's part ---------------------------------------------------------------------
 local f = assert(io.open("settings.lua", "rb")); local menu = f:read("*a"); f:close()
 local at, in_order = 0, true
-for _, id in ipairs({ "show_unowned", "merge_display", "show_gases", "show_liquids", "show_solids", "show_misc" }) do
+for _, id in ipairs({ "show_unowned", "merge_display", "show_gases", "show_liquids", "show_solids", "show_static", "show_fire", "show_misc" }) do
   local found = menu:find('id = "' .. id .. '"', 1, true)
   if not found or found < at then in_order = false else at = found end
   if not menu:find('name = "' .. PC.text.name[id] .. '"', 1, true) then in_order = false end
 end
-check(in_order and menu:find('id = "page"', 1, true), "the settings menu has the six boxes, in the panel's order and by its names, and keeps the page")
+check(in_order and menu:find('id = "page"', 1, true), "the settings menu has the eight boxes, in the panel's order and by its names, and keeps the page")
 io.write("\nall checks passed\n")

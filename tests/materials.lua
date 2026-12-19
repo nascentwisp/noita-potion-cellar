@@ -181,6 +181,6 @@ PC.set_filter("")
 PC.flush_log()
 local log = globals["potion_cellar_debug_log"] or ""
 check(log:find("the game's material files read: 2 files, 36 materials, 5 reactions", 1, true), "the log says what was read")
-check(log:find("the game has 36 substances (liquids, powders and gases), 22 with the ones that behave alike as one", 1, true),
+check(log:find("the game has 36 substances (0 of them solids and fires, which a flask can come to hold), 22 with the ones that behave alike as one", 1, true),
   "and how many lines there are with the ones that are alike merged")
 io.write("\nall checks passed\n")

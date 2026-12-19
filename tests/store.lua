@@ -344,9 +344,9 @@ check(drawn("text", "116%") and not drawn("text", "66%") and pictures("Water").f
 PC.set_box("merge_display", false); step()
 
 -- What isn't the game's plain flask ------------------------------------------------------------
--- (a flask of another look and a flask holding a material the list hasn't are each kept
--- whole, as any other item is: tests/misc_items.lua has those. None is poured into the
--- amounts. A potion mimic that is carried, an enemy, stays where it is. The game's jar is a
+-- (a flask of another look is kept whole, as any other item is: tests/misc_items.lua has
+-- those; it isn't poured into the amounts. A flask holding a material none of the game's
+-- lists gives is poured in as any other: tests/reaction_products.lua. A potion mimic that is carried, an enemy, stays where it is. The game's jar is a
 -- container of its own: tests/jar.lua.)
 local before = PC.empties.flask
 local jar = make_container("flask", { water = 100 }, { sprite = "data/ui_gfx/items/beer_bottle.png" })
@@ -363,10 +363,13 @@ PC.set_page("view"); step(2)
 printed = {}
 store_all()
 local function whole(e) local c = comps[EntityGetFirstComponentIncludingDisabled(e, "MaterialInventoryComponent")].f.count_per_material_type; local n = 0; for _, v in ipairs(c) do n = n + v end; return EntityGetIsAlive(e) and n end
-check(whole(jar) == 100 and whole(fire) == 105 and EntityGetParent(jar) ~= INV_QUICK and EntityGetParent(fire) ~= INV_QUICK,
-  "stored: the flask of another look and the flask with a material the list hasn't leave the inventory whole, holding what they held")
-check(EntityGetParent(other) == INV_QUICK and EntityGetParent(mimic) == INV_QUICK and whole(mimic) == 100 and PC.empties.flask == before and PC.amounts.water == 658 and PC.amounts.fire == nil and #printed == 2 and printed[1]:find(" stored$") and printed[2]:find(" stored$"),
-  "the other mod's and the potion mimic stay, and nothing is added to the amounts or the empty flasks")
+check(whole(jar) == 100 and EntityGetParent(jar) ~= INV_QUICK, "stored: the flask of another look leaves the inventory whole, holding what it held")
+check(not EntityGetIsAlive(fire) and PC.empties.flask == before + 1 and PC.amounts.water == 758 and PC.amounts.fire == 5,
+  "the flask with a material none of the game's lists gives is poured in: an empty flask more, and what it held in the amounts")
+check(EntityGetParent(other) == INV_QUICK and EntityGetParent(mimic) == INV_QUICK and whole(mimic) == 100 and #printed == 2 and printed[1]:find(" stored$") and printed[2]:find(" stored$"),
+  "the other mod's and the potion mimic stay")
+-- (as it was before that flask, for what follows)
+PC.empties.flask, PC.amounts.water, PC.amounts.fire = before, 658, nil
 local empty = make_container("flask", {})
 step()
 store_all()

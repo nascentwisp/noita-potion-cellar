@@ -1,8 +1,9 @@
 -- What the Noita wiki calls each of the game's materials that shares its name with
 -- another: the material's id, then its label among the materials of that name ("" for
 -- the one that is the name alone). Made by dev/wiki_labels.py, which has the rule, from
--- the wiki's material pages as they were on 2026-12-18: not edited by hand.
+-- the wiki's material pages as they were on 2026-12-19: not edited by hand.
 -- (ceiling_plant_material, ice, meat_slime_sand, mushroom, shock_powder, steel_static_molten: as the script's own list has them, chosen in play.)
+-- (concrete_sand, concrete_static, endslime_blood, liquid_fire: as its second list has them, so that a liquid or powder is the name alone beside a solid or a fire.)
 -- The labels are the wiki's (https://noita.wiki.gg, CC BY-NC-SA 3.0).
 PC.wiki_labels = {
 	-- molten metal
@@ -51,6 +52,7 @@ PC.wiki_labels = {
 	-- ice
 	ice = "",
 	grass_ice = "Frozen",
+	ice_static = "Static",
 	-- magical liquid
 	plasma_fading = "",
 	plasma_fading_bright = "Bright",
@@ -120,4 +122,30 @@ PC.wiki_labels = {
 	radioactive_liquid = "",
 	radioactive_liquid_fading = "Fading",
 	radioactive_liquid_yellow = "Yellow",
+	-- concrete
+	concrete_sand = "",
+	concrete_static = "Static",
+	-- fire
+	fire = "",
+	fire_blue = "Blue",
+	flame = "Flame",
+	liquid_fire = "Liquid",
+	-- hell slime
+	endslime_blood = "",
+	endslime = "Static",
+	-- spark
+	spark = "",
+	spark_blue = "Blue",
+	spark_green_bright = "Bright Green",
+	spark_purple_bright = "Bright Purple",
+	spark_red_bright = "Bright Red",
+	spark_white_bright = "Bright White",
+	spark_blue_dark = "Dark Blue",
+	spark_green = "Green",
+	spark_player = "Player",
+	spark_purple = "Purple",
+	spark_red = "Red",
+	spark_teal = "Teal",
+	spark_white = "White",
+	spark_yellow = "Yellow",
 }

@@ -54,14 +54,15 @@ end
 
 -- The Browse Cellar page's boxes, each a mod setting of the same name (settings.lua), ticked
 -- or not as PC.BOX_USUAL has it until it is changed: "Show Gases", "Show Liquids", "Show Powders" (the powders: what has
--- a pouch) and "Show Misc Items" (the stored items that aren't flasks or pouches) say what
--- is listed; "Show Unowned" (the substances there is none of are listed too, faded);
+-- a pouch; its setting is show_solids), "Show Solids" and "Show Fire" (what only a flask's
+-- reactions make: rock, fire; the settings show_static and show_fire) and "Show Misc Items"
+-- (the stored items that aren't flasks or pouches) say what is listed; "Show Unowned" (the substances there is none of are listed too, faded);
 -- "Merge Visual Variants" (the things that are the same thing and only look or read
 -- different are one line). A click on a box says so in a message.
-PC.BOXES = { "show_unowned", "merge_display", "show_gases", "show_liquids", "show_solids", "show_misc" }
+PC.BOXES = { "show_unowned", "merge_display", "show_gases", "show_liquids", "show_solids", "show_static", "show_fire", "show_misc" }
 -- (how each is until it is changed, as settings.lua has it: the gases and the liquids are
 -- listed, chosen in play)
-PC.BOX_USUAL = { show_gases = true, show_liquids = true, show_solids = false, show_misc = false, show_unowned = true, merge_display = true }
+PC.BOX_USUAL = { show_gases = true, show_liquids = true, show_solids = false, show_static = false, show_fire = false, show_misc = false, show_unowned = true, merge_display = true }
 function PC.box(id)
 	local on = PC.setting(id)
 	if on == nil then return PC.BOX_USUAL[id] end
@@ -75,7 +76,8 @@ end
 
 -- What the page shown lists, in the boxes' terms: on the Browse Cellar page, as its boxes say.
 -- A Mix page lists as if "Show Unowned" and the Merge box were unticked, with the liquids
--- and gases (Mix Potions) or the solids (Mix Powders): asked for in play. pick is then what
+-- and gases (Mix Potions: and the solids and fires, which only a flask comes to hold) or
+-- the powders (Mix Powders): asked for in play. pick is then what
 -- its lines are sliders for, "flask" or "pouch". The Retrieve page lists the misc items only.
 -- (One table, filled anew each time it is asked for.)
 local MIXES = { mix_flask = "flask", mix_pouch = "pouch" }
@@ -86,7 +88,7 @@ function PC.view()
 	for _, box in ipairs(PC.BOXES) do
 		if page == "view" then view[box] = PC.box(box) else view[box] = false end
 	end
-	if view.pick == "flask" then view.show_gases, view.show_liquids = true, true end
+	if view.pick == "flask" then view.show_gases, view.show_liquids, view.show_static, view.show_fire = true, true, true, true end
 	if view.pick == "pouch" then view.show_solids = true end
 	if page == "retrieve" then view.show_misc = true end
 	return view

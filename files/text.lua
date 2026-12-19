@@ -15,6 +15,10 @@ T.name = {
 	show_liquids = "Show Liquids",
 	-- lists the powders: what has a pouch
 	show_solids = "Show Powders",
+	-- lists the solids: what only reactions inside a flask make (rock, from lava and water)
+	show_static = "Show Solids",
+	-- lists the fires, which reactions inside a flask make too
+	show_fire = "Show Fire",
 	-- lists the stored items that aren't flasks or pouches
 	show_misc = "Show Misc Items",
 	-- lists the substances you have none of too, faded
@@ -44,14 +48,17 @@ T.panel = {
 	page_other = "( ) {page}",
 	-- the filter box while it is empty
 	filter_empty = "Filter By Name...",
-	-- Browse Cellar, the second line of boxes: this label, then the four boxes that say what is
+	-- Browse Cellar, the second line of boxes: this label, then the six boxes that say what is
 	-- listed, each with its short name here: "Filter By Type: [x] Gases  [x] Liquids  [x] Powders
-	-- [x] Misc" (their messages and settings have the whole names, T.name above)
+	-- [x] Solids  [x] Fire  [x] Misc" (their messages and settings have the whole names, T.name
+	-- above)
 	show = "Filter By Type:",
 	show_box = {
 		show_gases = "Gases",
 		show_liquids = "Liquids",
 		show_solids = "Powders",
+		show_static = "Solids",
+		show_fire = "Fire",
 		show_misc = "Misc",
 	},
 	-- in place of the list, on every page, when nothing is left to list: the page's boxes

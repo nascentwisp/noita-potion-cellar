@@ -353,6 +353,14 @@ end
 material_types[#material_types + 1] = "fire"
 -- A material's id by its type, as the game counts them: from 0.
 function CellFactory_GetName(t) return material_types[t + 1] end
+-- One more material of the game's, for a test (before load_mod): its id, the name the game
+-- shows for it, and the list that gives it ("liquids", "sands" or "gases"; none: the game has
+-- it and none of the three lists gives it, as rock).
+function game_material(id, name, list)
+  material_types[#material_types + 1] = id
+  UI_NAMES[id] = name
+  if list then table.insert(MATERIALS[list], id) end
+end
 
 -- A flask or a pouch the player carries, as the game's are: kind "flask" or "pouch";
 -- contents: by material id, how much. opts.sprite: another picture in the inventory;

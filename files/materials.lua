@@ -91,7 +91,20 @@ local function sorted_pairs_text(t, skip)
 	return table.concat(parts, "\n")
 end
 
-local facts = nil   -- by material id: { behaviour, color, texture }
+local facts = nil   -- by material id: { behaviour, color, texture, type, tags }
+local reacting = {}  -- the files' reactions: { ins, outs }, each a list of what the file names
+
+-- What the files say a material is: "fire" and "gas" (its cell_type), "box" (cell_type solid:
+-- the stuff of things that move as bodies), and of the rest (cell_type liquid, also where none
+-- is given) "static" for one that stays where it is (liquid_static: rock), "powder" for one
+-- that piles up (liquid_sand), else "liquid".
+local function type_of(attrs)
+	local cell = attrs.cell_type or "liquid"
+	if cell == "fire" or cell == "gas" then return cell end
+	if cell == "solid" then return "box" end
+	if attrs.liquid_static == "1" then return "static" end
+	return attrs.liquid_sand == "1" and "powder" or "liquid"
+end
 
 local function read()
 	local materials, reactions, files = {}, {}, 0
@@ -204,8 +217,19 @@ local function read()
 		found[id] = {
 			behaviour = sorted_pairs_text(attrs, skip) .. "\n--\n" .. sorted_pairs_text(r.inside, LOOKS_INSIDE) .. "\n--\n" .. reactions_text(id),
 			color = looks.color, texture = looks.texture,
+			type = type_of(r.attrs), tags = {},
 		}
+		for tag in string.gmatch(r.attrs.tags or "", "%[[^%]]*%]") do found[id].tags[tag] = true end
 		count = count + 1
+	end
+	reacting = {}
+	for _, e in ipairs(reactions) do
+		local ins, outs = {}, {}
+		for n = 1, 3 do
+			ins[#ins + 1] = e.attrs["input_cell" .. n]
+			outs[#outs + 1] = e.attrs["output_cell" .. n]
+		end
+		reacting[#reacting + 1] = { ins = ins, outs = outs }
 	end
 	PC.log("the game's material files read: " .. files .. " files, " .. count .. " materials, " .. #reactions .. " reactions")
 	return found
@@ -219,4 +243,76 @@ end
 function PC.material_facts(id)
 	if not facts then facts = read() end
 	return facts[id]
+end
+
+-- What the files' reactions can make of a set of materials (ids, a list) that the set hasn't:
+-- their ids, by the alphabet. A flask runs the game's reactions among what it holds (read in
+-- the game's files: its MaterialInventoryComponent has do_reactions; the pouch's hasn't), so
+-- this is what a flask can come to hold that nothing takes up from the world: lava and water
+-- are rock and steam. A reaction counts when the set, with what was made already, has a
+-- material for each thing it names going in; one that needs air doesn't (a flask has none).
+-- What goes in or comes out is a material's name, "[tag]" (any material with the tag) or
+-- "[tag]_molten" (the material named so after one with the tag). A tag coming out that also
+-- went in is the materials that went in; one that didn't is every material with it, which
+-- may be more than the game makes (which of them it takes wasn't read): the list then has a
+-- line too many, never one too few.
+function PC.reaction_products(ids)
+	if not facts then facts = read() end
+	local has, made = {}, {}
+	for _, id in ipairs(ids) do has[id] = true end
+	-- the materials a name stands for: { [material] = the one it is named after }
+	local function named(spec)
+		local tag, rest = string.match(spec, "^(%[[^%]]*%])(.*)$")
+		if not tag then return facts[spec] and { [spec] = spec } or {} end
+		local found = {}
+		for id, f in pairs(facts) do
+			if f.tags[tag] and facts[id .. rest] then found[id .. rest] = id end
+		end
+		return found
+	end
+	local changed = true
+	while changed do
+		changed = false
+		for _, r in ipairs(reacting) do
+			local went, fits = {}, true
+			for _, spec in ipairs(r.ins) do
+				local any = false
+				if spec ~= "air" then
+					local tag = string.match(spec, "^(%[[^%]]*%])")
+					for id, base in pairs(named(spec)) do
+						if has[id] then
+							any = true
+							if tag then
+								went[tag] = went[tag] or {}
+								went[tag][base] = true
+							end
+						end
+					end
+				end
+				fits = fits and any
+			end
+			if fits then
+				for _, spec in ipairs(r.outs) do
+					local tag, rest = string.match(spec, "^(%[[^%]]*%])(.*)$")
+					local new = {}
+					if tag and went[tag] then
+						for base in pairs(went[tag]) do
+							if facts[base .. rest] then new[base .. rest] = true end
+						end
+					elseif spec ~= "air" then
+						for id in pairs(named(spec)) do new[id] = true end
+					end
+					for id in pairs(new) do
+						if not has[id] then
+							has[id] = true
+							made[#made + 1] = id
+							changed = true
+						end
+					end
+				end
+			end
+		end
+	end
+	table.sort(made)
+	return made
 end

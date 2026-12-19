@@ -1,5 +1,6 @@
 -- The names in the list for the game's own materials that share a name with another (as read
--- from the game: tests/support/game_materials.txt), with the mod's own text and its table of
+-- from the game: tests/support/game_materials.txt; the solids and fires a flask's reactions
+-- make are among them), with the mod's own text and its table of
 -- what the Noita wiki calls each (files/wiki_labels.lua, chosen in play as the reference):
 -- a line is the game's name, alone or with the wiki's label after a dash; every line reads
 -- differently; none has brackets (nothing in a line says which materials are the same stuff:
@@ -22,7 +23,7 @@ load_mod()
 print = function() end
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 
-check(#MATERIALS == 87, "the game's materials with a shared name: " .. #MATERIALS)
+check(#MATERIALS == 110, "the game's materials with a shared name: " .. #MATERIALS)
 local list = PC.substances()
 local seen, twice, longest, name_of = {}, nil, "", {}
 for _, s in ipairs(list) do
@@ -32,16 +33,16 @@ for _, s in ipairs(list) do
   name_of[s.id] = s.name
   if #s.name > #longest then longest = s.name end
 end
-check(#list == 87 and twice == nil, "each has a line, and no two lines read the same" .. (twice and (": " .. twice) or ""))
+check(#list == 110 and twice == nil, "each has a line, and no two lines read the same" .. (twice and (": " .. twice) or ""))
 check(PC.text.substance.label == nil, "the text gives no material a label of its own")
--- the table: the game's 87 and no other
+-- the table: the game's 110 and no other
 local in_table, not_in_game, not_in_table = 0, {}, {}
 for id in pairs(PC.wiki_labels) do
   in_table = in_table + 1
   if not is_id[id] then not_in_game[#not_in_game + 1] = id end
 end
 for _, m in ipairs(MATERIALS) do if PC.wiki_labels[m[1]] == nil then not_in_table[#not_in_table + 1] = m[1] end end
-check(in_table == 87 and #not_in_game == 0 and #not_in_table == 0,
+check(in_table == 110 and #not_in_game == 0 and #not_in_table == 0,
   "the wiki's table has each of them and nothing else" .. table.concat(not_in_game, " ") .. table.concat(not_in_table, " "))
 -- every line is the name, with the table's label after a dash where it has one
 local off, plain = {}, 0
@@ -53,7 +54,7 @@ for _, s in ipairs(list) do
   if s.name:find("[()]") then off[#off + 1] = s.name .. " has brackets" end
 end
 check(#off == 0, "a line is the game's name with the wiki's label after a dash, the name alone where the label is empty; no brackets" .. (#off > 0 and (": " .. table.concat(off, "; ")) or ""))
-check(plain == 25, "25 of the 28 names have a line that is the name alone: " .. plain)
+check(plain == 29, "29 of the 32 names have a line that is the name alone: " .. plain)
 check(name_of["steel_static_molten"] == "Molten Steel" and name_of["steel_rust_molten"] == "Molten Steel - Prop" and name_of["ceiling_plant_material"] == "Seed" and name_of["spore"] == "Seed - Spore",
   "the wiki's Static and Ceiling are the name alone (chosen in play): Molten Steel, Seed")
 check(name_of["mushroom"] == "Fungal Spore" and name_of["ice"] == "Ice" and name_of["grass_ice"] == "Ice - Frozen" and name_of["mushroom_seed"] == "Fungal Spore - Seed",
@@ -69,5 +70,11 @@ check(name_of["steelsmoke_static_molten"] == "Molten Steel - Smoking" and name_o
   "two of a name with one label on different pages of the wiki: the page's word before it")
 check(name_of["sandstone_surface"] == "Sandstone - Surface", "one with no tab on the wiki: its name there")
 check(name_of["shock_powder"] == "Fungal Soil - Shock", "the wiki's Shock Powder is Shock here (chosen in play: every soil is a powder)")
+-- a name a liquid or a powder shares with a solid or a fire
+check(name_of["ice_static"] == "Ice - Static" and name_of["concrete_sand"] == "Concrete" and name_of["concrete_static"] == "Concrete - Static" and name_of["endslime_blood"] == "Hell Slime" and name_of["endslime"] == "Hell Slime - Static",
+  "a powder's name that a solid has too: the powder is the name alone, the solid has the wiki's Static: Ice, Concrete, Hell Slime")
+check(name_of["fire"] == "Fire" and name_of["liquid_fire"] == "Fire - Liquid" and name_of["fire_blue"] == "Fire - Blue" and name_of["flame"] == "Fire - Flame",
+  "the game's name for the fires and for a liquid: Fire is the fire, the liquid Fire - Liquid")
+check(name_of["spark"] == "Spark" and name_of["spark_blue_dark"] == "Spark - Dark Blue" and name_of["spark_player"] == "Spark - Player", "the sparks: the wiki's tabs")
 io.write("    the longest: ", longest, " (", #longest, " letters)\n")
 io.write("\nall checks passed\n")

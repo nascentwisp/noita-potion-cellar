@@ -140,6 +140,9 @@ function PC.load_cellar()
 		end
 	end
 	PC.settle_picked()
+	-- (what the cellar holds has a line, also what neither the game's lists nor its reactions
+	-- give)
+	for id in pairs(PC.amounts) do PC.substance_know(id) end
 	local kinds = 0
 	for _ in pairs(PC.amounts) do kinds = kinds + 1 end
 	local others = 0

@@ -7,7 +7,7 @@
 PC = PC or {}
 PC.kit = {
 	mod = "potion_cellar", name = "Potion Cellar", run = "potion_cellar_",
-	log_settings = { "page", "show_gases", "show_liquids", "show_solids", "show_misc", "show_unowned", "merge_display", "infinite", "panel_pad" },
+	log_settings = { "page", "show_gases", "show_liquids", "show_solids", "show_static", "show_fire", "show_misc", "show_unowned", "merge_display", "infinite", "panel_pad" },
 }
 KIT_HOST = PC
 
@@ -17,7 +17,7 @@ for _, file in ipairs({
 	"core", "material_defaults", "texture_colors", "materials",   -- the mod's text and the filter's; the game's own values for a material's properties; the colours of its materials' pictures; what its files say of each material
 	"flask_fills",                              -- which materials the game's scripts fill a flask with
 	"wiki_labels",                              -- what the Noita wiki calls each material of a shared name
-	"substances", "cellar",                     -- the game's liquids, powders and gases; what the cellar holds
+	"substances", "cellar",                     -- the game's liquids, powders and gases, and what a flask's reactions make of them; what the cellar holds
 	"item_files", "game_items",                 -- the game's files of the items a player carries; what each is called and its picture
 	"items", "game",                            -- the player's items; each frame's order
 	"kit/widgets", "kit/mouse", "kit/search", "kit/list_view", "kit/panel",   -- the kit: drawing helpers, the mouse, the panel with its search box and its list's view

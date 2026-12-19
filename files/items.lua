@@ -40,8 +40,7 @@
 --     flask or pouch. The entity is removed. So are the game's other flasks (asked for in
 --     play: containers too): the jar, the beer bottle, the alchemist's flask and the
 --     cocktail, each one more empty one of its own.
---   * Any other item (a stone, a book, a flask of another make, a flask or a jar holding a
---     material the list hasn't) is kept as it is: the entity itself is moved from the
+--   * Any other item (a stone, a book, a flask of another make) is kept as it is: the entity itself is moved from the
 --     inventory to a child of the player made for them ("potion_cellar_items"), so whatever
 --     it holds or remembers stays with it, and it is saved with the player. Nothing of it is
 --     changed: it is left as the game has a carried item that isn't held. (Another mod with
@@ -83,15 +82,9 @@ local function other_mod_has(e)
 	return nil
 end
 
--- The materials the list has a line for.
-local listed = nil
-local function in_list(id)
-	if not listed then
-		listed = {}
-		for _, s in ipairs(PC.substances()) do listed[s.id] = true end
-	end
-	return listed[id] == true
-end
+-- Whether the list has a line for a material: it has one for every material the game knows,
+-- from when a carried flask is read holding it (PC.substance_know).
+local function in_list(id) return PC.substance_know(id) end
 
 -- What an item is called and its picture in the inventory: the name the game shows for it
 -- (its ItemComponent's, else its UIInfoComponent's, else its AbilityComponent's; every word
@@ -180,10 +173,12 @@ end
 -- gives it while it is held: PC.game_item_name), key and family (its list line's: PC.item_line)
 -- }, and
 --   * kind "flask", "pouch", "jar", "bottle", "alchemist" or "cocktail" (KINDS, above), one
---     holding only materials the list has: contents (by material id: how much) and total;
---   * kind "misc", anything else: also one of those holding a material the list hasn't (a
---     solid or a fire: cursed rock that lava and Greed Cursed Liquid made in the bottle),
---     which is kept whole under the game's name for it.
+--     holding only materials the list has: contents (by material id: how much) and total. A
+--     material it holds that the list hadn't is given a line here (PC.substance_know: asked
+--     for in play, when flasks of cursed rock, which lava and Greed Cursed Liquid had made in
+--     the bottle, were kept whole under the game's name "Potion");
+--   * kind "misc", anything else: also one of those holding a material the game doesn't
+--     know, which is kept whole under the game's name for it.
 -- nil for a wand and for what isn't alive.
 local function item_of(item)
 	if not item or item == 0 or not EntityGetIsAlive(item) or EntityHasTag(item, "wand") then return nil end

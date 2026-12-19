@@ -2,6 +2,11 @@
 -- shows for it: the lines of the panel's list (how much the cellar has of each is
 -- files/cellar.lua's). (Gases are here though nothing in the game takes one up into a flask:
 -- a liquid's gas is looked for beside it; asked for in play, when Healium wasn't in the list.)
+-- And what a flask can come to hold besides (asked for in play, when a flask of lava and
+-- Greed Cursed Liquid had turned to cursed rock): the game runs its reactions inside a flask,
+-- so the list also has every material those can make of the others (PC.reaction_products,
+-- files/materials.lua: the solids, as rock, and the fires), and any other material the game
+-- knows that the cellar or a carried flask is found to hold (PC.substance_know).
 
 -- The game's own lists (without the static materials and the ones only used for particle
 -- effects), each material by its id. A material's name is its ui_name translated ("$mat_water"
@@ -80,6 +85,7 @@ end
 --   * A gas has the flask too: nothing in the game takes a gas up from the world, but a flask
 --     can hold one (its own definition says what a gas in it does when it is poured). The
 --     gases have a box of their own all the same, "Show Gases" (asked for in play).
+--   * A solid and a fire have the flask too: only a flask's reactions make them.
 --   * A powder has a pouch. The game draws every pouch alike, whatever is in it, so the
 --     pouch here is a grey one of the mod's own (made from the game's), tinted with what the
 --     powder looks like in the world: the average colour of the picture it is drawn with
@@ -123,9 +129,12 @@ local function potion_line(own) return PC.fill(PC.text.substance.form.potion, { 
 -- The box that lists a material: "Show Powders" for a powder (its line with the pouch),
 -- "Show Gases" for a gas, "Show Liquids" for a liquid and for the flask's line of a powder
 -- the game fills flasks with.
+-- "Show Solids" for a solid (its setting is show_static: show_solids was the powders' before
+-- there were solids) and "Show Fire" for a fire.
+local OWN_BOX = { gas = "show_gases", solid = "show_static", fire = "show_fire" }
 local function show_box(s)
 	if s.kind == "powder" and not s.potion then return "show_solids" end
-	return s.kind == "gas" and "show_gases" or "show_liquids"
+	return OWN_BOX[s.kind] or "show_liquids"
 end
 
 local function merged_line(s)
@@ -193,11 +202,23 @@ local function merge(found)
 	return merged
 end
 
-local list, display_merged = nil, nil
+local list, display_merged, by_id = nil, nil, nil
+-- (the materials with a line because the cellar or a carried flask holds them)
+local extra = {}
+-- What kind of substance a material outside the game's three lists is, by what the game's
+-- files say it is: a fire, a gas, a powder, a liquid, and "solid" for the rest (what stays
+-- where it is, as rock, and the stuff of bodies).
+local KIND = { fire = "fire", gas = "gas", powder = "powder", liquid = "liquid" }
+local function kind_of(id)
+	local facts = PC.material_facts(id)
+	return facts and KIND[facts.type] or "solid"
+end
 local function read()
-	local found, by_name, by_line = {}, {}, {}
+	local found, by_name, by_line, has = {}, {}, {}, {}
 	local function add(kind, ids)
 		for _, id in ipairs(ids or {}) do
+			if has[id] then goto next end
+			has[id] = true
 			local name = GameTextGetTranslatedOrNot(CellFactory_GetUIName(CellFactory_GetType(id)))
 			if name == nil or name == "" then name = id end
 			name = capitals(name)
@@ -205,11 +226,18 @@ local function read()
 			found[#found + 1] = s
 			by_name[name] = by_name[name] or {}
 			table.insert(by_name[name], s)
+			::next::
 		end
 	end
 	add("liquid", CellFactory_GetAllLiquids(false, false))
 	add("powder", CellFactory_GetAllSands(false, false))
 	add("gas", CellFactory_GetAllGases(false, false))
+	-- what the game's reactions can make of those, and what was found in a flask
+	local listed = {}
+	for i, s in ipairs(found) do listed[i] = s.id end
+	for _, more in ipairs({ PC.reaction_products(listed), extra }) do
+		for _, id in ipairs(more) do add(kind_of(id), { id }) end
+	end
 	for _, group in pairs(by_name) do
 		if #group > 1 then tell_apart(group) end
 	end
@@ -247,13 +275,15 @@ local function read()
 	return found
 end
 
--- Every substance, in the order the panel lists them: { id, kind ("liquid", "powder" or "gas"), name
+-- Every substance, in the order the panel lists them: { id, kind ("liquid", "powder", "gas",
+-- "solid" or "fire"), name
 -- (what its line reads), material (the game's name alone), label (what tells it apart from the
 -- others of that name, "" for the plain one), and for a line that isn't the name alone: form
 -- (the text's form of it) with variant (what the form is filled with), icon
 -- ("flask" or "pouch": its picture) and tint (the picture's colour, { red, green, blue }, or
 -- nil for none), n (its place in this list), ids (its material, in a list) and shows (the
--- box that lists it, as a set: show_liquids, show_gases or show_solids) }.
+-- box that lists it, as a set: show_liquids, show_gases, show_solids (a powder), show_static
+-- (a solid) or show_fire) }.
 -- A powder the game itself fills flasks with is in the list twice: as itself, and with
 -- potion = true, the flask and a line of its own ("Gold", "Gold Potion"). The two are one
 -- material, with the one id: whatever is kept of a substance (how much of it there is) is
@@ -266,7 +296,9 @@ function PC.substances()
 		list = read()
 		display_merged = merge(list)
 		local function materials(t) local n = 0; for _, s in ipairs(t) do if not s.potion then n = n + 1 end end; return n end
-		PC.log("the game has " .. materials(list) .. " substances (liquids, powders and gases), " .. materials(display_merged) .. " with the ones that behave alike as one")
+		local made = 0
+		for _, s in ipairs(list) do if s.kind == "solid" or s.kind == "fire" then made = made + 1 end end
+		PC.log("the game has " .. materials(list) .. " substances (" .. made .. " of them solids and fires, which a flask can come to hold), " .. materials(display_merged) .. " with the ones that behave alike as one")
 		if PC.POTION_LINES then PC.log((#list - materials(list)) .. " powders the game fills flasks with have a line with a flask too") end
 	end
 	return list
@@ -306,7 +338,6 @@ end
 
 -- A material's own line: the substance of the whole list that stands for it alone (for a
 -- powder with a second line, its own, with the pouch), or nil.
-local by_id = nil
 function PC.substance_of(id)
 	if not by_id then
 		by_id = {}
@@ -315,4 +346,18 @@ function PC.substance_of(id)
 		end
 	end
 	return by_id[id]
+end
+
+-- Whether a material has a line, giving it one if the game knows the material: what a flask
+-- is found to hold that the lists and the reactions didn't give (another mod's reaction, a
+-- flask filled by a script). The list is then read anew, with it. False for a material the
+-- game doesn't know.
+function PC.substance_know(id)
+	if PC.substance_of(id) then return true end
+	local n = CellFactory_GetType(id)
+	if not n or n < 0 then return false end
+	extra[#extra + 1] = id
+	list, display_merged, by_id = nil, nil, nil
+	PC.log("a material the list hadn't, given a line: " .. id)
+	return PC.substance_of(id) ~= nil
 end

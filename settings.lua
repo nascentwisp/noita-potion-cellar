@@ -24,6 +24,14 @@ local T = {
 		name = "Show Powders",
 		tip = "List the powders: what a pouch can hold.",
 	},
+	show_static = {
+		name = "Show Solids",
+		tip = "List the solids, such as rock. Only reactions inside a flask make them.",
+	},
+	show_fire = {
+		name = "Show Fire",
+		tip = "List the fires and sparks. Only reactions inside a flask make them.",
+	},
 	show_misc = {
 		name = "Show Misc Items",
 		tip = "List the stored items that are neither a flask nor a pouch.",
@@ -103,6 +111,20 @@ mod_settings =
 		id = "show_solids",
 		ui_name = T.show_solids.name,
 		ui_description = T.show_solids.tip,
+		value_default = false,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "show_static",
+		ui_name = T.show_static.name,
+		ui_description = T.show_static.tip,
+		value_default = false,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
+		id = "show_fire",
+		ui_name = T.show_fire.name,
+		ui_description = T.show_fire.tip,
 		value_default = false,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},

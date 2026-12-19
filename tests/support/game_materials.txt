@@ -2,6 +2,10 @@
 # its capitals), as name=id=kind: read from the game (the build of 2025-02-27, in English) with
 # CellFactory_GetAllLiquids, CellFactory_GetAllSands and CellFactory_GetAllGases. For
 # tests/game_names.lua.
+# At the end, the solids (S) and fires (F) that the game's reactions can make of those (the
+# list has them too: PC.reaction_products) and that share a name, with each other or with one
+# of the above, and the liquids and powders they share it with: from the game's materials.xml
+# and its English names.
 Molten metal=metal_sand_molten=L
 Water=water=L
 Water=water_fading=L
@@ -89,3 +93,26 @@ swamp=water_swamp=L
 toxic sludge=radioactive_liquid=L
 toxic sludge=radioactive_liquid_fading=L
 toxic sludge=radioactive_liquid_yellow=L
+concrete=concrete_sand=P
+concrete=concrete_static=S
+fire=liquid_fire=L
+fire=fire=F
+fire=fire_blue=F
+fire=flame=F
+hell slime=endslime_blood=P
+hell slime=endslime=S
+ice=ice_static=S
+spark=spark=F
+spark=spark_blue=F
+spark=spark_blue_dark=F
+spark=spark_green=F
+spark=spark_green_bright=F
+spark=spark_player=F
+spark=spark_purple=F
+spark=spark_purple_bright=F
+spark=spark_red=F
+spark=spark_red_bright=F
+spark=spark_teal=F
+spark=spark_white=F
+spark=spark_white_bright=F
+spark=spark_yellow=F

@@ -90,10 +90,12 @@ hold(held_jar); step(2)
 printed = {}
 press_store("Store Empty Jar")
 check(PC.empties.jar == 2 and printed[#printed] == "Potion Cellar: jar stored", "Store Empty Jar (the game's name for it), an empty jar held: one more, with a message of its own: " .. tostring(printed[#printed]))
--- a jar holding a material the list hasn't is kept whole, as such a flask is
+-- a jar holding a material none of the game's lists gives is poured in as any other, as such
+-- a flask is (tests/reaction_products.lua)
 local odd = make_container("flask", { fire = 5 }, { sprite = "data/ui_gfx/items/jar.png" })
 step(2); store_all()
-check(EntityGetIsAlive(odd) and not carried(odd) and PC.empties.jar == 2 and PC.amounts.fire == nil, "a jar holding a material the list hasn't: kept whole, as such a flask is")
+check(not EntityGetIsAlive(odd) and PC.empties.jar == 3 and PC.amounts.fire == 5, "a jar holding a material none of the game's lists gives: poured in, as such a flask is")
+PC.empties.jar, PC.amounts.fire = 2, nil
 
 -- The Mix Potions page -----------------------------------------------------------------------------
 PC.set_page("mix_flask"); step(3)
