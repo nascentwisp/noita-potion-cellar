@@ -1,0 +1,200 @@
+# Potion Cellar: how it works
+
+A reference for players: what the mod does in each situation, the settings, and what to do when
+something goes wrong. The short version is the [README](../README.md); how the code works is in
+[DEVELOPMENT.md](DEVELOPMENT.md); what changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+
+Contents: [The idea](#the-idea) · [Opening the cellar](#opening-the-cellar) ·
+[Storing items](#storing-items) · [Browse Cellar](#browse-cellar) · [Names](#names) ·
+[Containers](#containers) · [Mix Potions and Mix Powders](#mix-potions-and-mix-powders) ·
+[Retrieve Misc Items](#retrieve-misc-items) · [Keyboard shortcuts](#keyboard-shortcuts) ·
+[Messages](#messages) · [Settings](#settings) · [Saving](#saving) · [Other mods](#other-mods) ·
+[Troubleshooting](#troubleshooting) · [Reporting a problem](#reporting-a-problem)
+
+## The idea
+
+A flask or pouch you store is poured into the cellar: what it held is added to the cellar's
+amount of each substance, and the container is kept as an empty one. The cellar lists every
+substance in the game with how much of it you have, so one list shows what you have and what
+you haven't found yet. From the amounts and an empty container you mix a new flask or pouch
+of whatever you choose. Any other item you carry can be stored whole and taken back later.
+
+## Opening the cellar
+
+- The tilde key `~` (the key left of 1) opens and closes the POTION CELLAR. The key can be
+  changed in the mod settings.
+- The cellar fills the screen. While it is open the game goes on: the world is darkened as it
+  is with the inventory open, you can still walk, fly and kick, and a click fires no wand.
+- The cellar and the game's inventory are never open together. The cellar's key with the
+  inventory open closes the inventory and opens the cellar; opening the inventory closes the
+  cellar.
+- The key also closes the cellar while the filter box has the keyboard, unless the key is one
+  the box types (a letter you set as the key).
+- The title bar holds the four pages, Browse Cellar, Mix Potions, Mix Powders and Retrieve
+  Misc Items, and how many items the list is showing. Click a page's name to go to it.
+
+## Storing items
+
+Mix Potions, Mix Powders and Retrieve Misc Items show your four item slots under the list.
+
+- A slot with an item reads "Item Slot". Rest the cursor on it to see what the item is and
+  what it holds; click to store it.
+- A flask or pouch is poured into the cellar and counted as one more empty container of its
+  kind. While the cursor is on its slot, the list shows in green what storing it would add.
+- Any other item is stored whole, as the thing it is, with whatever state it has (a
+  runestone switched on, for instance).
+- A flask of a kind the cellar doesn't know, or one holding a material the game no longer
+  knows, is stored whole too, as a misc item.
+- Never stored: wands (the flute and the kantele among them), the Sampo, a carried potion
+  mimic, and an item another mod is still handling.
+- An empty slot can be clicked to select it: the next item you mix or retrieve goes there.
+
+## Browse Cellar
+
+The list has every liquid, powder and gas in the game, the solids and fires that reactions
+inside a flask can make of them, and the game's items.
+
+- A substance's number is how much the cellar has, as a percentage of a full flask (of a full
+  pouch for a powder). An item's is how many: "x 2". What you have none of is faded.
+- "Show Unowned" unticked lists only what the cellar has.
+- "Filter By Type" chooses which kinds are listed: Gas, Fire, Liquid, Powder, Solid, Misc.
+- The filter box lists only what has its text in its name.
+- "Merge Visual Variants" lists the things that behave exactly alike, and only look or read
+  different, as one line. The line's tooltip lists what it includes.
+- Rest the cursor on a line for its whole name and, in brackets, what the game's files call
+  it: a material's id, or an item's file.
+- The list has as many columns as fit, and reads across, then down.
+- With nothing to list it says why: "All Items Hidden" when the options or the filter box hide
+  everything, "No Items In The Cellar" when there is nothing to show.
+
+One material is left out because nothing in a run makes it: the steam of the game's trailer.
+It is listed if a flask is ever found holding some.
+
+## Names
+
+A substance has the game's own name, with a capital on every word. Where several materials
+share a name, each has the Noita wiki's word for it after a dash: "Gunpowder - Unstable",
+"Water - Temp". Three solids read "- Solid" where the wiki has "Static".
+
+Tablets and books are named the same way: "Emerald Tablet - Vol. II", "Book - The Key".
+
+A material another mod adds has its name in the game, then after a dash the words of its id
+that the name doesn't have.
+
+## Containers
+
+The cellar keeps count of six kinds of empty container: the Potion Flask, the Powder Pouch,
+and the game's rarer flasks, the Jar, the Beer Bottle, the Alchemist's Flask and the Cocktail
+Flask. Storing a filled one of any kind adds an empty one.
+
+- The Alchemist's Flask holds half of what a Potion Flask does, and the Cocktail Flask 40%.
+  The game makes an alchemist's flask holding twice what it shows as full; all of it is
+  added to the cellar when it is stored, and a new one takes only what a full one holds.
+- Nothing reacts inside a Cocktail Flask or a Powder Pouch. In the other flasks the game runs
+  its reactions as it does in any flask.
+
+## Mix Potions and Mix Powders
+
+Mix Potions lists the liquids, gases, solids and fires the cellar has; Mix Powders the
+powders. Each has the filter box.
+
+- Each line is a slider: click or drag across it to choose how much of the substance goes
+  into the new flask or pouch. The sliders share the container's room.
+- The large picture shows the mixture exactly, in layers in the order you added them. Its
+  tooltip lists what it contains. "Reset Mixture" empties it.
+- On Mix Potions, FLASKS shows the empty flasks the cellar has; click one to choose which
+  kind is filled. When the chosen kind runs out, the next kind there is one of is chosen.
+- The list's percentages are always of an ordinary flask or pouch, whichever container is
+  chosen; the button's percentage and the picture are of the chosen one. So half a flask of
+  water fills an Alchemist's Flask.
+- The Mix button makes the new flask or pouch and uses up one empty container and what you
+  chose. It goes into the selected item slot, or the first free one, and into your hand.
+- With nothing chosen the button gives you an empty container back.
+- The button is grey when the cellar has no empty container of the kind, and reads "No Free
+  Item Slots" when you carry four items.
+- The mixture stays as it is after mixing, so the same again is one click.
+- Numbers are rounded up as the game's are, so a mixture's percentages can add up to more
+  than 100.
+
+The mod gives no warning of a mixture that reacts badly. Some explode in the flask.
+
+A flask can't take up a solid or a fire in the game, but one mixed here can hold them.
+
+## Retrieve Misc Items
+
+Lists the stored items that aren't flasks or pouches. Click one to take it back: it goes into
+the selected item slot, or the first free one, and into your hand. Items of one name and
+picture are one line; a click gives the one stored last, and the line's tooltip says which
+that is when it has a state of its own.
+
+## Keyboard shortcuts
+
+Set under "Keyboard Shortcuts" in the mod settings: click a line, then press a key;
+right-click to unbind. Only the cellar's own key is set to begin with (a right-click sets it
+back to tilde).
+
+- Open Or Close The Cellar
+- Previous Page, Next Page
+- Filter By Name: puts the cursor in the filter box
+- Mix New Potion Or Powder, Reset Mixture: on the Mix page shown
+- One for each of Browse Cellar's options
+
+The shortcuts act only while the cellar is open, and not while the filter box has the
+keyboard: a key is typed there. Previous Page and Next Page go round from the last page to
+the first.
+
+## Messages
+
+A message at the bottom left of the screen says what was done: a page selected, an option
+ticked or unticked, an item stored, a potion or pouch made, an item retrieved.
+
+## Settings
+
+- **Show Unowned, Merge Visual Variants, Show Gases, Show Fire, Show Liquids, Show Powders,
+  Show Solids, Show Misc Items**: Browse Cellar's options. Ticking one in the panel changes
+  the setting, and the other way round. All are ticked to begin with.
+- **Panel Padding**: the space around and between the things in the panel.
+- **Screen Edge Padding**: the space between the panel and the screen's edges. At 0 the panel
+  fills the screen.
+- **Column Width**: the least width of a column in the list.
+- **Keyboard Shortcuts**: see above.
+- **Keep A Log**: keeps a record of what the mod does, for finding the cause of a problem.
+- The installed version is on the last line.
+
+## Saving
+
+What the cellar holds is saved with the run: the amounts, the empty containers, the stored
+items and the mixture on each Mix page. It survives save and quit, and a new game starts
+with an empty cellar. The options, the padding and the keys are mod settings, the same in
+every run.
+
+## Other mods
+
+- Substances another mod adds are listed, and a flask holding one can be stored. This hasn't
+  been tried much.
+- Items another mod adds can be stored and retrieved; they aren't in the list until you
+  store one.
+- Other inventory mods aren't guaranteed to work alongside this one.
+- Entangled Worlds (multiplayer): each player has a cellar of their own. The cellar can't be
+  opened while you are dead. Not tried in play.
+- [Spellbook Inventory](https://github.com/nascentwisp/noita-spellbook), the sister mod, works
+  alongside: it has its own panel in the game's inventory.
+
+## Troubleshooting
+
+- **The key does nothing.** Check "Open Or Close The Cellar" under "Keyboard Shortcuts" in
+  the mod settings. On some keyboards the key left of 1 is another character; set a key you
+  like there.
+- **A flask was stored as a misc item.** It is a kind of flask the cellar doesn't know, or it
+  held a material the game no longer knows (one from a mod since turned off). Retrieve it to
+  get it back as it was.
+- **The Mix button is grey.** The cellar has no empty container of the kind: store a flask
+  or pouch first.
+- **A potion I mixed changed, or blew up.** The game runs its reactions inside a flask; the
+  mod leaves them as they are.
+
+## Reporting a problem
+
+Leave a comment on the Workshop page or open an
+[issue on GitHub](https://github.com/nascentwisp/noita-potion-cellar/issues). Say what you did,
+what happened, and which version of the mod you have (it's at the bottom of the mod settings).

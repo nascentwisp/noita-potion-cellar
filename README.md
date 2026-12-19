@@ -70,6 +70,13 @@ Open an [issue on GitHub](https://github.com/nascentwisp/noita-potion-cellar/iss
 
 Say what you did, what happened, and which version of the mod you have (it's at the bottom of the mod settings).
 
+## More
+
+- [docs/DETAILS.md](docs/DETAILS.md): what the mod does in each situation, the settings, and
+  troubleshooting.
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): how the code works, and how to test it.
+- [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed in each version.
+
 ## Credits
 
 The variants' names are from the [Noita wiki](https://noita.wiki.gg) (CC BY-NC-SA 3.0).

@@ -23,6 +23,9 @@ Say what you did, what happened, and which version of the mod you have (it's at 
 ## More
 
 - [noita-potion-cellar](https://github.com/nascentwisp/noita-potion-cellar): the GitHub repo for the mod.
+- [docs/DETAILS.md](docs/DETAILS.md): what the mod does in each situation, the settings, and
+  troubleshooting.
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): how the code works, and how to test it.
 - [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed in each version.
 
 ## Credits

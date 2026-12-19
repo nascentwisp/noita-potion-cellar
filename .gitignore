@@ -13,3 +13,7 @@ __pycache__/
 
 # the Workshop page's text, made at each release (dev/workshop_description.lua)
 /dev/workshop_description.txt
+
+# what Steam delivered as the Workshop copy, kept while dev/use_copy.ps1 -Sync has put this
+# folder's files there
+/dev/workshop_copy_backup/
