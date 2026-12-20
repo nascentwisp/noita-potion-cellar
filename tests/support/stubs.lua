@@ -133,21 +133,7 @@ function end_of_frame()
   -- one before it away; hand_stuck = true stands for a game that doesn't get to it)
   do
     local f = comps[INV2].f
-    if not hand_stuck and f.mActualActiveItem ~= f.mActiveItem then
-      -- (the parts tagged for the hand: off on the one put away, on on the one taken. Seen in
-      -- play: the game names an item as held and leaves its parts as they were when the item
-      -- has `hand_parts_left`, which stands for one kept in the cellar since before the game
-      -- was started)
-      local function hand_parts(e, on)
-        if not ents[e] or ents[e].hand_parts_left then return end
-        for _, c in ipairs(ents[e].comps or {}) do
-          for _, t in ipairs(comps[c].tags or {}) do if t == "enabled_in_hand" then comps[c].enabled = on end end
-        end
-      end
-      hand_parts(f.mActualActiveItem, false)
-      hand_parts(f.mActiveItem, true)
-      f.mActualActiveItem = f.mActiveItem
-    end
+    if not hand_stuck then f.mActualActiveItem = f.mActiveItem end
   end
   for k in pairs(tapped) do keys_down[k] = nil end; tapped = {}
   for _, e in ipairs(killed_this_frame) do ents[e].listed = nil end; killed_this_frame = {}
@@ -436,12 +422,7 @@ end
 -- (an entity's components switched on or off by their tag: each call is in `tag_switches`,
 -- "entity tag on" or "entity tag off")
 tag_switches = {}
-function EntitySetComponentsWithTagEnabled(e, tag, on)
-  tag_switches[#tag_switches + 1] = e .. " " .. tag .. " " .. (on and "on" or "off")
-  for _, c in ipairs(ents[e] and ents[e].comps or {}) do
-    for _, t in ipairs(comps[c].tags or {}) do if t == tag then comps[c].enabled = on end end
-  end
-end
+function EntitySetComponentsWithTagEnabled(e, tag, on) tag_switches[#tag_switches + 1] = e .. " " .. tag .. " " .. (on and "on" or "off") end
 function EntityCreateNew(name) return new_entity(name) end
 function EntityAddChild(parent, child)
   assert(ents[parent] and ents[child], "EntityAddChild: no such entity")
