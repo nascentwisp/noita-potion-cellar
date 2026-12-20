@@ -650,6 +650,7 @@ local function give_new(player, give, name)
 	local ic = EntityGetFirstComponentIncludingDisabled(e, "ItemComponent")
 	if slot and ic then ComponentSetValue2(ic, "inventory_slot", slot, 0) end
 	GamePickUpInventoryItem(player, e, false)
+	PC.sound("retrieve")
 	PC.equip(e)
 	PC.log("given new (everything unlimited): item " .. e .. " (" .. name .. ") from " .. give.file .. ", item slot " .. tostring(slot))
 	PC.message(PC.fill(PC.text.message.retrieved, { name = name }))

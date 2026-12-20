@@ -162,8 +162,10 @@ PC.set_page("retrieve"); step(3)
 check(after("Kiuaskivi") == INF_TIMES and after("Stone Tablet - Vol. II") == INF_TIMES and drawn("text", "Odd Thing") and after("Odd Thing") == "x 1",
   "Manage Items: the game's items, each with the sign; an item the game's files here don't have is as it is, the one that is kept")
 printed = {}
+local sounds_before = #sounds
 press_on("Kiuaskivi")
 local brimstone = newest()
+check(sounds_since(sounds_before) == "data/audio/Desktop/event_cues.bank event_cues/potion/create", "with the sound of one given back, as when it isn't made new (asked for in play: more pronounced): " .. sounds_since(sounds_before))
 check(entities_loaded[#entities_loaded] == BRIMSTONE and carried(brimstone) and item(brimstone).item_name == "$item_brimstone", "a press on one: a new one is made from the game's file and given")
 check(printed[#printed] == "Potion Cellar: Kiuaskivi retrieved", "with the message of one retrieved: " .. tostring(printed[#printed]))
 press_on("Stone Tablet - Vol. II")

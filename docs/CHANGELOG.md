@@ -27,6 +27,7 @@ Not released yet.
 - Mix Potions has a "Filter By Type" line like Browse Collection's, without Misc, with boxes
   of its own.
 - An item slot's picture is dimmed under the word "Store", so the word can be read.
+- Taking an item back on Manage Items has a more noticeable sound.
 - The mod settings no longer list Browse Collection's options: they are on the page. Their
   keyboard shortcuts are still there.
 

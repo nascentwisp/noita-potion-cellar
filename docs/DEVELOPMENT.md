@@ -321,3 +321,5 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] Mix Potions: the Filter By Type line (Gas, Fire, Liquid, Powder, Solid), its own
   settings (mix_show_*), and the type shortcuts acting on the page shown's boxes.
 - [ ] An item slot's picture dimmed (0.3) under the word Store: readable over every item.
+- [ ] Manage Items: the sound of an item given back, `event_cues/potion/create`, heard (also
+  with Infinite Cellar on, where an item is made new).

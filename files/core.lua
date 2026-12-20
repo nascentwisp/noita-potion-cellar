@@ -119,7 +119,7 @@ end
 PC.ui_sounds = true
 PC.SOUNDS = {
 	store = "item_move_success",       -- items stored (a press on a slot with an item)
-	retrieve = { "event_cues/pick_item_generic/create", "data/audio/Desktop/event_cues.bank" },   -- an item given back (the game's pickup cue; a new one, with everything unlimited, has the pickup's own)
+	retrieve = { "event_cues/potion/create", "data/audio/Desktop/event_cues.bank" },   -- an item given back, also made new with everything unlimited (the game's cue of its potion_effect.xml: asked for in play, the generic pickup's cue being too faint)
 	select = "button_click",           -- an empty slot chosen, a container chosen, Reset Mixture
 	slider = "item_move_over_new_slot",   -- a press on an amount's slider, and each tenth of the container it then crosses
 	open = "inventory_open",           -- the cellar opened: the game's sound of its inventory opening (asked for in play)
