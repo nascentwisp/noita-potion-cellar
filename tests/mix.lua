@@ -391,6 +391,7 @@ name = mix_button()
 press_at(name[3] + 2, name[4] + 3)
 local empty = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(empty ~= pouch and carried(empty) and contents(empty) == "" and PC.empties.flask == 0, "Mix with nothing picked: an empty flask, out of the cellar")
+check(printed[#printed] == "Potion Cellar: Potion retrieved from the Cellar", "with the message of one retrieved, not of a new one made: " .. tostring(printed[#printed]))
 mouse_at(20, 300); step(2)
 local grey = mix_button()
 check(grey[2] == "Mix New Potion" and hex(grey.color) == "999999" and not drawn("text", "No Empty"), "no empty container of any kind left: grey, reading Mix New Potion alone (asked for in play)")

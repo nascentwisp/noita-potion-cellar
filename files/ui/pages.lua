@@ -1,7 +1,7 @@
 -- Potion Cellar: the pages, in two parts of the panel the panel kit gives a mod
 -- (files/kit/panel.lua).
--- In the title bar, right of the title (asked for in play), the pages' names: "(x) Browse
--- Cellar  ( ) Mix Potions  ( ) Manage Items", the one shown marked
+-- In the title bar, right of the title (asked for in play), the pages' names: "(x) Mix
+-- Potions  ( ) Manage Items  ( ) Browse Collection", the one shown marked
 -- and white, the others grey; a click on another shows that page (PC.set_page:
 -- files/core.lua). They are on as few lines as the bar's width allows: one beside the other
 -- while they fit, twice the padding between them (on the game's screen all on one line).

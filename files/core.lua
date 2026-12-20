@@ -96,7 +96,7 @@ end
 -- What the page shown lists, in the boxes' terms: on the Browse Collection page, as its boxes say.
 -- The Mix page lists as if "Show Unowned" and the Merge box were unticked, with the kinds of
 -- material its own "Filter By Type:" boxes say, Browse Collection's without Misc (asked for
--- in play); pick is then true: its lines are sliders. The Retrieve page lists
+-- in play); pick is then true: its lines are sliders. The Manage Items page lists
 -- the misc items only.
 -- (One table, filled anew each time it is asked for.)
 local view = {}

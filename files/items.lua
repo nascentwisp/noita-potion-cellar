@@ -554,7 +554,9 @@ function PC.make(player)
 	PC.settle_picked()
 	PC.save_cellar()
 	PC.log("made: " .. container .. " " .. e .. " (" .. (#parts > 0 and table.concat(parts, ", ") or "empty") .. "), item slot " .. tostring(slot) .. (infinite and ", everything unlimited: nothing taken from the cellar" or ""))
-	PC.message(PC.fill(PC.text.message.made, { name = PC.text.panel.container[container] }))
+	-- (with nothing picked an empty one is taken out of the cellar, not made: its message is
+	-- the one of an item retrieved)
+	PC.message(PC.fill(#parts > 0 and PC.text.message.made or PC.text.message.retrieved, { name = PC.text.panel.container[container] }))
 end
 
 -- An item given back or made is taken in hand (asked for in play): the game is told to hold it

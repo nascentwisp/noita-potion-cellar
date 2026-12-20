@@ -21,7 +21,7 @@ for _, file in ipairs({
 	"item_files", "game_items",                 -- the game's files of the items a player carries; what each is called and its picture
 	"items", "game", "keys",                    -- the player's items; each frame's order; the keyboard shortcuts
 	"kit/widgets", "kit/mouse", "kit/search", "kit/list_view", "kit/panel",   -- the kit: drawing helpers, the mouse, the panel with its search box and its list's view
-	"ui/tooltip", "ui/list", "ui/store", "ui/mix", "ui/pages", "ui/panel",   -- the list's tooltip; the list in the panel; the Store Items page's lines and the Mix page's above it; the pages' names; what the panel holds
+	"ui/tooltip", "ui/list", "ui/store", "ui/mix", "ui/pages", "ui/panel",   -- the list's tooltip; the list in the panel; the item slots' row under the list and the Mix page's part beside it; the pages' names; what the panel holds
 }) do
 	dofile_once("mods/potion_cellar/files/" .. file .. ".lua")
 end

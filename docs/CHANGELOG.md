@@ -4,8 +4,6 @@ What changed in each version, for players.
 
 ## 1.0.1
 
-Not released yet.
-
 - Mix Powders is gone: Mix Potions has the powders too. Any material can go into any
   container, and the Powder pouch is one of the containers to choose from.
 - Every percentage is of a Potion now, a powder's too: a full pouch of sand is 150%.
@@ -39,7 +37,9 @@ Not released yet.
 - The cellar opens on Mix Potions the first time.
 - Storing an item no longer moves the selected item slot to the slot it leaves.
 - The messages name the containers as the panel does ("Powder pouch stored in the Cellar",
-  "New Potion created"), and other wording is clearer.
+  "New Potion created"), and other wording is clearer. Longer phrases are no longer
+  written with a capital on every word ("No items in the Cellar").
+- A tooltip writes how full a container is as the game does: "Potion (100% Full)".
 - Taking an item back on Manage Items has a more noticeable sound.
 - The mod settings no longer list Browse Collection's options: they are on the page. Their
   keyboard shortcuts are still there.

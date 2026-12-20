@@ -9,8 +9,8 @@
 -- material and container, where there were two, a flask's and a pouch's); the new container,
 -- filling up, in layers, with what is picked on the list's lines (files/ui/list.lua), and
 -- under it the button that un-picks everything; the button that makes it, an arrow pointing
--- to the item slots, where the new one goes (with nothing picked "Retrieve Empty Potion
--- Flask", or of the container chosen, on as many lines as it takes: asked for in play); then
+-- to the item slots, where the new one goes (with nothing picked "Retrieve Empty
+-- Potion", or of the container chosen, on as many lines as it takes: asked for in play); then
 -- what the inventory holds and storing it (files/ui/store.lua: PC.carry). Each is in the
 -- middle of the part's height, the arrow's middle at the screen's middle (asked for in
 -- play); laid out by PC.part_layout, below, as on Manage Items (which has the slots
@@ -28,8 +28,8 @@
 -- brightness always.
 -- The picture has a tooltip (the button not: asked for in play), the mod's own, as a filled
 -- item slot's, above the picture (asked for in play: so that it covers the list, not the
--- button or the slots): "Potion Flask 100% Full", "Contains:" and what goes in, bottom layer
--- first; with nothing picked "Potion Flask" and "Empty".
+-- button or the slots): "Potion (100% Full)", "Contains:" and what goes in, bottom layer
+-- first; with nothing picked "Potion" and "Empty".
 -- While it can't be made the button is grey: with no empty container of any kind it reads
 -- "Mix New Potion" alone, with the mod's tooltip above it, "No Empty Containers" (asked
 -- for in play), and the picture is faded and empty; with no free item slot it
@@ -137,7 +137,7 @@ end
 -- The part's layout in a width w (nil: all on one line): { height, grid, block (the new flask
 -- and Reset Mixture under it), arrow, slots }, each { x, y, w, h } from the part's left and
 -- top; block.size and block.scale (the picture's), arrow.point and arrow.bw (its body's width).
--- The same on every page that has the part (the Retrieve page draws its slots alone, where they
+-- The same on every page that has the part (the Manage Items page draws its slots alone, where they
 -- are here). The part is as tall as its tallest piece (the grid, at the game's size); the
 -- picture as large as fits in that with Reset Mixture under it (whole times the list's).
 -- Where the pieces fit on one line (the game's panel always): in this order (asked for in

@@ -342,6 +342,7 @@ T.message = {
 	-- the Mix New Potion button ({name}: the container the new one is made in, as
 	-- T.panel.container, "New Potion created")
 	made = "New {name} created",
-	-- a click on an item of the Manage Items page
+	-- a click on an item of the Manage Items page, and the Mix New Potion button while nothing
+	-- is picked (an empty container comes out, {name} its name)
 	retrieved = "{name} retrieved from {cellar}",
 }

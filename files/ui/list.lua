@@ -9,7 +9,7 @@
 --     (as a spell you have none of is in the sister mod). On the Mix page a cell there is some
 --     of is a slider (asked for in play: see Picking, below).
 --   * A stored item that isn't a flask or a pouch has its picture from the inventory, its
---     name, and how many of it there are, "x 2"; on the Retrieve page a click on it puts one
+--     name, and how many of it there are, "x 2"; on the Manage Items page a click on it puts one
 --     back in the inventory (asked for in play). Where what there is none of is listed, the
 --     game's own such items none is stored of are listed too, faded (asked for in play:
 --     files/game_items.lua).
@@ -518,10 +518,10 @@ function List.draw_changed(gui, x, y, parts, z)
 	end
 end
 -- What the list says with no line (asked for in play). That all items are hidden (on another
--- page than Browse Collection: all materials or misc items), only when some are: on the Browse Collection page with "Show Unowned" ticked (its boxes or the filter
+-- page than Browse Collection: all potions or all items), only when some are: on the Browse Collection page with "Show Unowned" ticked (its boxes or the filter
 -- box's text leave nothing of all there is), and on any page while the cellar holds something
 -- of what the page is for (Browse Collection: anything; the Mix page: any material;
--- Retrieve: the misc items), which the boxes or the text then leave out. Otherwise what the
+-- Manage Items: the kept items), which the boxes or the text then leave out. Otherwise what the
 -- cellar has none of, by the page: what a page lists by itself is no filter here.
 local TYPE_BOXES = { "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }
 local function none_text()
@@ -581,7 +581,7 @@ function List.draw(gui, player, rows, area, focus)
 	-- (Manage Items with no free item slot: its lines grey, not lit, and their tooltips say why:
 	-- asked for in play; a press still gives the message)
 	local no_slot = retrieving and player ~= nil and not PC.can_retrieve(player)
-	-- (the Retrieve line under the mouse, for the picture of it in the slot it would go in:
+	-- (the Manage Items line under the mouse, for the picture of it in the slot it would go in:
 	-- files/ui/store.lua, drawn after the list)
 	local retrieve_on = nil
 	local infinite = PC.infinite()
@@ -653,7 +653,7 @@ function List.draw(gui, player, rows, area, focus)
 				-- an item: its picture as large as fits the 16 x 16, in their middle; its
 				-- name; how many there are, or the sign for no end of it; one there is none
 				-- of faded, its name and its number, x0, grey. The number is at the cell's
-				-- right end, as a substance's is. On the Retrieve page the line under the mouse is lit, and a press on
+				-- right end, as a substance's is. On the Manage Items page the line under the mouse is lit, and a press on
 				-- it gives one back
 				local g = cell.item
 				local owned = g.count > 0 or cell.unlimited

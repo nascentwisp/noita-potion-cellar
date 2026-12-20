@@ -166,7 +166,7 @@ the first.
 ## Messages
 
 A message at the bottom left of the screen says what was done: a page selected, an option
-ticked or unticked, an item stored, a container made, an item retrieved.
+checked or unchecked, an item stored, a container made, an item retrieved.
 
 ## Settings
 

@@ -10,7 +10,7 @@
 --                             with its item's picture in it, and under it "Item Slot", with
 --                             the word "Store" over the picture while the mouse is on it
 --                             (asked for in play: the name the game gives the item and what it
---                             holds are in its tooltip, "Potion Flask 66% Full", "Contains:",
+--                             holds are in its tooltip, "Potion (66% Full)", "Contains:",
 --                             "Water 66%"); all the buttons one size, as tall as the slots'
 --                             titles that take the most lines (one at the game's size),
 --                             whatever the slots hold. A slot with nothing in it is "Empty
@@ -477,7 +477,7 @@ function Carry.draw(gui, player, x, y, w, more)
 		W.hit_area(gui, id + 10, x + b.x, b.y, COLUMN, b.h, W.z - 2, nil)
 		if why and on == i then PC.tooltip.show("store why " .. b.key, why, nil, { x = x + b.x, y = b.y, w = COLUMN, h = b.h, above = true }) end
 		-- what its item is and holds, in the mod's own tooltip (its lines aligned to the left;
-		-- asked for in play): a flask or a pouch "Potion Flask 66% Full", "Contains:" and its
+		-- asked for in play): a flask or a pouch "Potion (66% Full)", "Contains:" and its
 		-- materials; any other item its name and what it has of its own
 		if on == i and can and b.item and not pressed then
 			local c = b.item
