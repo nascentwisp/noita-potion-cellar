@@ -326,9 +326,8 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] A flask holding a solid or a fire: stored, mixed, and what the game does with a mixed
   one thrown, poured or drunk.
 - [ ] A held item stored: the game told to hold another first.
-- [ ] An item kept since before the game was started, taken back out: shown in the hand,
-  and put away again when another item is held. The same for the wand held in place of a
-  stored item.
+- [ ] A held item stored when the wand held in its place is one the game hasn't had in
+  hand since it started: the wand shown.
 - [ ] Kept items through a polymorph or a death.
 - [ ] An item whose parts are switched on while carried, going on working after being kept.
 - [ ] An alchemist's flask made.
