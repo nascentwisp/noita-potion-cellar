@@ -317,3 +317,4 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] Mix Potions: the beer bottle and the pouch as tall as the flask in FLASKS and in the
   large picture (scaled by 1.4 and 0.875, so their pixels are of uneven sizes); the flasks'
   new order.
+- [ ] Manage Items: every item's tooltip ending "Click to retrieve".

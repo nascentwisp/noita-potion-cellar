@@ -200,7 +200,8 @@ check(line_number("Kiuaskivi") == "x 2<-1>" and line_number("Emerald Tablet") ==
 -- (the containers' and the grey Store buttons' tooltips are on areas of their own above)
 local tips = 0
 for _, w in ipairs(gui_log) do if w[1] == "tooltip" and (tostring(w[2]) .. tostring(w[3])):find("Kiuaskivi", 1, true) then tips = tips + 1 end end
-check(tips == 0 and own_tip() == nil, "with no tooltip")
+-- (the mod's own tooltip: the name and what a click does, asked for in play; tests/line_tips.lua)
+check(tips == 0 and own_tip() and own_tip().title == "Kiuaskivi" and own_tip().lines[#own_tip().lines] == "Click to retrieve", "with the mod's tooltip: Click to retrieve")
 -- (the line under the mouse in the last frame: its picture faded in the slot it would go in)
 local target = store_buttons()[PC.target_slot(PLAYER) + 1]
 check(target.text == "Empty Slot" and target.picture and target.picture[2] == "data/ui_gfx/items/kiuaskivi.png" and target.picture[5] == 0.5 and target.picture.sx == 1.6,

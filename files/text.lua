@@ -177,6 +177,9 @@ T.panel = {
 	-- Manage Items, a stored item with something of its own that its line doesn't say
 	-- (T.item.state below): this, then that of the one a click gives back
 	next_out = "Current State:",
+	-- Manage Items, the last line of every stored item's tooltip (alone for one with nothing
+	-- of its own)
+	click_retrieve = "Click to retrieve",
 	-- (and the lines under a tooltip's first, above: the materials an item holds, or what it
 	-- has of its own, T.item.state below)
 	tip_indent = "    ",

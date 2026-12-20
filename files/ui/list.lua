@@ -671,7 +671,13 @@ function List.draw(gui, player, rows, area, focus)
 					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and (merged and MERGED_DIM or W.DIM)) or (on and W.VIEW) or (merged and MERGED) or W.WHITE, area.z)
 					List.draw_changed(gui, cx + col_w - List.changed_width(gui, count), y + TEXT_DOWN - TEXT_TOP, count, area.z)
 					line_tip(cell.key, g.name, name, function()
-						if retrieving then return owned and under(PC.text.panel.next_out, PC.retrieve_state(g)) or nil end
+						if retrieving then
+							-- (every item's tooltip there ends with what a click does: asked for in play)
+							if not owned then return nil end
+							local lines = under(PC.text.panel.next_out, PC.retrieve_state(g)) or {}
+							lines[#lines + 1] = PC.text.panel.click_retrieve
+							return lines
+						end
 						if picking then return includes(g.name, g.members) end
 						return with_files(g.name, g)
 					end, cx, y, col_w, m ~= nil and in_area(m[1], m[2], l, t, r, b))

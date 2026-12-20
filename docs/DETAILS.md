@@ -134,8 +134,9 @@ would a liquid, and nothing reacts inside one.
 
 Lists the stored items that aren't flasks or pouches. Click one to take it back: it goes into
 the selected item slot, or the first free one, and into your hand. Items of one name and
-picture are one line; a click gives the one stored last, and the line's tooltip says which
-that is when it has a state of its own.
+picture are one line; a click gives the one stored last. Every line has a tooltip ending
+"Click to retrieve", which also says the state of the one a click gives when it has a state
+of its own.
 
 ## Keyboard shortcuts
 

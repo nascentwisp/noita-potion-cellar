@@ -11,6 +11,8 @@
 --     doesn't say: its name, then "Current State:" and that of the one a click gives back (a
 --     runestone on or off, how often an orb was kicked, the crystal key's description, what a
 --     kept flask holds). With everything unlimited, what a new one from the game's file has.
+--     Every item's tooltip there ends with "Click to retrieve", one with nothing of its own
+--     having that alone.
 dofile("tests/support/stubs.lua")
 MATERIAL_FILES["data/materials.xml"] = [[
 <Materials>
@@ -185,25 +187,26 @@ check(tip_on("Kuu") == "Kuu|(moon, moon_of_another_mod)",
   "one kept from another file than the game's for its line: both on one line, the game's first (seen in play: Notes On Grand Alchemy, five of the game's files, had five lines): " .. tostring(tip_on("Kuu")))
 check(tip_on("Potion") == nil, "a kept item made from no file (here a flask of another look the stand-in makes so): none, its name being whole")
 
+local R = "\nClick to retrieve" -- (the last line of every tooltip on the page: asked for in play)
 click = { match = "( ) Manage Items" }; step(3); click = nil
-check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Current State:\n" .. I .. "Inactive",
+check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Current State:\n" .. I .. "Inactive" .. R,
   "the runestones: their name, then Current State: and the state of the one a click gives back, the last one kept (off)")
 local w = drawn("text", "Runestone Of Weight")
 mouse_at(w[3] + 2, w[4] + 3); step()
 mouse_down = true; step(); mouse_down = false; step()
 mouse_at(20, 470); step()
 check(carried(off) and not carried(on), "(a click gives back that one)")
-check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Current State:\n" .. I .. "Active", "then the one left: on")
-check(tip_on("Shiny Orb") == "Shiny Orb|Current State:\n" .. I .. "Kicked 3 Times", "the shiny orb: how often it has been kicked")
-check(tip_on("Crystal Key") == "Crystal Key|Current State:\n" .. I .. "The key remembers two songs.", "the crystal key: its description, the game's own words")
-check(tip_on("Potion") == "Potion|Current State:\n" .. I .. "Fire 50%", "a kept flask: what it holds, of what it can hold")
-check(tip_on("Kuu") == nil, "an item with nothing of its own has none")
+check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Current State:\n" .. I .. "Active" .. R, "then the one left: on")
+check(tip_on("Shiny Orb") == "Shiny Orb|Current State:\n" .. I .. "Kicked 3 Times" .. R, "the shiny orb: how often it has been kicked")
+check(tip_on("Crystal Key") == "Crystal Key|Current State:\n" .. I .. "The key remembers two songs." .. R, "the crystal key: its description, the game's own words")
+check(tip_on("Potion") == "Potion|Current State:\n" .. I .. "Fire 50%" .. R, "a kept flask: what it holds, of what it can hold")
+check(tip_on("Kuu") == "Kuu|Click to retrieve", "an item with nothing of its own: its name, and what a click does (asked for in play: every item there has a tooltip)")
 
 -- with everything unlimited, a new one is given: what a new one has
 PC.INFINITE_SETTING = true -- (switched off in the mod: tests/infinite_off.lua)
 settings["potion_cellar.infinite"] = true; step(2)
-check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Current State:\n" .. I .. "Inactive", "Infinite Cellar: a runestone as the game's file makes it, off")
-check(tip_on("Shiny Orb") == "Shiny Orb|Current State:\n" .. I .. "Never Kicked" and tip_on("Crystal Key") == "Crystal Key|Current State:\n" .. I .. "The key is voiceless.",
+check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Current State:\n" .. I .. "Inactive" .. R, "Infinite Cellar: a runestone as the game's file makes it, off")
+check(tip_on("Shiny Orb") == "Shiny Orb|Current State:\n" .. I .. "Never Kicked" .. R and tip_on("Crystal Key") == "Crystal Key|Current State:\n" .. I .. "The key is voiceless." .. R,
   "an orb never kicked, the key with its first description")
-check(tip_on("Potion") == "Potion|Current State:\n" .. I .. "Fire 50%", "a kept item the game has no file for is still given back itself: what it holds")
+check(tip_on("Potion") == "Potion|Current State:\n" .. I .. "Fire 50%" .. R, "a kept item the game has no file for is still given back itself: what it holds")
 settings["potion_cellar.infinite"] = false; step(2)
