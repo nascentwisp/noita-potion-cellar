@@ -154,8 +154,8 @@ check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) Browse Cellar"
   "the pages' names, Mix Potions the one shown (one Mix page: asked for in play; no Store Items page: storing is on this one)")
 local function empties_drawn() return select(2, store_containers()) end
 local G = "#999999 faded"
-check(empties_drawn() == "potion x 2#ffd966, jar x 0" .. G .. ", bottle x 0" .. G .. ", potion_alchemist x 0" .. G .. ", potion x 0" .. G .. ", pouch x 1#cccccc faded",
-  "the containers a mixture is made in, with their numbers, the pouch last (asked for in play), the flask gold: the one a new mixture is made in (tests/store.lua, tests/containers.lua): " .. empties_drawn())
+check(empties_drawn() == "potion x 2#ffd966, pouch x 1#cccccc faded, potion_alchemist x 0" .. G .. ", jar x 0" .. G .. ", bottle x 0" .. G .. ", potion x 0" .. G,
+  "the containers a mixture is made in, with their numbers, the pouch after the flask (asked for in play), the flask gold: the one a new mixture is made in (tests/store.lua, tests/containers.lua): " .. empties_drawn())
 check(#store_buttons() == 4 and store_button("Selected Empty Slot") and not drawn("button", "[x] Show Unowned") and not drawn("button", "[x] Liquid") and not drawn("text", "Filter By Type:") and not drawn("text", "[x] Merge Visual Variants") and drawn("text", "Filter By Name..."),
   "the Store buttons and no boxes; the filter box is there")
 local names = {}
@@ -279,7 +279,7 @@ name = mix_button()
 mouse_at(name[3] + 2, name[4] + 3); step(2)
 check(hex(mix_button().color) == LIT and mod_tip() == "", "the mouse on the button: lit, with no tooltip (asked for in play: the new flask's is the picture's alone)")
 -- what making it would change (asked for in play): the flask it takes, the slot it goes in
-check(empties_drawn():find("^potion x 2<%-1>#ffd966, jar") ~= nil, "and -1 in red in the flasks' number: " .. empties_drawn())
+check(empties_drawn():find("^potion x 2<%-1>#ffd966, pouch") ~= nil, "and -1 in red in the flasks' number: " .. empties_drawn())
 local minus
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "-1" then minus = w end end
 check(minus and hex(minus.color) == "ff7373", "(its red)")
@@ -310,16 +310,19 @@ check(PC.picked.water == 300 and PC.picked.oil == 300 and line_number("Water") =
 -- The pouch ----------------------------------------------------------------------------------------
 -- (asked for in play: one of the containers of the one page. It holds half as much again, the
 -- slider's track is then all of that, and any material goes in it.)
-local pouch_cell = store_containers()[6]
-check(pouch_cell.kind == "pouch", "(the pouch, the grid's last cell)")
+local pouch_cell = store_containers()[2]
+check(pouch_cell.kind == "pouch", "(the pouch, the grid's second cell)")
 press_at(pouch_cell.picture[3] + 16, pouch_cell.picture[4] + 16)
 mouse_at(20, 300); step(2)
-check(PC.container() == "pouch" and empties_drawn():find("^potion x 1#cccccc faded, jar") ~= nil and empties_drawn():find("pouch x 1#ffd966$") ~= nil,
+check(PC.container() == "pouch" and empties_drawn():find("^potion x 1#cccccc faded, pouch x 1#ffd966, potion_alchemist") ~= nil,
   "a press on it: the pouch is chosen, in gold, the flask half dimmed: " .. empties_drawn())
 outline, rows = picture("pouch")
 check(outline and #rows >= 14 and not picture("flask"), "the pouch's picture, large")
-check(box_edge(ARROW + 2)[4] == mix_box[1] and box_edge(ARROW + 3)[3] == mix_box[2] and outline[3] == mix_box[3] and outline[4] == mix_box[4] and outline.sx == mix_box[5],
-  "the picture and the Mix button where and as large as with the flask (asked for in play: the button as tall for both)")
+-- (the pouch as tall as the flask, asked for in play: its 16 rows drawn as the flask's 14, in the
+-- same square's middle)
+local s = mix_box[5]
+check(box_edge(ARROW + 2)[4] == mix_box[1] and box_edge(ARROW + 3)[3] == mix_box[2] and outline[3] == mix_box[3] + s and outline[4] == mix_box[4] + s and outline.sx == s * 14 / 16,
+  "the picture where the flask's is, as tall as the flask's, and the Mix button where and as large as with the flask (asked for in play: the button as tall for both)")
 check(PC.picked.water == 300 and PC.picked.oil == 300 and line_number("Water") == "36<-30>%" and line_number("Sand") == "131%" and select(2, mix_button())[2] == "40%",
   "what is picked stays, and the lines' numbers are of a flask still (the sand's 1307: 131%); the Mix button's is of the pouch's 1500: 40%")
 check(width(bars("Water").picked) == math.floor(track_w * 300 / 1500 + 0.5) and width(bars("Sand").has) == math.floor(track_w * 1307 / 1500 + 0.5) and width(bars("Water").has) == math.floor(track_w * 358 / 1500 + 0.5),

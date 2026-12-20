@@ -91,8 +91,9 @@ T.panel = {
 	-- Above those four slots, at the left of the first, in the grey of the inventory's own
 	-- WANDS, ITEMS and SPELLS
 	items_heading = "ITEMS",
-	-- Above the containers on the Mix Potions page, at their top left, in the same grey
-	containers_heading = "CONTAINERS",
+	-- Above the containers on the Mix Potions page, at their top left, in the same grey (the
+	-- Powder Pouch among them)
+	flasks_heading = "FLASKS",
 	-- What something would change in a number ({change} in empty_count, percent and
 	-- item_count, below): more in green, less in red. While the mouse is on one of those
 	-- buttons, how many more empty containers storing would give ("x 3+1") and how much more of

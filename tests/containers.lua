@@ -38,7 +38,7 @@ local function press_at(x, y)
   mouse_down = true; step(); mouse_down = false; step()
   mouse_at_ui(20, 300); step()
 end
--- On Mix Potions, the flasks a new mixture can be made in (the pouch, the last cell, is
+-- On Mix Potions, the flasks a new mixture can be made in (the pouch, the second cell, is
 -- left out here): each one's picture and number, and a number's colour when it isn't white
 -- (store_containers); where to press to choose each, its picture's middle
 local function empties_drawn()
@@ -99,13 +99,13 @@ local thrown = make_container("flask", { water = 1000 }, THROWN)
 local cocktail = make_container("flask", { oil = 200 }, COCKTAIL)
 step(2)
 -- Mix Potions' containers: each one's picture and number (store_containers; the flask in
--- gold, the one a new mixture is made in). The pouch, the last cell, on its own.
-local function cells() return (select(2, store_containers()):gsub(", pouch x [^,]*$", "")) end
-local function pouch_cell() return select(2, store_containers()):match("pouch x [^,]*$") end
+-- gold, the one a new mixture is made in). The pouch, the second cell, on its own.
+local function cells() return (select(2, store_containers()):gsub(", pouch x [^,]*", "")) end
+local function pouch_cell() return select(2, store_containers()):match("pouch x [^,]*") end
 local GOLD = "ffd966"
-check(#store_containers() == 6 and store_containers()[6].kind == "pouch" and pouch_cell() == "pouch x 1#cccccc faded",
-  "six containers, the pouch last, in the place the five flasks left empty (asked for in play); the cellar has one: a click would choose it: " .. tostring(pouch_cell()))
-check(cells() == "potion x 2#" .. GOLD .. ", jar x 0#" .. GREY .. " faded, bottle x 0#" .. GREY .. " faded, potion_alchemist x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded",
+check(#store_containers() == 6 and store_containers()[2].kind == "pouch" and pouch_cell() == "pouch x 1#cccccc faded",
+  "six containers, the pouch second, after the flask (asked for in play); the cellar has one: a click would choose it: " .. tostring(pouch_cell()))
+check(cells() == "potion x 2#" .. GOLD .. ", potion_alchemist x 0#" .. GREY .. " faded, jar x 0#" .. GREY .. " faded, bottle x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded",
   "none of them in the cellar: every container is there all the same, the ones there is none of with a grey x 0 and their pictures faded: " .. cells())
 -- a container's tooltip: the mod's own (mod_tip), with the mouse on the container's picture;
 -- tip_top: how far up any of them goes; tip_above: every one's lines end 10 above its own cell
@@ -125,11 +125,25 @@ end
 local tips = {}
 for n = 1, #store_containers() do tips[n] = tip_of(n) end
 check(not drawn("text", "Alchemist's Flask") and not drawn("text", "Jar") and not drawn("text", "Beer Bottle"), "no name beside a picture (asked for in play): it is in the tooltip")
-check(table.concat(tips, ", ") == "Potion Flask / Selected, Jar / The cellar has none, Beer Bottle / The cellar has none, Alchemist's Flask / Holds 50% of a potion / The cellar has none, Cocktail Flask / Holds 40% of a potion / Materials inside do not react / The cellar has none, Powder Pouch / Holds 150% of a potion / Materials inside do not react / Click to use",
+check(table.concat(tips, ", ") == "Potion Flask / Selected, Powder Pouch / Holds 150% of a potion / Materials inside do not react / Click to use, Alchemist's Flask / Holds 50% of a potion / The cellar has none, Jar / The cellar has none, Beer Bottle / The cellar has none, Cocktail Flask / Holds 40% of a potion / Materials inside do not react / The cellar has none",
   "each has a tooltip (asked for in play): its name, what it holds when that isn't a flask's, for the cocktail that the game runs no reactions in it (asked for in play), and whether a click chooses it: " .. table.concat(tips, ", "))
 check(not tip_game and tip_top >= 7 and tip_above,
   "the mod's own tooltip, right above the container's own cell (asked for in play: the second row's read as the first row's from above the first row), so all of it is on the screen (seen in play: the game's own went down from the cell, the cocktail's off the screen's bottom): the highest line at " .. tip_top)
 local first = store_containers()[1]
+-- (the beer bottle and the pouch as tall as the flask (asked for in play): what is seen of
+-- each is 10 and 16 rows of its picture against the flask's 14, so they are drawn 14/10 and
+-- 14/16 as large, around their cell's middle; the flask as it is)
+do
+  local ok = true
+  for _, c in ipairs((store_containers())) do
+    local k = ({ bottle = 14 / 10, pouch = 14 / 16 })[c.kind] or 1
+    local off = 8 * 2 * (1 - k)
+    for _, w in ipairs({ c.drawn, c.outline }) do
+      ok = ok and w.sx == 2 * k and w[3] == c.cell[3] + off and w[4] == c.cell[4] + off
+    end
+  end
+  check(ok, "the beer bottle drawn larger and the pouch smaller, as tall as the flask, in their cells' middles")
+end
 check(first.picture.sx == 2 and first.outline.sx == 2 and first.count_widget[3] == first.picture[3] + 32 + 4 and first.count_widget[4] == first.picture[4] + 13 - PC.widgets.TEXT_TOP,
   "its picture at twice the list's size, its number the padding right of it, in the picture's middle")
 
@@ -138,21 +152,21 @@ check(first.picture.sx == 2 and first.outline.sx == 2 and first.count_widget[3] 
 -- ones storing would give ("x 2+1"); nothing moves for it (its room is always kept).
 local GREEN = "73ff73"
 local before = cells()
-local before_x = store_containers()[4].picture[3]
+local before_x = store_containers()[6].picture[3]
 check(not before:find("<", 1, true), "the mouse elsewhere: no green numbers")
 hover_store("Store Kaljapullo (50% Full)")
-check(cells() == "potion x 2#" .. GOLD .. ", jar x 0#" .. GREY .. " faded, bottle x 0<+1>#" .. GREY .. " faded, potion_alchemist x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded",
+check(cells() == "potion x 2#" .. GOLD .. ", potion_alchemist x 0#" .. GREY .. " faded, jar x 0#" .. GREY .. " faded, bottle x 0<+1>#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded",
   "the mouse on the beer bottle's button (named as the game names it while held): +1 in the beer bottles' number: " .. cells())
 local plus
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "+1" then plus = w end end
-local zero = store_containers()[3].count_widget
+local zero = store_containers()[5].count_widget
 check(zero[2] == "x 0" and plus[3] == zero[3] + 15 and plus[4] == zero[4] and hex(plus.color) == GREEN, "right after the number, in green (asked for in play: x before the number)")
-check(store_containers()[4].picture[3] == before_x, "the containers after it where they were")
+check(store_containers()[6].picture[3] == before_x, "the containers after it where they were")
 local flask2 = make_container("flask", { water = 100 })
 step(2)
 for slot, c in ipairs(PC.item_slots(PLAYER)) do if c and c.entity == flask2 then local b = store_buttons()[slot]; mouse_at_ui(b.x + 20, b.y + 20) end end
 step(2)
-check(cells():find("^potion x 2<%+1>#" .. GOLD .. ", jar x 0#" .. GREY .. " faded, bottle x 0") ~= nil, "a flask more carried, the mouse on its button: +1 in the flasks' number: " .. cells())
+check(cells():find("^potion x 2<%+1>#" .. GOLD .. ", potion_alchemist x 0#" .. GREY .. " faded, jar x 0") ~= nil, "a flask more carried, the mouse on its button: +1 in the flasks' number: " .. cells())
 mouse_at_ui(20, 300); step(2)
 check(cells() == before, "the mouse off the buttons: as before")
 store_all(true)
@@ -172,7 +186,7 @@ check(PC.empties.bottle == 1 and PC.empties.alchemist == 1 and PC.empties.cockta
 check(globals["potion_cellar_empties"] == "2,1,0,1,1,1", "saved with the run, in the containers' order: " .. tostring(globals["potion_cellar_empties"]))
 step(2)
 local HALF = "cccccc"
-check(cells() == "potion x 2#" .. GOLD .. ", jar x 0#" .. GREY .. " faded, bottle x 1#" .. HALF .. " faded, potion_alchemist x 1#" .. HALF .. " faded, potion x 1#" .. HALF .. " faded",
+check(cells() == "potion x 2#" .. GOLD .. ", potion_alchemist x 1#" .. HALF .. " faded, jar x 0#" .. GREY .. " faded, bottle x 1#" .. HALF .. " faded, potion x 1#" .. HALF .. " faded",
   "the count has them now: the ones a click would choose half dimmed, the jar still dimmed more (the cocktail's picture is the flask's, as in the game): " .. cells())
 for n, c in ipairs((store_containers())) do if c.kind == "bottle" then check(c.picture[5] == 0.65 and tip_of(n) == "Beer Bottle / Click to use", "(half: 0.65; its tooltip: its name, and that a click chooses it)") end end
 local bottle_cell
@@ -200,16 +214,16 @@ check(EntityGetIsAlive(odd) and not carried(odd) and PC.empties.flask == 2 and P
 PC.set_page("mix"); step(3)
 local places
 line, places = empties_drawn()
-check(line == "potion x 2#" .. GOLD .. ", jar x 0#" .. GREY .. ", bottle x 1#" .. HALF .. ", potion_alchemist x 1#" .. HALF .. ", potion x 2#" .. HALF, "Mix Potions: the flask and the four, the flask chosen: " .. line)
-press_at(places[2][1], places[2][2])
+check(line == "potion x 2#" .. GOLD .. ", potion_alchemist x 1#" .. HALF .. ", jar x 0#" .. GREY .. ", bottle x 1#" .. HALF .. ", potion x 2#" .. HALF, "Mix Potions: the flask and the four, the flask chosen: " .. line)
+press_at(places[3][1], places[3][2])
 check(PC.container() == "flask" and empties_drawn() == line, "a press on the jar, of which there is none: nothing is chosen")
 PC.set_picked(PC.substance_of("water"), 300)
 PC.set_picked(PC.substance_of("oil"), 700)
 step(2)
 check(mix_percent() == "100%", "(water 300 and oil 700 picked: a full flask)")
-press_at(places[4][1], places[4][2])
+press_at(places[2][1], places[2][2])
 line = empties_drawn()
-check(line == "potion x 2#" .. HALF .. ", jar x 0#" .. GREY .. ", bottle x 1#" .. HALF .. ", potion_alchemist x 1#" .. GOLD .. ", potion x 2#" .. HALF, "a press on the alchemist's flask: it is chosen, in gold: " .. line)
+check(line == "potion x 2#" .. HALF .. ", potion_alchemist x 1#" .. GOLD .. ", jar x 0#" .. GREY .. ", bottle x 1#" .. HALF .. ", potion x 2#" .. HALF, "a press on the alchemist's flask: it is chosen, in gold: " .. line)
 check(select(2, large()) == "alchemist_outline" and select(3, large()) == "alchemist", "the large picture is the alchemist's flask")
 check(PC.picked.water == 300 and PC.picked.oil == 200, "what is picked is cut to the 500 it holds, the last added first: water " .. tostring(PC.picked.water) .. ", oil " .. tostring(PC.picked.oil))
 check(globals["potion_cellar_picked"] == "water=300;oil=200", "and saved so: " .. tostring(globals["potion_cellar_picked"]))
@@ -238,15 +252,15 @@ local made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(entities_loaded[#entities_loaded] == "mods/potion_cellar/files/entities/alchemist_empty.xml" and item(made).ui_sprite == "data/ui_gfx/items/potion_alchemist.png", "a press on the Mix button: the mod's empty alchemist's flask is made")
 check(contents(made) == "oil=200;water=300" and PC.empties.alchemist == 0 and printed[#printed] == "Potion Cellar: alchemist's flask made", "holding the 500 picked, with its message: " .. contents(made))
 step(2)
-check(PC.container() == "cocktail" and select(2, large()) == "flask_outline" and mix_percent() == "100%" and PC.picked.oil == 101,
-  "none left: the next container the cellar has, from it and round (asked for in play), the cocktail, chosen, what is picked cut to its 401: " .. tostring(mix_percent()))
+check(PC.container() == "bottle" and select(2, large()) == "bottle_outline" and mix_percent() == "50%" and PC.picked.oil == 200,
+  "none left: the next container the cellar has, from it and round (asked for in play), the beer bottle (the jar has none), chosen, what is picked kept (it holds a flask's 1000): " .. tostring(mix_percent()))
 PC.choose_container("flask"); step(2)
-check(PC.pick_max(PC.substance_of("oil")) == 700 and mix_percent() == "41%", "(the flask chosen again: a flask's worth can be picked again)")
+check(PC.pick_max(PC.substance_of("oil")) == 700 and mix_percent() == "50%", "(the flask chosen again: a flask's worth can be picked again)")
 EntityKill(made); step(2)
 
 -- The cocktail: made from the game's own file, which comes holding something --------------------------
 line, places = empties_drawn()
-check(line == "potion x 2#" .. GOLD .. ", jar x 0#" .. GREY .. ", bottle x 1#" .. HALF .. ", potion_alchemist x 0#" .. GREY .. ", potion x 2#" .. HALF, "(the alchemist's flask has a 0 on the line now: " .. line .. ")")
+check(line == "potion x 2#" .. GOLD .. ", potion_alchemist x 0#" .. GREY .. ", jar x 0#" .. GREY .. ", bottle x 1#" .. HALF .. ", potion x 2#" .. HALF, "(the alchemist's flask has a 0 on the line now: " .. line .. ")")
 press_at(places[5][1], places[5][2])
 check(select(2, large()) == "flask_outline" and select(3, large()) == "flask" and PC.container() == "cocktail", "the cocktail chosen: the large picture is the flask's, as the game shows a cocktail")
 check(PC.picked.water == 300 and PC.picked.oil == 101, "what is picked is cut to its 401")
@@ -261,7 +275,7 @@ EntityKill(made); step(2)
 
 -- The beer bottle: a flask's worth, in its own picture -------------------------------------------------
 line, places = empties_drawn()
-press_at(places[3][1], places[3][2])
+press_at(places[4][1], places[4][2])
 check(select(2, large()) == "bottle_outline" and select(3, large()) == "bottle" and PC.container() == "bottle", "the beer bottle chosen: the large picture is the bottle, in its rows")
 PC.set_picked(PC.substance_of("oil"), 700); step(2)
 check(PC.picked.oil == 700 and mix_percent() == "100%", "it holds what a flask holds")
@@ -319,10 +333,10 @@ local GRID_H = HEADING + 2 * 32 + 4
 local PART_H = GRID_H
 -- (Reset Mixture's box: its letters and the padding each side)
 local RESET_W = 53 + 2 * 4
-check(#found == 6 and in_grid(found), "Mix Potions: six cells, three wide in two rows (asked for in play), read across, the pouch in the last, the grid with its heading as tall as the part")
-local flasks, items = drawn("text", "CONTAINERS"), drawn("text", "ITEMS")
+check(#found == 6 and in_grid(found), "Mix Potions: six cells, three wide in two rows (asked for in play), read across, the pouch in the second, the grid with its heading as tall as the part")
+local flasks, items = drawn("text", "FLASKS"), drawn("text", "ITEMS")
 check(flasks and flasks[3] == found[1].picture[3] + 1 and flasks[4] == found[1].picture[4] - HEADING - PC.widgets.TEXT_TOP and hex(flasks.color) == hex(PC.widgets.LABEL),
-  "CONTAINERS over them, at their top left (asked for in play), in the grey of the game's headings, the padding between its foot and the first row")
+  "FLASKS over them, at their top left (asked for in play), in the grey of the game's headings, the padding between its foot and the first row")
 check(items[4] == flasks[4], "on one line with ITEMS")
 local block_x = found[1].picture[3] + 3 * 65 - 4 + 4
 check(size == 48 and pic[3] == block_x + math.floor((RESET_W - size) / 2), "the new flask right of the grid, the padding between, as large as fits in the part's height with Reset Mixture under it, three times the list's: " .. size)

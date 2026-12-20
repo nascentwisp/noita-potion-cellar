@@ -1,11 +1,11 @@
 -- Potion Cellar: the Mix Potions page's lines under the list, in this order (asked for in play):
---   CONTAINERS                                                         ITEMS
---   (flask) x 3  (jar) x 0  (bottle) x 1  (the new        [Mix New Potion\  [slot] [slot] [slot] [slot]
---   (...)        (...)      (pouch) x 1    one, large)    [      61%       /  Item   Empty  Empty  Empty
+--   FLASKS                                                             ITEMS
+--   (flask) x 3  (pouch) x 1  (alch.) x 0  (the new        [Mix New Potion\  [slot] [slot] [slot] [slot]
+--   (jar) x 0    (bottle) x 1 (...)        one, large)    [      61%       /  Item   Empty  Empty  Empty
 --                                         [Reset Mixture]                    Slot   Slot   Slot   Slot
 -- How many empty ones the cellar has of each container (PC.carry draws them there), a press
--- on a container's cell choosing what the new mixture is made in (the jar, the beer bottle,
--- the alchemist's flask, the cocktail, the pouch: asked for in play, one page for every
+-- on a container's cell choosing what the new mixture is made in (the pouch, the alchemist's
+-- flask, the jar, the beer bottle, the cocktail: asked for in play, one page for every
 -- material and container, where there were two, a flask's and a pouch's); the new container,
 -- filling up, in layers, with what is picked on the list's lines (files/ui/list.lua), and
 -- under it the button that un-picks everything; the button that makes it, an arrow pointing
@@ -359,8 +359,10 @@ function Lines.draw(gui, player, x, y, w, plain)
 	-- the picture: its outline, then its strips
 	local alpha = has_empty and 1 or List.UNOWNED_ALPHA
 	local z = W.z
-	W.image(gui, W.ID.MIX_OUTLINE, px, ptop, List.OUTLINE[container], alpha, z, List.OUTLINE_TINT, scale)
-	draw_layers(gui, container, px, ptop, scale, layers, alpha)
+	-- (the bottle and the pouch as tall as the flask: List.matched)
+	local mx, my, ms = List.matched(container, px, ptop, scale)
+	W.image(gui, W.ID.MIX_OUTLINE, mx, my, List.OUTLINE[container], alpha, z, List.OUTLINE_TINT, ms)
+	draw_layers(gui, container, mx, my, ms, layers, alpha)
 	W.hit_area(gui, W.ID.MIX_PICTURE_HIT, px, ptop, size, size, z - 2, nil)
 	-- the Mix button: the arrow, its lines of text in its body's middle (its label and how full
 	-- the new one will be; with nothing picked, that an empty one comes out; with no empty one,

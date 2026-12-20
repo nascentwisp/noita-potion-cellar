@@ -10,6 +10,9 @@ Not released yet.
   container, and the Powder Pouch is one of the containers to choose from.
 - Every percentage is of a Potion Flask now, a powder's too: a full pouch of sand is 150%.
 - A slider's whole line stands for what the chosen container holds.
+- On Mix Potions the Beer Bottle and the Powder Pouch are drawn as tall as the Potion Flask,
+  and the flasks are in the order Potion Flask, Powder Pouch, Alchemist's Flask, Jar, Beer
+  Bottle, Cocktail Flask.
 - The Powder Pouch's tooltip says that nothing reacts inside it, as the Cocktail Flask's does.
 
 ## 1.0.0

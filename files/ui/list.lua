@@ -415,9 +415,21 @@ function List.padding() return PAD end
 -- none of, how faded.)
 List.OUTLINE, List.OUTLINE_TINT, List.DIMMED = OUTLINE, OUTLINE_TINT, DIMMED
 List.UNOWNED_ALPHA = UNOWNED_ALPHA
+-- On the Mix page (the containers' grid and the large picture) the beer bottle and the pouch
+-- are drawn as tall as the flask (asked for in play): what is seen of each, its outline
+-- included, is 14 rows of the flask's 16, 10 of the bottle's and 16 of the pouch's, all
+-- centred on the picture's middle. List.matched(kind, x, y, scale): where to draw the
+-- picture of a square 16 * scale wide at x, y, and at what scale, for that.
+local MATCHED = { bottle = 14 / 10, pouch = 14 / 16 }
+function List.matched(kind, x, y, scale)
+	local k = MATCHED[kind] or 1
+	local off = 8 * scale * (1 - k)
+	return x + off, y + off, scale * k
+end
 -- (alpha: 1 unless given; one the cellar has none of is faded. outline: the outline's tint, the
 -- list's unless given)
-function List.draw_empty(gui, id, x, y, kind, z, alpha, scale, outline)
+function List.draw_empty(gui, id, x, y, kind, z, alpha, scale, outline, matched)
+	if matched then x, y, scale = List.matched(kind, x, y, scale or 1) end
 	W.image(gui, id, x, y, OUTLINE[kind], alpha or 1, z, outline or OUTLINE_TINT, scale)
 	W.image(gui, id + 1, x, y, ICON[kind], alpha or 1, z, GLASS, scale)
 end

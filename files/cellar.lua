@@ -33,11 +33,11 @@ PC.empties = { flask = 0, pouch = 0, jar = 0, bottle = 0, alchemist = 0, cocktai
 --   alchemist  the flask an alchemist throws
 --   cocktail   the one a fire Hiisi throws
 PC.CONTAINERS = { "flask", "pouch", "jar", "bottle", "alchemist", "cocktail" }
--- The same on the Mix page, in its grid's order, read across: the pouch last, in the place the
--- five flasks left empty (asked for in play). A new mixture can be made in any of them. (Any
+-- The same on the Mix page, in its grid's order, read across (asked for in play: the flask,
+-- the pouch, the alchemist's flask, the jar, the beer bottle, the cocktail). A new mixture can be made in any of them. (Any
 -- material goes in any of them here, the pouch too: the game's pouch takes up powders only,
 -- and what it does with a liquid put in it is to be seen in play.)
-PC.MIX_CONTAINERS = { "flask", "jar", "bottle", "alchemist", "cocktail", "pouch" }
+PC.MIX_CONTAINERS = { "flask", "pouch", "alchemist", "jar", "bottle", "cocktail" }
 -- The ones the run's value has no number for while the cellar has none (they were added
 -- after the flask and the pouch).
 PC.RARE = { jar = true, bottle = true, alchemist = true, cocktail = true }

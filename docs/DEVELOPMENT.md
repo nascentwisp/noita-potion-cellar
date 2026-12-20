@@ -142,7 +142,8 @@ those whose descriptions differ are numbered parts.
 across and then down, in the kit's scrolling view. A cell of the Mix page is a slider, its track what the chosen container holds. A picture's
 fill level is drawn from `files/gfx/fill/` (a picture cut in two at each level), the large
 mixture from `files/gfx/rows/` (each row of a picture as a picture of its own), because a mod
-can't draw part of a picture.
+can't draw part of a picture. On the Mix page the beer bottle and the pouch are drawn as tall
+as the flask, around their square's middle (`List.matched`).
 
 ## What the code relies on
 
@@ -310,3 +311,6 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] A powder mixed into a flask: what the game does with one held, thrown, poured and
   stored again. A Powder Pouch of a liquid, a gas, a solid or a fire stored again.
 - [ ] A run saved by 1.0.0 with a mixture on each of its two Mix pages: read as one.
+- [ ] Mix Potions: the beer bottle and the pouch as tall as the flask in FLASKS and in the
+  large picture (scaled by 1.4 and 0.875, so their pixels are of uneven sizes); the flasks'
+  new order.

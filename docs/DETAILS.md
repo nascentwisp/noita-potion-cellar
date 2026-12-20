@@ -85,7 +85,7 @@ that the name doesn't have.
 ## Containers
 
 The cellar keeps count of six kinds of empty container: the Potion Flask, the Powder Pouch,
-and the game's rarer flasks, the Jar, the Beer Bottle, the Alchemist's Flask and the Cocktail
+and the game's rarer flasks, the Alchemist's Flask, the Jar, the Beer Bottle and the Cocktail
 Flask. Storing a filled one of any kind adds an empty one.
 
 - The Alchemist's Flask holds half of what a Potion Flask does, the Cocktail Flask 40%, and
@@ -105,8 +105,8 @@ filter box.
   sliders share its room.
 - The large picture shows the mixture exactly, in layers in the order you added them. Its
   tooltip lists what it contains. "Reset Mixture" empties it.
-- CONTAINERS shows the empty containers the cellar has; click one to choose which kind is
-  filled. Any material can go into any of them: a powder into a flask, a liquid into a
+- FLASKS shows the empty containers the cellar has, the Powder Pouch among them; click one
+  to choose which kind is filled. Any material can go into any of them: a powder into a flask, a liquid into a
   Powder Pouch. Choosing a smaller one cuts the mixture to what it holds, the last added
   first.
 - When the chosen kind runs out, the next kind there is one of is chosen, the Powder Pouch

@@ -94,7 +94,7 @@ step(2)
 check(PC.text.panel.infinite == INF, "(the sign is the infinity sign)")
 check(not PC.infinite() and settings["potion_cellar.infinite"] == nil, "the setting is off unless it is set")
 check(after("Water") == "50%" and hex(drawn("text", "Oil").color) == GREY and after("Oil") == "0%", "off: the list has what the cellar holds: Water 50%, Oil none, 0%")
-check(empties_drawn() == "potion x 1#ffd966, jar x 0#" .. GREY .. " faded, bottle x 0#" .. GREY .. " faded, potion_alchemist x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded, pouch x 0#" .. GREY .. " faded",
+check(empties_drawn() == "potion x 1#ffd966, pouch x 0#" .. GREY .. " faded, potion_alchemist x 0#" .. GREY .. " faded, jar x 0#" .. GREY .. " faded, bottle x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded",
   "and the containers it has: " .. empties_drawn())
 
 -- On -----------------------------------------------------------------------------------------------
@@ -102,7 +102,7 @@ PC.INFINITE_SETTING = true -- (switched off in the mod: tests/infinite_off.lua)
 settings["potion_cellar.infinite"] = true
 step(2)
 local H = "#cccccc faded"
-check(empties_drawn() == "potion x " .. INF .. "#ffd966, jar x " .. INF .. H .. ", bottle x " .. INF .. H .. ", potion_alchemist x " .. INF .. H .. ", potion x " .. INF .. H .. ", pouch x " .. INF .. H,
+check(empties_drawn() == "potion x " .. INF .. "#ffd966, pouch x " .. INF .. H .. ", potion_alchemist x " .. INF .. H .. ", jar x " .. INF .. H .. ", bottle x " .. INF .. H .. ", potion x " .. INF .. H,
   "on: every container's number is the sign; none dimmed more than one a click would choose on Mix Potions is: " .. empties_drawn())
 local INF_PERCENT, INF_TIMES = INF .. "%", "x " .. INF
 check(after("Water") == INF_PERCENT and after("Oil") == INF_PERCENT and after("Sand") == INF_PERCENT, "every substance has the sign as its percentage after its name, not how full it is: " .. tostring(after("Water")))
@@ -116,7 +116,7 @@ check(drawn("text", "Oil") and drawn("text", "Kiuaskivi") and drawn("text", "[ ]
 settings["potion_cellar.show_unowned"] = nil; step(2)
 local spare = make_container("flask", { water = 10 })
 PC.set_page("mix"); hover_item(spare)
-check(select(2, store_containers()):find("^potion x " .. INF .. "<%+1>#ffd966, jar ") ~= nil,
+check(select(2, store_containers()):find("^potion x " .. INF .. "<%+1>#ffd966, pouch ") ~= nil,
   "the mouse on a flask's Store button: the green number of what storing would add, in the sign's number too (asked for in play): " .. select(2, store_containers()))
 mouse_at_ui(20, 300); PC.set_page("view"); step(2)
 EntityKill(spare); end_of_frame(); step(2)
@@ -129,7 +129,7 @@ check(PC.pick_max(oil) == 1000, "as much of one as a flask holds can be picked, 
 PC.set_picked(oil, 700); step(2)
 check(PC.picked.oil == 700 and line_number("Oil") == INF .. "<-70>%", "700 of Oil picked: its line says so, in red after the sign: " .. tostring(line_number("Oil")))
 mouse_at_ui(arrow_at()); step(2)
-check(select(2, store_containers()):find("^potion x " .. INF .. "<%-1>#ffd966, jar ") ~= nil, "the mouse on the Mix button: -1 in red after the sign all the same (asked for in play): " .. select(2, store_containers()))
+check(select(2, store_containers()):find("^potion x " .. INF .. "<%-1>#ffd966, pouch ") ~= nil, "the mouse on the Mix button: -1 in red after the sign all the same (asked for in play): " .. select(2, store_containers()))
 printed = {}
 press_at(arrow_at())
 local flask = newest()
@@ -191,7 +191,7 @@ check(PC.picked.water == 500 and globals["potion_cellar_picked"] == "water=500",
 check(drawn("text", "Kiuaskivi") and after("Kiuaskivi") == "x 1" and not drawn("text", "Emerald Tablet - Vol. II"), "the Retrieve page lists the kept items alone again, with how many there really are: " .. tostring(after("Kiuaskivi")))
 PC.set_page("view"); step(3)
 check(after("Water") == "50%" and after("Oil") == "140%" and hex(drawn("text", "Sand").color) == GREY, "the list has what the cellar really holds: Water 50%, Oil 140%, Sand none")
-check(empties_drawn() == "potion x 2#cccccc faded, jar x 1#ffd966, bottle x 0#" .. GREY .. " faded, potion_alchemist x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded, pouch x 0#" .. GREY .. " faded",
+check(empties_drawn() == "potion x 2#cccccc faded, pouch x 0#" .. GREY .. " faded, potion_alchemist x 0#" .. GREY .. " faded, jar x 1#ffd966, bottle x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded",
   "and the containers it really has (the jar chosen still, as there is one): " .. empties_drawn())
 check(drawn("button", "[x] Show Unowned"), "the Show Unowned box can be changed again")
 check(GlobalsGetValue("potion_cellar_debug_log", ""):find("everything unlimited: off", 1, true), "the log has the setting going off")

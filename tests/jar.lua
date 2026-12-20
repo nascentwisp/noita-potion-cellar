@@ -60,15 +60,16 @@ step(2)
 
 -- No jar: a grey 0 -------------------------------------------------------------------------------
 -- (every container is there, also the ones there is none of: asked for in play. After the
--- jars the beer bottles, the alchemist's flasks and the cocktails: tests/containers.lua. Each
--- with its name, on Mix Potions: store_containers; the one a new mixture is made in gold,
--- the others a click would choose half dimmed; the pouch, of which the cellar has one, last)
+-- flask the pouch and the alchemist's flask, after the jars the beer bottles and the cocktails:
+-- tests/containers.lua. Each with its name, on Mix Potions: store_containers; the one a new
+-- mixture is made in gold, the others a click would choose half dimmed; the cellar has one pouch)
 local function cells() return select(2, store_containers()) end
 -- (a container's cell: where to put the mouse on it, its picture's middle)
 local function cell_at(n) local p = store_containers()[n].picture; return p[3] + 16, p[4] + 16 end
 local GOLD, HALF = "#ffd966", "#cccccc faded"
-local REST = ", bottle x 0#" .. GREY .. " faded, potion_alchemist x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded, pouch x 1" .. HALF
-check(cells() == "potion x 2" .. GOLD .. ", jar x 0#" .. GREY .. " faded" .. REST, "Mix Potions, no jar in the cellar: the flasks, and the jars with a grey x 0: " .. cells())
+local MID = ", pouch x 1" .. HALF .. ", potion_alchemist x 0#" .. GREY .. " faded"
+local REST = ", bottle x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded"
+check(cells() == "potion x 2" .. GOLD .. MID .. ", jar x 0#" .. GREY .. " faded" .. REST, "Mix Potions, no jar in the cellar: the flasks, and the jars with a grey x 0: " .. cells())
 check(PC.empties.jar == 0, "(a run saved before there were jars has none)")
 
 -- A jar stored -------------------------------------------------------------------------------------
@@ -84,7 +85,7 @@ check(PC.empties.jar == 1 and PC.empties.flask == 3, "and it is one more empty j
 check(globals["potion_cellar_empties"] == "3,1,1", "saved with the run, after the flasks and the pouches: " .. tostring(globals["potion_cellar_empties"]))
 check(printed[#printed - 1] == "Potion Cellar: jar stored" and printed[#printed] == "Potion Cellar: flask stored", "(each with its message)")
 step(2)
-check(cells() == "potion x 3" .. GOLD .. ", jar x 1" .. HALF .. REST, "the count has the jars now, after the flasks, with the jar's picture: " .. cells())
+check(cells() == "potion x 3" .. GOLD .. MID .. ", jar x 1" .. HALF .. REST, "the count has the jars now, after the flasks, with the jar's picture: " .. cells())
 local held_jar = make_container("flask", {}, { sprite = "data/ui_gfx/items/jar.png", ui_name = "$item_jar_with_material" })
 hold(held_jar); step(2)
 printed = {}
@@ -99,16 +100,16 @@ PC.empties.jar, PC.amounts.fire = 2, nil
 
 -- The Mix Potions page ---------------------------------------------------------------------------
 PC.set_page("mix"); step(3)
-check(cells() == "potion x 3" .. GOLD .. ", jar x 2" .. HALF .. REST, "Mix Potions: the containers; the flask is what a new mixture is made in, the jars half dimmed: " .. cells())
+check(cells() == "potion x 3" .. GOLD .. MID .. ", jar x 2" .. HALF .. REST, "Mix Potions: the containers; the flask is what a new mixture is made in, the jars half dimmed: " .. cells())
 local outline, whose, rows_of, rows = large()
 check(whose == "flask_outline" and rows_of == "flask", "the large picture is the flask")
 PC.set_picked(PC.substance_of("water"), 300); step(2)
 -- the mouse on the jar
-local jar_x, jar_y = cell_at(2)
+local jar_x, jar_y = cell_at(4)
 mouse_at_ui(jar_x, jar_y); step(2)
 check(cells():find("jar x 2#" .. hex(PC.widgets.VIEW), 1, true), "the mouse on the jar: its number is lit")
 press_at(jar_x, jar_y)
-check(cells() == "potion x 3" .. HALF .. ", jar x 2" .. GOLD .. REST, "a press on it: the jar is chosen, in gold, the flasks half dimmed now: " .. cells())
+check(cells() == "potion x 3" .. HALF .. MID .. ", jar x 2" .. GOLD .. REST, "a press on it: the jar is chosen, in gold, the flasks half dimmed now: " .. cells())
 outline, whose, rows_of, rows = large()
 check(whose == "jar_outline" and rows_of == "jar" and rows >= 12, "the large picture is the jar, in its rows: " .. tostring(whose) .. ", " .. tostring(rows) .. " of " .. tostring(rows_of))
 mouse_at_ui(outline[3] + 20, outline[4] + 20); step(2)
@@ -129,7 +130,7 @@ local last = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(last ~= made and sprite(last) == "data/ui_gfx/items/jar.png" and PC.empties.jar == 0, "a second press: the last jar")
 check(globals["potion_cellar_empties"] == "3,1", "no jar left: the run's value is as it was before there were jars: " .. tostring(globals["potion_cellar_empties"]))
 step(2)
-check(cells() == "potion x 3" .. GOLD .. ", jar x 0#" .. GREY .. " faded" .. REST, "the jars have a grey 0 again, and the flask is what a new potion is made in: " .. cells())
+check(cells() == "potion x 3" .. GOLD .. MID .. ", jar x 0#" .. GREY .. " faded" .. REST, "the jars have a grey 0 again, and the flask is what a new potion is made in: " .. cells())
 outline, whose, rows_of = large()
 check(whose == "flask_outline" and rows_of == "flask", "the large picture is the flask again")
 loaded = #entities_loaded

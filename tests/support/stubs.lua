@@ -609,9 +609,15 @@ function store_containers()
           local red = v.color and v.color[1] == 1 and v.color[2] < 0.5
           c.count = c.count .. ((green or red) and ("<" .. v[2] .. ">") or v[2])
         elseif v[1] == "tooltip" and not c.tip then c.tip = v[2] .. ((v[3] or "") ~= "" and (" / " .. v[3]) or "")
+        elseif v[1] == "image" and not c.cell then c.cell = v
         end
         j = j + 1
       end
+      -- (picture: the image as drawn, but at its cell's top left, from the cell's area: the
+      -- bottle and the pouch are drawn larger and smaller than their cells, around their middle;
+      -- drawn: the image itself)
+      c.drawn = w
+      if c.cell then c.picture = setmetatable({ [3] = c.cell[3], [4] = c.cell[4] }, { __index = w }) end
       found[#found + 1] = c
     end
   end

@@ -31,10 +31,11 @@
 --                             play.)
 -- On the Mix page the part also draws, where the page puts it (files/ui/mix.lua: at the row's
 -- left), how many empty ones the cellar has of each container, in a grid three wide and two
--- down (asked for in play: six places, one for each container there is), read across, the
--- pouch in the last (asked for in play: the place the five flasks left empty):
---   (flask) x 3  (jar) x 0     each its picture at twice the list's size and beside it its
---   (bottle) x 1 (...)         number, with no name (asked for in play: the name is in its
+-- down (asked for in play: six places, one for each container there is), read across, in
+-- PC.MIX_CONTAINERS' order (asked for in play: the flask, the pouch, the alchemist's flask,
+-- the jar, the beer bottle, the cocktail):
+--   (flask) x 3  (pouch) x 1   each its picture at twice the list's size and beside it its
+--   (jar) x 0    (...)         number, with no name (asked for in play: the name is in its
 --                              tooltip), also of the ones it has none of, which are faded.
 --                              While the mouse is on a Store button, each number has in green
 --                              how many more empty ones storing would give, "x 3+1"; while it
@@ -100,8 +101,8 @@ end
 -- needs (not all the cells alike: the grid is then no wider than its numbers make it, and the
 -- Mix button, right of it and the new flask, keeps its place at the screen's middle with ten
 -- or more of one container). Above it a
--- heading, as the item slots have (asked for in play: at the top left; CONTAINERS, since the
--- pouch is one of them), which the
+-- heading, as the item slots have (asked for in play: at the top left; FLASKS, the pouch
+-- among them), which the
 -- grid's room always has. choose (what the new mixture is made in): { chosen,
 -- pick(container) }. A cell's tooltip is the mod's own, above the cell as an item slot's is
 -- (the second row's over the first row then: above the first row it read as the first
@@ -171,7 +172,7 @@ local function draw_cells(gui, kinds, x, y, changes, choose, heading)
 				tip = container_tip(kind, T.container_none)
 			end
 		end
-		PC.list.draw_empty(gui, CELL_ID[kind], px, py, kind, nil, alpha, BIG, outline)
+		PC.list.draw_empty(gui, CELL_ID[kind], px, py, kind, nil, alpha, BIG, outline, true)
 		List.draw_changed(gui, px + CELL_PICTURE + pad, py + math.floor((CELL_PICTURE - TEXT_INK) / 2) - TEXT_TOP, count_parts(kind, changes and changes[kind], color))
 		W.hit_area(gui, CELL_ID[kind] + 2, px, py, cell, CELL_PICTURE, W.z - 2)
 		if W.mouse_in(px, py, cell, CELL_PICTURE) then
@@ -444,7 +445,7 @@ function Carry.draw(gui, player, x, y, w, more)
 		changes = changes or {}
 		for kind, n in pairs(more.taken) do changes[kind] = (changes[kind] or 0) - n end
 	end
-	if more.cells then draw_cells(gui, PC.containers_shown(), more.cells.x, more.cells.y, changes, more.choose, T.containers_heading) end
+	if more.cells then draw_cells(gui, PC.containers_shown(), more.cells.x, more.cells.y, changes, more.choose, T.flasks_heading) end
 	for i, b in ipairs(found) do
 		local id = W.ID.STORE_BUTTON + 20 * (i - 1)
 		local can = b.found ~= nil
