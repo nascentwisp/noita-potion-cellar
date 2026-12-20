@@ -4,7 +4,7 @@
 
 ![The Potion Cellar](workshop_preview_image.png)
 
-Potion Cellar Inventory is a mod for Noita. It stores all your flasks and pouches, their contents, and multiple copies of other miscellaneous items. It lists every material and item in the game so you can check your collection at a glance. You can mix new potions and powders from what you have stored, and retrieve any stored item in a few clicks.
+Potion Cellar Inventory is a mod for Noita. It stores all your flasks and pouches, their contents, and multiple copies of other miscellaneous items. It lists every material and item you can carry so you can check your collection at a glance. You can mix new potions and powders from what you have stored, and retrieve any stored item in a few clicks.
 
 This is the sister mod of [Spellbook Inventory](https://github.com/nascentwisp/noita-spellbook). What Potion Cellar does for ITEMS, Spellbook does for SPELLS.
 
@@ -65,7 +65,7 @@ This is the sister mod of [Spellbook Inventory](https://github.com/nascentwisp/n
 ![Browsing the collection](docs/media/browse.gif)
 
 * Click the "Browse Collection" button to switch to the Browse Collection page.
-* Every material and item in the game is listed. What you have none of is faded.
+* Every material and item you can carry is listed. What you have none of is faded.
 * Mouse over an item to view its in-game ID.
 * Click the options at the top to change and filter the view.
 * Use the text input to filter all items by name.
