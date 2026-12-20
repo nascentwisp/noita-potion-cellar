@@ -129,11 +129,51 @@ function end_of_frame()
     local f = comps[INVENTORY_GUI].f
     f.mBackgroundOverlayAlpha = f.mBackgroundOverlayAlpha + ((inventory_open and 0.5 or 0) - f.mBackgroundOverlayAlpha) * (7 / 60)
   end
-  -- (the item in the player's hand: the game takes the one it is told to hold, and puts the
-  -- one before it away; hand_stuck = true stands for a game that doesn't get to it)
+  -- (the item in the player's hand, as read in the game's program and seen in play. The game
+  -- names the one it is told to hold as the one it holds; it switches the parts of the one
+  -- put away and of the one taken only for an entity in a table of its own, `hand_known`
+  -- here, which its own taking in hand fills and which is empty as the game starts. Its
+  -- start-up routine, run while mInitialized is false, takes the item at
+  -- mSavedActiveItemIndex among inventory_quick's children in hand itself, and then gives
+  -- every carried item its parts by where it is; each frame it writes the held item's index
+  -- there. hand_stuck = true stands for a game that doesn't get to any of it)
   do
     local f = comps[INV2].f
-    if not hand_stuck then f.mActualActiveItem = f.mActiveItem end
+    -- (an item's parts by their tags: for the hand on the one the game is told to hold, for
+    -- the inventory on the others, for the world off)
+    local function parts(e)
+      if not ents[e] or ents[e].dead then return end
+      local in_hand = f.mActiveItem == e
+      for _, c in ipairs(ents[e].comps or {}) do
+        local hand, inv, tagged = false, false, false
+        for _, t in ipairs(comps[c].tags or {}) do
+          if t == "enabled_in_hand" then hand, tagged = true, true
+          elseif t == "enabled_in_inventory" then inv, tagged = true, true
+          elseif t == "enabled_in_world" then tagged = true end
+        end
+        if tagged then comps[c].enabled = (hand and in_hand) or (inv and not in_hand) end
+      end
+    end
+    if not hand_stuck then
+      local starting = f.mInitialized == false
+      if starting then
+        local item = ents[INV_QUICK].children[(f.mSavedActiveItemIndex or 0) + 1]
+        if item then hand_known[item] = true; f.mActiveItem = item end
+      end
+      if f.mActualActiveItem ~= f.mActiveItem then
+        local old = f.mActualActiveItem
+        f.mActualActiveItem = f.mActiveItem
+        if hand_known[old] then parts(old) end
+        if hand_known[f.mActiveItem] then parts(f.mActiveItem) end
+      end
+      if starting then
+        for _, e in ipairs(ents[INV_QUICK].children) do parts(e) end
+        f.mInitialized = true
+      end
+      for i, e in ipairs(ents[INV_QUICK].children) do
+        if e == f.mActiveItem then f.mSavedActiveItemIndex = i - 1 end
+      end
+    end
   end
   for k in pairs(tapped) do keys_down[k] = nil end; tapped = {}
   for _, e in ipairs(killed_this_frame) do ents[e].listed = nil end; killed_this_frame = {}
@@ -159,6 +199,8 @@ function GamePickUpInventoryItem(who, item, fx)
     end
     if items >= 4 then pickups_refused = pickups_refused + 1 return end
     ents[item].parent = INV_QUICK; table.insert(ents[INV_QUICK].children, item)
+    -- (seen in play: an item the game has just picked up is switched when it is told to hold it)
+    hand_known[item] = true
     local came_with = item_slot(item)[1]
     local order = {}
     for i, other in ipairs(ents[INV_QUICK].children) do
@@ -422,7 +464,15 @@ end
 -- (an entity's components switched on or off by their tag: each call is in `tag_switches`,
 -- "entity tag on" or "entity tag off")
 tag_switches = {}
-function EntitySetComponentsWithTagEnabled(e, tag, on) tag_switches[#tag_switches + 1] = e .. " " .. tag .. " " .. (on and "on" or "off") end
+-- (the entities the game's own taking in hand has seen since the game started: the frame's
+-- end has what it is for. A test empties it to stand for a game started since)
+hand_known = {}
+function EntitySetComponentsWithTagEnabled(e, tag, on)
+  tag_switches[#tag_switches + 1] = e .. " " .. tag .. " " .. (on and "on" or "off")
+  for _, c in ipairs(ents[e] and ents[e].comps or {}) do
+    for _, t in ipairs(comps[c].tags or {}) do if t == tag then comps[c].enabled = on end end
+  end
+end
 function EntityCreateNew(name) return new_entity(name) end
 function EntityAddChild(parent, child)
   assert(ents[parent] and ents[child], "EntityAddChild: no such entity")

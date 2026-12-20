@@ -32,6 +32,14 @@
 --   * The item in the player's hand: Inventory2Component.mActiveItem is the one to hold,
 --     mActualActiveItem the one the game has taken in hand (its in-hand parts switched on),
 --     which it puts away once mActiveItem names another (seen in play, in the sister mod).
+--     But the game finds the entity of either field in a table of its own, which only its
+--     own taking in hand fills (read in the game's program; the table is empty as the game
+--     starts): an item not in it is named and never switched, neither on as it is taken nor
+--     off as it is put away. Seen in play: items kept since before the game was started,
+--     given back, were named as held with the hand empty. So the mod never only writes
+--     mActiveItem: `take_in_hand` has the game run its own start-up routine, which takes the
+--     item at mSavedActiveItemIndex among inventory_quick's children in hand itself (and so
+--     puts it in its table), and then gives every carried item its parts by where it is.
 --
 -- Two ways of storing (the second asked for in play: every item can be stored, as the Browse
 -- Cellar page lists them all):
@@ -216,6 +224,23 @@ local function quick_inventory(player)
 	return nil
 end
 
+-- The game is told to take a carried item (or wand) in hand: by its own start-up routine (the
+-- header has why). False when the item isn't a child of inventory_quick.
+-- (the item PC.equip_pending sees taken in hand: { entity, tries })
+local equipping = nil
+local function take_in_hand(player, inv2, e)
+	local index, quick = nil, quick_inventory(player)
+	for i, child in ipairs(quick and EntityGetAllChildren(quick) or {}) do
+		if child == e then index = i - 1 end
+	end
+	if not index then return false end
+	ComponentSetValue2(inv2, "mSavedActiveItemIndex", index)
+	ComponentSetValue2(inv2, "mInitialized", false)
+	ComponentSetValue2(inv2, "mActiveItem", e)
+	ComponentSetValue2(inv2, "mForceRefresh", true)
+	return true
+end
+
 -- The items the player carries (not the wands), in the inventory's order.
 function PC.carried(player)
 	local found, quick = {}, quick_inventory(player)
@@ -366,6 +391,16 @@ function PC.store(player, which)
 		end
 		return other
 	end
+	-- (the game is told at once, and PC.equip_pending sees that it does: an item on its way
+	-- into the cellar is no longer one to take in hand)
+	if equipping and going[equipping.entity] then equipping = nil end
+	local function hold_instead(other)
+		if other ~= 0 and take_in_hand(player, inv2, other) then
+			equipping = { entity = other, tries = 1 }
+		else
+			ComponentSetValue2(inv2, "mActiveItem", 0)
+		end
+	end
 	local stored, last, parts = 0, nil, {}
 	for _, c in ipairs(found) do
 		if c.kind ~= "misc" then
@@ -373,7 +408,7 @@ function PC.store(player, which)
 			-- one taken as the one in hand: seen in play)
 			local other = c.entity == held and inv2 and instead(c.entity)
 			if other then
-				ComponentSetValue2(inv2, "mActiveItem", other)
+				hold_instead(other)
 				PC.kept = nil
 			end
 			if take(c) then
@@ -388,7 +423,7 @@ function PC.store(player, which)
 		elseif c.entity == held and inv2 then
 			-- the held one: the game is to hold another item first and put this one away
 			local other = instead(c.entity)
-			ComponentSetValue2(inv2, "mActiveItem", other)
+			hold_instead(other)
 			-- (the kit's note of the held item, for a turn of the wheel: it is to follow this)
 			PC.kept = nil
 			pending[#pending + 1] = { entity = c.entity, since = PC.frame, name = c.name }
@@ -560,13 +595,13 @@ function PC.make(player)
 end
 
 -- An item given back or made is taken in hand (asked for in play): the game is told to hold it
--- (mActiveItem, with a refresh, as when an item held is stored, above), from the frame after it
--- was given, while no mouse button is held (the press that gave it may still be), each frame
--- until the game is told so and has it in hand (mActualActiveItem), for at most EQUIP_FRAMES.
+-- (`take_in_hand`, as when an item held is stored, above), from the frame after it was
+-- given, while no mouse button is held (the press that gave it may still be), each frame
+-- until the game has been told, has run its routine and has the item in hand
+-- (mActualActiveItem), for at most EQUIP_FRAMES.
 -- One that isn't carried when its turn comes (the inventory had no room for it) is left. A
 -- later one takes the place of one still waiting.
 local EQUIP_FRAMES = 30
-local equipping = nil   -- { entity, tries }
 function PC.equip(e) equipping = { entity = e, tries = 0 } end
 -- For the log (reported from play: a flask kept whole and given back "didn't seem to go into
 -- my hand", while the log had it taken in hand): how many of the item's parts that the game
@@ -609,7 +644,8 @@ function PC.equip_pending(player)
 		return
 	end
 	if PC.button_held() then return end
-	if ComponentGetValue2(inv2, "mActualActiveItem") == e and ComponentGetValue2(inv2, "mActiveItem") == e then
+	if q.tries > 0 and ComponentGetValue2(inv2, "mInitialized") ~= false
+		and ComponentGetValue2(inv2, "mActualActiveItem") == e and ComponentGetValue2(inv2, "mActiveItem") == e then
 		PC.log("item " .. e .. " taken in hand (in-hand parts on: " .. hand_parts(e) .. ", after " .. q.tries .. " tellings)")
 		equipping = nil
 		watching = { entity = e, since = PC.frame }
@@ -621,8 +657,7 @@ function PC.equip_pending(player)
 		return
 	end
 	q.tries = q.tries + 1
-	ComponentSetValue2(inv2, "mActiveItem", e)
-	ComponentSetValue2(inv2, "mForceRefresh", true)
+	take_in_hand(player, inv2, e)
 	-- (the kit's note of the held item, for a turn of the wheel: it is to follow this)
 	PC.kept = nil
 end

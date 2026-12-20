@@ -35,7 +35,9 @@ local other = make_item("ukkoskivi")
 step(5)
 hand.mActiveItem = other
 step(2)
-check(logged("item " .. a .. " no longer in hand 9 frames after it was taken: the game is told to hold " .. other .. " and holds " .. a), "and the frame the game is first told to hold another")
+-- (how many frames after: counted from when the game had run its routine for it, which the
+-- game that didn't get to it above did late)
+check(logged("item " .. a .. " no longer in hand 6 frames after it was taken: the game is told to hold " .. other .. " and holds " .. a), "and the frame the game is first told to hold another")
 hand.mActiveItem = a; step(2)
 EntityRemoveFromParent(other); EntityKill(other); step(2)
 

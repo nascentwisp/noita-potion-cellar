@@ -180,8 +180,18 @@ Rules:
   `PC.make` takes out): never from `potion.xml` or `powder_stash.xml`, which fill
   themselves. `PC.make` writes the slot into the item's `inventory_slot` before
   `GamePickUpInventoryItem`.
-- The held item is changed only by setting `Inventory2Component.mActiveItem` and
-  `mForceRefresh`, never `mActualActiveItem`.
+- The held item is changed only by `take_in_hand` (files/items.lua), never by writing
+  `Inventory2Component.mActiveItem` alone, and never `mActualActiveItem`. Read in the
+  game's program: told an item's number in `mActiveItem`, the game looks the entity up in
+  a table of its own that only its own taking in hand fills (empty as the game starts);
+  an item not in it is named as held and its parts are switched neither on then nor off
+  when another is held. Seen in play: an item kept since before the game was started,
+  given back, was named as held with the hand empty. So `take_in_hand` writes the item's
+  place among `inventory_quick`'s children to `mSavedActiveItemIndex` and sets
+  `mInitialized` false: the game's next update then runs its start-up routine, which takes
+  the item at that place in hand itself and gives every carried item its parts by where it
+  is. `PC.equip_pending` tells it again, with the place read anew, until the game has run
+  the routine and names the item. tests/hand_shown.lua.
 - Each number shown is rounded up on its own, as the game's: the picked numbers aren't made
   to add up (tests/picked_numbers.lua).
 - The list's numbers are of a flask whatever container is chosen; only the Mix button's
@@ -316,6 +326,9 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] A flask holding a solid or a fire: stored, mixed, and what the game does with a mixed
   one thrown, poured or drunk.
 - [ ] A held item stored: the game told to hold another first.
+- [ ] An item kept since before the game was started, taken back out: shown in the hand,
+  and put away again when another item is held. The same for the wand held in place of a
+  stored item.
 - [ ] Kept items through a polymorph or a death.
 - [ ] An item whose parts are switched on while carried, going on working after being kept.
 - [ ] An alchemist's flask made.
