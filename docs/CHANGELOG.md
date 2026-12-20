@@ -29,7 +29,8 @@ Not released yet.
 - Every item on Manage Items has a tooltip, ending "Click to retrieve".
 - Mix Potions has a "Filter By State" line: Browse Collection's "Filter By Type" boxes without
   the items, with boxes of its own.
-- Browse Collection's "Misc" box is "Item".
+- Browse Collection's "Misc" box is "Item", and the type boxes are in the order Item, Solid,
+  Powder, Liquid, Fire, Gas.
 - An item slot's picture is dimmed under the word "Store", so the word can be read.
 - Taking an item back on Manage Items has a more noticeable sound.
 - The mod settings no longer list Browse Collection's options: they are on the page. Their
