@@ -32,7 +32,7 @@ Not released yet.
   the items, with boxes of its own.
 - Browse Collection's "Misc" box is "Item", and the type boxes are in the order Item, Solid,
   Powder, Liquid, Fire, Gas. Its keyboard shortcut is "Show Items" (was "Show Misc Items"),
-  and Manage Items says "No Items In The Cellar" and "All Items Hidden".
+  and Manage Items says "No items in the Cellar" and "All Items Hidden".
 - An item slot's picture is dimmed under the word "Store", so the word can be read.
 - Manage Items' lines are grey while your inventory has no empty item slot, and their
   tooltips say so.

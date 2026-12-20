@@ -72,7 +72,7 @@ inside a flask can make of them, the six kinds of empty container, and the game'
   it: a material's id, or an item's or a container's file.
 - The list has as many columns as fit, and reads across, then down.
 - With nothing to list it says why: "All Items Hidden" when the options or the filter box hide
-  everything, "No Items In The Cellar" when there is nothing to show.
+  everything, "No items in the Cellar" when there is nothing to show.
 
 One material is left out because nothing in a run makes it: the steam of the game's trailer.
 It is listed if a flask is ever found holding some.
@@ -152,7 +152,7 @@ Set under "Keyboard Shortcuts" in the mod settings: click a line, then press a k
 right-click to unbind. Only the cellar's own key is set to begin with (a right-click sets it
 back to tilde).
 
-- Open Or Close The Cellar
+- Open or close the Cellar
 - Previous Page, Next Page
 - Filter By Name: puts the cursor in the filter box
 - Mix New Potion, Reset Mixture: on Mix Potions
@@ -200,7 +200,7 @@ list them; all are ticked to begin with.
 
 ## Troubleshooting
 
-- **The key does nothing.** Check "Open Or Close The Cellar" under "Keyboard Shortcuts" in
+- **The key does nothing.** Check "Open or close the Cellar" under "Keyboard Shortcuts" in
   the mod settings. On some keyboards the key left of 1 is another character; set a key you
   like there.
 - **A flask was stored as an item.** It is a kind of flask the cellar doesn't know, or it
