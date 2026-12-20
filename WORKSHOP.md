@@ -31,3 +31,7 @@ Say what you did, what happened, and which version of the mod you have (it's at 
 ## Credits
 
 The variants' names are from the [Noita wiki](https://noita.wiki.gg) (CC BY-NC-SA 3.0).
+
+## AI disclosure
+
+All design and testing done by me. All code written by Claude Opus 5.5 and Claude Fable 5.2.
