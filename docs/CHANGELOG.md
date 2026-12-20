@@ -19,7 +19,8 @@ Not released yet.
   Cocktail.
 - The Powder pouch's and the Kaljapullo's tooltips say that nothing reacts inside them, as
   the Cocktail's does: the game runs no reactions in either.
-- The Jar's and the Kaljapullo's tooltips say how much they hold, as the others' do.
+- The Jar's and the Kaljapullo's tooltips say how much they hold, as the others' do, and the
+  Cocktail's says 41% (it holds 401), as its slider shows.
 - Browse Collection lists the empty containers you have among the stored items, "Empty
   Potion" and so on: each with how many, the ones you have none of faded, and its file in
   the game in its tooltip.

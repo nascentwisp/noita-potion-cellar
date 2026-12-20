@@ -91,7 +91,7 @@ the Powder pouch, and the game's rarer flasks, the Alchemist Potion, the Jar, th
 (the beer bottle) and the Cocktail. Storing a filled one of any kind adds an empty one.
 Browse Collection lists them as "Empty Potion" and so on.
 
-- The Alchemist Potion holds half of what a Potion does, the Cocktail 40%, and
+- The Alchemist Potion holds half of what a Potion does, the Cocktail 41% (it holds 401), and
   the Powder pouch half as much again, 150%.
   The game makes an Alchemist Potion holding twice what it shows as full; all of it is
   added to the cellar when it is stored, and a new one takes only what a full one holds.
