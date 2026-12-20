@@ -528,8 +528,8 @@ local function none_text()
 	local view = PC.view()
 	local hidden = PC.text.panel.list_hidden[view.page]
 	if view.page == "view" and view.show_unowned then return hidden end
-	local lists = {}   -- the page's kinds, whatever its boxes say
-	for _, box in ipairs(TYPE_BOXES) do lists[box] = view.page == "view" or view[box] end
+	local lists = {}   -- the page's kinds, whatever its boxes say (Mix Potions has boxes of its own)
+	for _, box in ipairs(TYPE_BOXES) do lists[box] = view.page == "view" or (view.page == "mix" and PC.MIX_BOXES[box]) or view[box] end
 	if lists.show_misc and #PC.kept_items(PC.player_now) > 0 then return hidden end
 	if view.page == "view" then
 		for _, kind in ipairs(PC.MIX_CONTAINERS) do

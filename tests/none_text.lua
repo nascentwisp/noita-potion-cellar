@@ -78,6 +78,11 @@ check(says() == "", "(Mix Potions lists the sand)")
 filter("zzz")
 check(says() == HIDDEN_ON.mix, "Mix Potions, the filter box's text leaving the sand out: all materials hidden: " .. says())
 filter("")
+-- (the page's own boxes, Filter By State, hide as the text does)
+PC.set_box("mix_show_solids", false); step(2)
+check(says() == HIDDEN_ON.mix, "Mix Potions, its Powder box unticked, the sand left out: hidden, not none in the cellar: " .. says())
+PC.set_box("mix_show_solids", true); step(2)
+check(says() == "", "(ticked again: the sand is listed)")
 
 -- Some oil, and a misc item ---------------------------------------------------------------------------
 PC.add_amount("oil", 200)

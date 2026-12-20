@@ -6,8 +6,10 @@
 local T = {}
 POTION_CELLAR_TEXT = T
 
--- Names used in several places: a piece can have one in braces. These are the boxes of the
--- Browse Collection page (the mod settings of the same names are in settings.lua).
+-- The boxes' whole names: in the message for a box ticked or unticked (T.message.ticked:
+-- "Show Gases ticked"), and the label of the two Display Options boxes. The six that say what
+-- is listed have a short label in the panel (T.panel.show_box). (settings.lua has the same
+-- names in its own text.)
 T.name = {
 	-- lists the gases (they have a flask for their picture too)
 	show_gases = "Show Gases",
@@ -49,11 +51,10 @@ T.panel = {
 	-- the filter box while it is empty
 	filter_empty = "Filter By Name...",
 	-- Browse Collection, the second line of boxes: this label, then the six boxes that say what is
-	-- listed, each with its short name here: "Filter By Type: [x] Gas  [x] Fire  [x] Liquid
-	-- [x] Powder  [x] Solid  [x] Item" (their messages and settings have the whole names, T.name
-	-- above)
+	-- listed, each with its short name here: "Filter By Type: [x] Item  [x] Solid  [x] Powder
+	-- [x] Liquid  [x] Fire  [x] Gas" (their messages have the whole names, T.name above)
 	show = "Filter By Type:",
-	-- the same line's label on the Mix Potions page, which has the boxes but Item
+	-- the same line's label on the Mix Potions page, which has those boxes without Item
 	show_mix = "Filter By State:",
 	show_box = {
 		show_gases = "Gas",
@@ -64,8 +65,8 @@ T.panel = {
 		show_misc = "Item",
 	},
 	-- in place of the list, on every page, when nothing is left to list and something is
-	-- hidden: the Browse Collection page's boxes or the filter box's text leave out what the page
-	-- would list (Browse Collection; Mix Potions; Manage Items)
+	-- hidden: the page's boxes or the filter box's text leave out what the page would list
+	-- (Browse Collection; Mix Potions; Manage Items)
 	list_hidden = {
 		view = "All Items Hidden",
 		mix = "All Potions Hidden",
@@ -80,22 +81,23 @@ T.panel = {
 	},
 	-- Mix Potions and Manage Items, in the row under the list: a button for each of the
 	-- inventory's four slots for items, drawn as the game's item slot, with its item's picture
-	-- in it and under it this, and while the mouse is on it the next one inside its box, over
-	-- the picture, both in yellow (a click stores the item); for a slot with nothing in it, the
-	-- one after (grey); the slot a
-	-- new item goes in has the one after inside its box, and the next one under it, both gold;
-	-- another empty one has the last inside its box while the mouse is on it, in yellow (a
-	-- click chooses it)
+	-- in it.
+	-- under a slot with an item in it (yellow while the mouse is on the slot)
 	item_slot = "Item Slot",
+	-- over the item's picture while the mouse is on the slot, in yellow (a click stores the item)
 	store_slot = "Store",
+	-- under a slot with nothing in it, grey (gold under the slot a new item goes in)
 	empty_slot = "Empty Slot",
+	-- inside the box of the empty slot a new item goes in, in gold
 	selected_slot = "Selected",
+	-- inside the box of another empty slot while the mouse is on it, in yellow (a click
+	-- chooses it)
 	select_slot = "Select",
 	-- Above those four slots, at the left of the first, in the grey of the inventory's own
 	-- WANDS, ITEMS and SPELLS
 	items_heading = "ITEMS",
 	-- Above the containers on the Mix Potions page, at their top left, in the same grey (the
-	-- Powder Pouch among them)
+	-- Powder pouch among them)
 	flasks_heading = "FLASKS",
 	-- What something would change in a number ({change} in empty_count, percent and
 	-- item_count, below): more in green, less in red. While the mouse is on one of those
@@ -110,21 +112,21 @@ T.panel = {
 	-- Browse Collection, the first line of boxes: this label, then the two boxes that say how
 	-- things are listed: "Display Options: [x] Show Unowned  [x] Merge Visual Variants"
 	options = "Display Options:",
-	-- Mix Potions, at the left of that row: how many empty containers the cellar has: each
-	-- container's picture and beside it its number. {change}: above
+	-- Mix Potions, at the left of the row under the list: how many empty containers the cellar
+	-- has: each container's picture and beside it its number. {change}: above
 	empty_count = "x {n}{change}",
 	-- with the mod setting "Infinite Cellar" on: in place of the number in how many of a
 	-- container there are, above, and in how full a substance is and in how many of an item
 	-- there are, below: "x ∞", "∞%", "50/∞%" (the game's font has the sign: it is 10 wide, a
 	-- digit 6)
 	infinite = "∞",
-	-- there, a container's tooltip: its name (the flask's and the pouch's are the game's own
-	-- names for them), and under it how much it holds, on every one but the flask
-	-- ({percent}: of a flask's hundred). The names are also in the Mix button and in the
-	-- tooltips below
+	-- there, a container's tooltip: its name, and under it how much it holds, on every one but
+	-- the flask ({percent}: of a flask's hundred, rounded up). The names are also in the
+	-- tooltips below (store_tip_full) and on Browse Collection (empty_line)
 	container = {
 		-- (the game's own names, asked for in play: its English text has the beer bottle by
-		-- its Finnish name, Kaljapullo; the pouch with a small second word, as the game has it)
+		-- its Finnish name, Kaljapullo; the pouch with a small second word, as the game has it.
+		-- The game has no name of its own for the alchemist's)
 		flask = "Potion",
 		pouch = "Powder pouch",
 		jar = "Jar",
@@ -133,15 +135,18 @@ T.panel = {
 		cocktail = "Cocktail",
 	},
 	container_holds = "Holds {percent}% of a Potion",
-	-- and after that, in the tooltip of a container the game runs no reactions in (the cocktail
-	-- flask and the powder pouch: what is mixed in one stays as it is)
+	-- and after that, in the tooltip of a container the game runs no reactions in (the
+	-- Cocktail, the Powder pouch and the Kaljapullo: what is mixed in one stays as it is)
 	container_no_reactions = "Materials inside do not react",
-	-- the tooltip of a slot's button with a flask or a pouch in it (the mouse on it), above the
-	-- slot: its first line, the container's name ({container}: as above) and how full it is, of what
-	-- it holds ({percent}, rounded up as the game rounds it); then this, and a line for each
-	-- material in it (as item.state.holds below, after tip_indent), the most first. An empty
-	-- one: its name alone, and under it item.state.empty. (Any other item: the name the game
-	-- gives it, and under it what it has of its own, as on the Retrieve page)
+	-- the tooltip of a slot's button with a container in it (the mouse on it), above the slot:
+	-- its first line, the container's name ({container}: as above) and how full it is, of what
+	-- it holds ({percent}, rounded up as the game rounds it); then "Contains:", and a line for
+	-- each material in it (T.item.state.holds below, after tip_indent), the most first. An
+	-- empty one: its name alone, and under it T.item.state.empty. (Any other item: the name
+	-- the game gives it, and under it what it has of its own, as on the Manage Items page.)
+	-- The same on Mix Potions, as the tooltip of the new container's picture: what it is made
+	-- in and how full it will be, then a line for each substance picked, bottom layer first;
+	-- while nothing is picked, the container's name and T.item.state.empty
 	store_tip_full = "{container} {percent}% Full",
 	store_tip_contains = "Contains:",
 	-- Mix Potions, a container's tooltip, after those: on one the mixture can be made in, on
@@ -177,10 +182,10 @@ T.panel = {
 	-- folders and extension, and for a line that is several as one each of them with its
 	-- files' ({file}: several joined with ", ", where several files give the line)
 	line_file = "({file})",
-	-- Browse Collection, an empty container's line: its name (T.panel.container below) with
-	-- "Empty" before it, "Empty Potion"
-	empty_line = "Empty {name}",
 	member_file = "{name} ({file})",
+	-- Browse Collection, an empty container's line: its name (container, above) with "Empty"
+	-- before it, "Empty Potion"
+	empty_line = "Empty {name}",
 	-- Manage Items, a stored item with something of its own that its line doesn't say
 	-- (T.item.state below): this, then that of the one a click gives back
 	next_out = "Current State:",
@@ -192,13 +197,13 @@ T.panel = {
 	tip_indent = "    ",
 }
 
--- Why a slot's Store button is grey: its tooltip, above the slot, and nothing else (no full
--- stop at the end; a second sentence would go on a line of its own).
+-- Why a slot's button is grey, its item not to be stored: its tooltip, above the slot, and
+-- nothing else (no full stop at the end; a second sentence would go on a line of its own).
 T.store = {
 	-- a slot's button: another mod is still doing something with its item ({mod}: that mod's
 	-- name)
 	other_mod = "{mod} has not finished with this item",
-	-- a slot's button: its item is one the cellar never takes (the Sampo)
+	-- a slot's button: its item is one the cellar never takes (the Sampo, a potion mimic)
 	fixed = "This item can't be stored",
 }
 
@@ -219,23 +224,15 @@ T.mix = {
 	retrieve_cocktail = "Retrieve Empty Cocktail",
 	-- the button under it, which un-picks everything
 	reset = "Reset Mixture",
-	-- the tooltip of the new container's picture, above it, as a filled item slot's
-	-- (panel.store_tip_full): its first line, what the new one is made in ({container}: as
-	-- panel.container) and how full it will be ({percent}, as on the button); then
-	-- panel.store_tip_contains, and a line for each substance in it, bottom layer first, after
-	-- panel.tip_indent ({name}, and {percent} of what the new one holds)
-	tip_full = "{container} {percent}% Full",
-	tip_line = "{name} {percent}%",
-	-- while nothing is picked (an empty one comes out): its first line, and under it this
-	tip_new = "{container}",
-	tip_empty = "Empty",
+	-- (the tooltip of the new container's picture has a filled item slot's pieces:
+	-- T.panel.store_tip_full)
 	-- the big button's tooltip, above it, while it is grey because the cellar has no empty
 	-- container of any kind to fill (the button then reads button alone)
 	no_empty = "No Empty Containers",
 	-- the big button, grey, while every one of the inventory's slots for items is taken: in
 	-- place of its lines, as those, with no tooltip
 	no_slot_button = "No Free Item Slots",
-	-- the message when a click on the Retrieve page finds no room
+	-- the message when a click on an item of the Manage Items page finds no room
 	no_slot = "Your inventory has no free item slot",
 }
 
@@ -243,7 +240,7 @@ T.mix = {
 T.item = {
 	-- Some of the game's items are one item that only reads differently: the emerald tablets,
 	-- the stone tablets the anvil makes of them, the books (the Notes on Grand Alchemy are
-	-- books too). Each such set has one name here, and where display variants are merged it
+	-- books too). Each such set has one name here, and with "Merge Visual Variants" ticked it
 	-- is one line with that name.
 	family = {
 		tablet = "Emerald Tablet",
@@ -272,7 +269,9 @@ T.item = {
 	-- when there are several: "Emerald Tablet of Thoth" is "Emerald Tablet - Thoth", "Book of
 	-- the Key" is "Book - The Key".
 	skip = "of",
-	-- What a stored item has of its own, on the Manage Items page (T.panel.next_out).
+	-- What an item has of its own: in a stored one's tooltip on the Manage Items page
+	-- (T.panel.next_out), and in the tooltip of a slot with a carried one (holds and empty
+	-- also for a container's there, and for the new one's on Mix Potions).
 	-- The crystal key's is its description in the game, the game's own words for how far it
 	-- has come ("The key remembers two songs.").
 	state = {
@@ -301,11 +300,12 @@ T.substance = {
 	-- mod's) has the words of its id that the name hasn't there.
 	-- {name} is the game's name, {variant} what tells the material apart.
 	form = {
-		-- a material of a name several have: "Water - Temp", "Slimy Meat - Unstable"
+		-- a material of a name several have: "Water - Temp", "Gunpowder - Unstable"
 		variant = "{name} - {variant}",
-		-- a powder the game itself fills flasks with has a second line, with a flask: the
-		-- same stuff as its own line with the pouch. {line} is that line: "Gold Potion",
-		-- "Gunpowder - Unstable Potion" (no dash before Potion: asked for in play)
+		-- (switched off in the code, so not shown now) a powder the game itself fills flasks
+		-- with has a second line, with a flask: the same stuff as its own line with the pouch.
+		-- {line} is that line: "Gold Potion", "Gunpowder - Unstable Potion" (no dash before
+		-- Potion: asked for in play)
 		potion = "{line} Potion",
 	},
 
@@ -323,12 +323,13 @@ T.message = {
 	-- the cellar's key pressed while the player is dead in Entangled Worlds (in the body
 	-- that mod gives a dead player): the cellar isn't opened
 	dead = "can't be opened while dead",
-	-- a click on one of the panel's boxes, {box} its name: "Show powders unticked"
+	-- a click on one of the panel's boxes, {box} its whole name (T.name): "Show Powders unticked"
 	ticked = "{box} ticked",
 	unticked = "{box} unticked",
 	-- a click on another page, {page} its name: "Mix Potions selected"
 	page = "{page} selected",
-	-- a Store button: one flask, one pouch, one other item ({name}: what it is called)
+	-- a click on a slot's button, which stores its item: by the container it is, and any other
+	-- item ({name}: what it is called)
 	stored_flask = "potion stored",
 	stored_pouch = "pouch stored",
 	stored_jar = "jar stored",
@@ -336,13 +337,13 @@ T.message = {
 	stored_alchemist = "alchemist potion stored",
 	stored_cocktail = "cocktail stored",
 	stored_item = "{name} stored",
-	-- the Mix button
+	-- the Mix New Potion button, by the container the new one is made in
 	made_flask = "potion made",
 	made_pouch = "pouch made",
 	made_jar = "jar made",
 	made_bottle = "kaljapullo made",
 	made_alchemist = "alchemist potion made",
 	made_cocktail = "cocktail made",
-	-- a click on an item of the Retrieve page
+	-- a click on an item of the Manage Items page
 	retrieved = "{name} retrieved",
 }

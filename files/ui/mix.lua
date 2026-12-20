@@ -91,11 +91,12 @@ local function tip(container, layers)
 	local P = PC.text.panel
 	local name = P.container[container]
 	local lines = {}
-	if #layers == 0 then return PC.fill(T.tip_new, { container = name }), { P.tip_indent .. T.tip_empty } end
+	local S = PC.text.item.state
+	if #layers == 0 then return name, { P.tip_indent .. S.empty } end
 	lines[1] = P.store_tip_contains
-	for _, layer in ipairs(layers) do lines[#lines + 1] = P.tip_indent .. PC.fill(T.tip_line, { name = layer.name, percent = layer.percent }) end
+	for _, layer in ipairs(layers) do lines[#lines + 1] = P.tip_indent .. PC.fill(S.holds, { name = layer.name, percent = layer.percent }) end
 	local full = math.ceil(PC.picked_total() * 100 / PC.room())
-	return PC.fill(T.tip_full, { container = name, percent = full }), lines
+	return PC.fill(P.store_tip_full, { container = name, percent = full }), lines
 end
 
 local function reset_h() return TEXT_INK + 2 * List.padding() end
