@@ -1,10 +1,10 @@
 -- What the list says with no line (asked for in play). "All Items Hidden" (on another page
--- than Browse Collection: all potions, all powders, all misc items) only when something is hidden: on the Browse Collection page with "Show Unowned" ticked (the boxes or the filter
+-- than Browse Collection: all potions, all items) only when something is hidden: on the Browse Collection page with "Show Unowned" ticked (the boxes or the filter
 -- box's text leave nothing of all there is), or with it unticked while the cellar holds
 -- something they leave out; on another page, while the cellar holds something the page lists
 -- and the filter box's text leaves none of it. Otherwise the list says what the cellar has
--- none of: items (Browse Collection), potions, powders, misc items. What a page lists by itself
--- (a Mix page: the potions or the powders; Retrieve: the misc items) is no filter for this.
+-- none of: items (Browse Collection), potions, powders, items (Manage Items). What a page lists by itself
+-- (Mix Potions: the substances; Manage Items: the items) is no filter for this.
 -- (The materials are this test's own.)
 dofile("tests/support/stubs.lua")
 local LIQUIDS = { { "oil", "oil" } }
@@ -21,17 +21,15 @@ PC.text.substance.word = {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local HIDDEN = "All Items Hidden"
-local HIDDEN_ON = { mix = "All Potions Hidden", retrieve = "All Misc Items Hidden" }
-local NONE = { view = "No Items In The Cellar", mix = "No Potions In The Cellar", retrieve = "No Misc Items In The Cellar" }
+local HIDDEN_ON = { mix = "All Potions Hidden", retrieve = "All Items Hidden" }
+local NONE = { view = "No Items In The Cellar", mix = "No Potions In The Cellar", retrieve = "No Items In The Cellar" }
 -- which of them the list says
 local function says()
-  local found = {}
+  local found, known = {}, { [HIDDEN] = true }   -- (Manage Items has Browse Collection's words)
+  for _, text in pairs(HIDDEN_ON) do known[text] = true end
+  for _, text in pairs(NONE) do known[text] = true end
   for _, w in ipairs(gui_log) do
-    if w[1] == "text" then
-      if w[2] == HIDDEN then found[#found + 1] = w[2] end
-      for _, text in pairs(HIDDEN_ON) do if w[2] == text then found[#found + 1] = text end end
-      for _, text in pairs(NONE) do if w[2] == text then found[#found + 1] = text end end
-    end
+    if w[1] == "text" and known[w[2]] then found[#found + 1] = w[2] end
   end
   return table.concat(found, " + ")
 end
@@ -60,7 +58,7 @@ filter("")
 page("mix")
 check(says() == NONE.mix, "Mix Potions: no materials: " .. says())
 page("retrieve")
-check(says() == NONE.retrieve, "Manage Items: no misc items: " .. says())
+check(says() == NONE.retrieve, "Manage Items: no items: " .. says())
 
 -- Some sand ---------------------------------------------------------------------------------------
 PC.add_amount("sand", 300)
@@ -72,7 +70,7 @@ PC.set_box("show_solids", true); filter("zzz")
 check(says() == HIDDEN, "the filter box's text leaving it out: hidden: " .. says())
 filter("")
 page("retrieve")
-check(says() == NONE.retrieve, "Retrieve with only a powder: no misc items (what the page lists is no filter): " .. says())
+check(says() == NONE.retrieve, "Manage Items with only a powder: no items (what the page lists is no filter): " .. says())
 page("mix")
 check(says() == "", "(Mix Potions lists the sand)")
 filter("zzz")
@@ -90,11 +88,11 @@ check((function() step(2); return says() end)() == "", "(some oil: Mix Potions l
 filter("zzz")
 check(says() == HIDDEN_ON.mix, "Mix Potions, the text leaving both out: all materials hidden: " .. says())
 page("retrieve")
-check(says() == NONE.retrieve, "Retrieve with no item kept: no misc items, whatever the text: " .. says())
+check(says() == NONE.retrieve, "Manage Items with no item kept: no items, whatever the text: " .. says())
 filter("")
 PC.store(PLAYER, stone); step(4)
 check(says() == "", "(an item kept: Retrieve lists it)")
 filter("zzz")
-check(says() == HIDDEN_ON.retrieve, "Retrieve, the text leaving the item out: all misc items hidden: " .. says())
+check(says() == HIDDEN_ON.retrieve, "Manage Items, the text leaving the item out: all items hidden: " .. says())
 filter("")
 io.write("\nall checks passed\n")

@@ -44,7 +44,7 @@ Mix Potions and Manage Items show your four item slots under the list.
 - Any other item is stored whole, as the thing it is, with whatever state it has (a
   runestone switched on, for instance).
 - A flask of a kind the cellar doesn't know, or one holding a material the game no longer
-  knows, is stored whole too, as a misc item.
+  knows, is stored whole too, as an item.
 - Never stored: wands (the flute and the kantele among them), the Sampo, a carried potion
   mimic, and an item another mod is still handling.
 - An empty slot can be clicked to select it: the next item you mix or retrieve goes there.
@@ -198,7 +198,7 @@ list them; all are ticked to begin with.
 - **The key does nothing.** Check "Open Or Close The Cellar" under "Keyboard Shortcuts" in
   the mod settings. On some keyboards the key left of 1 is another character; set a key you
   like there.
-- **A flask was stored as a misc item.** It is a kind of flask the cellar doesn't know, or it
+- **A flask was stored as an item.** It is a kind of flask the cellar doesn't know, or it
   held a material the game no longer knows (one from a mod since turned off). Retrieve it to
   get it back as it was.
 - **The Mix button is grey.** The cellar has no empty container: store a flask or pouch

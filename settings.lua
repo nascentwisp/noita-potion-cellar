@@ -33,7 +33,7 @@ local T = {
 		tip = "List the solids, such as rock. Only reactions inside a flask make them.",
 	},
 	show_misc = {
-		name = "Show Misc Items",
+		name = "Show Items",
 		tip = "List the stored items that aren't flasks or pouches, and the empty containers.",
 	},
 	show_unowned = {
@@ -89,7 +89,7 @@ T.key = {
 	reset = { name = "Reset Mixture", tip = "Resets the mixture on the Mix Potions page" },
 }
 for _, box in ipairs({ "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }) do
-	-- (the type boxes but Misc are on Mix Potions too)
+	-- (the type boxes but Item are on Mix Potions too)
 	local both = not (box == "show_unowned" or box == "merge_display" or box == "show_misc")
 	T.key[box] = { name = T[box].name, tip = both and "Triggers '" .. T[box].name .. "' on Mix Potions if shown, else on Browse Collection"
 		or "Triggers '" .. T[box].name .. "' on the Browse Collection page" }

@@ -23,7 +23,7 @@ T.name = {
 	show_static = "Show Solids",
 	-- lists the stored items that aren't flasks or pouches, and on Browse Collection the empty
 	-- containers too
-	show_misc = "Show Misc Items",
+	show_misc = "Show Items",
 	-- lists the substances you have none of too, faded
 	show_unowned = "Show Unowned",
 	-- one line for the things that are the same thing and only look or read different: the
@@ -70,14 +70,14 @@ T.panel = {
 	list_hidden = {
 		view = "All Items Hidden",
 		mix = "All Potions Hidden",
-		retrieve = "All Misc Items Hidden",
+		retrieve = "All Items Hidden",
 	},
 	-- and when nothing is hidden: the cellar holds nothing the page lists (Browse Collection with
 	-- "Show Unowned" unticked; Mix Potions; Manage Items)
 	list_none = {
 		view = "No Items In The Cellar",
 		mix = "No Potions In The Cellar",
-		retrieve = "No Misc Items In The Cellar",
+		retrieve = "No Items In The Cellar",
 	},
 	-- Mix Potions and Manage Items, in the row under the list: a button for each of the
 	-- inventory's four slots for items, drawn as the game's item slot, with its item's picture
