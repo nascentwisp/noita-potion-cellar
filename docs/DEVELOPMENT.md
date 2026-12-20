@@ -169,8 +169,10 @@ Rules:
   `GamePickUpInventoryItem`.
 - The held item is changed only by setting `Inventory2Component.mActiveItem` and
   `mForceRefresh`, never `mActualActiveItem`.
-- Each number shown is rounded up on its own, as the game's: the picked numbers aren't made
-  to add up (tests/picked_numbers.lua).
+- A number is rounded up, as the game's. The numbers of one mixture's parts are made to add
+  up to the whole's (`PC.shares`, files/cellar.lua: the lines' picked numbers, the new
+  container's tooltip, a carried or kept flask's tooltip), a part there is some of never 0
+  (chosen in play; tests/picked_numbers.lua).
 - The list's numbers are of a flask whatever container is chosen; only the Mix button's
   percent, the picture's layers, the new container's tooltip and a slider's track are of
   the chosen one.
@@ -322,5 +324,7 @@ Behaviour stays on this list until it has been seen working in the game.
   settings (mix_show_*), and the type shortcuts acting on the page shown's boxes.
 - [ ] An item slot's picture dimmed (0.3) under the word Store: readable over every item.
 - [ ] A powder's pouch in the list filled by a pouch's 1500 (full at 150%).
+- [ ] A mixture's numbers adding up: the lines' red numbers to the button's (for a container
+  of a flask's size), the tooltips' to how full it is; nothing at 0%, and 100% only alone.
 - [ ] Manage Items: the sound of an item given back, `event_cues/potion/create`, heard (also
   with Infinite Cellar on, where an item is made new).

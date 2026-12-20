@@ -212,6 +212,43 @@ function PC.owned(s) return PC.infinite() or PC.amount(s) > 0 end
 function PC.percent_of(amount) return math.ceil(amount * 100 / PC.MEASURE) end
 function PC.percent(s) return PC.percent_of(PC.amount(s)) end
 
+-- The numbers shown for the parts of one mixture: the hundredths of base that each of the
+-- amounts is, made to add up to the hundredths all of them are together, rounded up as every
+-- number is (asked for in play: the parts of a full flask read 100 together, where each
+-- rounded up on its own could read 101). Each is rounded down, and one more is given to the
+-- parts that lost most by it (of two that lost the same, the first) until they add up. A
+-- part there is some of is never 0 (asked for in play: 0% looks like none of it): it is 1
+-- at least, and what that adds is taken from the parts that are most over, the largest;
+-- where there is nothing to take it from (parts too small to be the whole's hundredths
+-- together) they stay 1 each and add up to more.
+function PC.shares(amounts, base)
+	local out, exact, total, sum = {}, {}, 0, 0
+	for i, a in ipairs(amounts) do
+		total = total + a
+		exact[i] = a * 100 / base
+		out[i] = a > 0 and math.max(1, math.floor(exact[i])) or 0
+		sum = sum + out[i]
+	end
+	local whole = math.ceil(total * 100 / base)
+	while sum < whole do
+		local best
+		for i = 1, #out do
+			if out[i] > 0 and (not best or exact[i] - out[i] > exact[best] - out[best]) then best = i end
+		end
+		if not best then break end
+		out[best], sum = out[best] + 1, sum + 1
+	end
+	while sum > whole do
+		local best
+		for i = 1, #out do
+			if out[i] > 1 and (not best or out[i] - exact[i] > out[best] - exact[best]) then best = i end
+		end
+		if not best then break end
+		out[best], sum = out[best] - 1, sum - 1
+	end
+	return out
+end
+
 -- Picking -------------------------------------------------------------------------------------
 
 -- How much is picked of a line's substance for the new mixture, and of everything.
@@ -231,6 +268,15 @@ function PC.picked_list()
 	local list = {}
 	for i, id in ipairs(PC.pick_order) do list[i] = { id = id, amount = PC.picked[id] } end
 	return list
+end
+
+-- What is picked, as the numbers shown for it: by material id, its share of base in
+-- hundredths, the shares adding up to all that is picked (PC.shares).
+function PC.picked_shares(base)
+	local list, amounts, by_id = PC.picked_list(), {}, {}
+	for i, p in ipairs(list) do amounts[i] = p.amount end
+	for i, n in ipairs(PC.shares(amounts, base)) do by_id[list[i].id] = n end
+	return by_id
 end
 
 -- The most that can be picked of a line's substance: what there is of it, and no more than

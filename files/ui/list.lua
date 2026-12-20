@@ -582,6 +582,9 @@ function List.draw(gui, player, rows, area, focus)
 	-- files/ui/store.lua, drawn after the list)
 	local retrieve_on = nil
 	local infinite = PC.infinite()
+	-- (the numbers shown for what is picked, by material id: worked out once a frame, and
+	-- again after a slider has changed what is picked)
+	local picked_shares = nil
 	local adds = PC.ui.store_adds
 	PC.ui.store_adds = nil
 	local grid_at = math.floor((PAD - 1) / 2)   -- a grid line's place in the space between two rows or columns
@@ -698,6 +701,7 @@ function List.draw(gui, player, rows, area, focus)
 						local holds = PC.room()
 						local tenth = math.floor(PC.picked_of(cell.s) * 10 / holds)
 						PC.set_picked(cell.s, amount_at(cell.s, m[1], box_x, box_w))
+						picked_shares = nil
 						if pick.tenth and math.floor(PC.picked_of(cell.s) * 10 / holds) ~= tenth then PC.sound("slider") end
 						pick.tenth = true
 					end
@@ -743,7 +747,14 @@ function List.draw(gui, player, rows, area, focus)
 					if adds then
 						for _, id in ipairs(cell.s.ids) do added = added + (adds.materials[id] or 0) end
 					end
-					local changes = { picked > 0 and -PC.percent_of(picked) or 0, added > 0 and PC.percent_of(added) or 0 }
+					-- (what is picked: the lines' numbers add up to the mixture's share of a
+					-- flask, PC.shares; a line of several materials has theirs together)
+					local picked_shown = 0
+					if picked > 0 then
+						picked_shares = picked_shares or PC.picked_shares(PC.MEASURE)
+						for _, id in ipairs(cell.s.ids) do picked_shown = picked_shown + (picked_shares[id] or 0) end
+					end
+					local changes = { -picked_shown, added > 0 and PC.percent_of(added) or 0 }
 					local percent = List.changed(PC.text.panel.percent, { percent = full }, changes, owned and W.LABEL or W.DIM)
 					local name = fit(gui, cell.name, col_w - ICON_W - List.changed_width(gui, percent) - PAD)
 					local merged = includes(cell.name, cell.s.members) ~= nil

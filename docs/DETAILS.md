@@ -124,8 +124,10 @@ keeps its own boxes.
 - The button is grey when the cellar has no empty container of any kind, and reads "No Free
   Item Slots" when you carry four items.
 - The mixture stays as it is after mixing, so the same again is one click.
-- Numbers are rounded up as the game's are, so a mixture's percentages can add up to more
-  than 100.
+- A mixture's percentages add up to the number shown for all of it: the parts of a full
+  flask read 100 together. What is in it is never shown as 0%, so a part reads 100% only
+  when it is the only one. (The game's own tooltips round each part up, and can add up to
+  more.)
 
 The mod gives no warning of a mixture that reacts badly. Some explode in the flask.
 

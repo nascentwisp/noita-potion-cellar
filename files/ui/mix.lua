@@ -75,11 +75,13 @@ local function row_file(kind, row) return PC.kit.gfx .. string.format("rows/%s_%
 -- to and with this layer, of what it holds) }, and how full it is in all.
 function PC.mix_layers()
 	local layers, total = {}, 0
+	-- (the layers' numbers add up to the button's: PC.shares, files/cellar.lua)
+	local shares = PC.picked_shares(PC.room())
 	for _, p in ipairs(PC.picked_list()) do
 		local s = PC.substance_of(p.id)
 		total = total + p.amount
 		layers[#layers + 1] = { id = p.id, name = s and s.name or p.id, tint = s and s.tint or W.WHITE, amount = p.amount,
-			percent = math.ceil(p.amount * 100 / PC.room()), to = total / PC.room() }
+			percent = shares[p.id], to = total / PC.room() }
 	end
 	return layers, total / PC.room()
 end
