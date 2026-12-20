@@ -15,7 +15,7 @@ PC.SHORTCUTS = {
 	"search",                                  -- the filter box
 	"mix", "reset",                            -- on the Mix page: Mix New Potion, Reset Mixture
 	"show_unowned", "merge_display",           -- the Browse Collection page's boxes
-	"show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc",
+	"show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_flasks", "show_misc",
 }
 
 -- A shortcut's key, or nil. The cellar's own key is never none: with no key set it is the usual one.

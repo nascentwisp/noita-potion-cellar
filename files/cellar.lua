@@ -38,6 +38,16 @@ PC.CONTAINERS = { "flask", "pouch", "jar", "bottle", "alchemist", "cocktail" }
 -- material goes in any of them here, the pouch too: the game's pouch takes up powders only,
 -- and what it does with a liquid put in it is to be seen in play.)
 PC.MIX_CONTAINERS = { "flask", "pouch", "alchemist", "jar", "bottle", "cocktail" }
+-- Each one's file in the game, for its line on Browse Collection: the tooltip names it as an
+-- item's line names its file, so that it can be looked up (asked for in play)
+PC.CONTAINER_FILES = {
+	flask = "data/entities/items/pickup/potion.xml",
+	pouch = "data/entities/items/pickup/powder_stash.xml",
+	jar = "data/entities/items/pickup/jar.xml",
+	bottle = "data/entities/items/easter/beer_bottle.xml",
+	alchemist = "data/entities/items/pickup/potion_aggressive.xml",
+	cocktail = "data/entities/projectiles/cocktail.xml",
+}
 -- The ones the run's value has no number for while the cellar has none (they were added
 -- after the flask and the pouch).
 PC.RARE = { jar = true, bottle = true, alchemist = true, cocktail = true }

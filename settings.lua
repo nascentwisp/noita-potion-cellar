@@ -32,6 +32,10 @@ local T = {
 		name = "Show Solids",
 		tip = "List the solids, such as rock. Only reactions inside a flask make them.",
 	},
+	show_flasks = {
+		name = "Show Flasks",
+		tip = "List the empty flasks and pouches the cellar has.",
+	},
 	show_misc = {
 		name = "Show Misc Items",
 		tip = "List the stored items that are neither a flask nor a pouch.",
@@ -88,7 +92,7 @@ T.key = {
 	mix = { name = "Mix New Potion", tip = "Mixes a new potion on the Mix Potions page" },
 	reset = { name = "Reset Mixture", tip = "Resets the mixture on the Mix Potions page" },
 }
-for _, box in ipairs({ "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }) do
+for _, box in ipairs({ "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_flasks", "show_misc" }) do
 	T.key[box] = { name = T[box].name, tip = "Triggers '" .. T[box].name .. "' on the Browse Collection page" }
 end
 
@@ -246,6 +250,14 @@ mod_settings =
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
+		id = "show_flasks",
+		ui_name = T.show_flasks.name,
+		ui_description = T.show_flasks.tip,
+		value_default = true,
+		hidden = true,
+		scope = MOD_SETTING_SCOPE_RUNTIME,
+	},
+	{
 		id = "show_misc",
 		ui_name = T.show_misc.name,
 		ui_description = T.show_misc.tip,
@@ -308,6 +320,7 @@ mod_settings =
 	shortcut("show_liquids"),
 	shortcut("show_solids"),
 	shortcut("show_static"),
+	shortcut("show_flasks"),
 	shortcut("show_misc"),
 	{
 		-- (hidden, with no line in the menu yet: the panel's layer; empty for the usual one)

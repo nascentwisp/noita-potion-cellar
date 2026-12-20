@@ -52,18 +52,19 @@ Mix Potions and Manage Items show your four item slots under the list.
 ## Browse Collection
 
 The list has every liquid, powder and gas in the game, the solids and fires that reactions
-inside a flask can make of them, and the game's items.
+inside a flask can make of them, the six kinds of empty container, and the game's items.
 
 - A substance's number is how much the cellar has, as a percentage of a full Potion Flask, a
-  powder's too (a full pouch of sand is 150%). An item's is how many: "x 2". What you have
-  none of is faded.
+  powder's too (a full pouch of sand is 150%). An item's or an empty container's is how
+  many: "x 2". What you have none of is faded.
 - "Show Unowned" unticked lists only what the cellar has.
-- "Filter By Type" chooses which kinds are listed: Gas, Fire, Liquid, Powder, Solid, Misc.
+- "Filter By Type" chooses which kinds are listed: Gas, Fire, Liquid, Powder, Solid, Flask
+  (the empty containers, the Powder Pouch among them), Misc.
 - The filter box lists only what has its text in its name.
 - "Merge Visual Variants" lists the things that behave exactly alike, and only look or read
   different, as one line. The line's tooltip lists what it includes.
 - Rest the cursor on a line for its whole name and, in brackets, what the game's files call
-  it: a material's id, or an item's file.
+  it: a material's id, or an item's or a container's file.
 - The list has as many columns as fit, and reads across, then down.
 - With nothing to list it says why: "All Items Hidden" when the options or the filter box hide
   everything, "No Items In The Cellar" when there is nothing to show.

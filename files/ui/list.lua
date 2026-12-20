@@ -335,6 +335,29 @@ local function items_listed()
 	return found, unlimited
 end
 
+-- The empty containers the cellar has, as lines of the Browse Collection page (asked for in
+-- play: the page shows all that is collected), with "Show Flasks" ticked: each kind there is
+-- one of, and with "Show Unowned" ticked the others too, faded; with everything unlimited all
+-- of them. The filter box's text is looked for in the name. Each { key, lower, name,
+-- container (its kind), count, owned }, in PC.MIX_CONTAINERS' order (List.rows puts them in
+-- their places by name).
+W.ID.LINE_CONTAINER = 7800   -- + 2 * (its place in PC.MIX_CONTAINERS - 1): its picture's two
+local function containers_listed()
+	local found, view = {}, PC.view()
+	if view.page ~= "view" or not view.show_flasks then return found end
+	local infinite, filter = PC.infinite(), string.lower(PC.filter_text)
+	for i, kind in ipairs(PC.MIX_CONTAINERS) do
+		local count = PC.empties[kind] or 0
+		local owned = infinite or count > 0
+		local name = PC.text.panel.container[kind]
+		local lower = string.lower(name)
+		if (owned or view.show_unowned) and (filter == "" or string.find(lower, filter, 1, true)) then
+			found[#found + 1] = { key = "container " .. kind, lower = lower, name = name, container = kind, count = count, owned = owned, n = i }
+		end
+	end
+	return found
+end
+
 -- The lines to draw in a list this wide: the substances and the stored items the page and
 -- the filter leave, by name, as many to a line as there are columns (rows.cols, each
 -- rows.col_w wide). A line is { key (its first cell's), height, cells }. A substance's cell
@@ -364,18 +387,22 @@ function List.rows(gui, width)
 			cells[#cells + 1] = { key = s.id, lower = s.lower, name = s.name, n = s.n, icon = s.icon, tint = s.tint, percent = PC.percent(s), owned = PC.owned(s), s = s }
 		end
 	end
-	-- (the two are each by name already: the items take their places among the substances)
+	-- (the substances are by name already: the items and the containers, put in order by name
+	-- among themselves, take their places among them)
 	local items, unlimited = items_listed()
+	local others = {}
+	for _, g in ipairs(items) do others[#others + 1] = { key = "item " .. g.key, lower = g.lower, name = g.name, item = g, unlimited = unlimited[g] == true } end
+	for _, c in ipairs(containers_listed()) do others[#others + 1] = c end
+	table.sort(others, by_name)
 	local at, merged = 1, {}
-	local function item_cell(g) return { key = "item " .. g.key, name = g.name, item = g, unlimited = unlimited[g] == true } end
 	for _, cell in ipairs(cells) do
-		while items[at] and items[at].lower < cell.lower do
-			merged[#merged + 1] = item_cell(items[at])
+		while others[at] and others[at].lower < cell.lower do
+			merged[#merged + 1] = others[at]
 			at = at + 1
 		end
 		merged[#merged + 1] = cell
 	end
-	for i = at, #items do merged[#merged + 1] = item_cell(items[i]) end
+	for i = at, #others do merged[#merged + 1] = others[i] end
 	listed_now = #merged
 	local row
 	for _, cell in ipairs(merged) do
@@ -502,6 +529,11 @@ local function none_text()
 	local lists = {}   -- the page's kinds, whatever its boxes say
 	for _, box in ipairs(TYPE_BOXES) do lists[box] = view.page == "view" or view[box] end
 	if lists.show_misc and #PC.kept_items(PC.player_now) > 0 then return hidden end
+	if view.page == "view" then
+		for _, kind in ipairs(PC.MIX_CONTAINERS) do
+			if (PC.empties[kind] or 0) > 0 then return hidden end
+		end
+	end
 	for _, s in ipairs(PC.substances()) do
 		if PC.owned(s) then
 			for box in pairs(s.shows) do
@@ -593,7 +625,26 @@ function List.draw(gui, player, rows, area, focus)
 			local cx = x + (i - 1) * (rows.col_w + PAD)
 			local l, t, r, b = cell_area(i, at, cx, y)
 			local box_x = cx - PAD + grid_at + 1
-			if cell.item then
+			if cell.container then
+				-- an empty container (Browse Collection): its picture as the list's flask and
+				-- pouch are drawn, empty; its name; how many there are, or the sign for no end
+				-- of them; one there is none of faded, its name and number grey, as an item's.
+				-- Its tooltip names its file in the game, as an item's names its own
+				local owned = cell.owned
+				if icons then
+					List.draw_empty(gui, W.ID.LINE_CONTAINER + 2 * (cell.n - 1), cx, y, cell.container, area.z, owned and 1 or UNOWNED_ALPHA)
+				end
+				if names then
+					local count = List.changed(PC.text.panel.item_count, { n = infinite and PC.text.panel.infinite or cell.count }, {}, owned and W.LABEL or W.DIM)
+					local name = fit(gui, cell.name, col_w - ICON_W - List.changed_width(gui, count) - PAD)
+					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, owned and W.WHITE or W.DIM, area.z)
+					List.draw_changed(gui, cx + col_w - List.changed_width(gui, count), y + TEXT_DOWN - TEXT_TOP, count, area.z)
+					line_tip(cell.key, cell.name, name, function()
+						local names = file_names({ PC.CONTAINER_FILES[cell.container] })
+						return #names > 0 and { PC.fill(PC.text.panel.line_file, { file = names[1] }) } or nil
+					end, cx, y, col_w, m ~= nil and in_area(m[1], m[2], l, t, r, b))
+				end
+			elseif cell.item then
 				-- an item: its picture as large as fits the 16 x 16, in their middle; its
 				-- name; how many there are, or the sign for no end of it; one there is none
 				-- of faded, its name and its number, x0, grey. The number is at the cell's

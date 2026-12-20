@@ -312,6 +312,8 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] A powder mixed into a flask: what the game does with one held, thrown, poured and
   stored again. A Powder Pouch of a liquid, a gas, a solid or a fire stored again.
 - [ ] A run saved by 1.0.0 with a mixture on each of its two Mix pages: read as one.
+- [ ] Browse Collection: the six empty containers' lines, their file names in the tooltip, and
+  the Flask box.
 - [ ] Mix Potions: the beer bottle and the pouch as tall as the flask in FLASKS and in the
   large picture (scaled by 1.4 and 0.875, so their pixels are of uneven sizes); the flasks'
   new order.

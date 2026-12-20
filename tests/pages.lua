@@ -91,8 +91,8 @@ click = { match = "(x) Manage Items" }; step(3); click = nil
 check(#printed == 0 and settings["potion_cellar.page"] == "retrieve", "a click on the name of the page shown does nothing")
 click = { match = "( ) Browse Collection" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "view" and printed[#printed] == "Potion Cellar: Browse Collection selected", "a click on another: kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
-check(boxes() == 8 and #store_containers() == 0 and #store_buttons() == 0 and drawn("text", "Bone Dust") and drawn("text", "Oil"),
-  "Browse Collection: no lines of its own, the eight boxes, and the substances")
+check(boxes() == 9 and #store_containers() == 0 and #store_buttons() == 0 and drawn("text", "Bone Dust") and drawn("text", "Oil"),
+  "Browse Collection: no lines of its own, the nine boxes, and the substances")
 -- (asked for in play: "Display Options:" and its two boxes, then "Filter By Type:" and its four, then
 -- the filter box)
 local options, by_type = drawn("text", "Display Options:"), drawn("text", "Filter By Type:")
@@ -141,7 +141,7 @@ check(PC.page() == "mix" and drawn("button", "(x) Mix Potions") and drawn("text"
 settings["potion_cellar.page"] = "mix_flask"; step(3)
 check(PC.page() == "mix" and drawn("button", "(x) Mix Potions"), "and the other")
 settings["potion_cellar.page"] = "cupboard"; step(3)
-check(drawn("button", "(x) Browse Collection") and boxes() == 8, "a page the mod hasn't, in the setting: Browse Collection")
+check(drawn("button", "(x) Browse Collection") and boxes() == 9, "a page the mod hasn't, in the setting: Browse Collection")
 
 -- The settings menu's part ---------------------------------------------------------------------
 local f = assert(io.open("settings.lua", "rb")); local menu = f:read("*a"); f:close()

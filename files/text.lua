@@ -19,6 +19,9 @@ T.name = {
 	show_solids = "Show Powders",
 	-- lists the solids: what only reactions inside a flask make (rock, from lava and water)
 	show_static = "Show Solids",
+	-- lists the empty flasks and pouches the cellar has (the pouch among the flasks, as on the
+	-- Mix Potions page)
+	show_flasks = "Show Flasks",
 	-- lists the stored items that aren't flasks or pouches
 	show_misc = "Show Misc Items",
 	-- lists the substances you have none of too, faded
@@ -58,6 +61,7 @@ T.panel = {
 		show_liquids = "Liquid",
 		show_solids = "Powder",
 		show_static = "Solid",
+		show_flasks = "Flask",
 		show_misc = "Misc",
 	},
 	-- in place of the list, on every page, when nothing is left to list and something is
@@ -127,7 +131,7 @@ T.panel = {
 		alchemist = "Alchemist's Flask",
 		cocktail = "Cocktail Flask",
 	},
-	container_holds = "Holds {percent}% of a potion",
+	container_holds = "Holds {percent}% of a Potion Flask",
 	-- and after that, in the tooltip of a container the game runs no reactions in (the cocktail
 	-- flask and the powder pouch: what is mixed in one stays as it is)
 	container_no_reactions = "Materials inside do not react",
@@ -151,8 +155,9 @@ T.panel = {
 	-- after a substance's name in the list: how much there is of it, of one flask (a powder
 	-- too: a full pouch of it is 150); 0 for one there is none of. {change}: above
 	percent = "{percent}{change}%",
-	-- after a stored item's name in the list (one that isn't a flask or a pouch): how many
-	-- of it there are, for one too, and 0 for one there is none of. {change}: above
+	-- after a stored item's name in the list (one that isn't a flask or a pouch), and after an
+	-- empty container's on Browse Collection: how many of it there are, for one too, and 0 for
+	-- one there is none of. {change}: above
 	item_count = "x {n}{change}",
 	-- a stored item the game has no name for
 	item_unnamed = "Item",
