@@ -25,6 +25,8 @@ of whatever you choose. Any other item you carry can be stored whole and taken b
   changed in the mod settings.
 - The cellar fills the screen. While it is open the game goes on: the world is darkened as it
   is with the inventory open, you can still walk, fly and kick, and a click fires no wand.
+  The camera doesn't move with the mouse meanwhile, as it doesn't with the inventory open:
+  it settles on you, and goes back to following your aim when the cellar closes.
 - The cellar and the game's inventory are never open together. The cellar's key with the
   inventory open closes the inventory and opens the cellar; opening the inventory closes the
   cellar.

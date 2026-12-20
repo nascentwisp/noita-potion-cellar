@@ -2,6 +2,13 @@
 
 What changed in each version, for players.
 
+## 1.0.2
+
+Not released yet.
+
+- With the Cellar open the camera no longer moves with the mouse, as it doesn't with the
+  inventory open: it settles on the player and stays there.
+
 ## 1.0.1
 
 - Mix Powders is gone: Mix Potions has the powders too. Any material can go into any

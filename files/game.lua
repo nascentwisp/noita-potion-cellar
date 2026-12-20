@@ -10,7 +10,8 @@
 -- is open the game's world is darkened as it is with the inventory open, and, as with the
 -- inventory open, a left click fires no wand while the player can still walk, fly and kick
 -- (asked for in play: at first the controls were all off): see The cover, below, and after
--- it what is done about a fire button already held as the cellar opens.
+-- it what is done about a fire button already held as the cellar opens. The camera doesn't
+-- move with the mouse meanwhile, as it doesn't with the inventory open: see The camera.
 
 local gui = nil
 local ready = false               -- the first frame with a player has been run
@@ -121,6 +122,87 @@ local function held_fire_frame(player, open)
 	for _, line in ipairs(FIRE_LINES) do ComponentSetValue2(cc, line, 0) end
 end
 
+-- The camera. With the inventory closed the game moves the camera a little with the mouse,
+-- towards where the player aims; with the inventory open it doesn't, and with the cellar open
+-- it did (seen in play: the world moved behind the panel as the mouse did). Read in the
+-- game's program: each frame the player's camera is PlatformShooterPlayerComponent's
+-- mSmoothedCameraPosition, which follows the player, and, while move_camera_with_aim is set,
+-- what the aim adds: mSmoothedAimingVector times mCameraDistanceLerped with a mouse, the
+-- vector alone with a gamepad (mHasGamepadControlsPrev). The vector follows the mouse, and
+-- with the inventory open its steps are made nothing, by a flag of the inventory's that a mod
+-- can't set without opening it. (The game's free camera, GameSetCameraFree, is its debug one:
+-- keys move it and it makes a light of its own.) So while the cellar is open the mod has
+-- move_camera_with_aim off: the camera is where the player is, whatever the mouse does, and
+-- still follows a player who walks. So that the camera doesn't jump, what the aim added is
+-- added to the smoothed place as the switch goes off, which the game then brings to the
+-- player at its own pace, and taken off it as the switch goes on again: the vector and the
+-- distance stand still meanwhile, so the camera goes on from where it is and the game turns
+-- it to the mouse. A switch that is off already as the cellar opens is something else's and
+-- is left alone. The run has it written down while the switch is off by the mod, so that a
+-- run saved meanwhile gets it back when it is loaded, and so does a player entity that went
+-- away with it off (the player changed into something else) when it is the player's again.
+local CAMERA = "PlatformShooterPlayerComponent"
+local AIM, PLACE, VECTOR, DISTANCE, PAD = "move_camera_with_aim", "mSmoothedCameraPosition", "mSmoothedAimingVector",
+	"mCameraDistanceLerped", "mHasGamepadControlsPrev"
+local CAMERA_KEY = PC.kit.run .. "camera_held"
+local camera_held = nil   -- the player whose camera the mod keeps from following the aim
+local function camera_of(player) return EntityGetFirstComponentIncludingDisabled(player, CAMERA) end
+-- What the aim adds to the camera's place, and the smoothed place; nil when one can't be read.
+local function aim_part(c)
+	local vx, vy = ComponentGetValue2(c, VECTOR)
+	local px, py = ComponentGetValue2(c, PLACE)
+	local d = ComponentGetValue2(c, PAD) and 1 or ComponentGetValue2(c, DISTANCE)
+	for _, n in ipairs({ vx or false, vy or false, px or false, py or false, d or false }) do
+		if type(n) ~= "number" or n ~= n then return nil end
+	end
+	return vx * d, vy * d, px, py
+end
+-- The smoothed place with the aim's part added (sign 1) or taken off (-1); the part, for the log.
+local function move_place(c, sign)
+	local ax, ay, px, py = aim_part(c)
+	if not ax then return "not read" end
+	ComponentSetValue2(c, PLACE, px + sign * ax, py + sign * ay)
+	return string.format("%.1f, %.1f", ax, ay)
+end
+local function hold_camera(player)
+	local c = camera_of(player)
+	if not c or ComponentGetValue2(c, AIM) ~= true then return end
+	local part = move_place(c, 1)
+	ComponentSetValue2(c, AIM, false)
+	camera_held = player
+	PC.set_run_value(CAMERA_KEY, "1")
+	PC.log("camera: kept from following the aim (what the aim added: " .. part .. ")")
+end
+-- The switch on again, on the player there is now and only where it is off. Another entity
+-- than the one it was switched off for, with its switch on: the run keeps it written down.
+local function give_camera_back(player, why)
+	local same = camera_held == nil or camera_held == player
+	camera_held = nil
+	local c = camera_of(player)
+	if c and ComponentGetValue2(c, AIM) == false then
+		ComponentSetValue2(c, AIM, true)
+		local part = move_place(c, -1)
+		PC.set_run_value(CAMERA_KEY, "")
+		PC.log("camera: " .. why .. ", it follows the aim again (what the aim adds: " .. part .. ")")
+	elseif same and GlobalsGetValue(CAMERA_KEY, "") ~= "" then
+		PC.set_run_value(CAMERA_KEY, "")
+		PC.log("camera: " .. why .. ", and the game has it following the aim already")
+	end
+end
+local function camera_frame(player, open)
+	if camera_held ~= nil then
+		if not open then
+			give_camera_back(player, "the cellar closed")
+		elseif player ~= camera_held then
+			PC.log("camera: another player entity than the one it was held for")
+			give_camera_back(player, "another player entity")
+		end
+	elseif not open and GlobalsGetValue(CAMERA_KEY, "") == "1" then
+		local c = camera_of(player)
+		if c and ComponentGetValue2(c, AIM) == false then give_camera_back(player, "left held before") end
+	end
+end
+
 -- The body another mod gives a dead player: Entangled Worlds (read in its files) keeps the
 -- player's entity in a run value on a death, kills it and gives the player another entity,
 -- tagged ew_notplayer and with the player's tag too, which it kills in turn on a revive.
@@ -143,6 +225,7 @@ local function open_cellar(player)
 	PC.log("cellar opened")
 	PC.sound("open")
 	hold_fire_back(player)
+	hold_camera(player)
 end
 -- (quiet: closed by the inventory opening, which has the game's own sound)
 local function close_cellar(player, quiet)
@@ -256,6 +339,7 @@ local function with_player()
 	end
 	local open = PC.cellar_open
 	held_fire_frame(player, open)
+	camera_frame(player, open)
 	PC.keep_held_item(player, open)
 	-- (an item that was in the player's hand when it was stored is moved once the game has
 	-- put it away, the cellar open or not)

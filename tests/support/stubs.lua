@@ -179,6 +179,9 @@ PLAYER = new_entity("player")
 INV2 = add_comp(PLAYER, "Inventory2Component", { full_inventory_slots_x = 16, full_inventory_slots_y = 1 })
 CONTROLS = add_comp(PLAYER, "ControlsComponent", { enabled = true })
 INVENTORY_GUI = add_comp(PLAYER, "InventoryGuiComponent", { mActive = false, mBackgroundOverlayAlpha = 0 })
+-- (the player's camera: tests/camera.lua has the game's side of it)
+CAMERA = add_comp(PLAYER, "PlatformShooterPlayerComponent", { move_camera_with_aim = true, mSmoothedCameraPosition = { 0, 0 },
+  mSmoothedAimingVector = { 0, 0 }, mCameraDistanceLerped = 0, mHasGamepadControlsPrev = false })
 INV_QUICK = new_entity("inventory_quick", PLAYER)
 WAND = new_entity("wand", INV_QUICK)
 INV_FULL = new_entity("inventory_full", PLAYER)
@@ -798,3 +801,6 @@ function load_mod(usual)
   APPEAR_STEP_GAME = PC.widgets.APPEAR_STEP
   PC.widgets.APPEAR_STEP = 1
 end
+-- The game started again on the run: the mod's files are run anew, so nothing a file keeps to
+-- itself is left (the run's values, the settings and the entities stay).
+function restart_mod(usual) loaded = {}; load_mod(usual) end

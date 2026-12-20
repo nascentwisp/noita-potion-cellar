@@ -24,7 +24,7 @@ files before it define.
 | `files/core.lua` | What the mod's parts share: the pages (`PC.PAGES`), the boxes and what is ticked to begin with, what the page shown lists (`PC.view`), the sounds. |
 | `files/cellar.lua` | What the cellar holds: amounts, empty containers, what is picked for a mix; the containers' kinds and what each takes; saving and loading. No entity code. |
 | `files/items.lua` | All entity code: reading the carried items, storing, keeping, making, retrieving, the item slots, taking an item in hand. |
-| `files/game.lua` | A frame from the game's callbacks; the cellar's key; the darkening; the cover that takes the clicks; the held fire button; closing the inventory. |
+| `files/game.lua` | A frame from the game's callbacks; the cellar's key; the darkening; the cover that takes the clicks; the held fire button; the camera; closing the inventory. |
 | `files/keys.lua` | Keyboard shortcuts. |
 | `files/substances.lua` | The list's substances: the game's liquids, powders and gases and what a flask's reactions make of them, each one's name, picture and colour; merging. |
 | `files/materials.lua` | The game's material files read in the game: which materials behave exactly alike, and what the reactions a flask can run make. |
@@ -119,6 +119,18 @@ cellar's key, and while the cellar is open the panel's drawing. While the game i
   the cover. While it stays held the mod writes `input_latency_frames` 1 and the two fire
   delay lines 0, so the game reads a bit that is never set. The run value
   `potion_cellar_fire_held` is "1" meanwhile, so a run loaded with it gets its 0 back.
+- **The camera.** The player's camera is `PlatformShooterPlayerComponent`'s
+  `mSmoothedCameraPosition`, which follows the player, plus, while `move_camera_with_aim` is
+  set, what the aim adds: `mSmoothedAimingVector` times `mCameraDistanceLerped` with a mouse,
+  the vector alone with a gamepad. With the inventory open the game stops the vector from
+  following the mouse, by the inventory's own flag. While the cellar is open the mod has
+  `move_camera_with_aim` off, so the camera is where the player is whatever the mouse does.
+  What the aim added is added to the smoothed place as the switch goes off and taken off it
+  as the switch goes on again, so the camera glides and doesn't jump. A switch already off
+  is left alone. The run value `potion_cellar_camera_held` is "1" meanwhile, so a run
+  loaded with it, or a player entity that comes back with the switch off, gets it on again.
+  `GameSetCameraFree` isn't used: it is the game's debug camera, which keys move and which
+  makes a light of its own. `tests/camera.lua`.
 
 ## The list
 
@@ -308,3 +320,5 @@ Behaviour stays on this list until it has been seen working in the game.
   360 units.
 - [ ] `dev/use_copy.ps1 -Sync` and `-Restore`.
 - [ ] A run saved by 1.0.0 with a mixture on each of its two Mix pages: read as one.
+- [ ] The camera with the cellar open: no movement with the mouse, the glide to the player as
+  it opens and back to the aim as it closes with no jump, and the same with a gamepad.

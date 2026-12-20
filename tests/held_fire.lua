@@ -99,7 +99,7 @@ tap(KEY_CELLAR); step(3)
 check(f.input_latency_frames == 1 and hold_value() == "1", "(held back)")
 -- (the game saved and started again on that run: the player's controls are as they were saved)
 save_and_reopen()
-load_mod()
+restart_mod()
 print = function() end
 held = {}
 step(2)
