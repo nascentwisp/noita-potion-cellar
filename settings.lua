@@ -89,7 +89,7 @@ T.key = {
 	reset = { name = "Reset Mixture", tip = "Resets the mixture on the Mix Potions page" },
 }
 for _, box in ipairs({ "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }) do
-	T.key[box] = { name = T[box].name, tip = "Triggers '" .. T[box].name .. "' setting above" }
+	T.key[box] = { name = T[box].name, tip = "Triggers '" .. T[box].name .. "' on the Browse Collection page" }
 end
 
 -- Keyboard shortcuts (Spellbook's, for this mod) -----------------------------------------------
@@ -188,11 +188,13 @@ mod_settings =
 	},
 	{
 		-- the boxes of the panel's Browse Collection page, in their order (files/core.lua: PC.box): a
-		-- click on a box changes its setting too
+		-- click on a box changes its setting too. Hidden: no line in the menu (asked for in
+		-- play: unneeded, the boxes are on the page); their shortcuts are in the menu
 		id = "show_unowned",
 		ui_name = T.show_unowned.name,
 		ui_description = T.show_unowned.tip,
 		value_default = true,
+		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -200,6 +202,7 @@ mod_settings =
 		ui_name = T.merge_display.name,
 		ui_description = T.merge_display.tip,
 		value_default = true,
+		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -207,6 +210,7 @@ mod_settings =
 		ui_name = T.show_gases.name,
 		ui_description = T.show_gases.tip,
 		value_default = true,
+		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -214,6 +218,7 @@ mod_settings =
 		ui_name = T.show_fire.name,
 		ui_description = T.show_fire.tip,
 		value_default = true,
+		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -221,6 +226,7 @@ mod_settings =
 		ui_name = T.show_liquids.name,
 		ui_description = T.show_liquids.tip,
 		value_default = true,
+		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -228,6 +234,7 @@ mod_settings =
 		ui_name = T.show_solids.name,
 		ui_description = T.show_solids.tip,
 		value_default = true,
+		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -235,6 +242,7 @@ mod_settings =
 		ui_name = T.show_static.name,
 		ui_description = T.show_static.tip,
 		value_default = true,
+		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{
@@ -242,6 +250,7 @@ mod_settings =
 		ui_name = T.show_misc.name,
 		ui_description = T.show_misc.tip,
 		value_default = true,
+		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
 	{

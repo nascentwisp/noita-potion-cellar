@@ -18,6 +18,8 @@ Not released yet.
 - The pages are Mix Potions, Manage Items (was Retrieve Misc Items) and Browse Collection
   (was Browse Cellar), in that order. A kept item's tooltip says "Current State:" where it
   said "Next Retrieved:".
+- The mod settings no longer list Browse Collection's options: they are on the page. Their
+  keyboard shortcuts are still there.
 
 ## 1.0.0
 

@@ -159,9 +159,6 @@ ticked or unticked, an item stored, a container made, an item retrieved.
 
 ## Settings
 
-- **Show Unowned, Merge Visual Variants, Show Gases, Show Fire, Show Liquids, Show Powders,
-  Show Solids, Show Misc Items**: Browse Collection's options. Ticking one in the panel changes
-  the setting, and the other way round. All are ticked to begin with.
 - **Panel Padding**: the space around and between the things in the panel.
 - **Screen Edge Padding**: the space between the panel and the screen's edges. At 0 the panel
   fills the screen.
@@ -175,7 +172,8 @@ ticked or unticked, an item stored, a container made, an item retrieved.
 What the cellar holds is saved with the run: the amounts, the empty containers, the stored
 items and the mixture. It survives save and quit, and a new game starts
 with an empty cellar. The options, the padding and the keys are mod settings, the same in
-every run.
+every run. Browse Collection's options are kept so too, though the settings menu doesn't
+list them; all are ticked to begin with.
 
 ## Other mods
 

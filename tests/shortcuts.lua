@@ -25,6 +25,18 @@ check(table.concat(keys, ",") == table.concat(PC.SHORTCUTS, ","), "the menu has 
 local others_none = true
 for id, v in pairs(usual) do if id ~= "open" and v ~= "" then others_none = false end end
 check(usual.open == "53" and others_none, "the cellar's key is the tilde key to begin with; the others have none")
+-- the Browse Collection page's boxes are kept in settings with no line in the menu (asked for
+-- in play: their lines were unneeded); their shortcuts stay, saying where the box is
+local BOXES = { show_unowned = true, merge_display = true, show_gases = true, show_fire = true, show_liquids = true, show_solids = true, show_static = true, show_misc = true }
+local all_hidden, seen, tips_ok = true, 0, true
+for _, s in ipairs(env.mod_settings) do
+  if BOXES[s.id] then seen = seen + 1; all_hidden = all_hidden and s.hidden == true and s.value_default == true end
+  if BOXES[tostring(s.id):gsub("^key_", "")] and tostring(s.id):find("^key_") then
+    tips_ok = tips_ok and s.ui_description == "Triggers '" .. s.ui_name .. "' on the Browse Collection page"
+  end
+end
+check(seen == 8 and all_hidden, "the eight boxes' settings are there, ticked to begin with, and hidden from the menu")
+check(tips_ok, "each box's shortcut says it is the box on the Browse Collection page")
 -- (the game's font has no tilde: seen in play, it drew something like a double quote)
 local menu = io.open("settings.lua", "rb"):read("*a")
 check(menu:find('[53] = "Tilde"', 1, true) and not menu:find('"~', 1, true), "the tilde key is named Tilde in the menu")

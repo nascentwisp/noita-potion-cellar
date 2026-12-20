@@ -93,7 +93,8 @@ a material that shares its name (`files/wiki_labels.lua`), by the forms in `T.su
 - The stored items that aren't flasks or pouches are the entities themselves, kept as
   children of a child of the player named `potion_cellar_items`. Nothing of one is changed,
   so its components (and so its state) go with it, through a save and quit too.
-- The options, the page shown, the padding and the keys are mod settings.
+- The options, the page shown, the padding and the keys are mod settings (the options and
+  the page shown hidden from the menu).
 
 ## A frame
 
