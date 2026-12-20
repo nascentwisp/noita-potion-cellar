@@ -1,14 +1,16 @@
 -- The camera while the cellar is open (seen in play: the world moved behind the panel as the
 -- mouse did, which it doesn't with the inventory open). The mod has the player's
--- move_camera_with_aim off meanwhile, and adds what the aim added to the smoothed place, and
--- takes it off again, so that the camera glides and never jumps.
+-- move_camera_with_aim off meanwhile; it adds what the aim added to the smoothed place as
+-- the switch goes off, and makes the aiming vector nothing as it goes on again, so that the
+-- camera glides and never jumps.
 --
 -- The game's side is written here as it was read in the game's program: each frame the
 -- smoothed place goes a tenth of the way to the player; with move_camera_with_aim set the
 -- aiming vector goes an eighth of the way to where the mouse points and the distance an
 -- eighth of the way to its most, and the camera is the smoothed place plus the vector times
 -- the distance (with a gamepad: plus the vector); with it off the camera is the smoothed
--- place, and the vector and the distance stand still.
+-- place, and the vector and the distance stand still. With the inventory open the vector
+-- stands still too.
 dofile("tests/support/stubs.lua")
 load_mod()
 print = function() end
@@ -26,7 +28,7 @@ local function game_camera()
   if f.move_camera_with_aim then
     local d = f.mHasGamepadControlsPrev and 1 or nil
     local aim = d and { mouse[1] * 75, mouse[2] * 75 } or mouse
-    v = { v[1] + (aim[1] - v[1]) * 0.125, v[2] + (aim[2] - v[2]) * 0.125 }
+    if not inventory_open then v = { v[1] + (aim[1] - v[1]) * 0.125, v[2] + (aim[2] - v[2]) * 0.125 } end
     f.mSmoothedAimingVector = v
     if not d then
       f.mCameraDistanceLerped = f.mCameraDistanceLerped + (MOST - f.mCameraDistanceLerped) * 0.125
@@ -75,16 +77,22 @@ mouse = { -0.6, 0.4 }
 tap(KEY_CELLAR); most_step = 0; step()
 check(PC.cellar_open == false and f.move_camera_with_aim == true and held() == "", "the cellar closed: the camera follows the aim again, nothing left written down")
 step(10)
-check(most_step <= 30 * 0.1 + 0.01, "and doesn't jump: the vector stood still, so the camera goes on from where it was (" .. most_step .. ")")
+check(most_step <= 36 * 0.125 + 0.01, "and doesn't jump: the aim starts from nothing, so the camera goes on from where it was (" .. most_step .. ")")
 step(200)
 check(at(160 - 30, 50 + 20), "then it is the game's own again")
 
 -- Closed by the inventory opening ---------------------------------------------------------------------
 tap(KEY_CELLAR); step(3)
 check(f.move_camera_with_aim == false, "(opened)")
-inventory_open = true; step(2)
+step(200)
+check(at(160, 50), "(settled on the player)")
+inventory_open = true; most_step = 0; step(2)
 check(PC.cellar_open == false and f.move_camera_with_aim == true and held() == "", "the inventory opened meanwhile: the cellar closes and the camera is the game's again")
-inventory_open = false; step(200)
+-- (seen in play: the camera went to where the mouse had pointed before the cellar opened)
+mouse = { 1, 1 }; step(200)
+check(most_step < 1e-6 and at(160, 50, 1e-6), "and stays where it is, on the player, for as long as the inventory is open (its largest move in a frame: " .. most_step .. ")")
+mouse = { -0.6, 0.4 }; inventory_open = false; most_step = 0; step(200)
+check(at(160 - 30, 50 + 20) and most_step <= 36 * 0.125 + 0.01, "the inventory closed: the camera turns to the mouse at the game's pace, with no jump (" .. most_step .. ")")
 
 -- A switch that is off already ------------------------------------------------------------------------
 f.move_camera_with_aim = false; step(200)

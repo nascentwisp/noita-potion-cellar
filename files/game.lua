@@ -135,10 +135,12 @@ end
 -- move_camera_with_aim off: the camera is where the player is, whatever the mouse does, and
 -- still follows a player who walks. So that the camera doesn't jump, what the aim added is
 -- added to the smoothed place as the switch goes off, which the game then brings to the
--- player at its own pace, and taken off it as the switch goes on again: the vector and the
--- distance stand still meanwhile, so the camera goes on from where it is and the game turns
--- it to the mouse. A switch that is off already as the cellar opens is something else's and
--- is left alone. The run has it written down while the switch is off by the mod, so that a
+-- player at its own pace; and as the switch goes on again the vector is made nothing, so the
+-- aim adds nothing at first: the camera goes on from where it is, and the game turns it to
+-- the mouse at its own pace, or holds it there while the inventory is open (seen in play:
+-- with the vector left as it stood, the inventory opened from the cellar had the camera go
+-- to where the mouse pointed before the cellar opened). A switch that is off already as the
+-- cellar opens is something else's and is left alone. The run has it written down while the switch is off by the mod, so that a
 -- run saved meanwhile gets it back when it is loaded, and so does a player entity that went
 -- away with it off (the player changed into something else) when it is the player's again.
 local CAMERA = "PlatformShooterPlayerComponent"
@@ -157,17 +159,17 @@ local function aim_part(c)
 	end
 	return vx * d, vy * d, px, py
 end
--- The smoothed place with the aim's part added (sign 1) or taken off (-1); the part, for the log.
-local function move_place(c, sign)
+-- The smoothed place with the aim's part added; the part, for the log.
+local function add_aim_to_place(c)
 	local ax, ay, px, py = aim_part(c)
 	if not ax then return "not read" end
-	ComponentSetValue2(c, PLACE, px + sign * ax, py + sign * ay)
+	ComponentSetValue2(c, PLACE, px + ax, py + ay)
 	return string.format("%.1f, %.1f", ax, ay)
 end
 local function hold_camera(player)
 	local c = camera_of(player)
 	if not c or ComponentGetValue2(c, AIM) ~= true then return end
-	local part = move_place(c, 1)
+	local part = add_aim_to_place(c)
 	ComponentSetValue2(c, AIM, false)
 	camera_held = player
 	PC.set_run_value(CAMERA_KEY, "1")
@@ -181,9 +183,9 @@ local function give_camera_back(player, why)
 	local c = camera_of(player)
 	if c and ComponentGetValue2(c, AIM) == false then
 		ComponentSetValue2(c, AIM, true)
-		local part = move_place(c, -1)
+		ComponentSetValue2(c, VECTOR, 0, 0)
 		PC.set_run_value(CAMERA_KEY, "")
-		PC.log("camera: " .. why .. ", it follows the aim again (what the aim adds: " .. part .. ")")
+		PC.log("camera: " .. why .. ", it follows the aim again, from where it is")
 	elseif same and GlobalsGetValue(CAMERA_KEY, "") ~= "" then
 		PC.set_run_value(CAMERA_KEY, "")
 		PC.log("camera: " .. why .. ", and the game has it following the aim already")

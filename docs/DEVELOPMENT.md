@@ -125,8 +125,9 @@ cellar's key, and while the cellar is open the panel's drawing. While the game i
   the vector alone with a gamepad. With the inventory open the game stops the vector from
   following the mouse, by the inventory's own flag. While the cellar is open the mod has
   `move_camera_with_aim` off, so the camera is where the player is whatever the mouse does.
-  What the aim added is added to the smoothed place as the switch goes off and taken off it
-  as the switch goes on again, so the camera glides and doesn't jump. A switch already off
+  What the aim added is added to the smoothed place as the switch goes off, and the vector
+  is made nothing as it goes on again, so the camera glides and doesn't jump, and stays on
+  the player when it is the inventory opening that closes the cellar. A switch already off
   is left alone. The run value `potion_cellar_camera_held` is "1" meanwhile, so a run
   loaded with it, or a player entity that comes back with the switch off, gets it on again.
   `GameSetCameraFree` isn't used: it is the game's debug camera, which keys move and which
@@ -320,5 +321,5 @@ Behaviour stays on this list until it has been seen working in the game.
   360 units.
 - [ ] `dev/use_copy.ps1 -Sync` and `-Restore`.
 - [ ] A run saved by 1.0.0 with a mixture on each of its two Mix pages: read as one.
-- [ ] The camera with the cellar open: no movement with the mouse, the glide to the player as
-  it opens and back to the aim as it closes with no jump, and the same with a gamepad.
+- [ ] The camera staying on the player when the inventory is opened from the cellar; the
+  camera with a gamepad.
