@@ -90,7 +90,7 @@ printed = {}
 click = { match = "(x) Manage Items" }; step(3); click = nil
 check(#printed == 0 and settings["potion_cellar.page"] == "retrieve", "a click on the name of the page shown does nothing")
 click = { match = "( ) Browse Collection" }; step(3); click = nil
-check(settings["potion_cellar.page"] == "view" and printed[#printed] == "Potion Cellar: Browse Collection selected", "a click on another: kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
+check(settings["potion_cellar.page"] == "view" and printed[#printed] == "Potion Cellar: Browse Collection page selected", "a click on another: kept in the mod's setting, with a message: " .. tostring(printed[#printed]))
 check(boxes() == 8 and #store_containers() == 0 and #store_buttons() == 0 and drawn("text", "Bone Dust") and drawn("text", "Oil"),
   "Browse Collection: no lines of its own, the eight boxes, and the substances")
 -- (asked for in play: "Display Options:" and its two boxes, then "Filter By Type:" and its four, then
@@ -106,7 +106,7 @@ local above_options
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.OPTIONS_DIVIDER then above_options = w end end
 check(not above_options, "no line above the options")
 click = { match = "( ) Mix Potions" }; step(3); click = nil
-check(settings["potion_cellar.page"] == "mix" and printed[#printed] == "Potion Cellar: Mix Potions selected", "Mix Potions: " .. tostring(printed[#printed]))
+check(settings["potion_cellar.page"] == "mix" and printed[#printed] == "Potion Cellar: Mix Potions page selected", "Mix Potions: " .. tostring(printed[#printed]))
 check(names():find("(x) Mix Potions", 1, true) and hex(drawn("button", "(x) Mix Potions").color) == "ffffff", "the mark has moved")
 check(boxes() == 5 and #store_buttons() == 4 and #store_containers() == 6 and drawn("text", "Empty Potion") and drawn("text", "Oil") and drawn("text", "Water") and drawn("text", "Sand") and not drawn("text", "Whiskey") and not drawn("text", "Bone Dust"),
   "Mix Potions: the five type boxes (tests/mix_types.lua), the six containers, the Store buttons and the Mix button, and every material there is some of, the powders with the liquids (asked for in play)")
@@ -120,7 +120,7 @@ check(drawn("text", "All Potions Hidden") and not drawn("text", "Water") and not
 PC.set_filter("sa"); step(2)
 check(slots_place() == slots_at, "and the Store buttons as high again")
 click = { match = "( ) Manage Items" }; step(3); click = nil
-check(settings["potion_cellar.page"] == "retrieve" and PC.filter_text == "sa" and printed[#printed] == "Potion Cellar: Manage Items selected",
+check(settings["potion_cellar.page"] == "retrieve" and PC.filter_text == "sa" and printed[#printed] == "Potion Cellar: Manage Items page selected",
   "Manage Items, the filter box's text still there: " .. tostring(printed[#printed]))
 PC.set_filter(""); step(2)
 check(boxes() == 0 and #store_buttons() == 4 and not drawn("text", "Mix New Potion") and not drawn("text", "Empty Potion") and not drawn("text", "Sand") and not drawn("text", "Oil"),

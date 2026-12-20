@@ -217,7 +217,7 @@ printed = {}
 sounds_before = #sounds
 tap(KEY_CELLAR); step(2)
 check(PC.cellar_open == false and panel() == nil, "the key in that body: the cellar isn't opened")
-check(printed[#printed] == "Potion Cellar: can't be opened while dead" and sounds_since(sounds_before) == "" and log():find("the key in another mod's body for a dead player (ew_notplayer): not opened", 1, true),
+check(printed[#printed] == "Potion Cellar: Panel can't be opened while dead" and sounds_since(sounds_before) == "" and log():find("the key in another mod's body for a dead player (ew_notplayer): not opened", 1, true),
   "a message says so, with no sound, and the log has it: " .. tostring(printed[#printed]))
 inventory_open = true; step(2)
 local asked_before = comps[CONTROLS].f.mButtonFrameInventory

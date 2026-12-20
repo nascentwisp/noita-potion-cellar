@@ -139,7 +139,8 @@ Lists the stored items that aren't flasks or pouches. Click one to take it back:
 the selected item slot, or the first free one, and into your hand. Items of one name and
 picture are one line; a click gives the one stored last. Every line has a tooltip ending
 "Click to retrieve", which also says the state of the one a click gives when it has a state
-of its own.
+of its own. While your inventory has no empty item slot the lines are grey, and their
+tooltips say so in place of "Click to retrieve".
 
 ## Keyboard shortcuts
 

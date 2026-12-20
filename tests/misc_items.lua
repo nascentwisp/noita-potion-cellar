@@ -87,7 +87,7 @@ store_all(true)
 check(kept(stone1) and kept(stone2) and kept(tablet), "a press on each one's button: each item is now a child of the player's child for kept items, alive")
 check(fields(stone1) == "kiuaskivi data/ui_gfx/items/kiuaskivi.png a" and fields(stone2):find(" b$") and #ents[stone1].comps == 1, "nothing of an item is changed: what it holds stays with it")
 check(carried(WAND) and comps[INV2].f.mActiveItem == WAND, "the wand stays, and stays held")
-check(printed[#printed] == "Potion Cellar: Emerald Tablet stored" and comps[INV2].f.mForceRefresh == true, "each with a message, and the inventory told to draw itself again: " .. tostring(printed[#printed]))
+check(printed[#printed] == "Potion Cellar: Emerald Tablet stored in the Cellar" and comps[INV2].f.mForceRefresh == true, "each with a message, and the inventory told to draw itself again: " .. tostring(printed[#printed]))
 check(next(PC.amounts) == nil and PC.empties.flask == 0 and PC.empties.pouch == 0, "nothing is added to the amounts or the empty flasks and pouches")
 step(2)
 check(store_button("Selected Empty Slot") and store_button("Empty Slot", 3), "nothing left to store: four empty slots")
@@ -130,7 +130,7 @@ hold(held); step(2)
 check(comps[INV2].f.mActualActiveItem == held and hex(store_button("Store Ukkoskivi").title.color) == WHITE, "(an item in the player's hand: its slot's button can store it)")
 printed = {}
 press_store("Store Ukkoskivi", true)
-check(comps[INV2].f.mActiveItem == WAND and printed[#printed] == "Potion Cellar: Ukkoskivi stored", "a press on its button: the game is told to hold the wand instead, with a message: " .. tostring(printed[#printed]))
+check(comps[INV2].f.mActiveItem == WAND and printed[#printed] == "Potion Cellar: Ukkoskivi stored in the Cellar", "a press on its button: the game is told to hold the wand instead, with a message: " .. tostring(printed[#printed]))
 check(kept(held) and carried(WAND) and #tag_switches == 0, "once the game has put the item away it is moved to the kept ones, as the game left it")
 check((GlobalsGetValue("potion_cellar_debug_log", "")):find("(Ukkoskivi) kept after", 1, true), "and the log says so")
 PC.set_page("view"); step(2)
@@ -169,7 +169,7 @@ check(kept(other) and carried(sampo) and comps[INV2].f.mActiveItem == WAND, "a p
 -- What is never taken ----------------------------------------------------------------------------
 hold(sampo); step(2)
 local sb = store_button("Store Sampo")
-check(hex(sb.title.color) == DIM and store_tip("Store Sampo") == "This item can't be stored" and sb.picture[5] < 1, "the Sampo: its button grey, the picture faded, its tooltip saying it can't be stored")
+check(hex(sb.title.color) == DIM and store_tip("Store Sampo") == "This item can't be stored in the Cellar" and sb.picture[5] < 1, "the Sampo: its button grey, the picture faded, its tooltip saying it can't be stored")
 press_store("Store Sampo", true)
 check(carried(sampo), "and a press on it does nothing")
 local theirs = make_item("their stone"); add_tag(theirs, "ew_des")
@@ -232,7 +232,7 @@ check(carried(back) and (kept(stone1) or kept(stone2)) and item_slot(back)[1] ==
 check(fields(back):find("^kiuaskivi data/ui_gfx/items/kiuaskivi.png [ab]$") and #ents[back].comps == 1, "as it was when it was stored")
 check(comps[INV2].f.mActiveItem == back and comps[INV2].f.mActualActiveItem == back and GlobalsGetValue("potion_cellar_debug_log", ""):find("item " .. back .. " taken in hand", 1, true),
   "and taken in hand (asked for in play), the game told to hold it")
-check(printed[#printed] == "Potion Cellar: Kiuaskivi retrieved" and comps[INV2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again: " .. tostring(printed[#printed]))
+check(printed[#printed] == "Potion Cellar: Kiuaskivi retrieved from the Cellar" and comps[INV2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again: " .. tostring(printed[#printed]))
 step(2)
 name = in_list("Kiuaskivi")
 local its_one = false
@@ -266,7 +266,15 @@ hand_stuck = false; step(2)
 printed = {}
 name = in_list("Ukkoskivi")
 press_at(name[3] + 5, name[4] + 3)
-check(kept(held) and printed[#printed] == "Potion Cellar: Your inventory has no free item slot", "no free slot: a press gives nothing back, and a message says why: " .. tostring(printed[#printed]))
+check(kept(held) and printed[#printed] == "Potion Cellar: Your inventory has no empty item slots", "no free slot: a press gives nothing back, and a message says why: " .. tostring(printed[#printed]))
+-- (asked for in play: then the lines are grey, not lit, with no -1, and their tooltips say why in
+-- place of what a click does; no picture in a slot, there being none free)
+mouse_at(name[3] + 5, name[4] + 3); step(2)
+check(hex(in_list("Ukkoskivi").color) == DIM and hex(in_list("Last Stone").color) == DIM and line_number("Ukkoskivi") == "x 1",
+  "no free slot: every line grey, the one under the mouse too, with no -1: " .. hex(in_list("Ukkoskivi").color) .. " " .. line_number("Ukkoskivi"))
+check(own_tip() and own_tip().title == "Ukkoskivi" and own_tip().lines[#own_tip().lines] == "You have no empty item slots",
+  "its tooltip ends saying why: " .. tostring(own_tip() and own_tip().lines[#own_tip().lines]))
+check(PC.ui.retrieve_on == nil, "and no picture of it for a slot")
 local slots = {}
 for _, e in ipairs(ents[INV_QUICK].children) do if not EntityHasTag(e, "wand") then slots[#slots + 1] = item_slot(e)[1] end end
 table.sort(slots)

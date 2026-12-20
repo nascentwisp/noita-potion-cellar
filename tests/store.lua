@@ -257,7 +257,7 @@ check(not EntityGetIsAlive(water) and EntityGetIsAlive(oil) and EntityGetIsAlive
 check(world_spills == 0 and world_shards == 0 and world_bursts == 0, "nothing of it reached the world: no spill, no shards, no burst")
 check(PC.amounts.water == 658 and PC.empties.flask == 1 and PC.empties.pouch == 0, "the cellar has what it held, and one more empty flask")
 check(globals["potion_cellar_amounts"] == "water=658" and globals["potion_cellar_empties"] == "1,0", "saved with the run")
-check(printed[#printed] == "Potion Cellar: potion stored" and comps[inv2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again")
+check(printed[#printed] == "Potion Cellar: Potion stored in the Cellar" and comps[inv2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again")
 check(empties_drawn():find("^potion x 1#ffd966, pouch") ~= nil and empties_drawn():find("pouch x 0", 1, true), "the panel counts the empty flask: " .. empties_drawn())
 PC.set_page("retrieve"); step(2)
 check(titles():find("^Selected Empty Slot, Store Oil Potion") ~= nil, "its slot is empty now, the first empty one: " .. titles())
@@ -290,7 +290,7 @@ check(not EntityGetIsAlive(oil) and not EntityGetIsAlive(sand) and world_spills 
 check(PC.amounts.oil == 1000 and PC.amounts.sand == 1307 and PC.amounts.bone == 30 and PC.amounts.water == 658, "each material of each is added, a pouch's two as well")
 check(PC.empties.flask == 2 and PC.empties.pouch == 1 and globals["potion_cellar_empties"] == "2,1" and globals["potion_cellar_amounts"] == "bone=30;oil=1000;sand=1307;water=658",
   "the flask and the pouch are counted, and all of it saved: " .. tostring(globals["potion_cellar_amounts"]))
-check(printed[#printed - 1] == "Potion Cellar: potion stored" and printed[#printed] == "Potion Cellar: pouch stored", "each with its message: " .. tostring(printed[#printed]))
+check(printed[#printed - 1] == "Potion Cellar: Potion stored in the Cellar" and printed[#printed] == "Potion Cellar: Powder pouch stored in the Cellar", "each with its message: " .. tostring(printed[#printed]))
 step()
 check(empties_drawn():find("^potion x 2#ffd966, pouch") ~= nil and empties_drawn():find("pouch x 1#cccccc faded") ~= nil, "the panel counts them (the pouch one a click would choose): " .. empties_drawn())
 check(drawn("text", "100%") and pictures("Oil").fill[2] == GFX .. "fill/flask_03_fill.png" and pictures("Oil").top[2] == GFX .. "fill/flask_03_top.png",
@@ -367,7 +367,7 @@ local theirs = store_button("Store Oil Potion (1% Full)")
 check(titles() == "Store Water Potion (10% Full), Store Water Potion (10% Full), Store Water Potion (11% Full), Store Oil Potion (1% Full)" and theirs and hex(theirs.title.color) == "999999" and store_tip("Store Oil Potion (1% Full)") == "Entangled Worlds has not finished with this item",
   "a flask another mod still manages: grey, and the tooltip names the mod: " .. titles())
 local mimics = store_button("Store Water Potion (10% Full)", 2)
-check(hex(mimics.title.color) == "999999" and store_tip("Store Water Potion (10% Full)", 2) == "This item can't be stored", "the mimic: grey, its tooltip saying it can't be stored")
+check(hex(mimics.title.color) == "999999" and store_tip("Store Water Potion (10% Full)", 2) == "This item can't be stored in the Cellar", "the mimic: grey, its tooltip saying it can't be stored")
 PC.set_page("view"); step(2)
 printed = {}
 store_all()
@@ -375,7 +375,7 @@ local function whole(e) local c = comps[EntityGetFirstComponentIncludingDisabled
 check(whole(jar) == 100 and EntityGetParent(jar) ~= INV_QUICK, "stored: the flask of another look leaves the inventory whole, holding what it held")
 check(not EntityGetIsAlive(fire) and PC.empties.flask == before + 1 and PC.amounts.water == 758 and PC.amounts.fire == 5,
   "the flask with a material none of the game's lists gives is poured in: an empty flask more, and what it held in the amounts")
-check(EntityGetParent(other) == INV_QUICK and EntityGetParent(mimic) == INV_QUICK and whole(mimic) == 100 and #printed == 2 and printed[1]:find(" stored$") and printed[2]:find(" stored$"),
+check(EntityGetParent(other) == INV_QUICK and EntityGetParent(mimic) == INV_QUICK and whole(mimic) == 100 and #printed == 2 and printed[1]:find(" stored in the Cellar$") and printed[2]:find(" stored in the Cellar$"),
   "the other mod's and the potion mimic stay")
 -- (as it was before that flask, for what follows)
 PC.empties.flask, PC.amounts.water, PC.amounts.fire = before, 658, nil

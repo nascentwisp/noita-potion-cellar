@@ -34,6 +34,10 @@ Not released yet.
   Powder, Liquid, Fire, Gas. Its keyboard shortcut is "Show Items" (was "Show Misc Items"),
   and Manage Items says "No Items In The Cellar" and "All Items Hidden".
 - An item slot's picture is dimmed under the word "Store", so the word can be read.
+- Manage Items' lines are grey while your inventory has no empty item slot, and their
+  tooltips say so.
+- The messages name the containers as the panel does ("Powder pouch stored in the Cellar",
+  "New Potion created"), and other wording is clearer.
 - Taking an item back on Manage Items has a more noticeable sound.
 - The mod settings no longer list Browse Collection's options: they are on the page. Their
   keyboard shortcuts are still there.

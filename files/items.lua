@@ -402,7 +402,7 @@ function PC.store(player, which)
 	PC.log("stored: " .. table.concat(parts, "; "))
 	local M = PC.text.message
 	if stored == 1 then
-		PC.message(last.kind == "misc" and PC.fill(M.stored_item, { name = last.name }) or M["stored_" .. last.kind])
+		PC.message(PC.fill(M.stored, { name = last.kind == "misc" and last.name or PC.text.panel.container[last.kind] }))
 	end
 end
 
@@ -550,7 +550,7 @@ function PC.make(player)
 	PC.settle_picked()
 	PC.save_cellar()
 	PC.log("made: " .. container .. " " .. e .. " (" .. (#parts > 0 and table.concat(parts, ", ") or "empty") .. "), item slot " .. tostring(slot) .. (infinite and ", everything unlimited: nothing taken from the cellar" or ""))
-	PC.message(PC.text.message["made_" .. container])
+	PC.message(PC.fill(PC.text.message.made, { name = PC.text.panel.container[container] }))
 end
 
 -- An item given back or made is taken in hand (asked for in play): the game is told to hold it

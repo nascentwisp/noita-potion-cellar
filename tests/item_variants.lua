@@ -129,7 +129,7 @@ local name = drawn("text", "Emerald Tablet - Vol. II")
 printed = {}
 press_at(name[3] + 5, name[4] + 3)
 check(carried(two) and not carried(thoth) and not carried(forged), "a press on Vol. II gives that tablet back, not another of its set")
-check(printed[#printed] == "Potion Cellar: Emerald Tablet - Vol. II retrieved", "the message names it as the list does: " .. tostring(printed[#printed]))
+check(printed[#printed] == "Potion Cellar: Emerald Tablet - Vol. II retrieved from the Cellar", "the message names it as the list does: " .. tostring(printed[#printed]))
 step(2)
 check(listed(1) == "Emerald Tablet - Thoth, Runestone Of Edges, Stone Tablet - Vol. IV", "the others are still kept: " .. listed(1))
 

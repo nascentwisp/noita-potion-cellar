@@ -83,14 +83,14 @@ check(not EntityGetIsAlive(jar) and not EntityGetIsAlive(potion), "stored: the j
 check(PC.amounts.oil == 1250 and PC.amounts.water == 758, "what it held is added to the amounts")
 check(PC.empties.jar == 1 and PC.empties.flask == 3, "and it is one more empty jar, not one more empty flask")
 check(globals["potion_cellar_empties"] == "3,1,1", "saved with the run, after the flasks and the pouches: " .. tostring(globals["potion_cellar_empties"]))
-check(printed[#printed - 1] == "Potion Cellar: jar stored" and printed[#printed] == "Potion Cellar: potion stored", "(each with its message)")
+check(printed[#printed - 1] == "Potion Cellar: Jar stored in the Cellar" and printed[#printed] == "Potion Cellar: Potion stored in the Cellar", "(each with its message)")
 step(2)
 check(cells() == "potion x 3" .. GOLD .. MID .. ", jar x 1" .. HALF .. REST, "the count has the jars now, after the flasks, with the jar's picture: " .. cells())
 local held_jar = make_container("flask", {}, { sprite = "data/ui_gfx/items/jar.png", ui_name = "$item_jar_with_material" })
 hold(held_jar); step(2)
 printed = {}
 press_store("Store Empty Jar")
-check(PC.empties.jar == 2 and printed[#printed] == "Potion Cellar: jar stored", "Store Empty Jar (the game's name for it), an empty jar held: one more, with a message of its own: " .. tostring(printed[#printed]))
+check(PC.empties.jar == 2 and printed[#printed] == "Potion Cellar: Jar stored in the Cellar", "Store Empty Jar (the game's name for it), an empty jar held: one more, with a message of its own: " .. tostring(printed[#printed]))
 -- a jar holding a material none of the game's lists gives is poured in as any other, as such
 -- a flask is (tests/reaction_products.lua)
 local odd = make_container("flask", { fire = 5 }, { sprite = "data/ui_gfx/items/jar.png" })
@@ -123,7 +123,7 @@ check(#entities_loaded == loaded + 1 and entities_loaded[#entities_loaded] == "m
 check(carried(made) and sprite(made) == "data/ui_gfx/items/jar.png" and contents(made) == "water=300", "and given to the player: a jar, holding what was picked: " .. contents(made))
 check(comps[INV2].f.mActiveItem == made and comps[INV2].f.mActualActiveItem == made, "and taken in hand (asked for in play)")
 check(PC.empties.jar == 1 and PC.empties.flask == 3 and PC.amounts.water == 458, "the cellar has one empty jar fewer, the same flasks, and that much less water")
-check(printed[#printed] == "Potion Cellar: jar made" and globals["potion_cellar_empties"] == "3,1,1", "with a message, and saved: " .. tostring(printed[#printed]))
+check(printed[#printed] == "Potion Cellar: New Jar created" and globals["potion_cellar_empties"] == "3,1,1", "with a message, and saved: " .. tostring(printed[#printed]))
 -- the last jar
 press_at(arrow_at())
 local last = ents[INV_QUICK].children[#ents[INV_QUICK].children]

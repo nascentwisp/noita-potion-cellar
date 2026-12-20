@@ -133,7 +133,7 @@ check(select(2, store_containers()):find("^potion x " .. INF .. "<%-1>#ffd966, p
 printed = {}
 press_at(arrow_at())
 local flask = newest()
-check(carried(flask) and contents(flask) == "oil=700" and printed[#printed] == "Potion Cellar: potion made", "a press on the Mix button: a flask of it is made: " .. contents(flask))
+check(carried(flask) and contents(flask) == "oil=700" and printed[#printed] == "Potion Cellar: New Potion created", "a press on the Mix button: a flask of it is made: " .. contents(flask))
 check(PC.amounts.oil == nil and PC.amounts.water == 500 and PC.empties.flask == 1, "nothing is taken from the cellar: neither the oil nor the empty flask")
 check(globals["potion_cellar_amounts"] == "water=500" and globals["potion_cellar_empties"] == "1,0", "and the run's values are as they were: " .. globals["potion_cellar_amounts"] .. " / " .. globals["potion_cellar_empties"])
 check(PC.picked.oil == 700, "what is picked stays picked")
@@ -167,7 +167,7 @@ press_on("Kiuaskivi")
 local brimstone = newest()
 check(sounds_since(sounds_before) == "data/audio/Desktop/event_cues.bank event_cues/potion/create", "with the sound of one given back, as when it isn't made new (asked for in play: more pronounced): " .. sounds_since(sounds_before))
 check(entities_loaded[#entities_loaded] == BRIMSTONE and carried(brimstone) and item(brimstone).item_name == "$item_brimstone", "a press on one: a new one is made from the game's file and given")
-check(printed[#printed] == "Potion Cellar: Kiuaskivi retrieved", "with the message of one retrieved: " .. tostring(printed[#printed]))
+check(printed[#printed] == "Potion Cellar: Kiuaskivi retrieved from the Cellar", "with the message of one retrieved: " .. tostring(printed[#printed]))
 press_on("Stone Tablet - Vol. II")
 local stone = newest()
 check(entities_loaded[#entities_loaded] == FORGED and item(stone).item_name == "$booktitle02" and item(stone).ui_description == "$bookdesc02_forged",

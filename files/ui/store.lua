@@ -88,7 +88,7 @@ local function container_tip(kind, last)
 	if kind ~= "flask" then
 		-- (rounded up, as the list's and the slider's numbers are, PC.percent_of: asked for in
 		-- play, so the cocktail's 401 is 41% in both)
-		lines[#lines + 1] = PC.fill(T.container_holds, { percent = PC.percent_of(PC.CAPACITY[kind]) })
+		lines[#lines + 1] = PC.fill(T.container_holds, { percent = PC.percent_of(PC.CAPACITY[kind]), flask = T.container.flask })
 	end
 	if PC.NO_REACTIONS[kind] then lines[#lines + 1] = T.container_no_reactions end
 	if last then lines[#lines + 1] = last end

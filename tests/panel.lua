@@ -111,16 +111,16 @@ PC.panel_parts.usual.h = 435
 PC.set_box("show_misc", false)
 printed = {}
 PC.set_box("show_solids", false); step()
-check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Powders unticked" and drawn("button", "[ ] Powder"),
+check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Powders unchecked" and drawn("button", "[ ] Powder"),
   "a box unticked: kept in the mod's setting of its name, with a message: " .. tostring(printed[#printed]))
 listed_are({ "Chilly Water", "Exceedingly Unstable Teleport..", "Greed Cursed Liquid", "Healium", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
   "Show Powders unticked: the liquids and the gas, a line for each material (the two Waters apart), in the order of the names, whatever their case")
 check(panel()[4] == 196, "they all fit: no scroll bar")
 PC.set_box("show_solids", true); PC.set_box("show_liquids", false); step()
-check(printed[#printed] == "Potion Cellar: Show Liquids unticked", "the other box unticked: " .. tostring(printed[#printed]))
+check(printed[#printed] == "Potion Cellar: Show Liquids unchecked", "the other box unticked: " .. tostring(printed[#printed]))
 listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Healium", "Sand" }, "Show Liquids unticked: the powders, and the gas: it has a box of its own")
 PC.set_box("show_gases", false); step()
-check(printed[#printed] == "Potion Cellar: Show Gases unticked" and settings["potion_cellar.show_gases"] == false, "Show Gases unticked: " .. tostring(printed[#printed]))
+check(printed[#printed] == "Potion Cellar: Show Gases unchecked" and settings["potion_cellar.show_gases"] == false, "Show Gases unticked: " .. tostring(printed[#printed]))
 listed_are({ "Bone Dust", "Gunpowder", "Gunpowder - Explosive", "Sand" }, "Show Gases unticked too: the powders")
 PC.set_box("show_liquids", true); PC.set_box("show_solids", false); step()
 listed_are({ "Chilly Water", "Exceedingly Unstable Teleport..", "Greed Cursed Liquid", "Oil", "Teleportatium", "Water", "Water - Temp", "Whiskey" },
@@ -131,7 +131,7 @@ PC.set_box("show_gases", false); PC.set_box("show_solids", true); step()
 PC.set_box("show_solids", false); step()
 check(#names_listed() == 1 and drawn("text", "All Items Hidden"), "all three unticked: the list says all are hidden")
 PC.set_box("show_solids", true); PC.set_box("show_gases", true); PC.set_box("show_liquids", true); step()
-check(printed[#printed] == "Potion Cellar: Show Liquids ticked", "ticked again: " .. tostring(printed[#printed]))
+check(printed[#printed] == "Potion Cellar: Show Liquids checked", "ticked again: " .. tostring(printed[#printed]))
 -- a click on a box does the same
 click = { match = "[x] Powder" }; step(2)
 check(settings["potion_cellar.show_solids"] == false, "a click on a box unticks it")

@@ -13,6 +13,10 @@ local mod_id = "potion_cellar"
 -- The menu's text: each setting's name and its tooltip.
 -- The word before the type boxes' names, as files/text.lua's {show}: "Show Gases"
 local SHOW = "Show"
+-- The cellar within a sentence, and at a sentence's start or in a Title Case name, as
+-- files/text.lua's {cellar} and {cellar_cap}
+local CELLAR = "the Cellar"
+local CELLAR_CAP = "The Cellar"
 local T = {
 	show_gases = {
 		name = SHOW .. " Gases",
@@ -48,7 +52,7 @@ local T = {
 	},
 	infinite = {
 		name = "Infinite Cellar",
-		tip = "The cellar has every substance, container and item without end.\nWhat you really stored is still counted: the cellar holds that again\nonce this is off.",
+		tip = CELLAR_CAP .. " has every substance, container and item without end.\nWhat you really stored is still counted: " .. CELLAR .. " holds that again\nonce this is off.",
 	},
 	panel_pad = {
 		name = "Panel Padding",
@@ -83,7 +87,7 @@ T.shortcuts = {
 }
 -- Each shortcut's line and the first line of its tooltip (files/keys.lua acts on them).
 T.key = {
-	open = { name = "Open Or Close The Cellar", tip = "Opens/closes the POTION CELLAR panel" },
+	open = { name = "Open Or Close " .. CELLAR_CAP, tip = "Opens/closes the POTION CELLAR panel" },
 	page_prev = { name = "Previous Page", tip = "Switches to the previous page of the panel" },
 	page_next = { name = "Next Page", tip = "Switches to the next page of the panel" },
 	search = { name = "Filter By Name", tip = "Focuses the 'Filter By Name' bar" },

@@ -125,7 +125,7 @@ end
 local tips = {}
 for n = 1, #store_containers() do tips[n] = tip_of(n) end
 check(not drawn("text", "Alchemist Potion") and not drawn("text", "Jar") and not drawn("text", "Kaljapullo"), "no name beside a picture (asked for in play): it is in the tooltip")
-check(table.concat(tips, ", ") == "Potion / Selected, Powder pouch / Holds 150% of a Potion / Materials inside do not react / Click to use, Alchemist Potion / Holds 50% of a Potion / The cellar has none, Jar / Holds 100% of a Potion / The cellar has none, Kaljapullo / Holds 100% of a Potion / Materials inside do not react / The cellar has none, Cocktail / Holds 41% of a Potion / Materials inside do not react / The cellar has none",
+check(table.concat(tips, ", ") == "Potion / Selected, Powder pouch / Holds 150% of a Potion / Materials inside do not react / Click to use, Alchemist Potion / Holds 50% of a Potion / The Cellar has none, Jar / Holds 100% of a Potion / The Cellar has none, Kaljapullo / Holds 100% of a Potion / Materials inside do not react / The Cellar has none, Cocktail / Holds 41% of a Potion / Materials inside do not react / The Cellar has none",
   "each has a tooltip (asked for in play): its name, what it holds (asked for in play: the jar's and the beer bottle's too, not the flask's; rounded up as the slider's numbers are, the cocktail's 401 41%, asked for in play), for the cocktail, the pouch and the beer bottle that the game runs no reactions in them (asked for in play; the bottle's file, beer_bottle.xml, has no do_reactions), and whether a click chooses it: " .. table.concat(tips, ", "))
 check(not tip_game and tip_top >= 7 and tip_above,
   "the mod's own tooltip, right above the container's own cell (asked for in play: the second row's read as the first row's from above the first row), so all of it is on the screen (seen in play: the game's own went down from the cell, the cocktail's off the screen's bottom): the highest line at " .. tip_top)
@@ -203,7 +203,7 @@ printed = {}
 local its = store_button("Store Cocktail")
 check(its and its.picture and its.picture[2]:find("flask_outline", 1, true) and its.picture.sx == 2, "an empty cocktail's button: Store and the game's name for it, with its picture twice the list's size")
 press_store("Store Cocktail", true)
-check(PC.empties.cocktail == 2 and printed[#printed] == "Potion Cellar: cocktail stored", "a press on it: one more, with a message of its own: " .. tostring(printed[#printed]))
+check(PC.empties.cocktail == 2 and printed[#printed] == "Potion Cellar: Cocktail stored in the Cellar", "a press on it: one more, with a message of its own: " .. tostring(printed[#printed]))
 -- a plain flask without the flask's tag and without the cocktail's name is neither
 local odd = make_container("flask", { water = 10 }, { no_tag = true })
 step(2); store_all(true)
@@ -250,7 +250,7 @@ printed = {}
 press_at(arrow_at())
 local made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(entities_loaded[#entities_loaded] == "mods/potion_cellar/files/entities/alchemist_empty.xml" and item(made).ui_sprite == "data/ui_gfx/items/potion_alchemist.png", "a press on the Mix button: the mod's empty alchemist's flask is made")
-check(contents(made) == "oil=200;water=300" and PC.empties.alchemist == 0 and printed[#printed] == "Potion Cellar: alchemist potion made", "holding the 500 picked, with its message: " .. contents(made))
+check(contents(made) == "oil=200;water=300" and PC.empties.alchemist == 0 and printed[#printed] == "Potion Cellar: New Alchemist Potion created", "holding the 500 picked, with its message: " .. contents(made))
 step(2)
 check(PC.container() == "bottle" and select(2, large()) == "bottle_outline" and mix_percent() == "50%" and PC.picked.oil == 200,
   "none left: the next container the cellar has, from it and round (asked for in play), the beer bottle (the jar has none), chosen, what is picked kept (it holds a flask's 1000): " .. tostring(mix_percent()))
@@ -270,7 +270,7 @@ press_at(arrow_at())
 made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(entities_loaded[#entities_loaded] == "data/entities/projectiles/cocktail.xml" and item(made).item_name == "$item_cocktail" and not EntityHasTag(made, "potion"), "a press: the game's cocktail is made")
 check(contents(made) == "oil=101;water=300", "what it came holding is taken out, and it holds what was picked: " .. contents(made))
-check(PC.empties.cocktail == 1 and printed[#printed] == "Potion Cellar: cocktail made" and GlobalsGetValue("potion_cellar_debug_log", ""):find("came holding 401: emptied", 1, true), "one fewer, with its message; the log says what was taken out")
+check(PC.empties.cocktail == 1 and printed[#printed] == "Potion Cellar: New Cocktail created" and GlobalsGetValue("potion_cellar_debug_log", ""):find("came holding 401: emptied", 1, true), "one fewer, with its message; the log says what was taken out")
 EntityKill(made); step(2)
 
 -- The beer bottle: a flask's worth, in its own picture -------------------------------------------------

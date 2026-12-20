@@ -578,6 +578,9 @@ function List.draw(gui, player, rows, area, focus)
 	local pick, m = W.grabbed("pick"), PC.mouse
 	local view = PC.view()
 	local picking, retrieving = view.pick == true, view.page == "retrieve"
+	-- (Manage Items with no free item slot: its lines grey, not lit, and their tooltips say why:
+	-- asked for in play; a press still gives the message)
+	local no_slot = retrieving and player ~= nil and not PC.can_retrieve(player)
 	-- (the Retrieve line under the mouse, for the picture of it in the slot it would go in:
 	-- files/ui/store.lua, drawn after the list)
 	local retrieve_on = nil
@@ -654,9 +657,10 @@ function List.draw(gui, player, rows, area, focus)
 				-- it gives one back
 				local g = cell.item
 				local owned = g.count > 0 or cell.unlimited
-				local on = owned and retrieving and View.mouse_in() and m ~= nil and in_area(m[1], m[2], l, t, r, b)
+				local mouse_on = owned and retrieving and View.mouse_in() and m ~= nil and in_area(m[1], m[2], l, t, r, b)
+				local on = mouse_on and not no_slot
 				if on then retrieve_on = g end
-				if on and PC.buttons.pressed then PC.retrieve(player, g.key) end
+				if mouse_on and PC.buttons.pressed then PC.retrieve(player, g.key) end
 				if icons and g.sprite then
 					local w, h = GuiGetImageDimensions(gui, g.sprite, 1)
 					local scale = math.min(1, ICON_SEEN / math.max(w or 1, h or 1, 1))
@@ -665,18 +669,18 @@ function List.draw(gui, player, rows, area, focus)
 				if names then
 					-- (with what storing would add, and the one a click on it would give back)
 					local changes = { adds and adds.items[g.key] or 0, on and -1 or 0 }
-					local count = List.changed(PC.text.panel.item_count, { n = cell.unlimited and PC.text.panel.infinite or g.count }, changes, owned and W.LABEL or W.DIM)
+					local count = List.changed(PC.text.panel.item_count, { n = cell.unlimited and PC.text.panel.infinite or g.count }, changes, (owned and not no_slot) and W.LABEL or W.DIM)
 					local name_w = col_w - ICON_W - List.changed_width(gui, count) - PAD
 					local name = fit(gui, g.name, name_w)
 					local merged = not retrieving and includes(g.name, g.members) ~= nil
-					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and (merged and MERGED_DIM or W.DIM)) or (on and W.VIEW) or (merged and MERGED) or W.WHITE, area.z)
+					W.text(gui, cx + ICON_W, y + TEXT_DOWN - TEXT_TOP, name, (not owned and (merged and MERGED_DIM or W.DIM)) or (no_slot and W.DIM) or (on and W.VIEW) or (merged and MERGED) or W.WHITE, area.z)
 					List.draw_changed(gui, cx + col_w - List.changed_width(gui, count), y + TEXT_DOWN - TEXT_TOP, count, area.z)
 					line_tip(cell.key, g.name, name, function()
 						if retrieving then
 							-- (every item's tooltip there ends with what a click does: asked for in play)
 							if not owned then return nil end
 							local lines = under(PC.text.panel.next_out, PC.retrieve_state(g)) or {}
-							lines[#lines + 1] = PC.text.panel.click_retrieve
+							lines[#lines + 1] = no_slot and PC.text.panel.no_slot_retrieve or PC.text.panel.click_retrieve
 							return lines
 						end
 						if picking then return includes(g.name, g.members) end

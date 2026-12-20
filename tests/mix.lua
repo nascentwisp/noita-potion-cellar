@@ -302,7 +302,7 @@ check(entities_loaded[#entities_loaded] == "data/entities/items/pickup/potion_em
 check(contents(flask) == "oil=700;water=300", "holding what was picked: " .. contents(flask))
 check(PC.amounts.water == 358 and PC.amounts.oil == 300 and PC.empties.flask == 1, "the cellar has that much less, and one empty flask fewer")
 check(globals["potion_cellar_amounts"] == "bone=30;oil=300;sand=1307;water=358;water_temp=500" and globals["potion_cellar_empties"] == "1,1", "saved with the run")
-check(printed[#printed] == "Potion Cellar: potion made", "with a message: " .. tostring(printed[#printed]))
+check(printed[#printed] == "Potion Cellar: New Potion created", "with a message: " .. tostring(printed[#printed]))
 mouse_at(20, 300); step(2)
 check(PC.picked.water == 300 and PC.picked.oil == 300 and line_number("Water") == "36<-30>%" and line_number("Oil") == "30<-30>%" and select(2, mix_button())[2] == "60%",
   "what was picked stays picked, as far as there is still that much: the oil's 70 is now 30")
@@ -342,7 +342,7 @@ check(entities_loaded[#entities_loaded] == "mods/potion_cellar/files/entities/po
 check(contents(pouch) == "oil=300;sand=750;water=300", "holding what was picked, the liquids too, and nothing else (the game's pouch would fill itself as it is made): " .. contents(pouch))
 local log = GlobalsGetValue("potion_cellar_debug_log", "")
 check(not log:find("came holding", 1, true) and not log:find("switched off", 1, true), "it came empty, its filling script off: nothing had to be undone")
-check(PC.amounts.sand == 557 and PC.amounts.oil == nil and PC.amounts.water == 58 and PC.empties.pouch == 0 and printed[#printed] == "Potion Cellar: pouch made",
+check(PC.amounts.sand == 557 and PC.amounts.oil == nil and PC.amounts.water == 58 and PC.empties.pouch == 0 and printed[#printed] == "Potion Cellar: New Powder pouch created",
   "the cellar has that much less, and no empty pouch, with the pouch's message: " .. tostring(printed[#printed]))
 mouse_at(20, 300); step(2)
 check(PC.container() == "flask" and picture("flask") and not picture("pouch") and PC.picked.sand == 557 and PC.picked.water == 58 and PC.picked.oil == nil,
@@ -399,7 +399,7 @@ check(outline[5] == 0.3 and rows[1].alpha == 0.3 and layers_drawn("flask") == sh
 mouse_at(grey[3] + 2, grey[4] + 3); step(2)
 local why_bottom = -1e9
 for _, w in ipairs(gui_log) do if w[1] == "text" and w.z == -10100 then why_bottom = math.max(why_bottom, w[4] + 11) end end
-check(#tips() == 0 and mod_tip() == "No Empty Containers" and why_bottom <= box_edge(ARROW + 1)[4] - 10,
+check(#tips() == 0 and mod_tip() == "No Empty Flasks" and why_bottom <= box_edge(ARROW + 1)[4] - 10,
   "the mouse on it: the mod's tooltip above the button says why (asked for in play), and nothing of the new flask")
 PC.set_picked(of("Water"), 100); step(2)
 check(mix_button()[2] == "Mix New Potion" and not drawn("text", "10%"), "and with something picked, still Mix New Potion alone, with no number")
@@ -412,8 +412,8 @@ check(hex(mix_button().color) == "ffffff" and new_flask_tip() == "Potion / Empty
 local fourth = new_entity("stone", INV_QUICK)
 step()
 name, percent = mix_button()
-check(#tips() == 0 and name[2] == "No Free" and percent[2] == "Item Slots" and hex(name.color) == "999999" and picture("flask")[5] == 1,
-  "the inventory's four slots for items taken: grey, the button saying why, No Free Item Slots, on two even lines, with no tooltip (asked for in play); the picture not faded, the cellar has an empty one")
+check(#tips() == 0 and name[2] == "No Empty" and percent[2] == "Item Slots" and hex(name.color) == "999999" and picture("flask")[5] == 1,
+  "the inventory's four slots for items taken: grey, the button saying why, No Empty Item Slots, on two even lines, with no tooltip (asked for in play); the picture not faded, the cellar has an empty one")
 mouse_at(name[3] + 2, name[4] + 3); step(2)
 check(#tips() == 0 and mod_tip() == "", "nor with the mouse on it")
 mouse_at(20, 300); step(2)

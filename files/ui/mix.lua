@@ -129,7 +129,7 @@ local function body_size(gui)
 	local bw = math.max(W.text_width(gui, T.button), W.text_width(gui, PC.fill(T.percent, { percent = 100 })), W.text_width(gui, T.reset)) + 4 * pad
 	local most = 2
 	local texts = { T.no_slot_button }
-	for _, c in ipairs(PC.CONTAINERS) do texts[#texts + 1] = T["retrieve_" .. c] end
+	for _, c in ipairs(PC.CONTAINERS) do texts[#texts + 1] = PC.fill(T.retrieve, { name = PC.text.panel.container[c] }) end
 	for _, text in ipairs(texts) do most = math.max(most, #label_lines(gui, text, bw - 2 * pad)) end
 	return bw, most * TEXT_INK + (most - 1) * pad + 2 * pad
 end
@@ -378,7 +378,7 @@ function Lines.draw(gui, player, x, y, w, plain)
 	elseif PC.picked_total() > 0 then
 		lines = { T.button, PC.fill(T.percent, { percent = math.ceil(PC.picked_total() * 100 / PC.room()) }) }
 	else
-		lines = label_lines(gui, T["retrieve_" .. container], bw - 2 * pad)
+		lines = label_lines(gui, PC.fill(T.retrieve, { name = PC.text.panel.container[container] }), bw - 2 * pad)
 	end
 	local text_top = atop + math.floor((bh - (#lines * TEXT_INK + (#lines - 1) * pad)) / 2)
 	for i, text in ipairs(lines) do
