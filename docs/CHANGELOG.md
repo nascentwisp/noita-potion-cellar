@@ -13,7 +13,8 @@ Not released yet.
 - On Mix Potions the Beer Bottle and the Powder Pouch are drawn as tall as the Potion Flask,
   and the flasks are in the order Potion Flask, Powder Pouch, Alchemist's Flask, Jar, Beer
   Bottle, Cocktail Flask.
-- The Powder Pouch's tooltip says that nothing reacts inside it, as the Cocktail Flask's does.
+- The Powder Pouch's and the Beer Bottle's tooltips say that nothing reacts inside them, as
+  the Cocktail Flask's does: the game runs no reactions in either.
 - The Jar's and the Beer Bottle's tooltips say how much they hold, as the others' do, and
   every container's tooltip says it "of a Potion Flask".
 - Browse Collection lists the empty containers you have among the Misc items: each with

@@ -56,12 +56,12 @@ PC.RARE = { jar = true, bottle = true, alchemist = true, cocktail = true }
 -- (its 200%): a new one here still takes 500, as one that was poured out would (chosen in
 -- play); all that a stored one held is added to the amounts.
 PC.CAPACITY = { flask = 1000, pouch = 1500, jar = 1000, bottle = 1000, alchemist = 500, cocktail = 401 }
--- The containers in which the game runs no reactions among what they hold: the cocktail and
--- the pouch (the game's potion.xml switches reactions on, do_reactions, and the jar, the beer
--- bottle and the alchemist's flask are built on it; the cocktail's own file and the pouch's,
--- powder_stash.xml, aren't and haven't it; the cocktail seen in play too). Their tooltips say
--- so (asked for in play).
-PC.NO_REACTIONS = { cocktail = true, pouch = true }
+-- The containers in which the game runs no reactions among what they hold: the cocktail, the
+-- pouch and the beer bottle (the game's potion.xml switches reactions on, do_reactions, and
+-- the jar and the alchemist's flask are built on it; the cocktail's own file, the pouch's,
+-- powder_stash.xml, and the beer bottle's, easter/beer_bottle.xml, aren't and haven't it;
+-- the cocktail seen in play too). Their tooltips say so (asked for in play).
+PC.NO_REACTIONS = { cocktail = true, pouch = true, bottle = true }
 
 -- Everything unlimited (asked for in play: a mod setting, "Infinite Cellar"). While it is on
 -- the cellar has every substance, every container and every item of the game's without end:

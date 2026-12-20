@@ -93,7 +93,7 @@ Flask. Storing a filled one of any kind adds an empty one.
   the Powder Pouch half as much again, 150%.
   The game makes an alchemist's flask holding twice what it shows as full; all of it is
   added to the cellar when it is stored, and a new one takes only what a full one holds.
-- Nothing reacts inside a Cocktail Flask or a Powder Pouch, and their tooltips say so. In the other flasks the game runs
+- Nothing reacts inside a Cocktail Flask, a Beer Bottle or a Powder Pouch, and their tooltips say so. In the other flasks the game runs
   its reactions as it does in any flask.
 
 ## Mix Potions
