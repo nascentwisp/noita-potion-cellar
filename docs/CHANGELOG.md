@@ -18,15 +18,16 @@ Not released yet.
 - The Powder pouch's and the Kaljapullo's tooltips say that nothing reacts inside them, as
   the Cocktail's does: the game runs no reactions in either.
 - The Jar's and the Kaljapullo's tooltips say how much they hold, as the others' do.
-- Browse Collection lists the empty containers you have among the Misc items, "Empty
+- Browse Collection lists the empty containers you have among the stored items, "Empty
   Potion" and so on: each with how many, the ones you have none of faded, and its file in
   the game in its tooltip.
 - The pages are Mix Potions, Manage Items (was Retrieve Misc Items) and Browse Collection
   (was Browse Cellar), in that order. A kept item's tooltip says "Current State:" where it
   said "Next Retrieved:".
 - Every item on Manage Items has a tooltip, ending "Click to retrieve".
-- Mix Potions has a "Filter By Type" line like Browse Collection's, without Misc, with boxes
-  of its own.
+- Mix Potions has a "Filter By State" line: Browse Collection's "Filter By Type" boxes without
+  the items, with boxes of its own.
+- Browse Collection's "Misc" box is "Item".
 - An item slot's picture is dimmed under the word "Store", so the word can be read.
 - Taking an item back on Manage Items has a more noticeable sound.
 - The mod settings no longer list Browse Collection's options: they are on the page. Their

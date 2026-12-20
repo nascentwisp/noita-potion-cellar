@@ -312,13 +312,13 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] A powder mixed into a flask: what the game does with one held, thrown, poured and
   stored again. A Powder Pouch of a liquid, a gas, a solid or a fire stored again.
 - [ ] A run saved by 1.0.0 with a mixture on each of its two Mix pages: read as one.
-- [ ] Browse Collection: the six empty containers' lines under Misc, their file names in the
+- [ ] Browse Collection: the six empty containers' lines under Item, their file names in the
   tooltip.
 - [ ] Mix Potions: the beer bottle and the pouch as tall as the flask in FLASKS and in the
   large picture (scaled by 1.4 and 0.875, so their pixels are of uneven sizes); the flasks'
   new order.
 - [ ] Manage Items: every item's tooltip ending "Click to retrieve".
-- [ ] Mix Potions: the Filter By Type line (Gas, Fire, Liquid, Powder, Solid), its own
+- [ ] Mix Potions: the Filter By State line (Gas, Fire, Liquid, Powder, Solid), its own
   settings (mix_show_*), and the type shortcuts acting on the page shown's boxes.
 - [ ] An item slot's picture dimmed (0.3) under the word Store: readable over every item.
 - [ ] Manage Items: the sound of an item given back, `event_cues/potion/create`, heard (also

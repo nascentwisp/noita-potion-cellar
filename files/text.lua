@@ -50,16 +50,18 @@ T.panel = {
 	filter_empty = "Filter By Name...",
 	-- Browse Collection, the second line of boxes: this label, then the six boxes that say what is
 	-- listed, each with its short name here: "Filter By Type: [x] Gas  [x] Fire  [x] Liquid
-	-- [x] Powder  [x] Solid  [x] Misc" (their messages and settings have the whole names, T.name
+	-- [x] Powder  [x] Solid  [x] Item" (their messages and settings have the whole names, T.name
 	-- above)
 	show = "Filter By Type:",
+	-- the same line's label on the Mix Potions page, which has the boxes but Item
+	show_mix = "Filter By State:",
 	show_box = {
 		show_gases = "Gas",
 		show_fire = "Fire",
 		show_liquids = "Liquid",
 		show_solids = "Powder",
 		show_static = "Solid",
-		show_misc = "Misc",
+		show_misc = "Item",
 	},
 	-- in place of the list, on every page, when nothing is left to list and something is
 	-- hidden: the Browse Collection page's boxes or the filter box's text leave out what the page

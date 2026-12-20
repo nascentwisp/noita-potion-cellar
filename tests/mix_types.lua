@@ -39,8 +39,8 @@ globals["potion_cellar_empties"] = "2,1"
 tap(KEY_CELLAR)
 step(2)
 
-check(boxes() == "[x] Gas, [x] Fire, [x] Liquid, [x] Powder, [x] Solid", "Mix Potions: the five type boxes, no Misc, no Display Options: " .. boxes())
-check(drawn("text", PC.text.panel.show) ~= nil and not drawn("text", PC.text.panel.options), "with the line's label, Filter By Type:, and not Display Options:")
+check(boxes() == "[x] Gas, [x] Fire, [x] Liquid, [x] Powder, [x] Solid", "Mix Potions: the five type boxes, no Item, no Display Options: " .. boxes())
+check(drawn("text", "Filter By State:") and not drawn("text", "Filter By Type:") and not drawn("text", PC.text.panel.options), "with the line's label, Filter By State: (asked for in play: Filter By Type: on Browse Collection alone), and not Display Options:")
 check(owned_line("Water") and owned_line("Oil") and owned_line("Sand"), "all ticked: every material there is some of")
 
 click = { match = "[x] Powder" }; step(2); click = nil
@@ -48,7 +48,7 @@ check(settings["potion_cellar.mix_show_solids"] == false and settings["potion_ce
 check(owned_line("Water") and owned_line("Oil") and not owned_line("Sand"), "the powders are gone from the list, the liquids stay")
 
 PC.set_page("view"); step(2)
-check(drawn("button", "[x] Powder") and drawn("button", "[ ] Gas") and drawn("button", "[x] Misc") and drawn("button", "[x] Show Unowned") and owned_line("Sand"),
+check(drawn("button", "[x] Powder") and drawn("button", "[ ] Gas") and drawn("button", "[x] Item") and drawn("text", "Filter By Type:") and drawn("button", "[x] Show Unowned") and owned_line("Sand"),
   "Browse Collection: its own boxes, Powder still ticked, Gas unticked, with Misc and Display Options")
 -- a shortcut acts on the page shown's box
 local KEY_G = 10 -- (the game's code for G)

@@ -30,7 +30,7 @@ end
 check(same, "settings.lua gives each box the same value to begin with")
 tap(KEY_CELLAR)
 step(3)
-check(drawn("button", "[x] Gas") and drawn("button", "[x] Fire") and drawn("button", "[x] Liquid") and drawn("button", "[x] Powder") and drawn("button", "[x] Solid") and drawn("button", "[x] Misc")
+check(drawn("button", "[x] Gas") and drawn("button", "[x] Fire") and drawn("button", "[x] Liquid") and drawn("button", "[x] Powder") and drawn("button", "[x] Solid") and drawn("button", "[x] Item")
   and drawn("button", "[x] Show Unowned") and drawn("button", "[x] Merge Visual Variants"), "the boxes are drawn so")
 local all_listed, n = true, 0
 for _, s in ipairs(PC.substances()) do n = n + 1; all_listed = all_listed and PC.listed(s) end

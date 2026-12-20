@@ -45,7 +45,7 @@ check(drawn("text", "Filter By Name..."), "its filter box, empty")
 -- label; then the filter box.
 -- Twice the padding between two boxes, a group going on on the next line, under its first box,
 -- where the panel's width hasn't room.
-local boxes, last, in_order = { "Show Unowned", "Merge Visual Variants", "Gas", "Fire", "Liquid", "Powder", "Solid", "Misc" }, nil, true
+local boxes, last, in_order = { "Show Unowned", "Merge Visual Variants", "Gas", "Fire", "Liquid", "Powder", "Solid", "Item" }, nil, true
 local function box(name) return drawn("button", "[x] " .. name) or drawn("button", "[ ] " .. name) end
 for _, name in ipairs(boxes) do
   local w = drawn("button", ((name == "Solid" or name == "Fire") and "[ ] " or "[x] ") .. name)
@@ -58,7 +58,7 @@ check(in_order, "the eight boxes, in their order, read across and then down: tic
 -- panel's 264. "Filter By Type:" is 75 (a label about as wide: asked for in play, so that the
 -- two lines' boxes begin about level); the first three of its boxes are 35, 40 and 50; the
 -- fourth, 50, doesn't fit with them, and begins the next line, with the 45 and 40 after it)
-local gases, liquids, solids, misc, unowned, merge = box("Gas"), box("Liquid"), box("Powder"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
+local gases, liquids, solids, misc, unowned, merge = box("Gas"), box("Liquid"), box("Powder"), box("Item"), box("Show Unowned"), box("Merge Visual Variants")
 local rock, fire = box("Solid"), box("Fire")
 local options, show = drawn("text", "Display Options:"), drawn("text", "Filter By Type:")
 check(options and options[4] == unowned[4] and unowned[3] == options[3] + 80 + 4 and math.abs(options.color[1] - 0.8) < 0.001,
@@ -73,7 +73,7 @@ check(solids[4] == gases[4] + 10 and solids[3] == gases[3], "the fourth, which d
 check(rock[4] == solids[4] and rock[3] == solids[3] + 50 + 8 and misc[4] == solids[4] and misc[3] == rock[3] + 45 + 8, "the fifth and the sixth after it on that line")
 check(drawn("text", "Filter By Name...")[4] > misc[4], "the filter box under them")
 PC.panel_parts.usual.w = 480; step(3)
-gases, misc, unowned, merge = box("Gas"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
+gases, misc, unowned, merge = box("Gas"), box("Item"), box("Show Unowned"), box("Merge Visual Variants")
 check(misc[4] == gases[4] and box("Solid")[4] == gases[4] and gases[4] == unowned[4] + 10 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "a wider panel: the two options on one line, and the label's six boxes on the next")
 PC.panel_parts.usual.w = nil; step(3)
 click = { match = "[x] Merge Visual Variants" }; step(2); click = nil

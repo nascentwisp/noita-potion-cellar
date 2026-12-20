@@ -58,7 +58,7 @@ inside a flask can make of them, the six kinds of empty container, and the game'
   powder's too (a full pouch of sand is 150%). An item's or an empty container's is how
   many: "x 2". What you have none of is faded.
 - "Show Unowned" unticked lists only what the cellar has.
-- "Filter By Type" chooses which kinds are listed: Gas, Fire, Liquid, Powder, Solid, Misc
+- "Filter By Type" chooses which kinds are listed: Gas, Fire, Liquid, Powder, Solid, Item
   (the stored items, and the empty containers, the Powder pouch among them).
 - The filter box lists only what has its text in its name.
 - "Merge Visual Variants" lists the things that behave exactly alike, and only look or read
@@ -100,7 +100,7 @@ Browse Collection lists them as "Empty Potion" and so on.
 ## Mix Potions
 
 Lists every material the cellar has: liquids, gases, powders, solids and fires. It has the
-filter box, and a "Filter By Type" line like Browse Collection's, without Misc. Each page
+filter box, and a "Filter By State" line: Browse Collection's "Filter By Type" without Item. Each page
 keeps its own boxes.
 
 - Each line is a slider: click or drag across it to choose how much of the substance goes

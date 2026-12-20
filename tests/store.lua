@@ -306,7 +306,7 @@ check(titles() == "Selected Empty Slot, Empty Slot, Empty Slot, Empty Slot", "no
 PC.set_page("view"); step(2)
 
 -- Show Unowned --------------------------------------------------------------------------------
-check(drawn("button", "[x] Show Unowned") and drawn("button", "[x] Show Unowned")[4] < drawn("button", "[x] Misc")[4], "the box Show Unowned, ticked, on the Options line above the four that say what is listed")
+check(drawn("button", "[x] Show Unowned") and drawn("button", "[x] Show Unowned")[4] < drawn("button", "[x] Item")[4], "the box Show Unowned, ticked, on the Options line above the four that say what is listed")
 check(drawn("text", "Whiskey") and drawn("text", "Whiskey").color[1] == 0.6, "ticked: the substances there is none of are listed, faded")
 click = { match = "[x] Show Unowned" }; step(2)
 local names = {}

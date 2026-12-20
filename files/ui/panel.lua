@@ -50,7 +50,7 @@ end
 -- The Browse Collection page's boxes, in the order asked for in play: how things are listed, then
 -- what is listed, then the filter box:
 --   Display Options: [x] Show Unowned  [x] Merge Visual Variants
---   Filter By Type: [x] Gas  [x] Fire  [x] Liquid  [x] Powder  [x] Solid  [x] Misc
+--   Filter By Type: [x] Gas  [x] Fire  [x] Liquid  [x] Powder  [x] Solid  [x] Item
 --   Filter By Name...
 -- Each group of boxes shares a line, going on on the next line where the panel's width
 -- hasn't room (the kit's groups of boxes, each with its label).
@@ -79,7 +79,7 @@ local MIX_BOXES = {
 	a_box(W.ID.MIX_SOLIDS, "show_solids", "what", nil, "mix_show_solids"),
 	a_box(W.ID.MIX_STATIC, "show_static", "what", nil, "mix_show_static"),
 }
-MIX_BOXES[1].label = PC.text.panel.show
+MIX_BOXES[1].label = PC.text.panel.show_mix
 local boxes = {}
 function PC.page_boxes()
 	for i = #boxes, 1, -1 do boxes[i] = nil end
