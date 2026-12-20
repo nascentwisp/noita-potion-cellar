@@ -1,7 +1,7 @@
 -- Keyboard shortcuts (asked for in play), each a line of the mod settings under "Keyboard
 -- Shortcuts": the cellar's own key (the tilde key to begin with, and another can be set; a
--- right-click puts the tilde back), Previous Page and Next Page (round the four pages), Filter
--- By Name, Mix New Potion Or Powder and Reset Mixture (the Mix page shown), and each of Browse
+-- right-click puts the tilde back), Previous Page and Next Page (round the three pages), Filter
+-- By Name, Mix New Container and Reset Mixture (on the Mix page), and each of Browse
 -- Cellar's boxes. Only the cellar's key has one to begin with. The others act only with the
 -- cellar open, not while the filter box has the keyboard and not while a mouse button is held;
 -- the cellar's key is typed in the filter box instead when it is a key the box reads.
@@ -53,34 +53,34 @@ check(PC.page() == "view", "(Browse Cellar)")
 press(KEY_G)
 check(PC.page() == "view", "a key with no shortcut does nothing")
 settings["potion_cellar.key_page_next"], settings["potion_cellar.key_page_prev"] = tostring(KEY_G), tostring(KEY_H)
-press(KEY_G); check(PC.page() == "mix_flask", "Next Page: Mix Potions")
-press(KEY_G); press(KEY_G); check(PC.page() == "retrieve", "then Mix Powders, Retrieve Misc Items")
+press(KEY_G); check(PC.page() == "mix", "Next Page: Mix Materials")
+press(KEY_G); check(PC.page() == "retrieve", "then Retrieve Misc Items")
 press(KEY_G); check(PC.page() == "view", "and round to Browse Cellar")
 press(KEY_H); check(PC.page() == "retrieve", "Previous Page: round the other way")
-press(KEY_H); check(PC.page() == "mix_pouch", "and back")
+press(KEY_H); check(PC.page() == "mix", "and back")
 
 -- Not while a mouse button is held, nor with the cellar closed ----------------------------------
 mouse_down = true; step()
-press(KEY_G); check(PC.page() == "mix_pouch", "not while a mouse button is held")
+press(KEY_G); check(PC.page() == "mix", "not while a mouse button is held")
 mouse_down = false; step(2)
 press(KEY_CELLAR); check(not PC.cellar_open, "(closed)")
-press(KEY_G); check(PC.page() == "mix_pouch", "not with the cellar closed")
+press(KEY_G); check(PC.page() == "mix", "not with the cellar closed")
 press(KEY_CELLAR); check(PC.cellar_open, "(open again)")
 
 -- Mixing ---------------------------------------------------------------------------------------
 settings["potion_cellar.key_mix"], settings["potion_cellar.key_reset"] = tostring(KEY_J), tostring(KEY_K)
-PC.set_page("mix_flask"); step(2)
-PC.picked.flask.water = 200; PC.save_cellar(); step()
+PC.set_page("mix"); step(2)
+PC.picked.water = 200; PC.save_cellar(); step()
 press(KEY_K)
-check(PC.picked_total("flask") == 0 and globals["potion_cellar_picked"] == "", "Reset Mixture: nothing picked, and saved")
-PC.picked.flask.water = 200; PC.save_cellar(); step()
+check(PC.picked_total() == 0 and globals["potion_cellar_picked"] == "", "Reset Mixture: nothing picked, and saved")
+PC.picked.water = 200; PC.save_cellar(); step()
 press(KEY_J)
-check(PC.empties.flask == 1 and PC.amounts.water == 300, "Mix New Potion: one of the two empty flasks made with what was picked")
+check(PC.empties.flask == 1 and PC.amounts.water == 300, "Mix New Container: one of the two empty flasks made with what was picked")
 press(KEY_J); press(KEY_J)
 check(PC.empties.flask == 0, "(the other)")
 local before = #printed
 press(KEY_J)
-check(PC.empties.flask == 0 and printed[#printed] ~= nil and #printed > before and printed[#printed]:find(PC.text.mix.no_empty_flask, 1, true),
+check(PC.empties.flask == 0 and printed[#printed] ~= nil and #printed > before and printed[#printed]:find(PC.text.mix.no_empty, 1, true),
   "none left: a message says why, as the grey button does: " .. tostring(printed[#printed]))
 PC.set_page("view"); step(2)
 local empties = PC.empties.flask

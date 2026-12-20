@@ -120,8 +120,8 @@ PC.set_filter(""); PC.set_box("show_unowned", true); step(2)
 name = drawn("text", "Kiuaskivi")
 press_at(name[3] + 5, name[4] + 3)
 check(kept(stone1) and kept(stone2), "on the Browse Cellar page a press on an item's line does nothing")
-PC.set_page("mix_flask"); step(3)
-check(listed() == "No Potions In The Cellar", "a Mix page lists no item (and the cellar has no potion: the list says so): " .. listed())
+PC.set_page("mix"); step(3)
+check(listed() == "No Materials In The Cellar", "the Mix page lists no item (and the cellar has no material: the list says so): " .. listed())
 PC.set_page("retrieve"); step(3)
 
 -- The held item ----------------------------------------------------------------------------------

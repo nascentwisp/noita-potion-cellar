@@ -11,7 +11,7 @@ print = function() end
 PC.text.substance.word = {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
-settings["potion_cellar.page"] = "mix_flask"
+settings["potion_cellar.page"] = "mix"
 tap(KEY_CELLAR); step(2)
 for _, s in ipairs(PC.substances()) do
   if s.icon == "flask" then for _, id in ipairs(s.ids) do PC.amounts[id] = 500 end end

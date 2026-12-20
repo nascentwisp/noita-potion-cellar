@@ -20,23 +20,27 @@ end
 -- The panel's pages (asked for in play: the first thing in the panel chooses one, and each
 -- changes all the rest of it):
 --   view        "Browse Cellar": the boxes, and the list of everything
---   mix_flask   "Mix Potions": what there is of the liquids and gases, each line a slider, and
---               the new flask filling up with what is picked
---   mix_pouch   "Mix Powders": the same for the powders and a new pouch
+--   mix         "Mix Materials": what there is of every material, each line a slider, and
+--               the new container filling up with what is picked (asked for in play: one
+--               page for all of it; up to 1.0.0 there were two, "Mix Potions" for a flask
+--               of the liquids and gases and "Mix Powders" for a pouch of the powders)
 --   retrieve    "Retrieve Misc Items": the stored items that aren't flasks or pouches; a
 --               click on one puts it in the inventory
 -- The three that put items in the inventory also show what it holds, and store it (asked
 -- for in play: the panel covers the game's inventory, and a page of its own for storing
 -- wasn't needed then): in a row under the list, a button for each of the inventory's four
--- item slots (files/ui/store.lua), and on a Mix page how many empty containers the cellar has
--- and the new flask (files/ui/mix.lua). A Store Items page of its own was there before: a
--- page setting that names it shows Browse Cellar.
+-- item slots (files/ui/store.lua), and on the Mix page how many empty containers the cellar has
+-- and the new container (files/ui/mix.lua). A Store Items page of its own was there before: a
+-- page setting that names it shows Browse Cellar; one that names either of the two Mix pages
+-- there were shows Mix Materials.
 -- Which one is shown is a mod setting (hidden: it has no line in the menu), so it is kept. A
 -- click on another page is taken at the start of the next frame (PC.page_frame), so that a
 -- frame's drawing is all of one page.
-PC.PAGES = { "view", "mix_flask", "mix_pouch", "retrieve" }
+PC.PAGES = { "view", "mix", "retrieve" }
+local PAGE_WAS = { mix_flask = "mix", mix_pouch = "mix" }
 function PC.page()
 	local now = PC.setting("page")
+	now = PAGE_WAS[now] or now
 	for _, page in ipairs(PC.PAGES) do
 		if page == now then return page end
 	end
@@ -75,28 +79,25 @@ function PC.set_box(id, on)
 end
 
 -- What the page shown lists, in the boxes' terms: on the Browse Cellar page, as its boxes say.
--- A Mix page lists as if "Show Unowned" and the Merge box were unticked, with the liquids
--- and gases (Mix Potions: and the solids and fires, which only a flask comes to hold) or
--- the powders (Mix Powders): asked for in play. pick is then what
--- its lines are sliders for, "flask" or "pouch". The Retrieve page lists the misc items only.
+-- The Mix page lists as if "Show Unowned" and the Merge box were unticked, with every kind of
+-- material (asked for in play); pick is then true: its lines are sliders. The Retrieve page
+-- lists the misc items only.
 -- (One table, filled anew each time it is asked for.)
-local MIXES = { mix_flask = "flask", mix_pouch = "pouch" }
 local view = {}
 function PC.view()
 	local page = PC.page()
-	view.page, view.pick = page, MIXES[page]
+	view.page, view.pick = page, page == "mix"
 	for _, box in ipairs(PC.BOXES) do
 		if page == "view" then view[box] = PC.box(box) else view[box] = false end
 	end
-	if view.pick == "flask" then view.show_gases, view.show_liquids, view.show_static, view.show_fire = true, true, true, true end
-	if view.pick == "pouch" then view.show_solids = true end
+	if view.pick then view.show_gases, view.show_liquids, view.show_static, view.show_fire, view.show_solids = true, true, true, true, true end
 	if page == "retrieve" then view.show_misc = true end
 	return view
 end
 
 -- The panel's sounds (asked for in play: its actions had none), the game's own, from its
 -- interface's bank unless another is named, played by the kit (W.sound, files/kit/widgets.lua,
--- which plays them only for a mod that sets ui_sounds, as here). Making a flask or a pouch has
+-- which plays them only for a mod that sets ui_sounds, as here). Making a new container has
 -- none of these: the game's pickup gives it its sound. A sound's name, or { event, bank }.
 PC.ui_sounds = true
 PC.SOUNDS = {

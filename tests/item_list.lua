@@ -114,6 +114,6 @@ PC.set_box("show_misc", true)
 -- The other pages --------------------------------------------------------------------------------
 PC.set_page("retrieve"); step(3)
 check(listed(1) == "Kiuaskivi, My Own Stone" and listed(0.6) == "", "the Retrieve page lists only what is stored: nothing faded")
-PC.set_page("mix_flask"); step(3)
+PC.set_page("mix"); step(3)
 check(not drawn("text", "Kuu") and not drawn("text", "Kiuaskivi"), "a Mix page lists no item")
 io.write("\nall checks passed\n")

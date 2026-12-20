@@ -13,7 +13,7 @@ PC.SHORTCUTS = {
 	"open",                                    -- open or close the cellar
 	"page_prev", "page_next",                  -- the panel's pages, round from the last to the first
 	"search",                                  -- the filter box
-	"mix", "reset",                            -- the Mix page shown: Mix New Potion (or Powder), Reset Mixture
+	"mix", "reset",                            -- on the Mix page: Mix New Container, Reset Mixture
 	"show_unowned", "merge_display",           -- the Browse Cellar page's boxes
 	"show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc",
 }
@@ -41,18 +41,16 @@ local ACTIONS = {
 	page_prev = function() turn(-1) end,
 	page_next = function() turn(1) end,
 	search = function(player, code) PC.focus_search(player, code) end,
-	-- (as the page's buttons: only on a Mix page; when it can't be made, a message says why)
+	-- (as the page's buttons: only on the Mix page; when it can't be made, a message says why)
 	mix = function(player)
-		local kind = PC.view().pick
-		if not kind then return end
-		local can, why = PC.can_make(player, kind)
-		if can then PC.make(player, kind) else PC.message(why) end
+		if not PC.view().pick then return end
+		local can, why = PC.can_make(player)
+		if can then PC.make(player) else PC.message(why) end
 	end,
 	reset = function()
-		local kind = PC.view().pick
-		if not kind or PC.picked_total(kind) <= 0 then return end
+		if not PC.view().pick or PC.picked_total() <= 0 then return end
 		PC.sound("select")
-		PC.reset_picked(kind)
+		PC.reset_picked()
 		PC.save_cellar()
 	end,
 }

@@ -1,8 +1,8 @@
 -- The game's jar (asked for in play). A jar is the game's flask with another glass, picture
 -- and name: a container. So a stored jar is poured into the cellar as a flask is, and is one
 -- more empty jar, kept with the empty flasks and pouches. The cellar says nothing of jars
--- while it has none. While it has one, the Mix Potions page has it beside the flask: a press
--- on it chooses it, and the new potion is then made in a jar, not in a flask.
+-- while it has none. While it has one, the Mix Materials page has it beside the flask: a press
+-- on it chooses it, and the new mixture is then made in a jar, not in a flask.
 dofile("tests/support/stubs.lua")
 -- (each material has a density of its own, so that none is the same stuff as another by
 -- accident)
@@ -54,21 +54,21 @@ local GREY = hex(PC.widgets.DIM)
 PC.panel_parts.usual.w = 420
 globals["potion_cellar_amounts"] = "oil=1000;water=658"
 globals["potion_cellar_empties"] = "2,1"
-settings["potion_cellar.page"] = "mix_flask"
+settings["potion_cellar.page"] = "mix"
 tap(KEY_CELLAR)
 step(2)
 
 -- No jar: a grey 0 -------------------------------------------------------------------------------
 -- (every container is there, also the ones there is none of: asked for in play. After the
 -- jars the beer bottles, the alchemist's flasks and the cocktails: tests/containers.lua. Each
--- with its name, on Mix Potions: store_containers; the one a new potion is made in gold, the
--- others a click would choose half dimmed)
+-- with its name, on Mix Materials: store_containers; the one a new mixture is made in gold,
+-- the others a click would choose half dimmed; the pouch, of which the cellar has one, last)
 local function cells() return select(2, store_containers()) end
 -- (a container's cell: where to put the mouse on it, its picture's middle)
 local function cell_at(n) local p = store_containers()[n].picture; return p[3] + 16, p[4] + 16 end
-local REST = ", bottle x 0#" .. GREY .. " faded, potion_alchemist x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded"
 local GOLD, HALF = "#ffd966", "#cccccc faded"
-check(cells() == "potion x 2" .. GOLD .. ", jar x 0#" .. GREY .. " faded" .. REST, "Mix Potions, no jar in the cellar: the flasks, and the jars with a grey x 0: " .. cells())
+local REST = ", bottle x 0#" .. GREY .. " faded, potion_alchemist x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded, pouch x 1" .. HALF
+check(cells() == "potion x 2" .. GOLD .. ", jar x 0#" .. GREY .. " faded" .. REST, "Mix Materials, no jar in the cellar: the flasks, and the jars with a grey x 0: " .. cells())
 check(PC.empties.jar == 0, "(a run saved before there were jars has none)")
 
 -- A jar stored -------------------------------------------------------------------------------------
@@ -97,9 +97,9 @@ step(2); store_all()
 check(not EntityGetIsAlive(odd) and PC.empties.jar == 3 and PC.amounts.fire == 5, "a jar holding a material none of the game's lists gives: poured in, as such a flask is")
 PC.empties.jar, PC.amounts.fire = 2, nil
 
--- The Mix Potions page -----------------------------------------------------------------------------
-PC.set_page("mix_flask"); step(3)
-check(cells() == "potion x 3" .. GOLD .. ", jar x 2" .. HALF .. REST, "Mix Potions: the containers with their names; the flask is what a new potion is made in, the jars half dimmed: " .. cells())
+-- The Mix Materials page ---------------------------------------------------------------------------
+PC.set_page("mix"); step(3)
+check(cells() == "potion x 3" .. GOLD .. ", jar x 2" .. HALF .. REST, "Mix Materials: the containers; the flask is what a new mixture is made in, the jars half dimmed: " .. cells())
 local outline, whose, rows_of, rows = large()
 check(whose == "flask_outline" and rows_of == "flask", "the large picture is the flask")
 PC.set_picked(PC.substance_of("water"), 300); step(2)
@@ -139,7 +139,7 @@ check(entities_loaded[#entities_loaded] == "data/entities/items/pickup/potion_em
 -- A choice only where there is one -------------------------------------------------------------------
 -- (the flask chosen again by a press on it, with a jar there)
 EntityKill(made); EntityKill(last); step(2)
-PC.empties.jar = 1; PC.choose_container("flask", "jar"); step(2)
+PC.empties.jar = 1; PC.choose_container("jar"); step(2)
 check(large() and select(2, large()) == "jar_outline", "(a jar in the cellar and chosen)")
 local sounds_before = #sounds
 press_at(cell_at(1))
@@ -147,12 +147,14 @@ check(sounds_since(sounds_before) == "data/audio/Desktop/ui.bank ui/button_click
 check(select(2, large()) == "flask_outline" and cells():find("jar x 1" .. HALF, 1, true), "a press on the flask: the flask again")
 -- with no empty flask the jar isn't used unless it is chosen
 PC.empties.flask = 0; step(2)
-check(select(2, large()) == "jar_outline" and PC.container_for("flask") == "jar" and PC.can_make(PLAYER, "flask") == true,
+check(select(2, large()) == "jar_outline" and PC.container() == "jar" and PC.can_make(PLAYER) == true,
   "no empty flask left: the jar, which the cellar has, is chosen in its place (asked for in play)")
 PC.empties.jar = 0; step(2)
-check(select(2, large()) == "flask_outline" and PC.can_make(PLAYER, "flask") == nil, "none of any: the flask, and nothing can be made")
-PC.set_page("mix_pouch"); step(3)
-check(cells() == "pouch x 1", "Mix Powders: the pouch alone, nothing to choose: " .. cells())
+check(select(2, large()) == "pouch_outline" and PC.container() == "pouch" and PC.can_make(PLAYER) == true,
+  "no jar either: the next the cellar has, round the grid, the pouch: " .. tostring(select(2, large())))
+PC.empties.pouch = 0; step(2)
+check(PC.container() == "pouch" and PC.can_make(PLAYER) == nil, "none of any: it stays, and nothing can be made")
+PC.empties.pouch = 1
 PC.set_page("retrieve"); step(3)
 check(#store_containers() == 0, "Retrieve Misc Items: no containers")
 

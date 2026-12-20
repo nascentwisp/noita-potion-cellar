@@ -20,7 +20,7 @@ local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPo
 local function texts(pat) local o = {} for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:match(pat) then o[#o + 1] = w end end return o end
 -- (the list's numbers of what storing would bring: "+50")
 local function adds() local o = {} for _, w in ipairs(texts("^%+%d")) do o[#o + 1] = w[2] end return table.concat(o, " ") end
-settings["potion_cellar.page"] = "mix_flask"
+settings["potion_cellar.page"] = "mix"
 globals["potion_cellar_amounts"] = "oil=1000;water=660"
 globals["potion_cellar_empties"] = "2,1"
 local flask = make_container("flask", { water = 500 })
@@ -41,10 +41,10 @@ mouse_down = false; step(2)
 local name = texts("^Water$")[1]
 local area = PC.list_view.area
 check(name and area.bottom - 5 - name[4] > 100, "(the list is much shorter than its space)")
-local before = PC.picked.flask.water
+local before = PC.picked.water
 mouse_at_ui(name[3] + 30, area.bottom - 5); step(2)
 mouse_down = true; step()
-check(PC.picked.flask.water == before and not PC.widgets.grabbed("pick"), "Mix Potions, a press far under the last line: no bar is moved: " .. tostring(before) .. " then " .. tostring(PC.picked.flask.water))
+check(PC.picked.water == before and not PC.widgets.grabbed("pick"), "Mix Materials, a press far under the last line: no bar is moved: " .. tostring(before) .. " then " .. tostring(PC.picked.water))
 mouse_down = false; step(2)
 mouse_at_ui(name[3] + 30, name[4] + 3); step(2)
 mouse_down = true; step()

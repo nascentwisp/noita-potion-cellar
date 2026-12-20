@@ -64,7 +64,7 @@ mouse_on(cut)
 check(tips() == "Unstable Teleportatium", "its tooltip: the whole name: " .. tips())
 
 -- The other pages' lines have it too.
-PC.set_page("mix_flask"); step(3)
+PC.set_page("mix"); step(3)
 cut = nil
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:find("^Unstable Tele") and w[2]:find("%.%.$") then cut = w end end
 mouse_on(cut)

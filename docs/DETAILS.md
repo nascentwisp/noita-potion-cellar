@@ -6,7 +6,7 @@ something goes wrong. The short version is the [README](../README.md); how the c
 
 Contents: [The idea](#the-idea) · [Opening the cellar](#opening-the-cellar) ·
 [Storing items](#storing-items) · [Browse Cellar](#browse-cellar) · [Names](#names) ·
-[Containers](#containers) · [Mix Potions and Mix Powders](#mix-potions-and-mix-powders) ·
+[Containers](#containers) · [Mix Materials](#mix-materials) ·
 [Retrieve Misc Items](#retrieve-misc-items) · [Keyboard shortcuts](#keyboard-shortcuts) ·
 [Messages](#messages) · [Settings](#settings) · [Saving](#saving) · [Other mods](#other-mods) ·
 [Troubleshooting](#troubleshooting) · [Reporting a problem](#reporting-a-problem)
@@ -30,12 +30,12 @@ of whatever you choose. Any other item you carry can be stored whole and taken b
   cellar.
 - The key also closes the cellar while the filter box has the keyboard, unless the key is one
   the box types (a letter you set as the key).
-- The title bar holds the four pages, Browse Cellar, Mix Potions, Mix Powders and Retrieve
-  Misc Items, and how many items the list is showing. Click a page's name to go to it.
+- The title bar holds the three pages, Browse Cellar, Mix Materials and Retrieve Misc Items,
+  and how many items the list is showing. Click a page's name to go to it.
 
 ## Storing items
 
-Mix Potions, Mix Powders and Retrieve Misc Items show your four item slots under the list.
+Mix Materials and Retrieve Misc Items show your four item slots under the list.
 
 - A slot with an item reads "Item Slot". Rest the cursor on it to see what the item is and
   what it holds; click to store it.
@@ -54,8 +54,9 @@ Mix Potions, Mix Powders and Retrieve Misc Items show your four item slots under
 The list has every liquid, powder and gas in the game, the solids and fires that reactions
 inside a flask can make of them, and the game's items.
 
-- A substance's number is how much the cellar has, as a percentage of a full flask (of a full
-  pouch for a powder). An item's is how many: "x 2". What you have none of is faded.
+- A substance's number is how much the cellar has, as a percentage of a full Potion Flask, a
+  powder's too (a full pouch of sand is 150%). An item's is how many: "x 2". What you have
+  none of is faded.
 - "Show Unowned" unticked lists only what the cellar has.
 - "Filter By Type" chooses which kinds are listed: Gas, Fire, Liquid, Powder, Solid, Misc.
 - The filter box lists only what has its text in its name.
@@ -87,30 +88,36 @@ The cellar keeps count of six kinds of empty container: the Potion Flask, the Po
 and the game's rarer flasks, the Jar, the Beer Bottle, the Alchemist's Flask and the Cocktail
 Flask. Storing a filled one of any kind adds an empty one.
 
-- The Alchemist's Flask holds half of what a Potion Flask does, and the Cocktail Flask 40%.
+- The Alchemist's Flask holds half of what a Potion Flask does, the Cocktail Flask 40%, and
+  the Powder Pouch half as much again, 150%.
   The game makes an alchemist's flask holding twice what it shows as full; all of it is
   added to the cellar when it is stored, and a new one takes only what a full one holds.
 - Nothing reacts inside a Cocktail Flask or a Powder Pouch, and their tooltips say so. In the other flasks the game runs
   its reactions as it does in any flask.
 
-## Mix Potions and Mix Powders
+## Mix Materials
 
-Mix Potions lists the liquids, gases, solids and fires the cellar has; Mix Powders the
-powders. Each has the filter box.
+Lists every material the cellar has: liquids, gases, powders, solids and fires. It has the
+filter box.
 
 - Each line is a slider: click or drag across it to choose how much of the substance goes
-  into the new flask or pouch. The sliders share the container's room.
+  into the new container. The whole line stands for what the chosen container holds, and the
+  sliders share its room.
 - The large picture shows the mixture exactly, in layers in the order you added them. Its
   tooltip lists what it contains. "Reset Mixture" empties it.
-- On Mix Potions, FLASKS shows the empty flasks the cellar has; click one to choose which
-  kind is filled. When the chosen kind runs out, the next kind there is one of is chosen.
-- The list's percentages are always of an ordinary flask or pouch, whichever container is
-  chosen; the button's percentage and the picture are of the chosen one. So half a flask of
-  water fills an Alchemist's Flask.
-- The Mix button makes the new flask or pouch and uses up one empty container and what you
-  chose. It goes into the selected item slot, or the first free one, and into your hand.
+- CONTAINERS shows the empty containers the cellar has; click one to choose which kind is
+  filled. Any material can go into any of them: a powder into a flask, a liquid into a
+  Powder Pouch. Choosing a smaller one cuts the mixture to what it holds, the last added
+  first.
+- When the chosen kind runs out, the next kind there is one of is chosen, the Powder Pouch
+  only when there is no flask of any kind.
+- The list's percentages are always of a Potion Flask, whichever container is chosen; the
+  button's percentage and the picture are of the chosen one. So half a flask of water fills
+  an Alchemist's Flask, and a Powder Pouch takes 150%.
+- The Mix button makes the new container and uses up one empty one and what you chose. It
+  goes into the selected item slot, or the first free one, and into your hand.
 - With nothing chosen the button gives you an empty container back.
-- The button is grey when the cellar has no empty container of the kind, and reads "No Free
+- The button is grey when the cellar has no empty container of any kind, and reads "No Free
   Item Slots" when you carry four items.
 - The mixture stays as it is after mixing, so the same again is one click.
 - Numbers are rounded up as the game's are, so a mixture's percentages can add up to more
@@ -118,7 +125,8 @@ powders. Each has the filter box.
 
 The mod gives no warning of a mixture that reacts badly. Some explode in the flask.
 
-A flask can't take up a solid or a fire in the game, but one mixed here can hold them.
+In the game a flask takes up only liquids and a pouch only powders, and neither a solid or a
+fire, but a container mixed here can hold any of them.
 
 ## Retrieve Misc Items
 
@@ -136,7 +144,7 @@ back to tilde).
 - Open Or Close The Cellar
 - Previous Page, Next Page
 - Filter By Name: puts the cursor in the filter box
-- Mix New Potion Or Powder, Reset Mixture: on the Mix page shown
+- Mix New Container, Reset Mixture: on Mix Materials
 - One for each of Browse Cellar's options
 
 The shortcuts act only while the cellar is open, and not while the filter box has the
@@ -146,7 +154,7 @@ the first.
 ## Messages
 
 A message at the bottom left of the screen says what was done: a page selected, an option
-ticked or unticked, an item stored, a potion or pouch made, an item retrieved.
+ticked or unticked, an item stored, a container made, an item retrieved.
 
 ## Settings
 
@@ -164,7 +172,7 @@ ticked or unticked, an item stored, a potion or pouch made, an item retrieved.
 ## Saving
 
 What the cellar holds is saved with the run: the amounts, the empty containers, the stored
-items and the mixture on each Mix page. It survives save and quit, and a new game starts
+items and the mixture. It survives save and quit, and a new game starts
 with an empty cellar. The options, the padding and the keys are mod settings, the same in
 every run.
 
@@ -188,8 +196,8 @@ every run.
 - **A flask was stored as a misc item.** It is a kind of flask the cellar doesn't know, or it
   held a material the game no longer knows (one from a mod since turned off). Retrieve it to
   get it back as it was.
-- **The Mix button is grey.** The cellar has no empty container of the kind: store a flask
-  or pouch first.
+- **The Mix button is grey.** The cellar has no empty container: store a flask or pouch
+  first.
 - **A potion I mixed changed, or blew up.** The game runs its reactions inside a flask; the
   mod leaves them as they are.
 

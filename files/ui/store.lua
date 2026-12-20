@@ -1,6 +1,6 @@
 -- Potion Cellar: what the inventory holds, and storing it, on the pages that put items in it
 -- (asked for in play: the panel covers the game's inventory, so these pages show it; a page
--- of its own for storing wasn't needed then): Mix Potions, Mix Powders, Retrieve Misc Items.
+-- of its own for storing wasn't needed then): Mix Materials, Retrieve Misc Items.
 -- Their row under the list (the panel's bottom part is the mod's own: files/ui/pages.lua) has
 -- this part (PC.carry), under the heading "ITEMS" (asked for in play: as the inventory has
 -- over its own slots):
@@ -25,24 +25,23 @@
 --                             game's yellow under the mouse (asked for in play: one shape and
 --                             one kind of mark for both, as the containers' outlines are; the
 --                             game's own picture for a slot under the mouse is of another
---                             shape), with the edge's dark marks kept (asked for in play). The slots are in one place on both Mix pages, and in the
+--                             shape), with the edge's dark marks kept (asked for in play). The slots are in the
 --                             middle of their row on Retrieve Misc Items (asked for in play).
 --                             (A button that stored every item was taken out, asked for in
 --                             play.)
--- On a Mix page the part also draws, where the page puts it (files/ui/mix.lua: at the row's
--- left), how many empty ones the cellar has of each container the page makes in (Mix
--- Potions: the flask's kind, Mix Powders: the pouch), in a grid two wide and three down (asked
--- for in play: six places, one for each container there is), read across (the pouch alone on
--- Mix Powders in the middle of that room, asked for in play):
+-- On the Mix page the part also draws, where the page puts it (files/ui/mix.lua: at the row's
+-- left), how many empty ones the cellar has of each container, in a grid three wide and two
+-- down (asked for in play: six places, one for each container there is), read across, the
+-- pouch in the last (asked for in play: the place the five flasks left empty):
 --   (flask) x 3  (jar) x 0     each its picture at twice the list's size and beside it its
 --   (bottle) x 1 (...)         number, with no name (asked for in play: the name is in its
 --                              tooltip), also of the ones it has none of, which are faded.
 --                              While the mouse is on a Store button, each number has in green
 --                              how many more empty ones storing would give, "x 3+1"; while it
 --                              is on what makes a new one, in red the one it takes, "x 3-1"
---                              (also with everything unlimited, asked for in play: "x ∞-1"). On
---                              Mix Potions a press on another container chooses what the new
---                              potion is made in: the one it is made in is gold (its number and
+--                              (also with everything unlimited, asked for in play: "x ∞-1"). A
+--                              press on another container chooses what the new mixture
+--                              is made in: the one it is made in is gold (its number and
 --                              its picture's outline) while the cellar has one of it (asked for
 --                              in play), the others it can be made in half dimmed and lit under
 --                              the mouse, the ones the cellar has none of dimmed more; each has
@@ -82,11 +81,11 @@ local function count_width(gui, kind, change) return List.changed_width(gui, cou
 
 -- A container's tooltip: its name, then the lines under it: how much it holds when that isn't
 -- what a flask holds, then, for one the game runs no reactions in (PC.NO_REACTIONS: the
--- cocktail and the pouch), that it doesn't, then last (on Mix Potions: whether a click chooses it), or nil.
+-- cocktail and the pouch), that it doesn't, then last (whether a click chooses it), or nil.
 local function container_tip(kind, last)
 	local lines = {}
-	if PC.CAPACITY[kind] ~= PC.CAPACITY[PC.FILLED_AS[kind]] then
-		lines[#lines + 1] = PC.fill(T.container_holds, { percent = math.floor(PC.CAPACITY[kind] * 100 / PC.CAPACITY[PC.FILLED_AS[kind]] + 0.5) })
+	if PC.CAPACITY[kind] ~= PC.MEASURE then
+		lines[#lines + 1] = PC.fill(T.container_holds, { percent = math.floor(PC.CAPACITY[kind] * 100 / PC.MEASURE + 0.5) })
 	end
 	if PC.NO_REACTIONS[kind] then lines[#lines + 1] = T.container_no_reactions end
 	if last then lines[#lines + 1] = last end
@@ -101,8 +100,9 @@ end
 -- needs (not all the cells alike: the grid is then no wider than its numbers make it, and the
 -- Mix button, right of it and the new flask, keeps its place at the screen's middle with ten
 -- or more of one container). Above it a
--- heading, as the item slots have (asked for in play: FLASKS at the top left), which the
--- grid's room always has. choose (Mix Potions: what the new potion is made in): { chosen,
+-- heading, as the item slots have (asked for in play: at the top left; CONTAINERS, since the
+-- pouch is one of them), which the
+-- grid's room always has. choose (what the new mixture is made in): { chosen,
 -- pick(container) }. A cell's tooltip is the mod's own, above the cell as an item slot's is
 -- (the second row's over the first row then: above the first row it read as the first
 -- row's, seen in play): the game's own went down from the cell, off the screen's bottom
@@ -120,11 +120,10 @@ local HALF = { 0.8, 0.8, 0.8 }                  -- and its number, half dimmed
 W.ID.STORE_EMPTY = 2400
 local CELL_ID = {}
 for i, c in ipairs(PC.CONTAINERS) do CELL_ID[c] = W.ID.STORE_EMPTY + 10 * (i - 1) end
--- The grid's columns ({ x from its left, w } each), and its width and height: laid out for
--- Mix Potions' containers, so that it is the same on both Mix pages.
+-- The grid's columns ({ x from its left, w } each), and its width and height.
 local function grid(gui)
 	local pad = PC.list.padding()
-	local kinds = PC.containers_shown("flask")
+	local kinds = PC.containers_shown()
 	local cols = {}
 	for i, kind in ipairs(kinds) do
 		local c = (i - 1) % COLUMNS + 1
@@ -146,18 +145,10 @@ end
 local function draw_cells(gui, kinds, x, y, changes, choose, heading)
 	local pad = PC.list.padding()
 	local cols, gw, gh = grid(gui)
-	-- (one alone, the pouch: in the middle of the grid's room, its picture and its number as
-	-- they are with nothing to change, and no heading)
-	if #kinds == 1 then
-		local w = CELL_PICTURE + pad + count_width(gui, kinds[1], 0)
-		x, y = x + math.floor((gw - w) / 2), y + math.floor((gh - CELL_PICTURE) / 2)
-	else
-		if heading then W.text(gui, x + HEADING_IN, y - TEXT_TOP, heading, W.LABEL, W.z - 1) end
-		y = y + heading_h()
-	end
+	if heading then W.text(gui, x + HEADING_IN, y - TEXT_TOP, heading, W.LABEL, W.z - 1) end
+	y = y + heading_h()
 	for i, kind in ipairs(kinds) do
-		-- (the pouch alone: its own cell, as wide as it is drawn)
-		local col = #kinds > 1 and cols[(i - 1) % COLUMNS + 1] or { x = 0, w = CELL_PICTURE + pad + count_width(gui, kind, MOST_ADDED) }
+		local col = cols[(i - 1) % COLUMNS + 1]
 		local cell = col.w
 		local px = x + col.x
 		local py = y + math.floor((i - 1) / COLUMNS) * (CELL_PICTURE + pad)
@@ -327,7 +318,7 @@ local function adds_listed(found)
 	return adds
 end
 
--- A button drawn as a box (Reset Mixture on the Mix pages): its inside, its four edges (id + 1 to
+-- A button drawn as a box (Reset Mixture on the Mix page): its inside, its four edges (id + 1 to
 -- + 4), in the tan of the panel's border, the game's yellow while lit, grey while it can't be
 -- used. look: "can", "lit", "grey". Returns the colour for its text.
 function Part.box(gui, id, x, y, w, h, look)
@@ -405,8 +396,6 @@ end
 PC.carry = {}
 local Carry = PC.carry
 
-local function containers(kind) return kind and PC.containers_shown(kind) or {} end
-
 -- Above the slots, a heading as the inventory has over its own (asked for in play): 1 right
 -- of the first slot's box, as the game's is of its first item slot (measured in a
 -- screenshot); heading_h, above.
@@ -425,8 +414,8 @@ function Carry.full_width(gui, player)
 	return buttons
 end
 
--- x, y: the left and top of the heading over the buttons' first line. more: { kind (a Mix page's: the
--- containers shown), cells ({ x, y }: where their grid goes), taken (by container, how many
+-- x, y: the left and top of the heading over the buttons' first line. more: { cells ({ x, y }:
+-- where the containers' grid goes, on the Mix page), taken (by container, how many
 -- making would take), preview (as draw_button's), choose (as draw_cells') }, or nil.
 function Carry.draw(gui, player, x, y, w, more)
 	more = more or {}
@@ -455,8 +444,7 @@ function Carry.draw(gui, player, x, y, w, more)
 		changes = changes or {}
 		for kind, n in pairs(more.taken) do changes[kind] = (changes[kind] or 0) - n end
 	end
-	local kinds = containers(more.kind)
-	if #kinds > 0 and more.cells then draw_cells(gui, kinds, more.cells.x, more.cells.y, changes, more.choose, more.kind == "flask" and T.flasks_heading or nil) end
+	if more.cells then draw_cells(gui, PC.containers_shown(), more.cells.x, more.cells.y, changes, more.choose, T.containers_heading) end
 	for i, b in ipairs(found) do
 		local id = W.ID.STORE_BUTTON + 20 * (i - 1)
 		local can = b.found ~= nil
@@ -514,7 +502,7 @@ function Carry.draw(gui, player, x, y, w, more)
 end
 
 -- The Retrieve Misc Items page's lines: the slots alone, in the middle of the part across
--- (asked for in play) and as high as they are on the Mix pages (PC.part_layout:
+-- (asked for in play) and as high as they are on the Mix page (PC.part_layout:
 -- files/ui/mix.lua), the part as tall as it is there. While the mouse is on a line of the list, its item's picture
 -- is in the slot it would go in, faded (the list is drawn before this: it is the line it was
 -- on in this frame or the last, PC.ui.retrieve_on).

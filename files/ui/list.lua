@@ -6,7 +6,7 @@
 --   * A substance's cell has its picture (a flask or a pouch of it: asked for in play), its
 --     name, and at the cell's right end how full it is, "66%" (asked for in play: the numbers
 --     of a column end in one line). One there is none of is faded, its name and its "0%" grey
---     (as a spell you have none of is in the sister mod). On a Mix page a cell there is some
+--     (as a spell you have none of is in the sister mod). On the Mix page a cell there is some
 --     of is a slider (asked for in play: see Picking, below).
 --   * A stored item that isn't a flask or a pouch has its picture from the inventory, its
 --     name, and how many of it there are, "x 2"; on the Retrieve page a click on it puts one
@@ -101,13 +101,16 @@ local function cut(icon, row, part) return PC.kit.gfx .. string.format("fill/%s_
 local UNOWNED_ALPHA = 0.3
 
 -- Picking (asked for in play: a slider for each substance). A line there is some of is a
--- slider for how much of it goes into a new flask (or pouch: as its picture is). Its track is
--- the whole cell, inside the grid's lines around it (asked for in play), and stands for one
--- flask's worth: behind the picture and the name a faint bar reaches as far as there is of the
--- substance, and an amber one as far as is picked. The mouse's place across the track is the
--- amount, in whole hundredths of a flask, and no more than PC.pick_max allows (what there is,
--- and what the other lines leave of the one flask); at that most it is all of it. The number
--- after the name then reads "66-50%": what there is, and in red what is picked of it.
+-- slider for how much of it goes into the new mixture. Its track is the whole cell, inside
+-- the grid's lines around it (asked for in play), and stands for what the container chosen
+-- holds (asked for in play: a flask's worth, the whole track for any container before, left
+-- no way to fill a pouch, which holds 150%; so the bars are longer for an alchemist's flask
+-- and shorter for a pouch, and the numbers the same): behind the picture and the name a faint
+-- bar reaches as far as there is of the substance, and an amber one as far as is picked. The
+-- mouse's place across the track is the amount, in whole hundredths of a flask (the track's
+-- end: all the container holds), and no more than PC.pick_max allows (what there is, and what
+-- the other lines leave of the container); at that most it is all of it. The number after the
+-- name then reads "66-50%": what there is, and in red what is picked of it, both of a flask.
 -- A press anywhere in the cell takes its slider (the cells' areas meet with no gap: see A
 -- cell's area, below) and sets it where the mouse is (asked for in play: a click alone sets
 -- it), and while the button is held the amount follows the mouse across, also off the cell:
@@ -119,8 +122,9 @@ local BAR_HAS_ALPHA, BAR_PICKED_ALPHA = 0.12, 0.5
 -- The amount for the mouse at mx on a track from x, w wide (its last pixel the most), for a
 -- line's substance.
 local function amount_at(s, mx, x, w)
-	local hundredths = math.floor(math.max(0, math.min((mx - x) / math.max(1, w - 1), 1)) * 100 + 0.5)
-	local amount, most = hundredths * PC.holds(s.icon) / 100, PC.pick_max(s)
+	local at = math.max(0, math.min((mx - x) / math.max(1, w - 1), 1))
+	local room, step, most = PC.room(), PC.MEASURE / 100, PC.pick_max(s)
+	local amount = at >= 1 and room or math.floor(at * room / step + 0.5) * step
 	return amount >= most and most or amount
 end
 
@@ -406,7 +410,7 @@ function List.padding() return PAD end
 -- its own greys, as the game shows an empty flask), for the count of empty ones in a Mix
 -- page's row (files/ui/store.lua). kind: one of PC.CONTAINERS; id: the first of its two widget
 -- IDs.
--- (For the large picture of a Mix page, files/ui/mix.lua: the outlines' files and their tint,
+-- (For the large picture of the Mix page, files/ui/mix.lua: the outlines' files and their tint,
 -- and how bright the game draws a flask's picture; for what else is faded as one there is
 -- none of, how faded.)
 List.OUTLINE, List.OUTLINE_TINT, List.DIMMED = OUTLINE, OUTLINE_TINT, DIMMED
@@ -473,9 +477,9 @@ function List.draw_changed(gui, x, y, parts, z)
 	end
 end
 -- What the list says with no line (asked for in play). That all items are hidden (on another
--- page than Browse Cellar: all potions, powders or misc items), only when some are: on the Browse Cellar page with "Show Unowned" ticked (its boxes or the filter
+-- page than Browse Cellar: all materials or misc items), only when some are: on the Browse Cellar page with "Show Unowned" ticked (its boxes or the filter
 -- box's text leave nothing of all there is), and on any page while the cellar holds something
--- of what the page is for (Browse Cellar: anything; a Mix page: its potions or powders;
+-- of what the page is for (Browse Cellar: anything; the Mix page: any material;
 -- Retrieve: the misc items), which the boxes or the text then leave out. Otherwise what the
 -- cellar has none of, by the page: what a page lists by itself is no filter here.
 local TYPE_BOXES = { "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }
@@ -527,7 +531,7 @@ function List.draw(gui, player, rows, area, focus)
 	local col_w = rows.col_w
 	local pick, m = W.grabbed("pick"), PC.mouse
 	local view = PC.view()
-	local picking, retrieving = view.pick ~= nil, view.page == "retrieve"
+	local picking, retrieving = view.pick == true, view.page == "retrieve"
 	-- (the Retrieve line under the mouse, for the picture of it in the slot it would go in:
 	-- files/ui/store.lua, drawn after the list)
 	local retrieve_on = nil
@@ -620,7 +624,7 @@ function List.draw(gui, player, rows, area, focus)
 					end
 					if pick and pick.n == cell.n and PC.buttons.left then
 						-- (a tick for each tenth of the container crossed, PC.SOUNDS: files/core.lua)
-						local holds = PC.holds(cell.icon)
+						local holds = PC.room()
 						local tenth = math.floor(PC.picked_of(cell.s) * 10 / holds)
 						PC.set_picked(cell.s, amount_at(cell.s, m[1], box_x, box_w))
 						if pick.tenth and math.floor(PC.picked_of(cell.s) * 10 / holds) ~= tenth then PC.sound("slider") end
@@ -630,7 +634,7 @@ function List.draw(gui, player, rows, area, focus)
 				local picked = picking and owned and PC.picked_of(cell.s) or 0
 				if picking and owned and bars then
 					-- (each bar on a layer of its own, behind the picture and the name)
-					local holds = PC.holds(cell.icon)
+					local holds = PC.room()
 					local id = W.ID.LINE_ICON + IDS * cell.n
 					local has_w = infinite and box_w or math.max(1, math.floor(box_w * math.min(PC.amount(cell.s) / holds, 1) + 0.5))
 					W.rect(gui, id + 3, box_x, box_y, has_w, bar_h, BAR_HAS_ALPHA, area.z + 3, BAR_HAS)
@@ -665,7 +669,7 @@ function List.draw(gui, player, rows, area, focus)
 					if adds then
 						for _, id in ipairs(cell.s.ids) do added = added + (adds.materials[id] or 0) end
 					end
-					local changes = { picked > 0 and -PC.percent_of(picked, cell.icon) or 0, added > 0 and PC.percent_of(added, cell.icon) or 0 }
+					local changes = { picked > 0 and -PC.percent_of(picked) or 0, added > 0 and PC.percent_of(added) or 0 }
 					local percent = List.changed(PC.text.panel.percent, { percent = full }, changes, owned and W.LABEL or W.DIM)
 					local name = fit(gui, cell.name, col_w - ICON_W - List.changed_width(gui, percent) - PAD)
 					local merged = includes(cell.name, cell.s.members) ~= nil

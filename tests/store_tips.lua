@@ -17,7 +17,7 @@ local function tip_lines()
 end
 
 PC.panel_parts.usual.w = 600
-settings["potion_cellar.page"] = "mix_flask"
+settings["potion_cellar.page"] = "mix"
 globals["potion_cellar_empties"] = "2,1"
 tap(KEY_CELLAR)
 step(2)

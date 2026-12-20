@@ -63,16 +63,14 @@ local function after(name)
   end
   return best and best[2]
 end
--- the containers (store_containers: "potion x 2#ffd966, jar x 0#999999 faded"): Mix Potions',
--- then Mix Powders', the page shown again after
+-- the containers (store_containers: "potion x 2#ffd966, jar x 0#999999 faded"), as Mix
+-- Materials has them, the page shown again after
 local function empties_drawn()
   local was = PC.page()
-  PC.set_page("mix_flask"); step(2)
+  PC.set_page("mix"); step(2)
   local _, text = store_containers()
-  PC.set_page("mix_pouch"); step(2)
-  local _, pouch = store_containers()
   PC.set_page(was); step(2)
-  return text .. ", " .. pouch
+  return text
 end
 -- (a place in the Mix button's body: the arrow's top edge, 5 in and 5 down)
 local function arrow_at()
@@ -104,8 +102,8 @@ PC.INFINITE_SETTING = true -- (switched off in the mod: tests/infinite_off.lua)
 settings["potion_cellar.infinite"] = true
 step(2)
 local H = "#cccccc faded"
-check(empties_drawn() == "potion x " .. INF .. "#ffd966, jar x " .. INF .. H .. ", bottle x " .. INF .. H .. ", potion_alchemist x " .. INF .. H .. ", potion x " .. INF .. H .. ", pouch x " .. INF,
-  "on: every container's number is the sign; none dimmed more than one a click would choose on Mix Potions is: " .. empties_drawn())
+check(empties_drawn() == "potion x " .. INF .. "#ffd966, jar x " .. INF .. H .. ", bottle x " .. INF .. H .. ", potion_alchemist x " .. INF .. H .. ", potion x " .. INF .. H .. ", pouch x " .. INF .. H,
+  "on: every container's number is the sign; none dimmed more than one a click would choose on Mix Materials is: " .. empties_drawn())
 local INF_PERCENT, INF_TIMES = INF .. "%", "x " .. INF
 check(after("Water") == INF_PERCENT and after("Oil") == INF_PERCENT and after("Sand") == INF_PERCENT, "every substance has the sign as its percentage after its name, not how full it is: " .. tostring(after("Water")))
 check(hex(drawn("text", "Oil").color) == "ffffff" and hex(drawn("text", "Sand").color) == "ffffff", "the ones the cellar really has none of are white as the others")
@@ -117,33 +115,33 @@ settings["potion_cellar.show_unowned"] = false; step(2)
 check(drawn("text", "Oil") and drawn("text", "Kiuaskivi") and drawn("text", "[ ] Show Unowned"), "unticked in the settings: everything is listed all the same")
 settings["potion_cellar.show_unowned"] = nil; step(2)
 local spare = make_container("flask", { water = 10 })
-PC.set_page("mix_flask"); hover_item(spare)
+PC.set_page("mix"); hover_item(spare)
 check(select(2, store_containers()):find("^potion x " .. INF .. "<%+1>#ffd966, jar ") ~= nil,
   "the mouse on a flask's Store button: the green number of what storing would add, in the sign's number too (asked for in play): " .. select(2, store_containers()))
 mouse_at_ui(20, 300); PC.set_page("view"); step(2)
 EntityKill(spare); end_of_frame(); step(2)
 
--- Mix Potions: made of nothing the cellar holds --------------------------------------------------------
-PC.set_page("mix_flask"); step(3)
-check(after("Oil") == INF_PERCENT and after("Water") == INF_PERCENT and not drawn("text", "Sand"), "Mix Potions: every liquid has a line")
+-- Mix Materials: made of nothing the cellar holds ------------------------------------------------------
+PC.set_page("mix"); step(3)
+check(after("Oil") == INF_PERCENT and after("Water") == INF_PERCENT and after("Sand") == INF_PERCENT, "Mix Materials: every material has a line, the powders too")
 local oil, water = PC.substance_of("oil"), PC.substance_of("water")
 check(PC.pick_max(oil) == 1000, "as much of one as a flask holds can be picked, of what the cellar has none of too")
 PC.set_picked(oil, 700); step(2)
-check(PC.picked.flask.oil == 700 and line_number("Oil") == INF .. "<-70>%", "700 of Oil picked: its line says so, in red after the sign: " .. tostring(line_number("Oil")))
+check(PC.picked.oil == 700 and line_number("Oil") == INF .. "<-70>%", "700 of Oil picked: its line says so, in red after the sign: " .. tostring(line_number("Oil")))
 mouse_at_ui(arrow_at()); step(2)
 check(select(2, store_containers()):find("^potion x " .. INF .. "<%-1>#ffd966, jar ") ~= nil, "the mouse on the Mix button: -1 in red after the sign all the same (asked for in play): " .. select(2, store_containers()))
 printed = {}
 press_at(arrow_at())
 local flask = newest()
-check(carried(flask) and contents(flask) == "oil=700" and printed[#printed] == "Potion Cellar: potion made", "a press on the Mix button: a flask of it is made: " .. contents(flask))
+check(carried(flask) and contents(flask) == "oil=700" and printed[#printed] == "Potion Cellar: flask made", "a press on the Mix button: a flask of it is made: " .. contents(flask))
 check(PC.amounts.oil == nil and PC.amounts.water == 500 and PC.empties.flask == 1, "nothing is taken from the cellar: neither the oil nor the empty flask")
 check(globals["potion_cellar_amounts"] == "water=500" and globals["potion_cellar_empties"] == "1,0", "and the run's values are as they were: " .. globals["potion_cellar_amounts"] .. " / " .. globals["potion_cellar_empties"])
-check(PC.picked.flask.oil == 700, "what is picked stays picked")
+check(PC.picked.oil == 700, "what is picked stays picked")
 -- (a container the cellar has none of can be chosen)
 local jar_picture
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[2]:find("/jar.png", 1, true) then jar_picture = w end end
 press_at(jar_picture[3] + 8, jar_picture[4] + 8)
-check(PC.container_for("flask") == "jar", "a press on the jar, of which the cellar really has none: it is chosen")
+check(PC.container() == "jar", "a press on the jar, of which the cellar really has none: it is chosen")
 press_at(arrow_at())
 local jar = newest()
 check(jar ~= flask and entities_loaded[#entities_loaded] == "mods/potion_cellar/files/entities/jar_empty.xml" and contents(jar) == "oil=700" and PC.empties.jar == 0, "and a jar is made, with none taken")
@@ -184,12 +182,12 @@ press_on("Kiuaskivi")
 check(newest() ~= brimstone and carried(newest()) and kept(brimstone) and entities_loaded[#entities_loaded] == BRIMSTONE, "a press: a new one again, and the kept one stays kept")
 
 -- Off again: what the cellar really holds ----------------------------------------------------------------
-PC.reset_picked("flask")
+PC.reset_picked()
 PC.set_picked(water, 600)
-check(PC.picked.flask.water == 600, "(600 of Water picked, of which the cellar really has 500)")
+check(PC.picked.water == 600, "(600 of Water picked, of which the cellar really has 500)")
 settings["potion_cellar.infinite"] = false
 step(3)
-check(PC.picked.flask.water == 500 and globals["potion_cellar_picked"] == "flask:water=500", "off: what is picked is cut to what the cellar really holds: " .. tostring(globals["potion_cellar_picked"]))
+check(PC.picked.water == 500 and globals["potion_cellar_picked"] == "water=500", "off: what is picked is cut to what the cellar really holds: " .. tostring(globals["potion_cellar_picked"]))
 check(drawn("text", "Kiuaskivi") and after("Kiuaskivi") == "x 1" and not drawn("text", "Emerald Tablet - Vol. II"), "the Retrieve page lists the kept items alone again, with how many there really are: " .. tostring(after("Kiuaskivi")))
 PC.set_page("view"); step(3)
 check(after("Water") == "50%" and after("Oil") == "140%" and hex(drawn("text", "Sand").color) == GREY, "the list has what the cellar really holds: Water 50%, Oil 140%, Sand none")

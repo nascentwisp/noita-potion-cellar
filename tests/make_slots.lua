@@ -32,11 +32,13 @@ globals["potion_cellar_empties"] = "2,1"
 tap(KEY_CELLAR)
 step(2)
 
-PC.make(PLAYER, "flask"); step()
+-- (a pouch: chosen on the Mix page, made, and the flask chosen again)
+local function make_pouch() PC.choose_container("pouch"); PC.make(PLAYER); PC.choose_container("flask") end
+PC.make(PLAYER); step()
 check(slots() == "flask@0 item@3", "the first potion made is in the first slot: " .. slots())
-PC.make(PLAYER, "flask"); step()
+PC.make(PLAYER); step()
 check(slots() == "flask@0 flask@1 item@3", "the second in the second: " .. slots())
-PC.make(PLAYER, "pouch"); step()
+make_pouch(); step()
 check(slots() == "flask@0 flask@1 pouch@2 item@3", "and the pouch in the third, the one nothing is in: " .. slots())
 check(pickups_refused == 0 and PC.free_item_slots(PLAYER) == 0, "all three were taken, and the inventory has no slot for an item left")
 
@@ -44,7 +46,7 @@ check(pickups_refused == 0 and PC.free_item_slots(PLAYER) == 0, "all three were 
 EntityKill(ents[INV_QUICK].children[#ents[INV_QUICK].children - 3]); step()
 check(slots() == "flask@1 pouch@2 item@3", "(the potion of the first slot gone: " .. slots() .. ")")
 PC.empties.flask = 1
-PC.make(PLAYER, "flask"); step()
+PC.make(PLAYER); step()
 check(slots() == "flask@0 flask@1 pouch@2 item@3", "a potion made then is in the first slot again: " .. slots())
 
 -- Two items that are in one slot already (a run that had the fault): the new one still goes
@@ -53,9 +55,9 @@ EntityKill(ents[INV_QUICK].children[#ents[INV_QUICK].children - 3]); step()
 item_slot(ents[INV_QUICK].children[#ents[INV_QUICK].children - 1])[1] = 1
 check(slots() == "flask@1 pouch@1 item@3", "(a potion and a pouch in the second slot: " .. slots() .. ")")
 PC.empties.flask = 1
-PC.make(PLAYER, "flask"); step()
+PC.make(PLAYER); step()
 check(slots() == "flask@0 flask@1 pouch@1 item@3", "a potion made is in the first slot: " .. slots())
-check(PC.free_item_slots(PLAYER) == 0 and select(2, PC.can_make(PLAYER, "flask")) ~= nil, "and with four items carried there is no slot for another, though the third slot is empty")
+check(PC.free_item_slots(PLAYER) == 0 and select(2, PC.can_make(PLAYER)) ~= nil, "and with four items carried there is no slot for another, though the third slot is empty")
 
 -- The slot chosen on the page (a click on an empty slot's button: tests/store.lua) -----------------
 -- (asked for in play: choosing where a new potion or a retrieved item goes)
@@ -66,13 +68,13 @@ step()
 check(slots() == "item@3", "(only the other item left, in the fourth slot: " .. slots() .. ")")
 PC.chosen_slot = 2
 PC.empties.flask, PC.empties.pouch = 2, 1
-PC.make(PLAYER, "flask"); step()
+PC.make(PLAYER); step()
 check(slots() == "flask@2 item@3", "the third slot chosen: the potion made goes there, not in the first: " .. slots())
-PC.make(PLAYER, "pouch"); step()
+make_pouch(); step()
 check(slots() == "pouch@0 flask@2 item@3", "the chosen one taken: the next goes in the first free one again: " .. slots())
 check(PC.chosen_slot == 2 and PC.target_slot(PLAYER) == 1, "(the choice is kept: it is used again once that slot is free)")
 EntityKill(ents[INV_QUICK].children[3]); step()
-PC.make(PLAYER, "flask"); step()
+PC.make(PLAYER); step()
 check(slots() == "pouch@0 flask@2 item@3", "the chosen slot free again: the next potion goes there: " .. slots())
 -- a retrieved item too
 local stone = make_item("kiuaskivi", { slot = 1 })

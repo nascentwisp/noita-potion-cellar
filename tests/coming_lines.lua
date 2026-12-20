@@ -1,8 +1,8 @@
 -- While the mouse is on a Store button, a substance the cellar has none of that storing would
 -- give some of is in the list too (asked for in play: it wasn't, so its "+" wasn't seen),
--- faded as one there is none of, with 0% and in green what storing would add: "0+50%". A
--- substance the page doesn't list (a powder on Mix Potions) isn't. With the mouse off the
--- button it is gone again.
+-- faded as one there is none of, with 0% and in green what storing would add: "0+50%", of a
+-- flask for a powder too (a pouch half full of sand: "0+75%"). With the mouse off the button
+-- it is gone again.
 dofile("tests/support/stubs.lua")
 load_mod()
 print = function() end
@@ -15,14 +15,14 @@ local function line(name) for _, w in ipairs(gui_log) do if w[1] == "text" and w
 PC.panel_parts.usual.w = 600
 screen_ui = { 640, 800 }
 PC.panel_parts.usual.h = 700
-settings["potion_cellar.page"] = "mix_flask"
+settings["potion_cellar.page"] = "mix"
 globals["potion_cellar_amounts"] = "oil=500"
 globals["potion_cellar_empties"] = "1,0"
 make_container("flask", { water = 500, oil = 250 })
 make_container("pouch", { sand = 750 })
 tap(KEY_CELLAR)
 step(2)
-check(line("Oil") and not line("Water") and not line("Sand"), "Mix Potions lists what there is some of: oil")
+check(line("Oil") and not line("Water") and not line("Sand"), "Mix Materials lists what there is some of: oil")
 local function on(title)
   local b = store_button(title)
   mouse_at_ui(b.x + 20, (b.y + 20) * 360 / screen_ui[2]); step(2)
@@ -34,15 +34,13 @@ check(line_number("Water") == "0<+50>%" and line_number("Oil") == "50<+25>%", "w
 local plus
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == "+50" then plus = w end end
 check(plus and hex(plus.color) == "73ff73", "(its green)")
-check(not line("Sand"), "not the sand, of the pouch: Mix Potions doesn't list powders")
+check(not line("Sand"), "not the sand, of the pouch: the mouse is on the potion's button")
 mouse_at_ui(20, 300); step(2)
 check(not line("Water") and line("Oil"), "the mouse off the button: water is gone again")
 
--- Mix Powders: the pouch's sand
-PC.set_page("mix_pouch"); step(2)
-check(not line("Sand") and not line("Oil"), "(Mix Powders: no powder there is some of)")
+-- The pouch's sand: on the same page, and of a flask as every number is (750 is half a pouch)
 on("Store Sand Pouch (50% Full)")
-check(line("Sand") and line_number("Sand") == "0<+50>%" and not line("Water"), "the mouse on the pouch's button: sand, 0+50%, and not the potion's water: " .. tostring(line_number("Sand")))
+check(line("Sand") and line_number("Sand") == "0<+75>%" and not line("Water"), "the mouse on the pouch's button: sand, 0+75%, and not the potion's water: " .. tostring(line_number("Sand")))
 mouse_at_ui(20, 300); step(2)
 check(not line("Sand"), "and gone again")
 io.write("\nall checks passed\n")

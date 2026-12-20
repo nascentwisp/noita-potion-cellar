@@ -1,41 +1,42 @@
--- Potion Cellar: a Mix page's lines under the list (Mix Potions: a new flask of the liquids and
--- gases; Mix Powders: a new pouch of the powders), in this order (asked for in play):
---   FLASKS                                                             ITEMS
---   (flask) x 3  (jar) x 0  (bottle) x 1  (the new        [ Mix New Potion \  [slot] [slot] [slot] [slot]
---   (...)        (...)                     flask, large)  [      61%      /  Item   Empty  Empty  Empty
+-- Potion Cellar: the Mix Materials page's lines under the list, in this order (asked for in play):
+--   CONTAINERS                                                         ITEMS
+--   (flask) x 3  (jar) x 0  (bottle) x 1  (the new        [Mix New Container\  [slot] [slot] [slot] [slot]
+--   (...)        (...)      (pouch) x 1    one, large)    [      61%       /  Item   Empty  Empty  Empty
 --                                         [Reset Mixture]                    Slot   Slot   Slot   Slot
--- How many empty ones the cellar has of each container the page makes in (PC.carry draws them
--- there; on Mix Powders the pouch alone, in the middle of the grid's room: asked for in play),
--- with on Mix Potions a press on a container's cell choosing what the new potion is
--- made in (the beer bottle, the alchemist's flask, the cocktail); the new flask, filling up,
--- in layers, with what is picked on the list's lines (files/ui/list.lua), and under it the
--- button that un-picks everything; the button that makes it, an arrow pointing to the item
--- slots, where the new one goes ("Mix New Powder" on Mix Powders; with nothing picked "Retrieve
--- Empty Potion Flask", or of the container chosen, on as many lines as it takes: asked for in
--- play); then what the inventory holds and storing it (files/ui/store.lua: PC.carry). Each is
--- in the middle of the part's height, the arrow's middle at the screen's middle (asked for in
--- play); laid out by PC.part_layout, below, alike on both Mix pages and on Retrieve Misc Items
--- (which has the slots alone).
+-- How many empty ones the cellar has of each container (PC.carry draws them there), a press
+-- on a container's cell choosing what the new mixture is made in (the jar, the beer bottle,
+-- the alchemist's flask, the cocktail, the pouch: asked for in play, one page for every
+-- material and container, where there were two, a flask's and a pouch's); the new container,
+-- filling up, in layers, with what is picked on the list's lines (files/ui/list.lua), and
+-- under it the button that un-picks everything; the button that makes it, an arrow pointing
+-- to the item slots, where the new one goes (with nothing picked "Retrieve Empty Potion
+-- Flask", or of the container chosen, on as many lines as it takes: asked for in play); then
+-- what the inventory holds and storing it (files/ui/store.lua: PC.carry). Each is in the
+-- middle of the part's height, the arrow's middle at the screen's middle (asked for in
+-- play); laid out by PC.part_layout, below, as on Retrieve Misc Items (which has the slots
+-- alone).
 -- While the mouse is on the Mix button and it can be made, the container it is
 -- made in has "-1" in red in its number (with everything unlimited too: asked for in play),
 -- and the slot it will go in has its picture, faded.
--- The picture is the list's own flask or pouch, large. What is picked is in it in layers, in
--- the order it was added, the first at the bottom, each exactly as tall as its share of what
--- the container holds (asked for in play: 1% of it is 1% of the height of the inside, the
--- picture's rows from its first with a pixel to its last), and the glass's greys above them.
--- A click on the Mix button makes the new flask, in the slot chosen for it (PC.target_slot);
--- the picture is no part of the button (asked for in play) and is at full brightness always.
+-- The picture is the list's own flask or pouch, or the chosen container's, large. What is
+-- picked is in it in layers, in the order it was added, the first at the bottom, each exactly
+-- as tall as its share of what the container holds (asked for in play: 1% of it is 1% of the
+-- height of the inside, the picture's rows from its first with a pixel to its last), and the
+-- glass's greys above them.
+-- A click on the Mix button makes the new container, in the slot chosen for it
+-- (PC.target_slot); the picture is no part of the button (asked for in play) and is at full
+-- brightness always.
 -- The picture has a tooltip (the button not: asked for in play), the mod's own, as a filled
 -- item slot's, above the picture (asked for in play: so that it covers the list, not the
 -- button or the slots): "Potion Flask 100% Full", "Contains:" and what goes in, bottom layer
 -- first; with nothing picked "Potion Flask" and "Empty".
--- While it can't be made the button is grey: with no empty flask of any kind (or pouch) it
--- reads "Mix New Potion" (or "Mix New Powder") alone, with the mod's tooltip above it, "No Empty
--- Flasks" (asked for in play), and the picture is faded and empty; with no free item slot it
+-- While it can't be made the button is grey: with no empty container of any kind it reads
+-- "Mix New Container" alone, with the mod's tooltip above it, "No Empty Containers" (asked
+-- for in play), and the picture is faded and empty; with no free item slot it
 -- says so itself, "No Free Item Slots", with no tooltip. A press that has just greyed it out
 -- shows no tooltip until the mouse has moved off it (PC.ui.mix_clicked), as a Store button.
 -- (When the cellar has none left of the container chosen and has another, that one is chosen:
--- PC.container_for.)
+-- PC.container.)
 -- What is picked stays picked when one is made (asked for in play): Reset Mixture un-picks it.
 
 local W = PC.widgets
@@ -68,36 +69,35 @@ local Lines = PC.mix_lines
 
 local function row_file(kind, row) return PC.kit.gfx .. string.format("rows/%s_%02d.png", ROW_FILES[kind] or kind, row) end
 
--- What is picked for a new one of that kind, as the picture and the tooltip have it: the
+-- What is picked for the new mixture, as the picture and the tooltip have it: the
 -- layers from the bottom, { name, tint, amount, percent (of what the new one holds, as the
 -- Mix button's: asked for in play; the list's are of a flask), to (how full the new one is up
 -- to and with this layer, of what it holds) }, and how full it is in all.
-function PC.mix_layers(kind)
+function PC.mix_layers()
 	local layers, total = {}, 0
-	for _, p in ipairs(PC.picked_list(kind)) do
+	for _, p in ipairs(PC.picked_list()) do
 		local s = PC.substance_of(p.id)
 		total = total + p.amount
 		layers[#layers + 1] = { id = p.id, name = s and s.name or p.id, tint = s and s.tint or W.WHITE, amount = p.amount,
-			percent = math.ceil(p.amount * 100 / PC.room(kind)), to = total / PC.room(kind) }
+			percent = math.ceil(p.amount * 100 / PC.room()), to = total / PC.room() }
 	end
-	return layers, total / PC.room(kind)
+	return layers, total / PC.room()
 end
 
 -- The tooltip (the mod's own, its lines aligned to the left, as a filled item slot's: asked
 -- for in play): what the new one is made in and how full, then "Contains:" and its layers;
 -- with nothing picked its name and "Empty".
-local function tip(kind, container, layers)
+local function tip(container, layers)
 	local P = PC.text.panel
 	local name = P.container[container]
 	local lines = {}
 	if #layers == 0 then return PC.fill(T.tip_new, { container = name }), { P.tip_indent .. T.tip_empty } end
 	lines[1] = P.store_tip_contains
 	for _, layer in ipairs(layers) do lines[#lines + 1] = P.tip_indent .. PC.fill(T.tip_line, { name = layer.name, percent = layer.percent }) end
-	local full = math.ceil(PC.picked_total(kind) * 100 / PC.room(kind))
+	local full = math.ceil(PC.picked_total() * 100 / PC.room())
 	return PC.fill(T.tip_full, { container = name, percent = full }), lines
 end
 
-local function label(kind) return T["button_" .. (kind or "flask")] end
 local function reset_h() return TEXT_INK + 2 * List.padding() end
 -- The arrow's point: a column for every four rows of the body's height (each column two rows
 -- shorter at the top and at the bottom than the one left of it), so its edges are lines of one
@@ -120,13 +120,12 @@ local function label_lines(gui, text, width)
 	return lines
 end
 
--- The Mix button's body: as wide as the widest of "Mix New Potion", "Mix New Powder", "100%" and
--- "Reset Mixture" (so that the longer labels go on lines as they did) and four times the
--- padding; as tall as the label that takes the most lines needs, the padding between them and
--- above and below (asked for in play: smaller than the part). The same on both Mix pages.
+-- The Mix button's body: as wide as the widest of "Mix New Container", "100%" and "Reset
+-- Mixture" and four times the padding; as tall as the label that takes the most lines needs,
+-- the padding between them and above and below (asked for in play: smaller than the part).
 local function body_size(gui)
 	local pad = List.padding()
-	local bw = math.max(W.text_width(gui, label("flask")), W.text_width(gui, label("pouch")), W.text_width(gui, PC.fill(T.percent, { percent = 100 })), W.text_width(gui, T.reset)) + 4 * pad
+	local bw = math.max(W.text_width(gui, T.button), W.text_width(gui, PC.fill(T.percent, { percent = 100 })), W.text_width(gui, T.reset)) + 4 * pad
 	local most = 2
 	local texts = { T.no_slot_button }
 	for _, c in ipairs(PC.CONTAINERS) do texts[#texts + 1] = T["retrieve_" .. c] end
@@ -315,10 +314,9 @@ local function draw_layers(gui, container, x, top, scale, layers, alpha)
 end
 
 function Lines.draw(gui, player, x, y, w, plain)
-	local kind = PC.view().pick
-	if not kind then return end
+	if not PC.view().pick then return end
 	local pad = List.padding()
-	local container = PC.container_for(kind)
+	local container = PC.container()
 	local L = PC.part_layout(gui, player, laid_w, PC.screen_middle(gui) - x)
 	local B, A = L.block, L.arrow
 	-- (the picture in its piece's middle, across; Reset Mixture under it, the padding between)
@@ -329,14 +327,14 @@ function Lines.draw(gui, player, x, y, w, plain)
 	local ax, atop, bw, bh, point = x + A.x, y + A.y, A.bw, A.h, A.point
 	-- the mouse: on the Mix button, where a press makes the new one; on the picture, only for
 	-- the tooltip
-	local can, why = PC.can_make(player, kind)
+	local can, why = PC.can_make(player)
 	local on_picture = W.mouse_in(px, ptop, size, size)
 	local on = on_arrow(ax, atop, point, bw, bh)
 	local has_empty = PC.has_empty(container)
-	local layers = has_empty and PC.mix_layers(kind) or {}
+	local layers = has_empty and PC.mix_layers() or {}
 	-- what the inventory holds, with what making it would change: the container it takes, the
 	-- slot it goes in; and the containers' grid
-	local more = { kind = kind, cells = { x = x + L.grid.x, y = y + L.grid.y } }
+	local more = { cells = { x = x + L.grid.x, y = y + L.grid.y } }
 	if on and can then
 		more.taken = { [container] = 1 }
 		local contents = {}
@@ -345,20 +343,18 @@ function Lines.draw(gui, player, x, y, w, plain)
 			PC.list.draw_container(gui, id, sx, sy, container, contents, W.z - 1, alpha, 2)
 		end
 	end
-	-- (on Mix Potions: what the new potion is made in, chosen by a press on a cell)
-	if #PC.containers_shown(kind) > 1 then
-		more.choose = { chosen = container, pick = function(c) PC.choose_container(kind, c); PC.save_cellar() end }
-	end
+	-- (what the new mixture is made in, chosen by a press on a cell)
+	more.choose = { chosen = container, pick = function(c) PC.choose_container(c); PC.save_cellar() end }
 	PC.carry.draw(gui, player, x + L.slots.x, y + L.slots.y, L.slots.w, more)
 	if on and can and PC.buttons.pressed then
-		PC.make(player, kind)
-		can, why = PC.can_make(player, kind)
-		if not can then PC.ui.mix_clicked = kind end
+		PC.make(player)
+		can, why = PC.can_make(player)
+		if not can then PC.ui.mix_clicked = true end
 	end
-	if PC.ui.mix_clicked == kind and not on then PC.ui.mix_clicked = nil end
-	container = PC.container_for(kind)
+	if PC.ui.mix_clicked and not on then PC.ui.mix_clicked = nil end
+	container = PC.container()
 	has_empty = PC.has_empty(container)
-	layers = has_empty and PC.mix_layers(kind) or {}
+	layers = has_empty and PC.mix_layers() or {}
 	local lit = on and can
 	-- the picture: its outline, then its strips
 	local alpha = has_empty and 1 or List.UNOWNED_ALPHA
@@ -372,12 +368,12 @@ function Lines.draw(gui, player, x, y, w, plain)
 	local color = draw_arrow(gui, ax, atop, point, bw, bh, (not can and "grey") or (lit and "lit") or "can")
 	local lines, button_tip = nil, nil
 	if not can and not has_empty then
-		lines = { label(kind) }
-		if PC.ui.mix_clicked ~= kind then button_tip = { why } end
+		lines = { T.button }
+		if not PC.ui.mix_clicked then button_tip = { why } end
 	elseif not can then
 		lines = label_lines(gui, why, bw - 2 * pad)
-	elseif PC.picked_total(kind) > 0 then
-		lines = { label(kind), PC.fill(T.percent, { percent = math.ceil(PC.picked_total(kind) * 100 / PC.room(kind)) }) }
+	elseif PC.picked_total() > 0 then
+		lines = { T.button, PC.fill(T.percent, { percent = math.ceil(PC.picked_total() * 100 / PC.room()) }) }
 	else
 		lines = label_lines(gui, T["retrieve_" .. container], bw - 2 * pad)
 	end
@@ -386,21 +382,21 @@ function Lines.draw(gui, player, x, y, w, plain)
 		W.text(gui, ax + point + math.floor((bw - W.text_width(gui, text)) / 2), text_top + (i - 1) * (TEXT_INK + pad) - TEXT_TOP, text, color, z - 1)
 	end
 	W.hit_area(gui, W.ID.MIX_BUTTON_HIT, ax, atop, A.w, bh, z - 2, nil)
-	if button_tip and on then PC.tooltip.show("mix why " .. kind, button_tip[1], nil, { x = ax, y = atop, w = A.w, h = bh, above = true }) end
+	if button_tip and on then PC.tooltip.show("mix why", button_tip[1], nil, { x = ax, y = atop, w = A.w, h = bh, above = true }) end
 	if has_empty and on_picture then
-		local title, lines = tip(kind, container, layers)
-		PC.tooltip.show("mix " .. kind, title, lines, { x = px, y = ptop, w = size, h = size, above = true })
+		local title, lines = tip(container, layers)
+		PC.tooltip.show("mix", title, lines, { x = px, y = ptop, w = size, h = size, above = true })
 	end
 	-- Reset Mixture: a box under the new flask (asked for in play), as wide as its piece, grey
 	-- while nothing is picked
-	local can_reset = PC.picked_total(kind) > 0
+	local can_reset = PC.picked_total() > 0
 	local on_reset = can_reset and W.mouse_in(rx, reset_top, rw, rh)
 	local reset_color = PC.part.box(gui, W.ID.MIX_RESET, rx, reset_top, rw, rh, (not can_reset and "grey") or (on_reset and "lit") or "can")
 	W.text(gui, rx + math.floor((rw - W.text_width(gui, T.reset)) / 2), reset_top + pad - TEXT_TOP, T.reset, reset_color, z - 1)
 	W.hit_area(gui, W.ID.MIX_RESET_HIT, rx, reset_top, rw, rh, z - 2, nil)
 	if on_reset and PC.buttons.pressed then
 		PC.sound("select")
-		PC.reset_picked(kind)
+		PC.reset_picked()
 		PC.save_cellar()
 	end
 end

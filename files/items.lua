@@ -483,30 +483,30 @@ local function free_item_slot(player)
 end
 PC.target_slot = free_item_slot
 
--- Whether a new flask or pouch (kind) can be made now: the cellar has an empty one, and the
--- inventory a free slot for it. Otherwise nil and why (what the grey button says).
-function PC.can_make(player, kind)
+-- Whether a new container can be made now: the cellar has an empty one, and the inventory a
+-- free slot for it. Otherwise nil and why (what the grey button says).
+function PC.can_make(player)
 	local S = PC.text.mix
-	if not PC.has_empty(PC.container_for(kind)) then return nil, S["no_empty_" .. kind] end
+	if not PC.has_empty(PC.container()) then return nil, S.no_empty end
 	if PC.free_item_slots(player) < 1 then return nil, S.no_slot_button end
 	return true
 end
 
--- Mix: one of the cellar's empty flasks (or pouches) is given to the player, holding what is
--- picked for it, which the cellar then has less of. With nothing picked it is given empty.
--- What is picked stays picked, as far as there is still that much. A new flask is one of the
--- cellar's empty jars when that is chosen on the Mix page (PC.container_for).
+-- Mix: one of the cellar's empty containers, the one chosen on the Mix page (PC.container),
+-- is given to the player, holding what is picked, which the cellar then has less of. With
+-- nothing picked it is given empty. What is picked stays picked, as far as there is still
+-- that much.
 -- With everything unlimited (PC.infinite) the new one is made of nothing the cellar holds:
 -- neither what goes in nor the empty one is taken from it.
-function PC.make(player, kind)
-	local ok, why = PC.can_make(player, kind)
+function PC.make(player)
+	local ok, why = PC.can_make(player)
 	if not ok then PC.message(why) return end
 	local infinite = PC.infinite()
-	local container = PC.container_for(kind)
+	local container = PC.container()
 	-- what goes in: what is picked, in the order it was added, no more of a material than
 	-- there is, no more in all than one holds
 	local contents, room = {}, PC.CAPACITY[container]
-	for _, p in ipairs(PC.picked_list(kind)) do
+	for _, p in ipairs(PC.picked_list()) do
 		local n = math.min(p.amount, infinite and p.amount or (PC.amounts[p.id] or 0), room)
 		if n > 0 then
 			contents[#contents + 1] = { p.id, n }

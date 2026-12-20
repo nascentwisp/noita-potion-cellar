@@ -4,7 +4,7 @@
 -- powders and gases, by the game's files: the solids, as rock, under the box "Solid", and
 -- the fires under "Fire", both unticked to begin with. They are substances as the others
 -- are: stored from a flask, told apart with the dash, the ones alike as one line, and picked
--- on Mix Potions (not on Mix Powders: a pouch runs no reactions). A material that neither the
+-- on Mix Materials. A material that neither the
 -- game's lists nor the reactions give gets a line once a carried flask is read holding it (a
 -- page with the Store buttons, or a store), so no flask of the game's own look is kept whole
 -- for what it holds.
@@ -119,17 +119,15 @@ store_all()
 check(not EntityGetIsAlive(flask) and PC.amounts.rock_static == 200 and PC.amounts.lava == 300 and PC.amounts.fire == 5 and PC.empties.flask == 2,
   "a flask holding rock and fire is poured in as any other: what it held in the amounts, and an empty flask more")
 
--- Picked on Mix Potions ----------------------------------------------------------------------------------
-PC.set_page("mix_flask"); step(3)
-check(has("Rock") and has("Fire") and has("Lava") and not has("Ice"), "Mix Potions: the solids and fires there is some of, with the liquids and gases, whatever the boxes say: " .. lines())
+-- Picked on Mix Materials --------------------------------------------------------------------------------
+PC.set_page("mix"); step(3)
+check(has("Rock") and has("Fire") and has("Lava") and not has("Ice"), "Mix Materials: the solids and fires there is some of, with the liquids and gases, whatever the boxes say: " .. lines())
 PC.set_picked(PC.substance_of("rock_static"), 200); PC.set_picked(PC.substance_of("fire"), 5)
 local before = #ents[INV_QUICK].children
-PC.make(PLAYER, "flask"); step(2)
+PC.make(PLAYER); step(2)
 local new = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(#ents[INV_QUICK].children == before + 1 and contents(new) == "fire=5;rock_static=200" and PC.amounts.rock_static == nil and PC.empties.flask == 1,
   "the new flask holds the rock and the fire picked: " .. contents(new))
-PC.set_page("mix_pouch"); step(3)
-check(not has("Rock") and not has("Fire") and not has("Lava"), "Mix Powders: none of them (a pouch runs no reactions): " .. lines())
 PC.set_page("view"); step(3)
 store_all()
 check(PC.amounts.rock_static == 200 and PC.amounts.fire == 5, "(stored again)")

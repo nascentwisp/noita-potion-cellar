@@ -47,7 +47,7 @@ local function cover()
 end
 PC.set_page("view"); step(2)
 check(cover(), "Browse Cellar: the top part solid, the list scrolling under it")
-PC.set_page("mix_flask"); step(2)
+PC.set_page("mix"); step(2)
 check(cover(), "a Mix page has its list, and the cover")
 PC.set_page("retrieve"); step(2)
 check(cover(), "Retrieve Misc Items too")

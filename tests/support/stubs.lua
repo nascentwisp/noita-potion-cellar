@@ -583,7 +583,7 @@ function own_tip()
   return { title = texts[1][2], lines = lines, texts = texts, box = box }
 end
 -- The Store buttons (files/ui/store.lua: on the pages that put items in the inventory, Mix
--- Potions, Mix Powders, Retrieve Misc Items): the one whose title is that text
+-- Materials, Retrieve Misc Items): the one whose title is that text
 -- ("Item Slot", "Empty Slot"; its lines read as one, a space between two;
 -- n: the nth of that title), as drawn this frame: { x, y, w, h, title (its first line's text
 -- widget), text (the whole title), lines (its lines' widgets), edge (the colour of its top
@@ -705,7 +705,7 @@ end
 local function hex_of(c) return c and string.format("%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) or "ffffff" end
 local function run(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local function mouse_to(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
-local HAS_STORE = { mix_flask = true, mix_pouch = true, retrieve = true }   -- (the containers: the Mix pages only)
+local HAS_STORE = { mix = true, retrieve = true }   -- (the containers: the Mix page only)
 function press_store(title, stay, n)
   local was = PC.page()
   if not HAS_STORE[was] then settings["potion_cellar.page"] = "retrieve"; run(2) end

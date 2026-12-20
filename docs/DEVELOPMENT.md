@@ -31,7 +31,7 @@ files before it define.
 | `files/material_defaults.lua` | The game's own value for each property a material file doesn't write. |
 | `files/game_items.lua` | The game's items as the list shows them: name, picture, family, parts; an item's state for its tooltip. |
 | `files/flask_fills.lua` | Which powders the game's scripts fill a flask with. Switched off (`PC.POTION_LINES = false`): a line of its own for such a powder was tried and taken out. |
-| `files/ui/` | Drawing: `panel.lua` (what the panel holds, told to the kit), `pages.lua` (the title bar's pages and count), `list.lua` (the list), `store.lua` (the item slots and the containers), `mix.lua` (a Mix page's row), `tooltip.lua` (the mod's own tooltip). |
+| `files/ui/` | Drawing: `panel.lua` (what the panel holds, told to the kit), `pages.lua` (the title bar's pages and count), `list.lua` (the list), `store.lua` (the item slots and the containers), `mix.lua` (the Mix page's row), `tooltip.lua` (the mod's own tooltip). |
 | `files/kit/` | The panel kit: a copy, never edited here. See below. |
 | `files/entities/` | The four empty containers the game has no file for: the pouch, the jar, the beer bottle and the alchemist's flask, each the game's file with its filling script off. |
 | `files/gfx/` | Pictures: the six the kit draws, and the list's (the grey pouch and bottle, the outlines, `fill/`, `rows/`). |
@@ -81,8 +81,13 @@ a material that shares its name (`files/wiki_labels.lua`), by the forms in `T.su
   holds 1000, a pouch 1500). One value for a material, whatever lines stand for it.
 - `PC.empties`: how many empty containers of each kind (`PC.CONTAINERS`: flask, pouch, jar,
   bottle, alchemist, cocktail). `PC.CAPACITY` is what a new one of each takes.
-- `PC.picked` and `PC.pick_order`: what is chosen for the new flask and the new pouch, by
-  material id, in the order added.
+- `PC.picked` and `PC.pick_order`: what is chosen for the new mixture, by material id, in
+  the order added. It is one mixture, of any materials, for whatever container is chosen on
+  the Mix page (`PC.container()`; `PC.room()` is what that one holds); a pouch takes anything
+  here, as a flask does. Up to 1.0.0 there were two, a flask's and a pouch's, each with a
+  page: a run value saved then is read as one, and a page setting that names either page
+  shows the one there is.
+- Every number shown is of `PC.MEASURE`, a flask's 1000, a powder's too.
 - These are saved as three of the run's values (`potion_cellar_amounts`, `_empties`,
   `_picked`), written only through `PC.set_run_value`.
 - The stored items that aren't flasks or pouches are the entities themselves, kept as
@@ -134,7 +139,7 @@ read for its name and inventory picture; files of one name and picture are one l
 those whose descriptions differ are numbered parts.
 
 `files/ui/list.lua` draws one table on every page: as many columns as fit the panel, read
-across and then down, in the kit's scrolling view. A Mix page's cell is a slider. A picture's
+across and then down, in the kit's scrolling view. A cell of the Mix page is a slider, its track what the chosen container holds. A picture's
 fill level is drawn from `files/gfx/fill/` (a picture cut in two at each level), the large
 mixture from `files/gfx/rows/` (each row of a picture as a picture of its own), because a mod
 can't draw part of a picture.
@@ -164,9 +169,9 @@ Rules:
   `mForceRefresh`, never `mActualActiveItem`.
 - Each number shown is rounded up on its own, as the game's: the picked numbers aren't made
   to add up (tests/picked_numbers.lua).
-- The list's numbers are of an ordinary flask or pouch whatever container is chosen; only
-  the Mix button's percent, the picture's layers and the new flask's tooltip are of the
-  chosen one.
+- The list's numbers are of a flask whatever container is chosen; only the Mix button's
+  percent, the picture's layers, the new container's tooltip and a slider's track are of
+  the chosen one.
 - A run's value is written only with `PC.set_run_value`, which keeps out the double quote,
   `<`, `>` and `&`: the game writes run values into the save as they are and reads the file
   back only up to a value with a double quote in it. No double quote in a log line.
@@ -300,3 +305,8 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] Screen Edge Padding well above its usual value; a screen of another size than 640 by
   360 units.
 - [ ] `dev/use_copy.ps1 -Sync` and `-Restore`.
+- [ ] Mix Materials, the one Mix page: the pouch chosen among the containers, a slider's
+  track as what the chosen container holds, every number of a flask.
+- [ ] A powder mixed into a flask, and a liquid, a gas, a solid or a fire mixed into a Powder
+  Pouch: what the game does with one held, thrown, poured and stored again.
+- [ ] A run saved by 1.0.0 with a mixture on each of its two Mix pages: read as one.
