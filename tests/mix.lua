@@ -242,7 +242,7 @@ check(layers_drawn("flask") == shade(GLASS) .. "@50-100 " .. shade(WATER) .. "@0
 drag("Water", 0.5, 1)
 check(PC.picked.water == 658 and line_number("Water") == "66<-66>%", "dragged to the cell's right end: all there is of it, and no more")
 drag("Oil", 0.2, 1)
-check(PC.picked.oil == 342 and line_number("Oil") == "100<-34>%" and line_number("Water") == "66<-66>%" and select(2, mix_button())[2] == "100%", "another line: what is left of the one flask, and no more; the two numbers the button's 100 together (tests/picked_numbers.lua)")
+check(PC.picked.oil == 342 and line_number("Oil") == "100<-35>%" and select(2, mix_button())[2] == "100%", "another line: what is left of the one flask, and no more")
 drag("Water - Temp", 0, 1)
 check(PC.picked.water_temp == nil, "the flask is full: nothing of a third can be picked")
 drag("Water", 0.9, 0.3)

@@ -11,8 +11,6 @@ Not released yet.
 - Every percentage is of a Potion now, a powder's too: a full pouch of sand is 150%.
 - A slider's whole line stands for what the chosen container holds.
 - A powder's pouch in the list looks full only at 150%, what a Powder pouch holds.
-- A mixture's percentages add up to the number shown for all of it, on the sliders and in
-  the tooltips. A material in it never reads 0%, and reads 100% only when it is alone.
 - The containers have the game's own names: the Potion (was Potion Flask), the Powder pouch,
   the Kaljapullo (was Beer Bottle) and the Cocktail (was Cocktail Flask); the alchemist's
   is the Alchemist Potion (was Alchemist's Flask).
