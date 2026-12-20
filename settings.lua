@@ -89,7 +89,9 @@ T.key = {
 	reset = { name = "Reset Mixture", tip = "Resets the mixture on the Mix Potions page" },
 }
 for _, box in ipairs({ "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }) do
-	T.key[box] = { name = T[box].name, tip = "Triggers '" .. T[box].name .. "' on the Browse Collection page" }
+	-- (the type boxes but Misc are on Mix Potions too)
+	local pages = (box == "show_unowned" or box == "merge_display" or box == "show_misc") and "the Browse Collection page" or "the Mix Potions and Browse Collection pages"
+	T.key[box] = { name = T[box].name, tip = "Triggers '" .. T[box].name .. "' on " .. pages }
 end
 
 -- Keyboard shortcuts (Spellbook's, for this mod) -----------------------------------------------

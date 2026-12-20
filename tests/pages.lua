@@ -108,8 +108,8 @@ check(not above_options, "no line above the options")
 click = { match = "( ) Mix Potions" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "mix" and printed[#printed] == "Potion Cellar: Mix Potions selected", "Mix Potions: " .. tostring(printed[#printed]))
 check(names():find("(x) Mix Potions", 1, true) and hex(drawn("button", "(x) Mix Potions").color) == "ffffff", "the mark has moved")
-check(boxes() == 0 and #store_buttons() == 4 and #store_containers() == 6 and drawn("text", "Retrieve Empty") and drawn("text", "Oil") and drawn("text", "Water") and drawn("text", "Sand") and not drawn("text", "Whiskey") and not drawn("text", "Bone Dust"),
-  "Mix Potions: no boxes, the six containers, the Store buttons and the Mix button, and every material there is some of, the powders with the liquids (asked for in play)")
+check(boxes() == 5 and #store_buttons() == 4 and #store_containers() == 6 and drawn("text", "Retrieve Empty") and drawn("text", "Oil") and drawn("text", "Water") and drawn("text", "Sand") and not drawn("text", "Whiskey") and not drawn("text", "Bone Dust"),
+  "Mix Potions: the five type boxes (tests/mix_types.lua), the six containers, the Store buttons and the Mix button, and every material there is some of, the powders with the liquids (asked for in play)")
 check(slots_place() == slots_at and store_containers()[1].picture[3] < store_buttons()[1].x,
   "the Store buttons as high as on the Retrieve page (asked for in play), the containers left of them (the panel as wide as the screen)")
 check(drawn("text", "Filter By Name..."), "with the filter box")

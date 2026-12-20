@@ -318,3 +318,5 @@ Behaviour stays on this list until it has been seen working in the game.
   large picture (scaled by 1.4 and 0.875, so their pixels are of uneven sizes); the flasks'
   new order.
 - [ ] Manage Items: every item's tooltip ending "Click to retrieve".
+- [ ] Mix Potions: the Filter By Type line (Gas, Fire, Liquid, Powder, Solid), shared with
+  Browse Collection's boxes.

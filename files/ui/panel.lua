@@ -3,7 +3,7 @@
 -- search box and the boxes); this file tells it the cellar's part: in the title bar the
 -- pages' names and the count, the Browse Collection page's boxes (asked for in play: "Show
 -- Unowned", "Merge Visual Variants", then "Show Gases", "Show Liquids", "Show Powders", "Show
--- Misc Items"; the other pages have none), the filter box under them, the list (list.lua),
+-- Misc Items"; Mix Potions the type boxes but Misc; Manage Items none), the filter box under them, the list (list.lua),
 -- and under the list, at the panel's bottom (asked for in play), the page's own lines
 -- (pages.lua).
 
@@ -65,12 +65,17 @@ local VIEW_BOXES = {
 VIEW_BOXES[1].label = PC.text.panel.options
 VIEW_BOXES[3].label = PC.text.panel.show
 -- The boxes of the page shown: the kit draws the ones in this list, which is filled anew
--- before each frame's drawing (files/game.lua).
+-- before each frame's drawing (files/game.lua). Mix Potions has the "Filter By Type:" line
+-- without Misc (asked for in play), the same boxes, so the same settings; Manage Items none.
+local MIX_BOXES = { VIEW_BOXES[3], VIEW_BOXES[4], VIEW_BOXES[5], VIEW_BOXES[6], VIEW_BOXES[7] }
 local boxes = {}
 function PC.page_boxes()
 	for i = #boxes, 1, -1 do boxes[i] = nil end
-	if PC.page() == "view" then
+	local page = PC.page()
+	if page == "view" then
 		for i, box in ipairs(VIEW_BOXES) do boxes[i] = box end
+	elseif page == "mix" then
+		for i, box in ipairs(MIX_BOXES) do boxes[i] = box end
 	end
 end
 PC.page_boxes()

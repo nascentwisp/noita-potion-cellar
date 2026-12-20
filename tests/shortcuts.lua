@@ -32,11 +32,13 @@ local all_hidden, seen, tips_ok = true, 0, true
 for _, s in ipairs(env.mod_settings) do
   if BOXES[s.id] then seen = seen + 1; all_hidden = all_hidden and s.hidden == true and s.value_default == true end
   if BOXES[tostring(s.id):gsub("^key_", "")] and tostring(s.id):find("^key_") then
-    tips_ok = tips_ok and s.ui_description == "Triggers '" .. s.ui_name .. "' on the Browse Collection page"
+    -- (the type boxes but Misc are on Mix Potions too: tests/mix_types.lua)
+    local both = ({ key_show_gases = true, key_show_fire = true, key_show_liquids = true, key_show_solids = true, key_show_static = true })[s.id]
+    tips_ok = tips_ok and s.ui_description == "Triggers '" .. s.ui_name .. "' on the " .. (both and "Mix Potions and Browse Collection pages" or "Browse Collection page")
   end
 end
 check(seen == 8 and all_hidden, "the eight boxes' settings are there, ticked to begin with, and hidden from the menu")
-check(tips_ok, "each box's shortcut says it is the box on the Browse Collection page")
+check(tips_ok, "each box's shortcut says the pages it is on")
 -- (the game's font has no tilde: seen in play, it drew something like a double quote)
 local menu = io.open("settings.lua", "rb"):read("*a")
 check(menu:find('[53] = "Tilde"', 1, true) and not menu:find('"~', 1, true), "the tilde key is named Tilde in the menu")

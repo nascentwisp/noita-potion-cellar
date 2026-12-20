@@ -156,8 +156,8 @@ local function empties_drawn() return select(2, store_containers()) end
 local G = "#999999 faded"
 check(empties_drawn() == "potion x 2#ffd966, pouch x 1#cccccc faded, potion_alchemist x 0" .. G .. ", jar x 0" .. G .. ", bottle x 0" .. G .. ", potion x 0" .. G,
   "the containers a mixture is made in, with their numbers, the pouch after the flask (asked for in play), the flask gold: the one a new mixture is made in (tests/store.lua, tests/containers.lua): " .. empties_drawn())
-check(#store_buttons() == 4 and store_button("Selected Empty Slot") and not drawn("button", "[x] Show Unowned") and not drawn("button", "[x] Liquid") and not drawn("text", "Filter By Type:") and not drawn("text", "[x] Merge Visual Variants") and drawn("text", "Filter By Name..."),
-  "the Store buttons and no boxes; the filter box is there")
+check(#store_buttons() == 4 and store_button("Selected Empty Slot") and not drawn("button", "[x] Show Unowned") and drawn("button", "[x] Liquid") and drawn("text", "Filter By Type:") and not drawn("button", "[x] Misc") and not drawn("button", "[x] Merge Visual Variants") and drawn("text", "Filter By Name..."),
+  "the Store buttons, the type boxes without Misc and no others (tests/mix_types.lua); the filter box is there")
 local names = {}
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[6] == nil and w.z and w.z > -1100 and w.color and w.color[1] == 1 then names[#names + 1] = w end end
 -- (as the list is read: across a line, then the next)

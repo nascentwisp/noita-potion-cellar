@@ -23,6 +23,8 @@ Not released yet.
   (was Browse Cellar), in that order. A kept item's tooltip says "Current State:" where it
   said "Next Retrieved:".
 - Every item on Manage Items has a tooltip, ending "Click to retrieve".
+- Mix Potions has Browse Collection's "Filter By Type" boxes, without Misc, shared with that
+  page.
 - The mod settings no longer list Browse Collection's options: they are on the page. Their
   keyboard shortcuts are still there.
 

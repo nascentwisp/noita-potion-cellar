@@ -83,18 +83,19 @@ function PC.set_box(id, on)
 end
 
 -- What the page shown lists, in the boxes' terms: on the Browse Collection page, as its boxes say.
--- The Mix page lists as if "Show Unowned" and the Merge box were unticked, with every kind of
--- material (asked for in play); pick is then true: its lines are sliders. The Retrieve page
--- lists the misc items only.
+-- The Mix page lists as if "Show Unowned" and the Merge box were unticked, with the kinds of
+-- material its "Filter By Type:" boxes say, the same boxes as Browse Collection's, without
+-- Misc (asked for in play); pick is then true: its lines are sliders. The Retrieve page lists
+-- the misc items only.
 -- (One table, filled anew each time it is asked for.)
 local view = {}
+PC.MIX_BOXES = { show_gases = true, show_fire = true, show_liquids = true, show_solids = true, show_static = true }
 function PC.view()
 	local page = PC.page()
 	view.page, view.pick = page, page == "mix"
 	for _, box in ipairs(PC.BOXES) do
-		if page == "view" then view[box] = PC.box(box) else view[box] = false end
+		if page == "view" or (page == "mix" and PC.MIX_BOXES[box]) then view[box] = PC.box(box) else view[box] = false end
 	end
-	if view.pick then view.show_gases, view.show_liquids, view.show_static, view.show_fire, view.show_solids = true, true, true, true, true end
 	if page == "retrieve" then view.show_misc = true end
 	return view
 end

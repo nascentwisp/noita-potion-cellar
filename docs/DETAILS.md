@@ -99,7 +99,8 @@ Flask. Storing a filled one of any kind adds an empty one.
 ## Mix Potions
 
 Lists every material the cellar has: liquids, gases, powders, solids and fires. It has the
-filter box.
+filter box, and Browse Collection's "Filter By Type" without Misc: the same boxes, so a box
+unticked on one page is unticked on the other.
 
 - Each line is a slider: click or drag across it to choose how much of the substance goes
   into the new container. The whole line stands for what the chosen container holds, and the
@@ -148,7 +149,7 @@ back to tilde).
 - Previous Page, Next Page
 - Filter By Name: puts the cursor in the filter box
 - Mix New Potion, Reset Mixture: on Mix Potions
-- One for each of Browse Collection's options
+- One for each of Browse Collection's options (the type boxes are on Mix Potions too)
 
 The shortcuts act only while the cellar is open, and not while the filter box has the
 keyboard: a key is typed there. Previous Page and Next Page go round from the last page to
