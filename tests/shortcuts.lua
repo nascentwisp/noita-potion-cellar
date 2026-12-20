@@ -42,7 +42,7 @@ check(tips_ok, "each box's shortcut says the pages it is on")
 -- (the game's font has no tilde: seen in play, it drew something like a double quote)
 local menu = io.open("settings.lua", "rb"):read("*a")
 check(menu:find('[53] = "Tilde"', 1, true) and not menu:find('"~', 1, true), "the tilde key is named Tilde in the menu")
-check(names.open == "Open Or Close The Cellar" and names.show_unowned == "Show Unowned" and names.page_next == "Next Page", "their names")
+check(names.open == "Open or close the Cellar" and names.show_unowned == "Show Unowned" and names.page_next == "Next Page", "their names")
 
 -- The cellar's key -----------------------------------------------------------------------------
 globals["potion_cellar_amounts"] = "water=500;oil=300"

@@ -87,7 +87,7 @@ T.shortcuts = {
 }
 -- Each shortcut's line and the first line of its tooltip (files/keys.lua acts on them).
 T.key = {
-	open = { name = "Open Or Close " .. CELLAR_CAP, tip = "Opens/closes the POTION CELLAR panel" },
+	open = { name = "Open or close " .. CELLAR, tip = "Opens/closes the POTION CELLAR panel" },
 	page_prev = { name = "Previous Page", tip = "Switches to the previous page of the panel" },
 	page_next = { name = "Next Page", tip = "Switches to the next page of the panel" },
 	search = { name = "Filter By Name", tip = "Focuses the 'Filter By Name' bar" },

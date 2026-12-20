@@ -77,7 +77,7 @@ PC.panel_parts.usual.w = nil; step(3)
 PC.panel_parts.usual.h = 600
 step(2)
 local filter = drawn("text", "Filter By Name...")
-check(boxes() == 0 and #store_containers() == 0 and #store_buttons() == 4 and filter and filter[4] < store_buttons()[1].y and not drawn("text", "Oil") and drawn("text", "No Items In The Cellar"),
+check(boxes() == 0 and #store_containers() == 0 and #store_buttons() == 4 and filter and filter[4] < store_buttons()[1].y and not drawn("text", "Oil") and drawn("text", "No items in the Cellar"),
   "Manage Items: the Store buttons and no containers (asked for in play), the filter box and the list above them, no boxes; nothing stored: the list says the cellar has no items")
 -- (how high the Store buttons are: the first one's box; across, they are in the middle on the
 -- Retrieve page and right of the Mix button on the Mix page, asked for in play)
@@ -130,7 +130,7 @@ PC.panel_parts.usual.h = nil; step(2)
 -- The page is kept -------------------------------------------------------------------------------
 tap(KEY_CELLAR); step(2)
 tap(KEY_CELLAR); step(3)
-check(drawn("button", "(x) Manage Items") and drawn("text", "No Items In The Cellar"), "the cellar closed and opened: the same page")
+check(drawn("button", "(x) Manage Items") and drawn("text", "No items in the Cellar"), "the cellar closed and opened: the same page")
 check(drawn("text", "Filter By Name..."), "the filter box on the Retrieve page too")
 PC.set_page("mix"); step(2)
 check(drawn("text", "Empty Potion") and #store_containers() > 0 and drawn("text", "Filter By Name..."), "and on the Mix page, with its container and button")

@@ -136,7 +136,7 @@ local WATER, OIL, GLASS = { 0x37 / 255, 0x62 / 255, 0x59 / 255 }, { 0x3b / 255, 
 -- slot "No Free" and "Item Slots"; the stand-in's letters being 5 wide).
 local function mix_button()
   local name, percent
-  for i, w in ipairs(gui_log) do if w[1] == "text" and (w[2] == "Mix New Potion" or w[2] == "Retrieve" or w[2] == "No Empty" or w[2] == "No Free") then name, percent = w, gui_log[i + 1] end end
+  for i, w in ipairs(gui_log) do if w[1] == "text" and (w[2] == "Mix New Potion" or w[2] == "Retrieve" or w[2] == "No empty" or w[2] == "No Free") then name, percent = w, gui_log[i + 1] end end
   return name, percent
 end
 -- (the tooltips of the picture and the buttons: not the containers' own, their names, nor
@@ -412,8 +412,8 @@ check(hex(mix_button().color) == "ffffff" and new_flask_tip() == "Potion / Empty
 local fourth = new_entity("stone", INV_QUICK)
 step()
 name, percent = mix_button()
-check(#tips() == 0 and name[2] == "No Empty" and percent[2] == "Item Slots" and hex(name.color) == "999999" and picture("flask")[5] == 1,
-  "the inventory's four slots for items taken: grey, the button saying why, No Empty Item Slots, on two even lines, with no tooltip (asked for in play); the picture not faded, the cellar has an empty one")
+check(#tips() == 0 and name[2] == "No empty" and percent[2] == "item slots" and hex(name.color) == "999999" and picture("flask")[5] == 1,
+  "the inventory's four slots for items taken: grey, the button saying why, No empty item slots, on two even lines, with no tooltip (asked for in play); the picture not faded, the cellar has an empty one")
 mouse_at(name[3] + 2, name[4] + 3); step(2)
 check(#tips() == 0 and mod_tip() == "", "nor with the mouse on it")
 mouse_at(20, 300); step(2)

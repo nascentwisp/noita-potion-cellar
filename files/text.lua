@@ -15,8 +15,8 @@ T.name = {
 	-- "{show} Gases" is "Show Gases" (settings.lua has the same word in its own text, SHOW)
 	show = "Show",
 	-- what {cellar} and {cellar_cap} stand for in any piece of this file: the cellar within a
-	-- sentence ("stored in the Cellar"), and at a sentence's start or in a Title Case line
-	-- ("The Cellar has none", "No Items In The Cellar"). (settings.lua has the same two in its
+	-- sentence ("stored in the Cellar", "No items in the Cellar"), and at a sentence's start
+	-- or in a Title Case line ("The Cellar has none"). (settings.lua has the same two in its
 	-- own text, CELLAR and CELLAR_CAP)
 	cellar = "the Cellar",
 	cellar_cap = "The Cellar",
@@ -84,9 +84,9 @@ T.panel = {
 	-- and when nothing is hidden: the cellar holds nothing the page lists (Browse Collection with
 	-- "Show Unowned" unticked; Mix Potions; Manage Items)
 	list_none = {
-		view = "No Items In {cellar_cap}",
-		mix = "No Potions In {cellar_cap}",
-		retrieve = "No Items In {cellar_cap}",
+		view = "No items in {cellar}",
+		mix = "No potions in {cellar}",
+		retrieve = "No items in {cellar}",
 	},
 	-- Mix Potions and Manage Items, in the row under the list: a button for each of the
 	-- inventory's four slots for items, drawn as the game's item slot, with its item's picture
@@ -239,7 +239,7 @@ T.mix = {
 	no_empty = "No Empty Flasks",
 	-- the big button, grey, while every one of the inventory's slots for items is taken: in
 	-- place of its lines, as those, with no tooltip
-	no_slot_button = "No Empty Item Slots",
+	no_slot_button = "No empty item slots",
 	-- the message when a click on an item of the Manage Items page finds no room
 	no_slot = "Your inventory has no empty item slots",
 }

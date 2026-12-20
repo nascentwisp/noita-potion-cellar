@@ -22,7 +22,7 @@ local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end i
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local HIDDEN = "All Items Hidden"
 local HIDDEN_ON = { mix = "All Potions Hidden", retrieve = "All Items Hidden" }
-local NONE = { view = "No Items In The Cellar", mix = "No Potions In The Cellar", retrieve = "No Items In The Cellar" }
+local NONE = { view = "No items in the Cellar", mix = "No potions in the Cellar", retrieve = "No items in the Cellar" }
 -- which of them the list says
 local function says()
   local found, known = {}, { [HIDDEN] = true }   -- (Manage Items has Browse Collection's words)
