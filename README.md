@@ -4,7 +4,7 @@
 
 ![The Potion Cellar](workshop_preview_image.png)
 
-Potion Cellar Inventory is a mod for Noita. It stores all your flasks and pouches, their contents, and multiple copies of other miscellaneous items. It lists every material and item you can carry so you can check your collection at a glance. You can mix new potions and powders from what you have stored, and retrieve any stored item in a few clicks.
+Potion Cellar Inventory is a mod for Noita. It stores all your flasks and pouches, their contents, and multiple copies of other miscellaneous items. It lists every acquirable material and item in the game so you can check your collection at a glance. You can mix new potions and powders from what you have stored, and retrieve any stored item in a few clicks.
 
 This is the sister mod of [Spellbook Inventory](https://github.com/nascentwisp/noita-spellbook). What Potion Cellar does for ITEMS, Spellbook does for SPELLS.
 
@@ -38,8 +38,8 @@ This is the sister mod of [Spellbook Inventory](https://github.com/nascentwisp/n
 
 * Click "Reset Mixture" to clear the current mixture, if there is one.
 * Select which flask or pouch to retrieve in the bottom left.
-* Click the "Retrieve Empty Potion" button (it names the kind you selected).
-* The flask or pouch lands in the selected empty item slot.
+* Click the "Retrieve Empty Potion" button.
+* The selected flask or pouch lands in the selected empty item slot.
 
 ### Using different flasks
 
@@ -65,7 +65,7 @@ This is the sister mod of [Spellbook Inventory](https://github.com/nascentwisp/n
 ![Browsing the collection](docs/media/browse.gif)
 
 * Click the "Browse Collection" button to switch to the Browse Collection page.
-* Every material and item you can carry is listed. What you have none of is faded.
+* Every acquirable material and item in the game is listed. Any materials or items you don't own are faded.
 * Mouse over an item to view its in-game ID.
 * Click the options at the top to change and filter the view.
 * Use the text input to filter all items by name.
