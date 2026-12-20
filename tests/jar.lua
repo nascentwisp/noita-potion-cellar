@@ -113,7 +113,7 @@ check(cells() == "potion x 3" .. HALF .. MID .. ", jar x 2" .. GOLD .. REST, "a 
 outline, whose, rows_of, rows = large()
 check(whose == "jar_outline" and rows_of == "jar" and rows >= 12, "the large picture is the jar, in its rows: " .. tostring(whose) .. ", " .. tostring(rows) .. " of " .. tostring(rows_of))
 mouse_at_ui(outline[3] + 20, outline[4] + 20); step(2)
-check(mod_tip() == "Jar 30% Full / Contains: / Water 30%", "its tooltip says a new jar, how full, and what it will hold: " .. mod_tip())
+check(mod_tip() == "Jar (30% Full) / Contains: / Water 30%", "its tooltip says a new jar, how full, and what it will hold: " .. mod_tip())
 -- (the item given last: the newest entity carried, whatever slot it went in)
 local function newest() local n = 0; for _, e in ipairs(ents[INV_QUICK].children) do n = math.max(n, e) end; return n end
 -- made

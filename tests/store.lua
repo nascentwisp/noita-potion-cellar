@@ -232,17 +232,17 @@ local function tip_lines()
   for _, w in ipairs(gui_log) do if w[1] == "text" and w.z == -10100 then t[#t + 1] = w[2] end end
   return table.concat(t, " / ")
 end
-check(tip_lines() == "Potion 66% Full / Contains: /     Water 66%", "and a tooltip (asked for in play): the container and how full, Contains:, then each material it holds and how full of it: " .. tip_lines())
+check(tip_lines() == "Potion (66% Full) / Contains: /     Water 66%", "and a tooltip (asked for in play): the container and how full, Contains:, then each material it holds and how full of it: " .. tip_lines())
 -- (above the slot, asked for in play: every text of it, as the game reports a line 11 tall,
 -- over the slot's top; in the middle of it across, at least as far as its title is)
 local slot_b, tip_top, tip_bottom, tip_x = store_button("Store Water Potion (66% Full)"), nil, -1e9, nil
 for _, w in ipairs(gui_log) do if w[1] == "text" and w.z == -10100 then tip_bottom = math.max(tip_bottom, w[4] + 11); tip_x = tip_x or w[3] end end
--- (its widest line the first, "Potion 66% Full", 15 letters of 5; the slot's column 50 wide, as its box is)
-local tip_middle, column_middle = tip_x + 5 * 15 / 2, slot_b.x + 25
+-- (its widest line the first, "Potion (66% Full)", 17 letters of 5; the slot's column 50 wide, as its box is)
+local tip_middle, column_middle = tip_x + 5 * 17 / 2, slot_b.x + 25
 check(tip_bottom <= slot_b.y - 10 and math.abs(tip_middle - column_middle) <= 1,
   "the tooltip above the slot, in the middle of its column: " .. tip_bottom .. " for " .. slot_b.y .. ", " .. tip_middle .. " for " .. column_middle)
 hover_store("Store Sand+Bone Dust Pouch (90% Full)")
-check(tip_lines() == "Powder pouch 90% Full / Contains: /     Sand 88% /     Bone Dust 2%", "the pouch's, the most first, each number rounded up (1307 of 1500 is 88%): " .. tip_lines())
+check(tip_lines() == "Powder pouch (90% Full) / Contains: /     Sand 88% /     Bone Dust 2%", "the pouch's, the most first, each number rounded up (1307 of 1500 is 88%): " .. tip_lines())
 mouse_at_ui(20, 300); step(2)
 check(not select(2, store_containers()):find("<", 1, true) and tip_lines() == "" and not drawn("text", "Store"), "and none of it once the mouse has left it, the word Store neither")
 hover_store("Store Sand+Bone Dust Pouch (90% Full)")

@@ -157,7 +157,7 @@ T.panel = {
 	-- The same on Mix Potions, as the tooltip of the new container's picture: what it is made
 	-- in and how full it will be, then a line for each substance picked, bottom layer first;
 	-- while nothing is picked, the container's name and T.item.state.empty
-	store_tip_full = "{container} {percent}% Full",
+	store_tip_full = "{container} ({percent}% Full)",
 	store_tip_contains = "Contains:",
 	-- Mix Potions, a container's tooltip, after those: on one the mixture can be made in, on
 	-- the one it is made in now, and on one the cellar has no empty one of

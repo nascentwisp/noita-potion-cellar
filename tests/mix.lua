@@ -255,7 +255,7 @@ check(PC.picked.oil == 700 and line_number("Oil") == "100<-70>%" and select(2, m
 -- the top)
 check(layers_drawn("flask") == shade(OIL) .. "@30-100 " .. shade(WATER) .. "@0-30",
   "the picture in layers, the first added at the bottom: " .. layers_drawn("flask"))
-check(new_flask_tip() == "Potion 100% Full / Contains: / Water 30% / Oil 70%", "the tooltip: how full, then Contains: and each, the bottom layer first: " .. tostring(new_flask_tip()))
+check(new_flask_tip() == "Potion (100% Full) / Contains: / Water 30% / Oil 70%", "the tooltip: how full, then Contains: and each, the bottom layer first: " .. tostring(new_flask_tip()))
 check(globals["potion_cellar_picked"] == "water=300;oil=700", "saved in the order they were added: " .. tostring(globals["potion_cellar_picked"]))
 local ids, twice = {}, nil
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] >= 2200 and w[6] < 2300 then twice = twice or (ids[w[6]] and w[6]); ids[w[6]] = true end end
@@ -271,7 +271,7 @@ local function tip_above()
 end
 mouse_at(outline[3] + 20, outline[4] + 20); step(2)
 local on_picture_tip = mod_tip()
-check(on_picture_tip == "Potion 100% Full / Contains: / Water 30% / Oil 70%" and tip_above(),
+check(on_picture_tip == "Potion (100% Full) / Contains: / Water 30% / Oil 70%" and tip_above(),
   "the mouse on the picture: its tooltip, above the picture (asked for in play: it covers the list, not the button or the slots)")
 check(hex(mix_button().color) == "ffffff" and not empties_drawn():find("<", 1, true) and #store_buttons()[1].pictures == 0,
   "and the Mix button not lit, nothing it would change shown (asked for in play: the picture is no part of the button)")
@@ -331,7 +331,7 @@ drag("Sand", 0, 1)
 check(PC.picked.sand == 900 and line_number("Sand") == "131<-90>%" and select(2, mix_button())[2] == "100%", "a powder dragged to the track's end: what is left of the pouch, 900, with the liquids picked: " .. tostring(PC.picked.sand))
 drag("Sand", 0.9, 0.5)
 check(PC.picked.sand == 750 and line_number("Sand") == "131<-75>%" and select(2, mix_button())[2] == "90%", "the middle of the track: half of what the pouch holds, 75 hundredths of a flask: " .. tostring(PC.picked.sand))
-check(new_flask_tip() == "Powder pouch 90% Full / Contains: / Water 20% / Oil 20% / Sand 50%", "the tooltip: a new powder pouch, of what it holds: " .. tostring(new_flask_tip()))
+check(new_flask_tip() == "Powder pouch (90% Full) / Contains: / Water 20% / Oil 20% / Sand 50%", "the tooltip: a new powder pouch, of what it holds: " .. tostring(new_flask_tip()))
 check(layers_drawn("pouch"):find("^" .. shade(GLASS) .. "@90%-100 ") ~= nil and layers_drawn("pouch"):find("@40%-90 " .. shade(OIL) .. "@20%-40 " .. shade(WATER) .. "@0%-20$") ~= nil,
   "the picture in layers, of the pouch's inside: " .. layers_drawn("pouch"))
 name = mix_button()
