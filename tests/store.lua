@@ -222,6 +222,10 @@ check(#lit_b.lines == 2 and word[2] == "Store" and under[2] == "Item Slot" and h
 check(word[3] == lit_b.x + math.floor((50 - 5 * 5) / 2) and word[4] > lit_b.y and word[4] + 9 < lit_b.y + lit_b.h and word.z < lit_b.pictures[1].z,
   "in the box's middle, in front of the item's picture")
 check(#store_button("Store Oil Potion (100% Full)").lines == 1, "no other slot has it")
+-- (and the picture under the word dimmed, so the word can be read over any item: asked for in play)
+local function alphas(pics) local t = {} for i, w in ipairs(pics) do t[i] = tostring(w[5]) end return table.concat(t, ",") end
+check(#lit_b.pictures > 0 and alphas(lit_b.pictures):gsub("0%.3", "") :gsub(",", "") == "", "the picture under the word Store dimmed: " .. alphas(lit_b.pictures))
+check(alphas(store_button("Store Oil Potion (100% Full)").pictures):gsub("1", ""):gsub(",", "") == "", "the others' at full strength: " .. alphas(store_button("Store Oil Potion (100% Full)").pictures))
 -- (what it holds: the mod's own tooltip, its lines at the game's tooltips' layer)
 local function tip_lines()
   local t = {}

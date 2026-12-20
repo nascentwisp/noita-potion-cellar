@@ -207,6 +207,7 @@ local PICTURE = 16 * BIG                      -- the item's picture: twice the l
 local EDGE, BACK = W.PANEL_EDGE, 0.1          -- a box button's edges, and its inside: white, this strong
 local UNUSABLE_ALPHA = PC.list.UNOWNED_ALPHA  -- the picture of an item that can't be stored
 local PREVIEW_ALPHA = 0.5                     -- the picture of what would come into an empty slot
+local UNDER_WORD_ALPHA = 0.3                  -- an item's picture under the word "Store" (asked for in play: dimmed, so the word can be read over it)
 
 -- A word wider than the width in pieces that fit: after each "+" (the game joins a potion's
 -- materials with it), and where a piece is still too wide, letter by letter.
@@ -369,7 +370,7 @@ local function draw_button(gui, b, id, x, y, look, preview)
 		for k, r in ipairs(RING) do W.rect(gui, ring_id + k - 1, bx + r[1] * SLOT_SCALE, y + r[2] * SLOT_SCALE, r[3] * SLOT_SCALE, r[4] * SLOT_SCALE, 1, z, ring) end
 	end
 	local px, py = bx + math.floor((BOX - PICTURE) / 2), y + math.floor((BOX - PICTURE) / 2)
-	local faded = look == "grey" and UNUSABLE_ALPHA or 1
+	local faded = (look == "grey" and UNUSABLE_ALPHA) or (b.item and look == "lit" and UNDER_WORD_ALPHA) or 1
 	if preview then
 		preview(gui, id + 5, px, py, PREVIEW_ALPHA)
 	elseif b.item then

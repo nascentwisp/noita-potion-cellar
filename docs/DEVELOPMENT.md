@@ -320,3 +320,4 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] Manage Items: every item's tooltip ending "Click to retrieve".
 - [ ] Mix Potions: the Filter By Type line (Gas, Fire, Liquid, Powder, Solid), shared with
   Browse Collection's boxes.
+- [ ] An item slot's picture dimmed (0.3) under the word Store: readable over every item.

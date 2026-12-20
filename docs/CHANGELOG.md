@@ -25,6 +25,7 @@ Not released yet.
 - Every item on Manage Items has a tooltip, ending "Click to retrieve".
 - Mix Potions has Browse Collection's "Filter By Type" boxes, without Misc, shared with that
   page.
+- An item slot's picture is dimmed under the word "Store", so the word can be read.
 - The mod settings no longer list Browse Collection's options: they are on the page. Their
   keyboard shortcuts are still there.
 
