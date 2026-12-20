@@ -114,11 +114,13 @@ outline, whose, rows_of, rows = large()
 check(whose == "jar_outline" and rows_of == "jar" and rows >= 12, "the large picture is the jar, in its rows: " .. tostring(whose) .. ", " .. tostring(rows) .. " of " .. tostring(rows_of))
 mouse_at_ui(outline[3] + 20, outline[4] + 20); step(2)
 check(mod_tip() == "Jar 30% Full / Contains: / Water 30%", "its tooltip says a new jar, how full, and what it will hold: " .. mod_tip())
+-- (the item given last: the newest entity carried, whatever slot it went in)
+local function newest() local n = 0; for _, e in ipairs(ents[INV_QUICK].children) do n = math.max(n, e) end; return n end
 -- made
 printed = {}
 local loaded = #entities_loaded
 press_at(arrow_at())
-local made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
+local made = newest()
 check(#entities_loaded == loaded + 1 and entities_loaded[#entities_loaded] == "mods/potion_cellar/files/entities/jar_empty.xml", "a press on the Mix button: the mod's empty jar is made, once")
 check(carried(made) and sprite(made) == "data/ui_gfx/items/jar.png" and contents(made) == "water=300", "and given to the player: a jar, holding what was picked: " .. contents(made))
 check(comps[INV2].f.mActiveItem == made and comps[INV2].f.mActualActiveItem == made, "and taken in hand (asked for in play)")
@@ -126,7 +128,7 @@ check(PC.empties.jar == 1 and PC.empties.flask == 3 and PC.amounts.water == 458,
 check(printed[#printed] == "Potion Cellar: New Jar created" and globals["potion_cellar_empties"] == "3,1,1", "with a message, and saved: " .. tostring(printed[#printed]))
 -- the last jar
 press_at(arrow_at())
-local last = ents[INV_QUICK].children[#ents[INV_QUICK].children]
+local last = newest()
 check(last ~= made and sprite(last) == "data/ui_gfx/items/jar.png" and PC.empties.jar == 0, "a second press: the last jar")
 check(globals["potion_cellar_empties"] == "3,1", "no jar left: the run's value is as it was before there were jars: " .. tostring(globals["potion_cellar_empties"]))
 step(2)

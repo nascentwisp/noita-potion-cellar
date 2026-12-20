@@ -219,8 +219,10 @@ local right_lit = lit_now()
 mouse_at(left + 5, top + 17.5); step(2)
 check(under_lit and right_lit and not lit_now(), "the padding under a line and right of it are the line's (its picture still in the slot), up to the grid's lines")
 mouse_at(name[3] + 5, name[4] + 3); step(2)
--- (the Sampo is in the first slot for items: the first free one is the second)
+-- (the Sampo is in the first slot for items; the selected slot, kept since the stones were
+-- stored, is free: tests/make_slots.lua)
 comps[EntityGetFirstComponentIncludingDisabled(sampo, "ItemComponent")].f.inventory_slot = { 0, 0 }
+local selected = PC.target_slot(PLAYER)
 printed = {}
 comps[INV2].f.mForceRefresh = false
 local sounds_before = #sounds
@@ -228,7 +230,7 @@ press_at(name[3] + 5, name[4] + 3)
 check(sounds_since(sounds_before) == "data/audio/Desktop/event_cues.bank event_cues/potion/create",
   "with the game's cue of a potion found (asked for in play: sounds, then a more pronounced one): " .. sounds_since(sounds_before))
 local back = carried(stone2) and stone2 or stone1
-check(carried(back) and (kept(stone1) or kept(stone2)) and item_slot(back)[1] == 1, "a press on the line: one of the two is back in the inventory, in its first free slot for items")
+check(carried(back) and (kept(stone1) or kept(stone2)) and item_slot(back)[1] == selected and selected ~= 0, "a press on the line: one of the two is back in the inventory, in the selected slot for items: " .. tostring(selected))
 check(fields(back):find("^kiuaskivi data/ui_gfx/items/kiuaskivi.png [ab]$") and #ents[back].comps == 1, "as it was when it was stored")
 check(comps[INV2].f.mActiveItem == back and comps[INV2].f.mActualActiveItem == back and GlobalsGetValue("potion_cellar_debug_log", ""):find("item " .. back .. " taken in hand", 1, true),
   "and taken in hand (asked for in play), the game told to hold it")

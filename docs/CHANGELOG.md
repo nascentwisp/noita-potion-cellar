@@ -36,6 +36,8 @@ Not released yet.
 - An item slot's picture is dimmed under the word "Store", so the word can be read.
 - Manage Items' lines are grey while your inventory has no empty item slot, and their
   tooltips say so.
+- The cellar opens on Mix Potions the first time.
+- Storing an item no longer moves the selected item slot to the slot it leaves.
 - The messages name the containers as the panel does ("Powder pouch stored in the Cellar",
   "New Potion created"), and other wording is clearer.
 - Taking an item back on Manage Items has a more noticeable sound.

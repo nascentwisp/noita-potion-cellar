@@ -141,7 +141,7 @@ check(PC.page() == "mix" and drawn("button", "(x) Mix Potions") and drawn("text"
 settings["potion_cellar.page"] = "mix_flask"; step(3)
 check(PC.page() == "mix" and drawn("button", "(x) Mix Potions"), "and the other")
 settings["potion_cellar.page"] = "cupboard"; step(3)
-check(drawn("button", "(x) Browse Collection") and boxes() == 8, "a page the mod hasn't, in the setting: Browse Collection")
+check(drawn("button", "(x) Mix Potions"), "a page the mod hasn't, in the setting: Mix Potions, the first")
 
 -- The settings menu's part ---------------------------------------------------------------------
 local f = assert(io.open("settings.lua", "rb")); local menu = f:read("*a"); f:close()

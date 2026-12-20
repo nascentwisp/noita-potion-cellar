@@ -42,7 +42,8 @@ local function item(e) return comps[EntityGetFirstComponentIncludingDisabled(e, 
 local function carried(e) return EntityGetParent(e) == INV_QUICK end
 local function holder() for _, c in ipairs(ents[PLAYER].children) do if ents[c].name == "potion_cellar_items" then return c end end end
 local function kept(e) return holder() ~= nil and EntityGetParent(e) == holder() and EntityGetIsAlive(e) end
-local function newest() return ents[INV_QUICK].children[#ents[INV_QUICK].children] end
+-- (the item given last: the newest entity carried, whatever slot it went in)
+local function newest() local n = 0; for _, e in ipairs(ents[INV_QUICK].children) do n = math.max(n, e) end; return n end
 local function press_at(x, y)
   mouse_at_ui(x, y); step()
   mouse_down = true; step(); mouse_down = false; step()

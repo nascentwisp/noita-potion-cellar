@@ -1,6 +1,7 @@
 -- How the panel is until a setting is changed: the settings in use in play when they were
 -- made the usual ones (asked for in play): the panel 10 in from each of the screen's edges,
--- every one of the Browse Collection page's boxes ticked. The panel is fixed (asked
+-- every one of the Browse Collection page's boxes ticked, the cellar opened first on Mix
+-- Potions (asked for in play). The panel is fixed (asked
 -- for in play): not moved, resized or collapsed, its title bar with no buttons but the
 -- pages' names and the count, and its filter box and boxes always shown. The other tests
 -- run in a small panel of their own with every box ticked (the stand-in's load_mod).
@@ -30,6 +31,9 @@ end
 check(same, "settings.lua gives each box the same value to begin with")
 tap(KEY_CELLAR)
 step(3)
+check(PC.page() == "mix" and drawn("button", "(x) Mix Potions") and settings["potion_cellar.page"] == nil and menu:find('id = "page",%s*value_default = "mix",') ~= nil,
+  "the first page shown is Mix Potions, here and in settings.lua")
+PC.set_page("view"); step(3)
 check(drawn("button", "[x] Gas") and drawn("button", "[x] Fire") and drawn("button", "[x] Liquid") and drawn("button", "[x] Powder") and drawn("button", "[x] Solid") and drawn("button", "[x] Item")
   and drawn("button", "[x] Show Unowned") and drawn("button", "[x] Merge Visual Variants"), "the boxes are drawn so")
 local all_listed, n = true, 0

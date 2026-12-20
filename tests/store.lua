@@ -68,7 +68,7 @@ step(2)
 -- own for storing, asked for in play)
 local title, filter = drawn("text", "POTION CELLAR"), drawn("text", "Filter By Name...")
 check(drawn("button", "(x) Browse Collection") and filter and not drawn("button", "( ) Store Items") and #store_containers() == 0 and #store_buttons() == 0,
-  "the Browse Collection page, the first: its list and filter box, no containers and no Store buttons, and no Store Items page")
+  "the Browse Collection page: its list and filter box, no containers and no Store buttons, and no Store Items page")
 local slots_at = nil
 for _, page in ipairs({ "mix", "retrieve" }) do
   PC.set_page(page); step(2)
@@ -260,7 +260,8 @@ check(globals["potion_cellar_amounts"] == "water=658" and globals["potion_cellar
 check(printed[#printed] == "Potion Cellar: Potion stored in the Cellar" and comps[inv2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again")
 check(empties_drawn():find("^potion x 1#ffd966, pouch") ~= nil and empties_drawn():find("pouch x 0", 1, true), "the panel counts the empty flask: " .. empties_drawn())
 PC.set_page("retrieve"); step(2)
-check(titles():find("^Selected Empty Slot, Store Oil Potion") ~= nil, "its slot is empty now, the first empty one: " .. titles())
+check(titles():find("^Empty Slot, Store Oil Potion") ~= nil and titles():find("Selected Empty Slot$") ~= nil,
+  "its slot is empty now, and the selected one is still the one it was (reported from play: the slot stored from became it): " .. titles())
 PC.set_page("view"); step(2)
 
 -- How full ------------------------------------------------------------------------------------
@@ -302,7 +303,7 @@ check(hex(pictures("Sand").fill.color) == "a19163", "in the colour of the pictur
 check(drawn("text", "3%") and pictures("Bone Dust").fill[2] == GFX .. "fill/pouch_13_fill.png" and hex(pictures("Bone Dust").fill.color) == "d9d9d9",
   "a little of something: its number rounded up, and the lowest row still in its colour (none known here: the picture's own)")
 PC.set_page("retrieve"); step(2)
-check(titles() == "Selected Empty Slot, Empty Slot, Empty Slot, Empty Slot", "nothing left to store: four empty slots")
+check(titles() == "Empty Slot, Empty Slot, Empty Slot, Selected Empty Slot", "nothing left to store: four empty slots, the selected one still the fourth: " .. titles())
 PC.set_page("view"); step(2)
 
 -- Show Unowned --------------------------------------------------------------------------------

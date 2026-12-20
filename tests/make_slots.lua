@@ -86,4 +86,21 @@ local key = PC.kept_items(PLAYER)[1].key
 PC.retrieve(PLAYER, key); step()
 check(slots() == "pouch@0 item@1 flask@2 item@3" and item_slot(stone)[1] == 1, "retrieved: in the chosen slot: " .. slots())
 PC.chosen_slot = nil
+
+-- Storing keeps the selected slot (reported from play: a new run, a water potion in the first
+-- slot, the second selected as the first free one; the potion stored, the first became the
+-- selected one at once). Until a slot is chosen the selected one is the first free; a slot
+-- emptied by storing is not chosen by that.
+gone = {}
+for _, e in ipairs(ents[INV_QUICK].children) do if not EntityHasTag(e, "wand") and e ~= other then gone[#gone + 1] = e end end
+for _, e in ipairs(gone) do EntityKill(e) end
+local water = make_container("flask", { water = 1000 }, { slot = 0 })
+step()
+check(slots() == "flask@0 item@3" and PC.chosen_slot == nil and PC.target_slot(PLAYER) == 1, "(a water potion in the first slot, none chosen: the second is selected: " .. slots() .. ")")
+PC.store(PLAYER, water); step(2)
+check(slots() == "item@3" and PC.target_slot(PLAYER) == 1, "the potion stored: the second is still the selected one, not the first it left: " .. tostring(PC.target_slot(PLAYER)))
+PC.empties.flask = 1
+PC.make(PLAYER); step()
+check(slots() == "flask@1 item@3", "and a potion made goes there: " .. slots())
+PC.chosen_slot = nil
 io.write("all checks passed\n")

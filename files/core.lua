@@ -37,9 +37,9 @@ end
 -- click on another page is taken at the start of the next frame (PC.page_frame), so that a
 -- frame's drawing is all of one page.
 PC.PAGES = { "mix", "retrieve", "view" }
--- The page shown until another is chosen: Browse Collection (settings.lua's default for the
--- setting, the same), whatever the order.
-PC.PAGE_USUAL = "view"
+-- The page shown until another is chosen: Mix Potions, the first (asked for in play;
+-- settings.lua's default for the setting, the same).
+PC.PAGE_USUAL = "mix"
 local PAGE_WAS = { mix_flask = "mix", mix_pouch = "mix" }
 function PC.page()
 	local now = PC.setting("page")

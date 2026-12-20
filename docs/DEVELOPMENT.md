@@ -324,5 +324,7 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] A powder's pouch in the list filled by a pouch's 1500 (full at 150%).
 - [ ] Manage Items with no free item slot: the lines grey and not lit, the tooltips ending
   "You have no empty item slots".
+- [ ] Storing keeps the selected item slot: a potion in the first slot stored, the second
+  stays selected, and the next made or retrieved goes there.
 - [ ] Manage Items: the sound of an item given back, `event_cues/potion/create`, heard (also
   with Infinite Cellar on, where an item is made new).

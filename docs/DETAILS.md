@@ -31,7 +31,8 @@ of whatever you choose. Any other item you carry can be stored whole and taken b
 - The key also closes the cellar while the filter box has the keyboard, unless the key is one
   the box types (a letter you set as the key).
 - The title bar holds the three pages, Mix Potions, Manage Items and Browse Collection,
-  and how many items the list is showing. Click a page's name to go to it.
+  and how many items the list is showing. Click a page's name to go to it. The cellar opens
+  on Mix Potions the first time, and after that on the page you last had.
 
 ## Storing items
 
@@ -48,6 +49,8 @@ Mix Potions and Manage Items show your four item slots under the list.
 - Never stored: wands (the flute and the kantele among them), the Sampo, a carried potion
   mimic, and an item another mod is still handling.
 - An empty slot can be clicked to select it: the next item you mix or retrieve goes there.
+  Until you choose one the first free slot is selected, and storing an item doesn't move the
+  selection to the slot it leaves.
 
 ## Browse Collection
 

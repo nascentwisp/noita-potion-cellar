@@ -191,7 +191,7 @@ mod_settings =
 	{
 		-- (hidden: the page of the panel that is shown: view, mix or retrieve)
 		id = "page",
-		value_default = "view",
+		value_default = "mix",
 		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
