@@ -1,12 +1,10 @@
 # Potion Cellar Inventory
 
-**Every item in one place.**
+**Every Item in one place.**
 
 ![The Potion Cellar](workshop_preview_image.png)
 
-Potion Cellar Inventory is a mod for Noita. It stores all your flasks and pouches, their contents, and multiple copies of other miscellaneous items. It lists every liquid, powder, gas, fire, solid and other item in the game, so you can see at a glance what you have and what you haven't found yet. You can mix new potions and powders from what you have stored, and retrieve any stored item in a few clicks.
-
-**Press the tilde key `~` (left of 1) to open the Cellar.**
+Potion Cellar Inventory is a mod for Noita. It stores all your flasks and pouches, their contents, and multiple copies of other miscellaneous items. It lists every material and item in the game so you can check your collection at a glance. You can mix new potions and powders from what you have stored, and retrieve any stored item in a few clicks.
 
 This is the sister mod of [Spellbook Inventory](https://github.com/nascentwisp/noita-spellbook). What Potion Cellar does for ITEMS, Spellbook does for SPELLS.
 
@@ -18,43 +16,64 @@ This is the sister mod of [Spellbook Inventory](https://github.com/nascentwisp/n
 
 ![Storing two potions](docs/media/storing.gif)
 
-Press the **tilde key `~`** (left of 1) to open or close the POTION CELLAR. Your four item slots are at the bottom: click one to store the item in it. A flask or pouch is poured into the Cellar, which keeps each substance by amount, and the empty container is kept for later. Any other item is stored whole. What you store belongs to the run.
+* Press the **Tilde key `~`** (left of 1) to open the POTION CELLAR panel.
+* Your item slots are at the bottom.
+* Click a filled item slot to store its item in the Cellar.
+* The contents of stored Potions/Pouches are added to the table of available materials.
+* The leftover flasks are stored in the bottom left.
 
-### Mixing a potion
+### Mixing a new Potion
 
 ![Mixing a potion](docs/media/mixing.gif)
 
-On "Mix Potions" every substance you have is a slider. Drag across it to choose how much goes into the new potion: the large flask fills up in layers as you go. Click "Mix New Potion" and the potion goes into the selected item slot and into your hand. The game runs its reactions in it as it does in any flask, and the mod gives no warning of a mixture that reacts badly.
+* Drag the sliders on the materials to adjust the mixture.
+* Mouse over the large Potion icon to check the result.
+* Click the "Mix New Potion" button.
+* The result lands in the selected empty item slot.
+* Mixing a new Potion consumes one of the stored flasks in the bottom left.
 
-### Empty flasks
+### Retrieving a leftover flask
 
 ![Taking out an empty flask](docs/media/empty_flask.gif)
 
-"Reset Mixture" clears what you chose. With nothing chosen the button gives you an empty container back.
+* Click "Reset Mixture" to clear the current mixture, if there is one.
+* Select which flask or pouch to retrieve in the bottom left.
+* Click the "Retrieve Empty Potion" button (it names the kind you selected).
+* The flask or pouch lands in the selected empty item slot.
 
-### Other containers
+### Using different flasks
 
 ![Filling a Powder pouch](docs/media/containers.gif)
 
-The Cellar keeps six kinds of empty container: the Potion, the Powder pouch, the Alchemist Potion, the Jar, the Kaljapullo and the Cocktail. Click one under FLASKS to choose which to fill. Any substance can go into any of them.
+* Select which flask or pouch to use in the bottom left.
+* Drag the sliders on the materials to adjust the mixture.
+* Click the "Mix New Potion" button.
+* The result uses the selected flask or pouch.
 
 ### Manage Items
 
 ![Taking an item back](docs/media/manage_items.gif)
 
-"Manage Items" lists the stored items that aren't flasks or pouches. Click one to take it back. Mouse over it first to see its current state (e.g. how many times you've kicked a shiny orb).
+* Click the "Manage Items" button to switch to the Manage Items page.
+* Click a filled item slot to store its item in the Cellar.
+* Mouse over an item in the table to see its current state.
+* Click an item in the table to retrieve it.
+* Retrieved items land in the selected empty item slot.
 
 ### Browse Collection
 
 ![Browsing the collection](docs/media/browse.gif)
 
-"Browse Collection" lists every substance and item in the game with how much of it you have. What you have none of is faded: untick "Show Unowned" to see only what you have. Filter the list by type or by name.
-
-Names follow the Noita wiki's: "Name - Variant". Tick "Merge Visual Variants" to show things that differ only in appearance (or in their text) as one line. Rest the cursor on a line to see what the game's files call it, so you can look it up on the wiki.
+* Click the "Browse Collection" button to switch to the Browse Collection page.
+* Every material and item in the game is listed. What you have none of is faded.
+* Mouse over an item to view its in-game ID.
+* Click the options at the top to change and filter the view.
+* Use the text input to filter all items by name.
 
 ### Settings
 
-"Panel Padding", "Screen Edge Padding" and "Column Width" change the panel's layout. Under "Keyboard Shortcuts" you can change the Cellar's key (`~`) and give a key to the pages, the filter box, "Mix New Potion", "Reset Mixture" and each of Browse Collection's options.
+* "Panel Padding", "Screen Edge Padding" and "Column Width" change the panel's layout.
+* Under "Keyboard Shortcuts" you can change the Cellar's key and give a key to the pages, the filter box, "Mix New Potion", "Reset Mixture" and each of Browse Collection's options.
 
 <!-- /shared -->
 
