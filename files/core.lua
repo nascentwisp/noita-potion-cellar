@@ -62,15 +62,15 @@ end
 -- The Browse Collection page's boxes, each a mod setting of the same name (settings.lua), ticked
 -- or not as PC.BOX_USUAL has it until it is changed: "Show Gases", "Show Fire" (right after the gases: asked for in play),
 -- "Show Liquids", "Show Powders" (the powders: what has a pouch; its setting is show_solids), "Show Solids"
--- (Fire and Solids: what only a flask's reactions make; the settings show_fire and show_static), "Show Flasks"
--- (the empty containers the cellar has, the pouch among them: asked for in play) and "Show Misc Items"
--- (the stored items that aren't flasks or pouches) say what is listed; "Show Unowned" (the substances there is none of are listed too, faded);
+-- (Fire and Solids: what only a flask's reactions make; the settings show_fire and show_static) and "Show Misc Items"
+-- (the stored items that aren't flasks or pouches, and on this page the empty containers too:
+-- asked for in play) say what is listed; "Show Unowned" (the substances there is none of are listed too, faded);
 -- "Merge Visual Variants" (the things that are the same thing and only look or read
 -- different are one line). A click on a box says so in a message.
-PC.BOXES = { "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_flasks", "show_misc" }
+PC.BOXES = { "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }
 -- (how each is until it is changed, as settings.lua has it: all ticked, the settings in use
 -- in play when they were made the usual ones, asked for in play)
-PC.BOX_USUAL = { show_gases = true, show_liquids = true, show_solids = true, show_static = true, show_fire = true, show_flasks = true, show_misc = true, show_unowned = true, merge_display = true }
+PC.BOX_USUAL = { show_gases = true, show_liquids = true, show_solids = true, show_static = true, show_fire = true, show_misc = true, show_unowned = true, merge_display = true }
 function PC.box(id)
 	local on = PC.setting(id)
 	if on == nil then return PC.BOX_USUAL[id] end

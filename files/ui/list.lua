@@ -336,15 +336,16 @@ local function items_listed()
 end
 
 -- The empty containers the cellar has, as lines of the Browse Collection page (asked for in
--- play: the page shows all that is collected), with "Show Flasks" ticked: each kind there is
--- one of, and with "Show Unowned" ticked the others too, faded; with everything unlimited all
+-- play: the page shows all that is collected), with "Show Misc Items" ticked (asked for in
+-- play: they are misc items to a player, though the cellar keeps only their number): each
+-- kind there is one of, and with "Show Unowned" ticked the others too, faded; with everything unlimited all
 -- of them. The filter box's text is looked for in the name. Each { key, lower, name,
 -- container (its kind), count, owned }, in PC.MIX_CONTAINERS' order (List.rows puts them in
 -- their places by name).
 W.ID.LINE_CONTAINER = 7800   -- + 2 * (its place in PC.MIX_CONTAINERS - 1): its picture's two
 local function containers_listed()
 	local found, view = {}, PC.view()
-	if view.page ~= "view" or not view.show_flasks then return found end
+	if view.page ~= "view" or not view.show_misc then return found end
 	local infinite, filter = PC.infinite(), string.lower(PC.filter_text)
 	for i, kind in ipairs(PC.MIX_CONTAINERS) do
 		local count = PC.empties[kind] or 0

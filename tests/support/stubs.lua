@@ -565,8 +565,7 @@ function ModTextFileGetContent(path) return MATERIAL_FILES[path] or GAME_FILES[p
 -- them (the kit's usual: x, y, w, h); a test changes them there. The mod's own place, size
 -- and boxes are other ones (over the screen, the liquids alone): load_mod(true) leaves them,
 -- and tests/usual.lua checks them.
--- (show_flasks off: the six empty containers' lines are tests/flask_lines.lua's)
-TEST_PANEL = { show_gases = true, show_solids = true, show_misc = true, show_static = false, show_fire = false, show_flasks = false, screen_pad = 0 }
+TEST_PANEL = { show_gases = true, show_solids = true, show_misc = true, show_static = false, show_fire = false, screen_pad = 0 }
 TEST_PLACE = { x = 103, y = 30, w = 270, h = 267 }
 -- The mod's own tooltip for the list's lines (files/ui/tooltip.lua), as drawn this frame:
 -- { title, lines (the lines under it), texts (the text widgets, the title first), box (its

@@ -1,10 +1,10 @@
 -- The empty containers on the Browse Collection page (asked for in play: the page shows what
--- is collected): with "Show Flasks" ticked, a line for each of the six kinds the cellar has an
+-- is collected): with "Show Misc Items" ticked (asked for in play: they are misc items to a
+-- player), a line for each of the six kinds the cellar has an
 -- empty one of, its picture, its name and how many ("x 2"); with "Show Unowned" ticked the
 -- others too, faded, "x 0". They are among the other lines by name. Each line's tooltip names
 -- its file in the game, as an item's does, so that it can be looked up.
 dofile("tests/support/stubs.lua")
-settings["potion_cellar.show_flasks"] = true
 globals["potion_cellar_amounts"] = "oil=1000"
 globals["potion_cellar_empties"] = "2,1"
 load_mod()
@@ -64,18 +64,18 @@ check(lines() == "Potion Flask x 2, Powder Pouch x 1", "Show Unowned unticked: o
 PC.set_filter("pouch"); step(2)
 check(lines() == "Powder Pouch x 1", "the filter box's text is looked for in their names: " .. lines())
 PC.set_filter(""); step(2)
--- "Show Flasks" unticked: none
-PC.set_box("show_flasks", false); step(2)
-check(lines() == "" and drawn("text", "Oil"), "Show Flasks unticked: none, the rest as it was")
-PC.set_box("show_flasks", true); PC.set_box("show_unowned", true); step(2)
--- the box is in the panel, after Solid
-check(drawn("button", "[x] Flask") ~= nil, "the box Flask, ticked")
+-- "Show Misc Items" unticked: none
+PC.set_box("show_misc", false); step(2)
+check(lines() == "" and drawn("text", "Oil"), "Show Misc Items unticked: none, the rest as it was")
+PC.set_box("show_misc", true); PC.set_box("show_unowned", true); step(2)
+-- (no box of their own: asked for in play)
+check(not drawn("button", "[x] Flask") and not drawn("button", "[ ] Flask"), "no box of their own")
 
 -- with nothing else in the cellar but an empty container, the list says all are hidden when
 -- the boxes leave nothing
-PC.amounts = {}; PC.set_box("show_unowned", false); PC.set_box("show_flasks", false); step(2)
+PC.amounts = {}; PC.set_box("show_unowned", false); PC.set_box("show_misc", false); step(2)
 check(drawn("text", "All Items Hidden"), "an empty container in the cellar, its box unticked: the list says all are hidden")
-PC.set_box("show_flasks", true); PC.set_box("show_unowned", true); PC.load_cellar(); step(2)
+PC.set_box("show_misc", true); PC.set_box("show_unowned", true); PC.load_cellar(); step(2)
 
 -- the other pages have no such lines
 PC.set_page("mix"); step(3)

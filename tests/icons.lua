@@ -21,6 +21,9 @@ MATERIAL_FILES["data/materials.xml"] = [[
   <CellData name="magic_liquid_teleportation" density="7" wang_color="not a colour" />
 </Materials>
 ]]
+-- (Show Misc Items unticked: the empty containers' lines, which it also lists, are
+-- tests/flask_lines.lua's)
+settings["potion_cellar.show_misc"] = false
 load_mod()
 print = function() end
 -- (the labels made from the ids, whatever the mod's text gives in their place: tests/game_names.lua has those)

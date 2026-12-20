@@ -16,8 +16,8 @@ Not released yet.
 - The Powder Pouch's tooltip says that nothing reacts inside it, as the Cocktail Flask's does.
 - The Jar's and the Beer Bottle's tooltips say how much they hold, as the others' do, and
   every container's tooltip says it "of a Potion Flask".
-- Browse Collection lists the empty containers you have, with a "Flask" box to hide them:
-  each with how many, the ones you have none of faded, and its file in the game in its
+- Browse Collection lists the empty containers you have among the Misc items: each with
+  how many, the ones you have none of faded, and its file in the game in its
   tooltip.
 - The pages are Mix Potions, Manage Items (was Retrieve Misc Items) and Browse Collection
   (was Browse Cellar), in that order. A kept item's tooltip says "Current State:" where it

@@ -54,6 +54,9 @@ MATERIAL_FILES["data/materials.xml"] = [[
 ]]
 GlobalsSetValue("potion_cellar_amounts", "oil=300")
 GlobalsSetValue("potion_cellar_empties", "1,0")
+-- (Show Misc Items unticked: the empty containers' lines, which it also lists, are
+-- tests/flask_lines.lua's)
+settings["potion_cellar.show_misc"] = false
 load_mod()
 print = function() end
 PC.text.substance.word = {}

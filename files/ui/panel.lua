@@ -36,7 +36,7 @@ W.Z_PANEL_USUAL = -1100
 
 -- The boxes' widget IDs (the kit's are below 800; the list's are from 3000).
 W.ID.SHOW_LIQUIDS, W.ID.SHOW_SOLIDS, W.ID.MERGE_DISPLAY, W.ID.SHOW_UNOWNED = 2100, 2101, 2102, 2104
-W.ID.SHOW_GASES, W.ID.SHOW_MISC, W.ID.SHOW_STATIC, W.ID.SHOW_FIRE, W.ID.SHOW_FLASKS = 2105, 2106, 2107, 2108, 2109
+W.ID.SHOW_GASES, W.ID.SHOW_MISC, W.ID.SHOW_STATIC, W.ID.SHOW_FIRE = 2105, 2106, 2107, 2108
 -- (a box that says what is listed has its short name, after the line's label "Filter By Type:")
 local function a_box(id, setting, group, disabled)
 	return { id = id, name = PC.text.panel.show_box[setting] or PC.text.name[setting], group = group, on = function() return PC.box(setting) end,
@@ -46,7 +46,7 @@ end
 -- The Browse Collection page's boxes, in the order asked for in play: how things are listed, then
 -- what is listed, then the filter box:
 --   Display Options: [x] Show Unowned  [x] Merge Visual Variants
---   Filter By Type: [x] Gas  [x] Fire  [x] Liquid  [x] Powder  [x] Solid  [x] Flask  [x] Misc
+--   Filter By Type: [x] Gas  [x] Fire  [x] Liquid  [x] Powder  [x] Solid  [x] Misc
 --   Filter By Name...
 -- Each group of boxes shares a line, going on on the next line where the panel's width
 -- hasn't room (the kit's groups of boxes, each with its label).
@@ -60,7 +60,6 @@ local VIEW_BOXES = {
 	a_box(W.ID.SHOW_LIQUIDS, "show_liquids", "what"),
 	a_box(W.ID.SHOW_SOLIDS, "show_solids", "what"),
 	a_box(W.ID.SHOW_STATIC, "show_static", "what"),
-	a_box(W.ID.SHOW_FLASKS, "show_flasks", "what"),
 	a_box(W.ID.SHOW_MISC, "show_misc", "what"),
 }
 VIEW_BOXES[1].label = PC.text.panel.options

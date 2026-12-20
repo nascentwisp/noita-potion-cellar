@@ -10,11 +10,14 @@ function CellFactory_GetAllGases() return {} end
 function CellFactory_GetType(id) return tonumber(id:sub(2)) end
 function CellFactory_GetUIName(n) return string.format("Liquid %02d", n) end
 function GameTextGetTranslatedOrNot(s) return s end
+-- (Show Misc Items unticked: the empty containers' lines, which it also lists, are
+-- tests/flask_lines.lua's)
+settings["potion_cellar.show_misc"] = false
 load_mod()
--- (a panel 40 shorter than the tests' usual one, for six lines in view: the Browse Collection page
--- has nothing of its own above the boxes, which take three lines here, and the title bar's
--- count is on its pages' second line)
-PC.panel_parts.usual.h = 227
+-- (a panel 50 shorter than the tests' usual one, for six lines in view: the Browse Collection page
+-- has nothing of its own above the boxes, and the title bar's count is on its pages' second
+-- line)
+PC.panel_parts.usual.h = 217
 print = function() end
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end

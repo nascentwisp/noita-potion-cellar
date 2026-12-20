@@ -14,6 +14,9 @@ function CellFactory_GetAllGases() return ids(GASES) end
 function CellFactory_GetAllSands() return ids(SANDS) end
 function CellFactory_GetType(id) for n, m in ipairs(ALL) do if m[1] == id then return n end end end
 function CellFactory_GetUIName(n) return ALL[n][2] end
+-- (Show Misc Items unticked: the empty containers' lines, which it also lists, are
+-- tests/flask_lines.lua's)
+settings["potion_cellar.show_misc"] = false
 load_mod()
 print = function() end
 PC.text.substance.word = {}

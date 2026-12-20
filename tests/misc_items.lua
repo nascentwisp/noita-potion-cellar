@@ -98,8 +98,8 @@ PC.set_page("view"); step(2)
 
 -- In the list ------------------------------------------------------------------------------------
 check(#store_buttons() == 0 and not drawn("text", "Containers:"), "(the Browse Collection page: no Store buttons, no containers)")
-check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
-  "the Browse Collection page lists them by name among the substances, a capital on each word, the two alike as one line: " .. listed())
+check(listed() == "Alchemist's Flask, x 0, Beer Bottle, x 0, Bone Dust, Chilly Water, Cocktail Flask, x 0, Emerald Tablet, Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Jar, x 0, Kiuaskivi, Oil, Potion Flask, x 0, Powder Pouch, x 0, Sand, Teleportatium, Water, Water - Temp, Whiskey",
+  "the Browse Collection page lists them by name among the substances (and the six empty containers, under Misc too, none of them here), a capital on each word, the two alike as one line: " .. listed())
 local function all_texts(s) local o = {}; for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == s then o[#o + 1] = w end end; return o end
 local name, count = drawn("text", "Kiuaskivi"), drawn("text", "x 2")
 check(hex(name.color) == "ffffff" and count and count[4] == name[4] and count[3] + 15 == name[3] - 20 + 130 and #all_texts("x 1") == 1, "white, with how many at the cell's right end (the cell is 130 wide here, from its picture's left): x 2, and x 1 on the one tablet's line")

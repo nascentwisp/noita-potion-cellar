@@ -310,8 +310,8 @@ for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 1
 -- (as the list is read: across a line, then the next)
 table.sort(names, function(a, b) if a[4] ~= b[4] then return a[4] < b[4] end return a[3] < b[3] end)
 for i, w in ipairs(names) do names[i] = w[2] end
-check(settings["potion_cellar.show_unowned"] == false and table.concat(names, ", ") == "Bone Dust, Oil, Sand, Water" and not drawn("text", "Whiskey"),
-  "unticked: only what the cellar has some of: " .. table.concat(names, ", "))
+check(settings["potion_cellar.show_unowned"] == false and table.concat(names, ", ") == "Bone Dust, Oil, Potion Flask, Powder Pouch, Sand, Water" and not drawn("text", "Whiskey"),
+  "unticked: only what the cellar has some of (the empty flask and pouch among them): " .. table.concat(names, ", "))
 PC.set_filter("zzz"); step()
 check(drawn("text", "All Items Hidden"), "the filter box's text leaving none of them: the list says all are hidden")
 PC.set_filter(""); step()

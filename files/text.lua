@@ -19,10 +19,8 @@ T.name = {
 	show_solids = "Show Powders",
 	-- lists the solids: what only reactions inside a flask make (rock, from lava and water)
 	show_static = "Show Solids",
-	-- lists the empty flasks and pouches the cellar has (the pouch among the flasks, as on the
-	-- Mix Potions page)
-	show_flasks = "Show Flasks",
-	-- lists the stored items that aren't flasks or pouches
+	-- lists the stored items that aren't flasks or pouches, and on Browse Collection the empty
+	-- containers too
 	show_misc = "Show Misc Items",
 	-- lists the substances you have none of too, faded
 	show_unowned = "Show Unowned",
@@ -61,7 +59,6 @@ T.panel = {
 		show_liquids = "Liquid",
 		show_solids = "Powder",
 		show_static = "Solid",
-		show_flasks = "Flask",
 		show_misc = "Misc",
 	},
 	-- in place of the list, on every page, when nothing is left to list and something is

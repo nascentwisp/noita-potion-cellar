@@ -14,6 +14,9 @@ function CellFactory_GetType(id) return tonumber(id:sub(2)) end
 function CellFactory_GetUIName(n) return string.format("Liquid %02d", n) end
 function CellFactory_GetName(n) return string.format("m%02d", n) end
 function GameTextGetTranslatedOrNot(s) return s end
+-- (Show Misc Items unticked: the empty containers' lines, which it also lists, are
+-- tests/flask_lines.lua's)
+settings["potion_cellar.show_misc"] = false
 load_mod()
 print = function() end
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end

@@ -47,6 +47,9 @@ end
 GAME_FILES["data/scripts/items/potion_secret.lua"] = [[
 potions = { { material="bone", cost=300, }, }
 ]]
+-- (Show Misc Items unticked: the empty containers' lines, which it also lists, are
+-- tests/flask_lines.lua's)
+settings["potion_cellar.show_misc"] = false
 load_mod()
 print = function() end
 -- (the second lines are switched off for now: this test switches them on. Off: tests/flask_fills_off.lua)

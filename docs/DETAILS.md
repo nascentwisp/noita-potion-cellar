@@ -58,8 +58,8 @@ inside a flask can make of them, the six kinds of empty container, and the game'
   powder's too (a full pouch of sand is 150%). An item's or an empty container's is how
   many: "x 2". What you have none of is faded.
 - "Show Unowned" unticked lists only what the cellar has.
-- "Filter By Type" chooses which kinds are listed: Gas, Fire, Liquid, Powder, Solid, Flask
-  (the empty containers, the Powder Pouch among them), Misc.
+- "Filter By Type" chooses which kinds are listed: Gas, Fire, Liquid, Powder, Solid, Misc
+  (the stored items, and the empty containers, the Powder Pouch among them).
 - The filter box lists only what has its text in its name.
 - "Merge Visual Variants" lists the things that behave exactly alike, and only look or read
   different, as one line. The line's tooltip lists what it includes.

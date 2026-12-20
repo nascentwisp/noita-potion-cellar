@@ -97,12 +97,12 @@ local function title_at(x, y)
   mouse_at(20, 470); step()
   return t and t.title or ""
 end
-local chilly_w = drawn("text", "Chilly Water")
-local pic_x, pic_y = chilly_w[3] - 20, chilly_w[4] - 3
--- (Chilly Water the first row here, Crystal Key the second)
-check(title_at(pic_x + 4, pic_y + 16.5) == "Chilly Water" and title_at(pic_x - 1.5, pic_y + 8) == "Chilly Water" and title_at(pic_x + 4, pic_y - 3.5) == "Chilly Water",
+local first_w = drawn("text", "Alchemist's Flask")
+local pic_x, pic_y = first_w[3] - 20, first_w[4] - 3
+-- (the Alchemist's Flask, an empty container, the first row here, the Beer Bottle the second)
+check(title_at(pic_x + 4, pic_y + 16.5) == "Alchemist's Flask" and title_at(pic_x - 1.5, pic_y + 8) == "Alchemist's Flask" and title_at(pic_x + 4, pic_y - 3.5) == "Alchemist's Flask",
   "the mouse in the line's cell outside its picture and name (under it up to the grid line, left of it, above it up to the list's edge): its tooltip (asked for in play)")
-check(title_at(pic_x + 4, pic_y + 17.5) == "Crystal Key" and title_at(pic_x + 4, pic_y + 20 - 2.5) == "Crystal Key" and title_at(pic_x + 4, pic_y + 20 - 3.5) == "Chilly Water",
+check(title_at(pic_x + 4, pic_y + 17.5) == "Beer Bottle" and title_at(pic_x + 4, pic_y + 20 - 2.5) == "Beer Bottle" and title_at(pic_x + 4, pic_y + 20 - 3.5) == "Alchemist's Flask",
   "past the grid line the next row's cell, its tooltip, from the grid line on: the two meet with no gap")
 -- the colour: a merged line's name a little warmer than the others'
 local function color_of(name) local w = drawn("text", name); return w and w.color and table.concat(w.color, ",") end

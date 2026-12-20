@@ -45,22 +45,21 @@ check(drawn("text", "Filter By Name..."), "its filter box, empty")
 -- label; then the filter box.
 -- Twice the padding between two boxes, a group going on on the next line, under its first box,
 -- where the panel's width hasn't room.
-local boxes, last, in_order = { "Show Unowned", "Merge Visual Variants", "Gas", "Fire", "Liquid", "Powder", "Solid", "Flask", "Misc" }, nil, true
+local boxes, last, in_order = { "Show Unowned", "Merge Visual Variants", "Gas", "Fire", "Liquid", "Powder", "Solid", "Misc" }, nil, true
 local function box(name) return drawn("button", "[x] " .. name) or drawn("button", "[ ] " .. name) end
 for _, name in ipairs(boxes) do
-  local w = drawn("button", ((name == "Solid" or name == "Fire" or name == "Flask") and "[ ] " or "[x] ") .. name)
+  local w = drawn("button", ((name == "Solid" or name == "Fire") and "[ ] " or "[x] ") .. name)
   if not w or (last and (w[4] < last[4] or (w[4] == last[4] and w[3] <= last[3]))) then in_order = false end
   last = w
 end
-check(in_order, "the nine boxes, in their order, read across and then down: ticked, but Solids, Fire and Flasks (the tests' own)")
+check(in_order, "the eight boxes, in their order, read across and then down: ticked, but Solids and Fire")
 -- (the stand-in's letters are 5 wide: "Display Options:" is 80, then the padding, 4; its
 -- boxes are 80 and 125, 8 between them: the second doesn't fit beside the first in the usual
 -- panel's 264. "Filter By Type:" is 75 (a label about as wide: asked for in play, so that the
 -- two lines' boxes begin about level); the first three of its boxes are 35, 40 and 50; the
--- fourth, 50, doesn't fit with them, and begins the next line, with the 45 and 45 after it;
--- the last, 40, on the line after)
+-- fourth, 50, doesn't fit with them, and begins the next line, with the 45 and 40 after it)
 local gases, liquids, solids, misc, unowned, merge = box("Gas"), box("Liquid"), box("Powder"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
-local rock, fire, flask = box("Solid"), box("Fire"), box("Flask")
+local rock, fire = box("Solid"), box("Fire")
 local options, show = drawn("text", "Display Options:"), drawn("text", "Filter By Type:")
 check(options and options[4] == unowned[4] and unowned[3] == options[3] + 80 + 4 and math.abs(options.color[1] - 0.8) < 0.001,
   "the first line: the label Display Options:, then Show Unowned, in the grey of the panel's labels")
@@ -71,12 +70,11 @@ check(not drawn("button", "[x] Show Gases") and not drawn("text", "[x] Show Gase
 check(fire[4] == gases[4] and liquids[4] == gases[4] and fire[3] == gases[3] + 35 + 8 and liquids[3] == fire[3] + 40 + 8,
   "the usual width: the first three of its boxes on one line, Fire right after Gas (asked for in play), twice the padding between two")
 check(solids[4] == gases[4] + 10 and solids[3] == gases[3], "the fourth, which doesn't fit there, on the next line, under the first box")
-check(rock[4] == solids[4] and rock[3] == solids[3] + 50 + 8 and flask[4] == solids[4] and flask[3] == rock[3] + 45 + 8, "the fifth and the sixth after it on that line")
-check(misc[4] == solids[4] + 10 and misc[3] == gases[3], "the seventh on the next line, under the first box")
+check(rock[4] == solids[4] and rock[3] == solids[3] + 50 + 8 and misc[4] == solids[4] and misc[3] == rock[3] + 45 + 8, "the fifth and the sixth after it on that line")
 check(drawn("text", "Filter By Name...")[4] > misc[4], "the filter box under them")
 PC.panel_parts.usual.w = 480; step(3)
 gases, misc, unowned, merge = box("Gas"), box("Misc"), box("Show Unowned"), box("Merge Visual Variants")
-check(misc[4] == gases[4] and box("Solid")[4] == gases[4] and gases[4] == unowned[4] + 10 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "a wider panel: the two options on one line, and the label's seven boxes on the next")
+check(misc[4] == gases[4] and box("Solid")[4] == gases[4] and gases[4] == unowned[4] + 10 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "a wider panel: the two options on one line, and the label's six boxes on the next")
 PC.panel_parts.usual.w = nil; step(3)
 click = { match = "[x] Merge Visual Variants" }; step(2); click = nil
 check(settings["potion_cellar.merge_display"] == false and drawn("button", "[ ] Merge Visual Variants"), "a click on the last unticks it")
@@ -108,6 +106,8 @@ end
 -- (from here a taller screen and panel than the game's, so that every line of the list is in view)
 screen_ui = { 640, 480 }
 PC.panel_parts.usual.h = 435
+-- (Misc unticked for the type boxes: the empty containers it lists are tests/flask_lines.lua's)
+PC.set_box("show_misc", false)
 printed = {}
 PC.set_box("show_solids", false); step()
 check(settings["potion_cellar.show_solids"] == false and printed[#printed] == "Potion Cellar: Show Powders unticked" and drawn("button", "[ ] Powder"),
