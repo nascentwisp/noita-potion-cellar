@@ -14,6 +14,17 @@ function CellFactory_GetAllGases() return ids(GASES) end
 function CellFactory_GetAllSands() return ids(SANDS) end
 function CellFactory_GetType(id) for n, m in ipairs(ALL) do if m[1] == id then return n end end end
 function CellFactory_GetUIName(n) return ALL[n][2] end
+-- (both gases are ones a flask's reactions make: only such gases are listed)
+MATERIAL_FILES["data/materials.xml"] = [[
+<Materials>
+  <CellData name="oil" density="1" />
+  <CellData name="smoke_liquid" density="2" />
+  <CellData name="sand" liquid_sand="1" density="3" />
+  <CellData name="smoke" cell_type="gas" density="4" />
+  <CellData name="steam" cell_type="gas" density="5" />
+  <Reaction probability="50" input_cell1="oil" input_cell2="sand" output_cell1="smoke" output_cell2="steam" />
+</Materials>
+]]
 -- (Show Misc Items unticked: the empty containers' lines, which it also lists, are
 -- tests/flask_lines.lua's)
 settings["potion_cellar.show_misc"] = false

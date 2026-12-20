@@ -149,5 +149,5 @@ for line in (M.read(M.README) .. "\n"):gmatch("(.-)\r?\n") do
 end
 check(not missing, "each picture of the README's shared parts (" .. pictures .. ") is on the Workshop page" .. (missing and (": not " .. missing) or ""))
 -- the key that opens the cellar is said on both pages
-check(now:find("tilde", 1, true) and M.read(M.README):find("tilde", 1, true), "both pages name the tilde key, which opens the cellar")
+check(now:lower():find("tilde", 1, true) and M.read(M.README):lower():find("tilde", 1, true), "both pages name the tilde key, which opens the cellar")
 print("\nall checks passed")

@@ -599,6 +599,17 @@ end
 -- The game's material files: MATERIAL_FILES = { [path] = the file's text }; the files are
 -- listed in the order of their paths.
 MATERIAL_FILES = {}
+-- (the stand-in's own gas is one a flask's reactions make, as every gas the mod lists is: of
+-- two of its liquids. A test that gives "data/materials.xml" itself has its own reactions.)
+MATERIAL_FILES["data/materials.xml"] = [[
+<Materials>
+  <CellData name="magic_liquid_teleportation" density="1" />
+  <CellData name="cursed_liquid" density="2" />
+  <CellData name="magic_gas_hp_regeneration" cell_type="gas" density="3" />
+  <Reaction probability="50" input_cell1="magic_liquid_teleportation" input_cell2="cursed_liquid"
+    output_cell1="magic_gas_hp_regeneration" output_cell2="magic_gas_hp_regeneration" />
+</Materials>
+]]
 function ModMaterialFilesGet()
   local paths = {}
   for path in pairs(MATERIAL_FILES) do paths[#paths + 1] = path end

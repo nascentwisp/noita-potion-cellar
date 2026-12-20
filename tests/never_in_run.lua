@@ -13,6 +13,16 @@ function CellFactory_GetAllGases() return ids(GASES) end
 function CellFactory_GetAllSands() return {} end
 function CellFactory_GetType(id) for n, m in ipairs(ALL) do if m[1] == id then return n end end return -1 end
 function CellFactory_GetUIName(n) return ALL[n][2] end
+-- (a reaction here makes both steams, so it isn't for want of one that the trailer's has no
+-- line: a gas no reaction makes has none either, tests/gases_made.lua)
+MATERIAL_FILES["data/materials.xml"] = [[
+<Materials>
+  <CellData name="water" density="1" />
+  <CellData name="steam" cell_type="gas" density="2" />
+  <CellData name="steam_trailer" cell_type="gas" density="3" />
+  <Reaction probability="50" input_cell1="water" input_cell2="water" output_cell1="steam" output_cell2="steam_trailer" />
+</Materials>
+]]
 load_mod()
 print = function() end
 PC.text.substance.word = {}

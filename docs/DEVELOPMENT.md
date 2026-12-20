@@ -135,12 +135,18 @@ cellar's key, and while the cellar is open the panel's drawing. While the game i
 
 ## The list
 
-`files/substances.lua` makes the lines once a run: the game's three lists
-(`CellFactory_GetAllLiquids`, `GetAllSands`, `GetAllGases`, each with `false, false`), then
-what the material files' reactions make of them inside a flask (`PC.reaction_products`:
-solids such as rock, and the materials tagged `[fire]`), then any material a carried flask or
-the saved amounts are found to hold (`PC.substance_know`). `PC.NEVER_IN_RUN` names what is
-left out of the first two because nothing in a run makes it.
+`files/substances.lua` makes the lines once a run: the game's liquids and powders
+(`CellFactory_GetAllLiquids`, `GetAllSands`, each with `false, false`), then what the
+material files' reactions make of them inside a flask (`PC.reaction_products`: solids such
+as rock, the materials tagged `[fire]`, and gases), then any material a carried flask or the
+saved amounts are found to hold (`PC.substance_know`). Of the game's gases
+(`CellFactory_GetAllGases`) only the ones among those products are listed: no item of the
+game's takes a gas up and no script of its fills a flask with one, so a reaction inside a
+flask is the one way a gas comes to be in one. On the game's own files that leaves out
+`rainbow_gas`, `smoke_explosion` and `smoke_magic`, which only effects give off
+(tests/gases_made.lua). Every liquid and powder is listed: the chest's flask of a random
+material (`potion_random_material.lua`) draws from the same two lists. `PC.NEVER_IN_RUN`
+names what is left out besides because nothing in a run makes it.
 
 `files/materials.lua` reads the material files (`ModMaterialFilesGet`,
 `ModTextFileGetContent`) and holds two materials alike when every property is written the
@@ -323,6 +329,8 @@ there. Commit that file, put the Workshop link in the README, and run it again w
 
 Behaviour stays on this list until it has been seen working in the game.
 
+- [ ] Browse Collection without Unicorn Farts and the two smokes no reaction makes, and
+  with them again in a run whose cellar holds some.
 - [ ] A flask holding a solid or a fire: stored, mixed, and what the game does with a mixed
   one thrown, poured or drunk.
 - [ ] A held item stored: the game told to hold another first.

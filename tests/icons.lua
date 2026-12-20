@@ -19,6 +19,7 @@ MATERIAL_FILES["data/materials.xml"] = [[
   <CellData name="gunpowder" density="5" wang_color="ff232324" > <Graphics texture_file="mods/other/gunpowder.png" color="ffb89e57" /> </CellData>
   <CellDataChild _parent="sand" name="gunpowder_explosive" wang_color="fff7bb43" />
   <CellData name="magic_liquid_teleportation" density="7" wang_color="not a colour" />
+  <Reaction probability="50" input_cell1="alcohol" input_cell2="oil" output_cell1="magic_gas_hp_regeneration" output_cell2="oil" />
 </Materials>
 ]]
 -- (Show Misc Items unticked: the empty containers' lines, which it also lists, are

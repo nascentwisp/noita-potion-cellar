@@ -8,6 +8,8 @@ Not released yet.
 
 - With the Cellar open the camera no longer moves with the mouse, as it doesn't with the
   inventory open: it settles on the player and stays there.
+- Browse Collection no longer lists three gases that nothing in the game can put in a
+  flask: Unicorn Farts and two of the smokes.
 - An item taken back out of the Cellar is shown in your hand. One kept since before the
   game was last started was held but not shown: the hand looked empty.
 

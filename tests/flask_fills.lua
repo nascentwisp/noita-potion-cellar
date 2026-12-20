@@ -15,6 +15,8 @@ MATERIAL_FILES["data/materials.xml"] = [[
   <CellData name="sand" density="2" wang_color="ffebcd00" > <Graphics texture_file="data/materials_gfx/sand.png" color="ffb89e57" /> </CellData>
   <CellData name="gunpowder" density="2" wang_color="ff232324" > <Graphics texture_file="data/materials_gfx/sand.png" color="ff445566" /> </CellData>
   <CellDataChild _parent="sand" name="gunpowder_explosive" wang_color="fff7bb43" />
+  <CellData name="magic_gas_hp_regeneration" cell_type="gas" density="3" />
+  <Reaction probability="50" input_cell1="water" input_cell2="water" output_cell1="magic_gas_hp_regeneration" output_cell2="water" />
 </Materials>
 ]]
 -- (the stand-in's powders are sand, bone, gunpowder and gunpowder_explosive: these scripts

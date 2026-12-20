@@ -58,7 +58,7 @@ Mix Potions and Manage Items show your four item slots under the list.
 
 ## Browse Collection
 
-The list has every liquid, powder and gas in the game, the solids and fires that reactions
+The list has every liquid and powder in the game, the gases, solids and fires that reactions
 inside a flask can make of them, the six kinds of empty container, and the game's items.
 
 - A substance's number is how much the cellar has, as a percentage of a full Potion, a
@@ -77,8 +77,11 @@ inside a flask can make of them, the six kinds of empty container, and the game'
 - With nothing to list it says why: "All Items Hidden" when the options or the filter box hide
   everything, "No items in the Cellar" when there is nothing to show.
 
-One material is left out because nothing in a run makes it: the steam of the game's trailer.
-It is listed if a flask is ever found holding some.
+A few gases are left out because nothing in a run can put them in a flask. The game takes
+no gas up into one, so a gas is only ever in a flask by a reaction inside it, and no reaction
+makes Unicorn Farts or two of the game's smokes (the ones explosions and magic give off). The
+steam of the game's trailer is left out too: nothing in a run makes it. Each is listed if a
+flask is ever found holding some.
 
 ## Names
 

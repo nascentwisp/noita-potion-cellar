@@ -1,7 +1,12 @@
 -- Potion Cellar: the game's substances: every liquid, powder and gas, with the name the game
 -- shows for it: the lines of the panel's list (how much the cellar has of each is
 -- files/cellar.lua's). (Gases are here though nothing in the game takes one up into a flask:
--- a liquid's gas is looked for beside it; asked for in play, when Healium wasn't in the list.)
+-- a liquid's gas is looked for beside it; asked for in play, when Healium wasn't in the list.
+-- Only the gases a flask's reactions can make of the liquids and powders, though (chosen in
+-- play too): reactions are the one way a gas comes to be in a flask (read in the game's
+-- files: no item takes a gas up, no script fills a flask with one), so a gas no reaction
+-- makes could never be owned. In the game's own files those are Unicorn Farts and two of
+-- the smokes, which only effects give off.)
 -- And what a flask can come to hold besides (asked for in play, when a flask of lava and
 -- Greed Cursed Liquid had turned to cursed rock): the game runs its reactions inside a flask,
 -- so the list also has every material those can make of the others (PC.reaction_products,
@@ -242,11 +247,16 @@ local function read()
 	end
 	add("liquid", CellFactory_GetAllLiquids(false, false))
 	add("powder", CellFactory_GetAllSands(false, false))
-	add("gas", CellFactory_GetAllGases(false, false))
-	-- what the game's reactions can make of those, and what was found in a flask
-	local listed = {}
+	-- what the game's reactions can make of those: of the game's gases the ones among it
+	-- (the header has why), then the rest, and what was found in a flask
+	local listed, made = {}, {}
 	for i, s in ipairs(found) do listed[i] = s.id end
-	for _, id in ipairs(PC.reaction_products(listed)) do add(kind_of(id), { id }) end
+	local products = PC.reaction_products(listed)
+	for _, id in ipairs(products) do made[id] = true end
+	for _, id in ipairs(CellFactory_GetAllGases(false, false) or {}) do
+		if made[id] then add("gas", { id }) end
+	end
+	for _, id in ipairs(products) do add(kind_of(id), { id }) end
 	for _, id in ipairs(extra) do add(kind_of(id), { id }, true) end
 	for _, group in pairs(by_name) do
 		if #group > 1 then tell_apart(group) end
