@@ -116,7 +116,7 @@ T.panel = {
 	-- digit 6)
 	infinite = "∞",
 	-- there, a container's tooltip: its name (the flask's and the pouch's are the game's own
-	-- names for them), and under it how much it holds when that isn't what a flask holds
+	-- names for them), and under it how much it holds, on every one but the flask
 	-- ({percent}: of a flask's hundred). The names are also in the Mix button and in the
 	-- tooltips below
 	container = {

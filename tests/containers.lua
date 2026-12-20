@@ -125,8 +125,8 @@ end
 local tips = {}
 for n = 1, #store_containers() do tips[n] = tip_of(n) end
 check(not drawn("text", "Alchemist's Flask") and not drawn("text", "Jar") and not drawn("text", "Beer Bottle"), "no name beside a picture (asked for in play): it is in the tooltip")
-check(table.concat(tips, ", ") == "Potion Flask / Selected, Powder Pouch / Holds 150% of a potion / Materials inside do not react / Click to use, Alchemist's Flask / Holds 50% of a potion / The cellar has none, Jar / The cellar has none, Beer Bottle / The cellar has none, Cocktail Flask / Holds 40% of a potion / Materials inside do not react / The cellar has none",
-  "each has a tooltip (asked for in play): its name, what it holds when that isn't a flask's, for the cocktail that the game runs no reactions in it (asked for in play), and whether a click chooses it: " .. table.concat(tips, ", "))
+check(table.concat(tips, ", ") == "Potion Flask / Selected, Powder Pouch / Holds 150% of a potion / Materials inside do not react / Click to use, Alchemist's Flask / Holds 50% of a potion / The cellar has none, Jar / Holds 100% of a potion / The cellar has none, Beer Bottle / Holds 100% of a potion / The cellar has none, Cocktail Flask / Holds 40% of a potion / Materials inside do not react / The cellar has none",
+  "each has a tooltip (asked for in play): its name, what it holds (asked for in play: the jar's and the beer bottle's too, not the flask's), for the cocktail that the game runs no reactions in it (asked for in play), and whether a click chooses it: " .. table.concat(tips, ", "))
 check(not tip_game and tip_top >= 7 and tip_above,
   "the mod's own tooltip, right above the container's own cell (asked for in play: the second row's read as the first row's from above the first row), so all of it is on the screen (seen in play: the game's own went down from the cell, the cocktail's off the screen's bottom): the highest line at " .. tip_top)
 local first = store_containers()[1]
@@ -188,7 +188,7 @@ step(2)
 local HALF = "cccccc"
 check(cells() == "potion x 2#" .. GOLD .. ", potion_alchemist x 1#" .. HALF .. " faded, jar x 0#" .. GREY .. " faded, bottle x 1#" .. HALF .. " faded, potion x 1#" .. HALF .. " faded",
   "the count has them now: the ones a click would choose half dimmed, the jar still dimmed more (the cocktail's picture is the flask's, as in the game): " .. cells())
-for n, c in ipairs((store_containers())) do if c.kind == "bottle" then check(c.picture[5] == 0.65 and tip_of(n) == "Beer Bottle / Click to use", "(half: 0.65; its tooltip: its name, and that a click chooses it)") end end
+for n, c in ipairs((store_containers())) do if c.kind == "bottle" then check(c.picture[5] == 0.65 and tip_of(n) == "Beer Bottle / Holds 100% of a potion / Click to use", "(half: 0.65; its tooltip: its name, and that a click chooses it)") end end
 local bottle_cell
 for _, c in ipairs((store_containers())) do if c.kind == "bottle" then bottle_cell = c end end
 mouse_at_ui(bottle_cell.picture[3] + 16, bottle_cell.picture[4] + 16); step(2)

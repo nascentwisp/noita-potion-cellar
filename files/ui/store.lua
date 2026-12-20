@@ -80,12 +80,12 @@ local function count_parts(kind, change, color)
 end
 local function count_width(gui, kind, change) return List.changed_width(gui, count_parts(kind, change)) end
 
--- A container's tooltip: its name, then the lines under it: how much it holds when that isn't
--- what a flask holds, then, for one the game runs no reactions in (PC.NO_REACTIONS: the
+-- A container's tooltip: its name, then the lines under it: how much it holds, on all but the
+-- flask (asked for in play: the jar and the beer bottle too, which hold what a flask does), then, for one the game runs no reactions in (PC.NO_REACTIONS: the
 -- cocktail and the pouch), that it doesn't, then last (whether a click chooses it), or nil.
 local function container_tip(kind, last)
 	local lines = {}
-	if PC.CAPACITY[kind] ~= PC.MEASURE then
+	if kind ~= "flask" then
 		lines[#lines + 1] = PC.fill(T.container_holds, { percent = math.floor(PC.CAPACITY[kind] * 100 / PC.MEASURE + 0.5) })
 	end
 	if PC.NO_REACTIONS[kind] then lines[#lines + 1] = T.container_no_reactions end

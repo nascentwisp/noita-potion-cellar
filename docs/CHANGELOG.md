@@ -14,6 +14,7 @@ Not released yet.
   and the flasks are in the order Potion Flask, Powder Pouch, Alchemist's Flask, Jar, Beer
   Bottle, Cocktail Flask.
 - The Powder Pouch's tooltip says that nothing reacts inside it, as the Cocktail Flask's does.
+- The Jar's and the Beer Bottle's tooltips say how much they hold, as the others' do.
 
 ## 1.0.0
 
