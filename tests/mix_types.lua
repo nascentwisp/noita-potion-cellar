@@ -1,7 +1,9 @@
 -- The Mix Potions page's "Filter By Type:" line (asked for in play: Browse Collection's, without
--- Misc, which that page doesn't list): Gas, Fire, Liquid, Powder, Solid, the same boxes and
--- settings as Browse Collection's, so a box unticked on one page is unticked on the other. The
--- page has no other boxes; Manage Items has none.
+-- Misc, which that page doesn't list): Gas, Fire, Liquid, Powder, Solid, kept for each page
+-- (asked for in play): settings of their own, mix_show_gases and so on, ticked to begin with
+-- whatever Browse Collection's say. A type shortcut acts on Mix Potions' box while that page
+-- is shown, otherwise on Browse Collection's. The page has no other boxes; Manage Items has
+-- none.
 dofile("tests/support/stubs.lua")
 MATERIAL_FILES["data/materials.xml"] = [[
 <Materials>
@@ -29,9 +31,9 @@ PC.panel_parts.usual.w = 300
 screen_ui = { 640, 1400 }
 PC.panel_parts.usual.h = 1355
 settings["potion_cellar.page"] = "mix"
--- (Fire and Solid ticked, as they begin in the game: the stand-in has them unticked)
-settings["potion_cellar.show_fire"] = true
-settings["potion_cellar.show_static"] = true
+-- (Browse Collection's Fire and Solid unticked, as the stand-in has them, and its Gas: Mix
+-- Potions' own are ticked)
+settings["potion_cellar.show_gases"] = false
 globals["potion_cellar_amounts"] = "oil=1000;sand=1307;water=658"
 globals["potion_cellar_empties"] = "2,1"
 tap(KEY_CELLAR)
@@ -42,15 +44,25 @@ check(drawn("text", PC.text.panel.show) ~= nil and not drawn("text", PC.text.pan
 check(owned_line("Water") and owned_line("Oil") and owned_line("Sand"), "all ticked: every material there is some of")
 
 click = { match = "[x] Powder" }; step(2); click = nil
-check(settings["potion_cellar.show_solids"] == false and drawn("button", "[ ] Powder"), "a click unticks Powder: its setting, the same as Browse Collection's")
+check(settings["potion_cellar.mix_show_solids"] == false and settings["potion_cellar.show_solids"] ~= false and drawn("button", "[ ] Powder"), "a click unticks Powder: Mix Potions' own setting, not Browse Collection's")
 check(owned_line("Water") and owned_line("Oil") and not owned_line("Sand"), "the powders are gone from the list, the liquids stay")
 
 PC.set_page("view"); step(2)
-check(drawn("button", "[ ] Powder") and drawn("button", "[x] Misc") and drawn("button", "[x] Show Unowned"), "Browse Collection: Powder unticked there too, with its own Misc and Display Options")
-PC.set_box("show_solids", true); PC.set_box("show_liquids", false); step()
+check(drawn("button", "[x] Powder") and drawn("button", "[ ] Gas") and drawn("button", "[x] Misc") and drawn("button", "[x] Show Unowned") and owned_line("Sand"),
+  "Browse Collection: its own boxes, Powder still ticked, Gas unticked, with Misc and Display Options")
+-- a shortcut acts on the page shown's box
+local KEY_G = 10 -- (the game's code for G)
+settings["potion_cellar.key_show_liquids"] = tostring(KEY_G)
+tap(KEY_G); step(2)
+check(settings["potion_cellar.show_liquids"] == false and settings["potion_cellar.mix_show_liquids"] ~= false, "Browse Collection shown: the Liquids shortcut unticks its box")
 PC.set_page("mix"); step(2)
-check(drawn("button", "[x] Powder") and drawn("button", "[ ] Liquid") and owned_line("Sand") and not owned_line("Water") and not owned_line("Oil"),
-  "and back on Mix Potions: as Browse Collection left them")
+check(drawn("button", "[ ] Powder") and drawn("button", "[x] Liquid") and drawn("button", "[x] Gas") and owned_line("Water") and not owned_line("Sand"),
+  "and back on Mix Potions: its own boxes as it left them")
+tap(KEY_G); step(2)
+check(settings["potion_cellar.mix_show_liquids"] == false and settings["potion_cellar.show_liquids"] == false and drawn("button", "[ ] Liquid"), "Mix Potions shown: the shortcut unticks Mix Potions' box")
+PC.set_page("retrieve"); step(2)
+tap(KEY_G); step(2)
+check(settings["potion_cellar.show_liquids"] == true and settings["potion_cellar.mix_show_liquids"] == false, "Manage Items shown: Browse Collection's")
 
 PC.set_page("retrieve"); step(2)
 check(boxes() == "", "Manage Items: no boxes: " .. boxes())

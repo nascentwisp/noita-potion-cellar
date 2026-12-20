@@ -54,8 +54,13 @@ local ACTIONS = {
 		PC.save_cellar()
 	end,
 }
+-- (a type box's shortcut acts on the page shown's box: Mix Potions' own there, otherwise
+-- Browse Collection's, PC.page_box)
 for _, box in ipairs(PC.BOXES) do
-	ACTIONS[box] = function() PC.set_box(box, not PC.box(box)) end
+	ACTIONS[box] = function()
+		local id = PC.page_box(box)
+		PC.set_box(id, not PC.box(id))
+	end
 end
 
 local was_down = {}   -- shortcut id -> its key was down last frame

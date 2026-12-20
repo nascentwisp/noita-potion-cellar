@@ -3,7 +3,7 @@
 -- search box and the boxes); this file tells it the cellar's part: in the title bar the
 -- pages' names and the count, the Browse Collection page's boxes (asked for in play: "Show
 -- Unowned", "Merge Visual Variants", then "Show Gases", "Show Liquids", "Show Powders", "Show
--- Misc Items"; Mix Potions the type boxes but Misc; Manage Items none), the filter box under them, the list (list.lua),
+-- Misc Items"; Mix Potions type boxes of its own but Misc; Manage Items none), the filter box under them, the list (list.lua),
 -- and under the list, at the panel's bottom (asked for in play), the page's own lines
 -- (pages.lua).
 
@@ -37,10 +37,14 @@ W.Z_PANEL_USUAL = -1100
 -- The boxes' widget IDs (the kit's are below 800; the list's are from 3000).
 W.ID.SHOW_LIQUIDS, W.ID.SHOW_SOLIDS, W.ID.MERGE_DISPLAY, W.ID.SHOW_UNOWNED = 2100, 2101, 2102, 2104
 W.ID.SHOW_GASES, W.ID.SHOW_MISC, W.ID.SHOW_STATIC, W.ID.SHOW_FIRE = 2105, 2106, 2107, 2108
+-- (and Mix Potions' own type boxes)
+W.ID.MIX_GASES, W.ID.MIX_FIRE, W.ID.MIX_LIQUIDS, W.ID.MIX_SOLIDS, W.ID.MIX_STATIC = 2110, 2111, 2112, 2113, 2114
 -- (a box that says what is listed has its short name, after the line's label "Filter By Type:")
-local function a_box(id, setting, group, disabled)
-	return { id = id, name = PC.text.panel.show_box[setting] or PC.text.name[setting], group = group, on = function() return PC.box(setting) end,
-		set = function(player, on) PC.set_box(setting, on) end, disabled = disabled }
+-- (setting: the box's setting, its name's; kept: another to keep it in, Mix Potions' own)
+local function a_box(id, setting, group, disabled, kept)
+	kept = kept or setting
+	return { id = id, name = PC.text.panel.show_box[setting] or PC.text.name[setting], group = group, on = function() return PC.box(kept) end,
+		set = function(player, on) PC.set_box(kept, on) end, disabled = disabled }
 end
 
 -- The Browse Collection page's boxes, in the order asked for in play: how things are listed, then
@@ -66,8 +70,16 @@ VIEW_BOXES[1].label = PC.text.panel.options
 VIEW_BOXES[3].label = PC.text.panel.show
 -- The boxes of the page shown: the kit draws the ones in this list, which is filled anew
 -- before each frame's drawing (files/game.lua). Mix Potions has the "Filter By Type:" line
--- without Misc (asked for in play), the same boxes, so the same settings; Manage Items none.
-local MIX_BOXES = { VIEW_BOXES[3], VIEW_BOXES[4], VIEW_BOXES[5], VIEW_BOXES[6], VIEW_BOXES[7] }
+-- without Misc (asked for in play), boxes of its own kept apart from Browse Collection's (also
+-- asked for in play: PC.MIX_BOXES, files/core.lua); Manage Items none.
+local MIX_BOXES = {
+	a_box(W.ID.MIX_GASES, "show_gases", "what", nil, "mix_show_gases"),
+	a_box(W.ID.MIX_FIRE, "show_fire", "what", nil, "mix_show_fire"),
+	a_box(W.ID.MIX_LIQUIDS, "show_liquids", "what", nil, "mix_show_liquids"),
+	a_box(W.ID.MIX_SOLIDS, "show_solids", "what", nil, "mix_show_solids"),
+	a_box(W.ID.MIX_STATIC, "show_static", "what", nil, "mix_show_static"),
+}
+MIX_BOXES[1].label = PC.text.panel.show
 local boxes = {}
 function PC.page_boxes()
 	for i = #boxes, 1, -1 do boxes[i] = nil end

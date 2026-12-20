@@ -90,8 +90,9 @@ T.key = {
 }
 for _, box in ipairs({ "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }) do
 	-- (the type boxes but Misc are on Mix Potions too)
-	local pages = (box == "show_unowned" or box == "merge_display" or box == "show_misc") and "the Browse Collection page" or "the Mix Potions and Browse Collection pages"
-	T.key[box] = { name = T[box].name, tip = "Triggers '" .. T[box].name .. "' on " .. pages }
+	local both = not (box == "show_unowned" or box == "merge_display" or box == "show_misc")
+	T.key[box] = { name = T[box].name, tip = both and "Triggers '" .. T[box].name .. "' on Mix Potions if shown, else on Browse Collection"
+		or "Triggers '" .. T[box].name .. "' on the Browse Collection page" }
 end
 
 -- Keyboard shortcuts (Spellbook's, for this mod) -----------------------------------------------
@@ -255,6 +256,12 @@ mod_settings =
 		hidden = true,
 		scope = MOD_SETTING_SCOPE_RUNTIME,
 	},
+	-- (Mix Potions' own type boxes, kept apart from Browse Collection's: asked for in play)
+	{ id = "mix_show_gases", ui_name = T.show_gases.name, ui_description = T.show_gases.tip, value_default = true, hidden = true, scope = MOD_SETTING_SCOPE_RUNTIME },
+	{ id = "mix_show_fire", ui_name = T.show_fire.name, ui_description = T.show_fire.tip, value_default = true, hidden = true, scope = MOD_SETTING_SCOPE_RUNTIME },
+	{ id = "mix_show_liquids", ui_name = T.show_liquids.name, ui_description = T.show_liquids.tip, value_default = true, hidden = true, scope = MOD_SETTING_SCOPE_RUNTIME },
+	{ id = "mix_show_solids", ui_name = T.show_solids.name, ui_description = T.show_solids.tip, value_default = true, hidden = true, scope = MOD_SETTING_SCOPE_RUNTIME },
+	{ id = "mix_show_static", ui_name = T.show_static.name, ui_description = T.show_static.tip, value_default = true, hidden = true, scope = MOD_SETTING_SCOPE_RUNTIME },
 	{
 		-- the space around and between what the panel holds (files/kit/panel.lua: PAD). The
 		-- slider gives fractions; the panel takes the nearest whole number

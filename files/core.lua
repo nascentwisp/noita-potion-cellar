@@ -71,6 +71,16 @@ PC.BOXES = { "show_unowned", "merge_display", "show_gases", "show_fire", "show_l
 -- (how each is until it is changed, as settings.lua has it: all ticked, the settings in use
 -- in play when they were made the usual ones, asked for in play)
 PC.BOX_USUAL = { show_gases = true, show_liquids = true, show_solids = true, show_static = true, show_fire = true, show_misc = true, show_unowned = true, merge_display = true }
+-- The Mix Potions page has the type boxes but Misc, kept apart from Browse Collection's (asked
+-- for in play): settings of their own, "mix_" and the box's setting, ticked to begin with.
+PC.MIX_BOXES = { show_gases = true, show_fire = true, show_liquids = true, show_solids = true, show_static = true }
+for box in pairs(PC.MIX_BOXES) do PC.BOX_USUAL["mix_" .. box] = true end
+-- (a box's setting by its name on the page shown: Mix Potions' own there, Browse Collection's
+-- on the other pages)
+function PC.page_box(box)
+	if PC.page() == "mix" and PC.MIX_BOXES[box] then return "mix_" .. box end
+	return box
+end
 function PC.box(id)
 	local on = PC.setting(id)
 	if on == nil then return PC.BOX_USUAL[id] end
@@ -78,23 +88,25 @@ function PC.box(id)
 end
 function PC.set_box(id, on)
 	PC.set_setting(id, on)
-	PC.log(PC.text.name[id] .. (on and " ticked" or " unticked"))
-	PC.message(PC.fill(on and PC.text.message.ticked or PC.text.message.unticked, { box = PC.text.name[id] }))
+	local name = PC.text.name[(id:gsub("^mix_", ""))]
+	PC.log(name .. (id:find("^mix_") and " (Mix Potions)" or "") .. (on and " ticked" or " unticked"))
+	PC.message(PC.fill(on and PC.text.message.ticked or PC.text.message.unticked, { box = name }))
 end
 
 -- What the page shown lists, in the boxes' terms: on the Browse Collection page, as its boxes say.
 -- The Mix page lists as if "Show Unowned" and the Merge box were unticked, with the kinds of
--- material its "Filter By Type:" boxes say, the same boxes as Browse Collection's, without
--- Misc (asked for in play); pick is then true: its lines are sliders. The Retrieve page lists
+-- material its own "Filter By Type:" boxes say, Browse Collection's without Misc (asked for
+-- in play); pick is then true: its lines are sliders. The Retrieve page lists
 -- the misc items only.
 -- (One table, filled anew each time it is asked for.)
 local view = {}
-PC.MIX_BOXES = { show_gases = true, show_fire = true, show_liquids = true, show_solids = true, show_static = true }
 function PC.view()
 	local page = PC.page()
 	view.page, view.pick = page, page == "mix"
 	for _, box in ipairs(PC.BOXES) do
-		if page == "view" or (page == "mix" and PC.MIX_BOXES[box]) then view[box] = PC.box(box) else view[box] = false end
+		if page == "view" then view[box] = PC.box(box)
+		elseif page == "mix" and PC.MIX_BOXES[box] then view[box] = PC.box("mix_" .. box)
+		else view[box] = false end
 	end
 	if page == "retrieve" then view.show_misc = true end
 	return view

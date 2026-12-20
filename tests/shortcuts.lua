@@ -34,7 +34,7 @@ for _, s in ipairs(env.mod_settings) do
   if BOXES[tostring(s.id):gsub("^key_", "")] and tostring(s.id):find("^key_") then
     -- (the type boxes but Misc are on Mix Potions too: tests/mix_types.lua)
     local both = ({ key_show_gases = true, key_show_fire = true, key_show_liquids = true, key_show_solids = true, key_show_static = true })[s.id]
-    tips_ok = tips_ok and s.ui_description == "Triggers '" .. s.ui_name .. "' on the " .. (both and "Mix Potions and Browse Collection pages" or "Browse Collection page")
+    tips_ok = tips_ok and s.ui_description == "Triggers '" .. s.ui_name .. (both and "' on Mix Potions if shown, else on Browse Collection" or "' on the Browse Collection page")
   end
 end
 check(seen == 8 and all_hidden, "the eight boxes' settings are there, ticked to begin with, and hidden from the menu")
