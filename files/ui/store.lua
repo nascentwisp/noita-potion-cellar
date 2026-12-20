@@ -82,7 +82,7 @@ local function count_width(gui, kind, change) return List.changed_width(gui, cou
 
 -- A container's tooltip: its name, then the lines under it: how much it holds when that isn't
 -- what a flask holds, then, for one the game runs no reactions in (PC.NO_REACTIONS: the
--- cocktail), that it doesn't, then last (on Mix Potions: whether a click chooses it), or nil.
+-- cocktail and the pouch), that it doesn't, then last (on Mix Potions: whether a click chooses it), or nil.
 local function container_tip(kind, last)
 	local lines = {}
 	if PC.CAPACITY[kind] ~= PC.CAPACITY[PC.FILLED_AS[kind]] then

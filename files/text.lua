@@ -132,7 +132,7 @@ T.panel = {
 	},
 	container_holds = "Holds {percent}% of a potion",
 	-- and after that, in the tooltip of a container the game runs no reactions in (the cocktail
-	-- flask: what is mixed in one stays as it is)
+	-- flask and the powder pouch: what is mixed in one stays as it is)
 	container_no_reactions = "Materials inside do not react",
 	-- the tooltip of a slot's button with a flask or a pouch in it (the mouse on it), above the
 	-- slot: its first line, the container's name ({container}: as above) and how full it is, of what

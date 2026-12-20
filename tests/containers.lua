@@ -125,7 +125,7 @@ check(table.concat(tips, ", ") == "Potion Flask / Selected, Jar / The cellar has
 check(not tip_game and tip_top >= 7 and tip_above,
   "the mod's own tooltip, right above the container's own cell (asked for in play: the second row's read as the first row's from above the first row), so all of it is on the screen (seen in play: the game's own went down from the cell, the cocktail's off the screen's bottom): the highest line at " .. tip_top)
 PC.set_page("mix_pouch"); step(2)
-check(cells() == "pouch x 1" and tip_of(1) == "Powder Pouch", "Mix Powders: the pouch alone, nothing to choose, its tooltip its name (it is drawn nowhere else)")
+check(cells() == "pouch x 1" and tip_of(1) == "Powder Pouch / Materials inside do not react", "Mix Powders: the pouch alone, nothing to choose, its tooltip its name and that the game runs no reactions in it (asked for in play): " .. tostring(tip_of(1)))
 PC.set_page("mix_flask"); step(2)
 local first = store_containers()[1]
 check(first.picture.sx == 2 and first.outline.sx == 2 and first.count_widget[3] == first.picture[3] + 32 + 4 and first.count_widget[4] == first.picture[4] + 13 - PC.widgets.TEXT_TOP,

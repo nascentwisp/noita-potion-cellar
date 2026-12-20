@@ -6,7 +6,7 @@
 dofile("data/scripts/lib/mod_settings.lua")
 
 -- The mod's version, the same as in files/version.lua (tests/panel.lua checks they agree).
-local VERSION = "1.0.0"
+local VERSION = "1.0.1"
 
 local mod_id = "potion_cellar"
 
