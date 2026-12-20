@@ -279,6 +279,11 @@ restart the game.
   copy first, `-Restore` puts Steam's back). With no switch it says which copy is enabled.
 - `dev/sync_kit.sh` brings the panel kit over.
 - `dev/make_zip.ps1` makes `dev/potion_cellar.zip`, the mod for installing by hand.
+- `python dev/make_preview.py` remakes `workshop_preview_image.png`: the screenshot
+  (`dev/preview/screenshot.png`, the whole game at 1920x1080) with the title in a strip under
+  it, the panel leaving no room for one in the picture. The title is drawn by the sister
+  mod's `dev/title/make_title.py`, so its folder has to be beside this one.
+  `--new-screenshot` takes a 3840x2160 screenshot and keeps it at half size.
 - `luajit dev/workshop_description.lua` makes the Workshop page's text from `WORKSHOP.md`
   and the part of `README.md` between `<!-- shared: features -->` and `<!-- /shared -->`.
 
