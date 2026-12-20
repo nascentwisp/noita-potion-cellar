@@ -49,8 +49,9 @@ Mix Potions and Manage Items show your four item slots under the list.
 - Never stored: wands (the flute and the kantele among them), the Sampo, a carried potion
   mimic, and an item another mod is still handling.
 - An empty slot can be clicked to select it: the next item you mix or retrieve goes there.
-  Until you choose one the first free slot is selected, and storing an item doesn't move the
-  selection to the slot it leaves.
+  Until you choose one the first free slot is selected. While the selected slot holds an
+  item, the first free one is selected instead. Storing an item never moves the selection
+  to the slot it leaves.
 
 ## Browse Collection
 

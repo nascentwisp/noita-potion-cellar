@@ -102,5 +102,20 @@ check(slots() == "item@3" and PC.target_slot(PLAYER) == 1, "the potion stored: t
 PC.empties.flask = 1
 PC.make(PLAYER); step()
 check(slots() == "flask@1 item@3", "and a potion made goes there: " .. slots())
+-- The same with a slot chosen (reported from play, the log: the first slot clicked, a potion
+-- made there, the second then selected; the potion stored, the first was selected again):
+-- storing leaves the selected slot as it is shown.
+gone = {}
+for _, e in ipairs(ents[INV_QUICK].children) do if not EntityHasTag(e, "wand") and e ~= other then gone[#gone + 1] = e end end
+for _, e in ipairs(gone) do EntityKill(e) end
+step()
+PC.chosen_slot = 0
+PC.empties.flask = 1
+PC.make(PLAYER); step()
+local made = nil
+for _, e in ipairs(ents[INV_QUICK].children) do if e ~= other and not EntityHasTag(e, "wand") then made = e end end
+check(slots() == "flask@0 item@3" and PC.target_slot(PLAYER) == 1, "(the first slot chosen, a potion made there: the second is selected: " .. slots() .. ")")
+PC.store(PLAYER, made); step(2)
+check(slots() == "item@3" and PC.target_slot(PLAYER) == 1, "the potion stored: the second is still selected, not the chosen first it left: " .. tostring(PC.target_slot(PLAYER)))
 PC.chosen_slot = nil
 io.write("all checks passed\n")

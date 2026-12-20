@@ -349,9 +349,10 @@ end
 function PC.store(player, which)
 	local found, why = PC.to_store(player, which)
 	if not found then PC.message(why) return end
-	-- (the selected slot stays as it is: with none chosen it is the first free one, and a slot
-	-- this empties would otherwise become it; reported from play)
-	if PC.chosen_slot == nil then PC.chosen_slot = PC.target_slot(player) end
+	-- (the selected slot stays as it is shown: the slot this empties would otherwise become it,
+	-- being the first free one or the chosen one an item was in; reported from play. With no
+	-- slot free none is shown, and a slot chosen is kept)
+	PC.chosen_slot = PC.target_slot(player) or PC.chosen_slot
 	local inv2, quick = PC.inventory2(player), quick_inventory(player)
 	local held = inv2 and ComponentGetValue2(inv2, "mActiveItem")
 	local going = {}
