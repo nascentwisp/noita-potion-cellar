@@ -7,7 +7,7 @@
 --     "Includes:" and each of them on a line of its own, indented, with its id or file;
 --   * anywhere in the line's cell, up to the grid's lines, so that there is no place between
 --     two cells with no tooltip (asked for in play);
---   * on the Retrieve Misc Items page, a stored item with something of its own that its line
+--   * on the Manage Misc Items page, a stored item with something of its own that its line
 --     doesn't say: its name, then "Next Retrieved:" and that of the one a click gives back (a
 --     runestone on or off, how often an orb was kicked, the crystal key's description, what a
 --     kept flask holds). With everything unlimited, what a new one from the game's file has.
@@ -185,7 +185,7 @@ check(tip_on("Kuu") == "Kuu|(moon, moon_of_another_mod)",
   "one kept from another file than the game's for its line: both on one line, the game's first (seen in play: Notes On Grand Alchemy, five of the game's files, had five lines): " .. tostring(tip_on("Kuu")))
 check(tip_on("Potion") == nil, "a kept item made from no file (here a flask of another look the stand-in makes so): none, its name being whole")
 
-click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
+click = { match = "( ) Manage Misc Items" }; step(3); click = nil
 check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Next Retrieved:\n" .. I .. "Inactive",
   "the runestones: their name, then Next Retrieved: and the state of the one a click gives back, the last one kept (off)")
 local w = drawn("text", "Runestone Of Weight")

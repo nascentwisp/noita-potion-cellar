@@ -324,7 +324,7 @@ function PC.item_give(key)
 	return gives[key]
 end
 
--- What a stored item has of its own that its line doesn't say: for the Retrieve Misc Items
+-- What a stored item has of its own that its line doesn't say: for the Manage Misc Items
 -- page's tooltip, of the one a click gives back (asked for in play: copies of an item are one
 -- line, and can differ). Read in the game's files (the build of 2025-02-27):
 --   * a runestone is on or off: its variable "active", switched by a kick

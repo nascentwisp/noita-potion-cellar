@@ -7,7 +7,7 @@ something goes wrong. The short version is the [README](../README.md); how the c
 Contents: [The idea](#the-idea) · [Opening the cellar](#opening-the-cellar) ·
 [Storing items](#storing-items) · [Browse Cellar](#browse-cellar) · [Names](#names) ·
 [Containers](#containers) · [Mix Potions](#mix-potions) ·
-[Retrieve Misc Items](#retrieve-misc-items) · [Keyboard shortcuts](#keyboard-shortcuts) ·
+[Manage Misc Items](#manage-misc-items) · [Keyboard shortcuts](#keyboard-shortcuts) ·
 [Messages](#messages) · [Settings](#settings) · [Saving](#saving) · [Other mods](#other-mods) ·
 [Troubleshooting](#troubleshooting) · [Reporting a problem](#reporting-a-problem)
 
@@ -30,12 +30,12 @@ of whatever you choose. Any other item you carry can be stored whole and taken b
   cellar.
 - The key also closes the cellar while the filter box has the keyboard, unless the key is one
   the box types (a letter you set as the key).
-- The title bar holds the three pages, Browse Cellar, Mix Potions and Retrieve Misc Items,
+- The title bar holds the three pages, Browse Cellar, Mix Potions and Manage Misc Items,
   and how many items the list is showing. Click a page's name to go to it.
 
 ## Storing items
 
-Mix Potions and Retrieve Misc Items show your four item slots under the list.
+Mix Potions and Manage Misc Items show your four item slots under the list.
 
 - A slot with an item reads "Item Slot". Rest the cursor on it to see what the item is and
   what it holds; click to store it.
@@ -129,7 +129,7 @@ In the game a flask takes up only liquids and a pouch only powders, and neither 
 fire, but a container mixed here can hold any of them. A pouch pours a gas or a solid as it
 would a liquid, and nothing reacts inside one.
 
-## Retrieve Misc Items
+## Manage Misc Items
 
 Lists the stored items that aren't flasks or pouches. Click one to take it back: it goes into
 the selected item slot, or the first free one, and into your hand. Items of one name and

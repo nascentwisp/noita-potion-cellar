@@ -381,7 +381,7 @@ for _, w in ipairs(gui_log) do if w[1] == "panel" then panel_at = w end end
 local b = store_buttons()
 local left, right = b[1].x - panel_at[2], panel_at[2] + panel_at[4] - (b[4].x + 50)
 check(b[1].y == slots[1].y and math.abs(left - right) <= 1 and #store_containers() == 0,
-  "Retrieve Misc Items: the slots alone, as high as on the Mix page, in the middle across (asked for in play): " .. left .. " left, " .. right .. " right")
+  "Manage Misc Items: the slots alone, as high as on the Mix page, in the middle across (asked for in play): " .. left .. " left, " .. right .. " right")
 PC.set_page("mix"); PC.panel_parts.usual.x, PC.panel_parts.usual.w = 103, 420; step(3)
 found, a, slots = store_containers(), arrow(), store_buttons()
 check(in_grid(found) and a.y + a.h <= found[1].picture[4] - HEADING + PART_H and slots[1].y >= found[1].picture[4] - HEADING + GRID_H,

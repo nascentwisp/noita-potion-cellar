@@ -150,7 +150,7 @@ local function press_at(x, y)
 end
 
 -- The page ---------------------------------------------------------------------------------------
-check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) Browse Cellar") and not drawn("button", "( ) Store Items") and not drawn("button", "( ) Mix Powders") and not drawn("button", "( ) Mix Potions") and drawn("button", "( ) Retrieve Misc Items"),
+check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) Browse Cellar") and not drawn("button", "( ) Store Items") and not drawn("button", "( ) Mix Powders") and not drawn("button", "( ) Mix Potions") and drawn("button", "( ) Manage Misc Items"),
   "the pages' names, Mix Potions the one shown (one Mix page: asked for in play; no Store Items page: storing is on this one)")
 local function empties_drawn() return select(2, store_containers()) end
 local G = "#999999 faded"

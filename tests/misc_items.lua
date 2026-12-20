@@ -1,5 +1,5 @@
 -- Items that are neither the game's plain flask nor its pouch (asked for in play: storing is
--- for all items, and the Retrieve Misc Items page gives one back on a click). The pages that
+-- for all items, and the Manage Misc Items page gives one back on a click). The pages that
 -- put items in the inventory have a large button for each of the inventory's four item slots,
 -- with its item's picture (tests/store.lua).
 -- Such an item is kept whole: the entity itself is moved from the inventory to a child of the
@@ -181,12 +181,12 @@ check(kept(mine) and carried(sampo) and carried(theirs) and carried(WAND), "each
 EntityKill(theirs); end_of_frame()
 hold(WAND); step(2)
 
--- Retrieve Misc Items ----------------------------------------------------------------------------
+-- Manage Misc Items ----------------------------------------------------------------------------
 -- (taller still: the page has the Store buttons above its list, which on this narrow panel take
 -- two lines)
 screen_ui = { 640, 800 }
 PC.panel_parts.usual.h = 755
-click = { match = "( ) Retrieve Misc Items" }; step(3); click = nil
+click = { match = "( ) Manage Misc Items" }; step(3); click = nil
 -- (a name on the list's layer: a carried item's name is on its Store button too)
 local function in_list(text)
   for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == text and w.z and w.z > -1100 then return w end end

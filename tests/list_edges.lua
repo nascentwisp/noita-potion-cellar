@@ -59,7 +59,7 @@ mouse_at_ui(5, 5); step(3)
 local k = texts("Kiuaskivi")[1]
 mouse_at_ui(k[3] + 10, area.bottom - 3); step(2)
 mouse_down = true; step(); mouse_down = false; step(2)
-check(EntityGetParent(e) == holder, "Retrieve Misc Items, a press far under the only line: the item isn't given back")
+check(EntityGetParent(e) == holder, "Manage Misc Items, a press far under the only line: the item isn't given back")
 mouse_at_ui(k[3] + 10, k[4] + 3); step(2)
 mouse_down = true; step(); mouse_down = false; step(2)
 check(EntityGetParent(e) == INV_QUICK, "(a press on the line gives it back)")

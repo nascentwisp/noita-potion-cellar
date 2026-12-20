@@ -621,7 +621,7 @@ function PC.equip_pending(player)
 	PC.kept = nil
 end
 
--- Retrieve Misc Items: one of the kept items of a line (key: as PC.kept_items has it) is put
+-- Manage Misc Items: one of the kept items of a line (key: as PC.kept_items has it) is put
 -- back into the inventory, in its first free slot for items, as it was when it was stored.
 -- Returns nil and why when the inventory has no room.
 function PC.can_retrieve(player)

@@ -60,7 +60,7 @@ filter("")
 page("mix")
 check(says() == NONE.mix, "Mix Potions: no materials: " .. says())
 page("retrieve")
-check(says() == NONE.retrieve, "Retrieve Misc Items: no misc items: " .. says())
+check(says() == NONE.retrieve, "Manage Misc Items: no misc items: " .. says())
 
 -- Some sand ---------------------------------------------------------------------------------------
 PC.add_amount("sand", 300)

@@ -170,7 +170,7 @@ W.ID.GRID_ROW = 8000      -- + 1..: the line under that row
 --     "Includes:");
 --   * a line that is several things as one (Merge Visual Variants: only the Browse Cellar page
 --     merges): "Includes:" and each of them, by name;
---   * on the Retrieve Misc Items page, a stored item with something of its own that the line
+--   * on the Manage Misc Items page, a stored item with something of its own that the line
 --     doesn't say (PC.retrieve_state: a runestone on or off, what a kept flask holds, ...):
 --     that of the one a click gives back.
 -- Without either, only while the name is cut short. It is the mod's own tooltip

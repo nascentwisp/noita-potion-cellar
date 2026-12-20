@@ -157,7 +157,7 @@ PC.empties.pouch = 0; step(2)
 check(PC.container() == "pouch" and PC.can_make(PLAYER) == nil, "none of any: it stays, and nothing can be made")
 PC.empties.pouch = 1
 PC.set_page("retrieve"); step(3)
-check(#store_containers() == 0, "Retrieve Misc Items: no containers")
+check(#store_containers() == 0, "Manage Misc Items: no containers")
 
 -- A run saved with jars ------------------------------------------------------------------------------
 globals["potion_cellar_empties"] = "4,2,3"

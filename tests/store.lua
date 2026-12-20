@@ -1,5 +1,5 @@
 -- Storing a flask or a pouch (asked for in play), on the pages that put items in the inventory
--- (Mix Potions, Retrieve Misc Items): in the row under the list, a large button
+-- (Mix Potions, Manage Misc Items): in the row under the list, a large button
 -- for each of the inventory's four slots for items, with its item's picture and "Item Slot"
 -- (and no button that stores every item: asked for in play); a press takes that item into the cellar: what each holds is added to the amounts and the flask or pouch
 -- itself to the empty ones, with nothing of it reaching the world. (Any other item is kept
@@ -77,11 +77,11 @@ for _, page in ipairs({ "mix", "retrieve" }) do
   check(name and first and #store_buttons() == 4 and filter_box and filter_box[4] > name[4] and filter_box[4] < first.y,
     PC.text.page[page] .. ": the filter box under the title bar, then the list, and the Store buttons under it (asked for in play)")
   if page == "retrieve" then
-    check(#cells == 0, "Retrieve Misc Items: no containers (asked for in play: they are of no use there)")
+    check(#cells == 0, "Manage Misc Items: no containers (asked for in play: they are of no use there)")
   else
     check(#cells > 0 and cells[1].picture[4] < first.y and filter_box[4] < cells[1].picture[4], "the containers before the Store buttons (on the tests' narrow panel a line above them: tests/containers.lua), under the list")
   end
-  -- (asked for in play: on Retrieve Misc Items the slots are in the middle across, as high as
+  -- (asked for in play: on Manage Misc Items the slots are in the middle across, as high as
   -- on the Mix page: tests/containers.lua)
   local at = page == "retrieve" and tostring(first.y) or (first.x .. "," .. first.y)
   slots_at = slots_at or (first.x .. "," .. first.y)

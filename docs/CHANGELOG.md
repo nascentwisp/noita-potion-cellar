@@ -15,6 +15,7 @@ Not released yet.
   Bottle, Cocktail Flask.
 - The Powder Pouch's tooltip says that nothing reacts inside it, as the Cocktail Flask's does.
 - The Jar's and the Beer Bottle's tooltips say how much they hold, as the others' do.
+- Retrieve Misc Items is called Manage Misc Items.
 
 ## 1.0.0
 

@@ -34,7 +34,7 @@ T.name = {
 T.page = {
 	view = "Browse Cellar",
 	mix = "Mix Potions",
-	retrieve = "Retrieve Misc Items",
+	retrieve = "Manage Misc Items",
 }
 
 -- The panel.
@@ -62,20 +62,20 @@ T.panel = {
 	},
 	-- in place of the list, on every page, when nothing is left to list and something is
 	-- hidden: the Browse Cellar page's boxes or the filter box's text leave out what the page
-	-- would list (Browse Cellar; Mix Potions; Retrieve Misc Items)
+	-- would list (Browse Cellar; Mix Potions; Manage Misc Items)
 	list_hidden = {
 		view = "All Items Hidden",
 		mix = "All Potions Hidden",
 		retrieve = "All Misc Items Hidden",
 	},
 	-- and when nothing is hidden: the cellar holds nothing the page lists (Browse Cellar with
-	-- "Show Unowned" unticked; Mix Potions; Retrieve Misc Items)
+	-- "Show Unowned" unticked; Mix Potions; Manage Misc Items)
 	list_none = {
 		view = "No Items In The Cellar",
 		mix = "No Potions In The Cellar",
 		retrieve = "No Misc Items In The Cellar",
 	},
-	-- Mix Potions and Retrieve Misc Items, in the row under the list: a button for each of the
+	-- Mix Potions and Manage Misc Items, in the row under the list: a button for each of the
 	-- inventory's four slots for items, drawn as the game's item slot, with its item's picture
 	-- in it and under it this, and while the mouse is on it the next one inside its box, over
 	-- the picture, both in yellow (a click stores the item); for a slot with nothing in it, the
@@ -99,7 +99,7 @@ T.panel = {
 	-- buttons, how many more empty containers storing would give ("x 3+1") and how much more of
 	-- each substance and item that is listed ("66+40%", "x 2+1"); on Mix Potions, how much is
 	-- picked of each substance for the new one ("66-50%"), and while the mouse is on the Mix
-	-- button, the container it takes ("x 3-1"); on Retrieve Misc Items, while the
+	-- button, the container it takes ("x 3-1"); on Manage Misc Items, while the
 	-- mouse is on an item's line, the one a click gives back ("x 2-1"). With "Infinite Cellar"
 	-- on too: "x ∞-1"
 	added = "+{n}",
@@ -172,7 +172,7 @@ T.panel = {
 	-- files' ({file}: several joined with ", ", where several files give the line)
 	line_file = "({file})",
 	member_file = "{name} ({file})",
-	-- Retrieve Misc Items, a stored item with something of its own that its line doesn't say
+	-- Manage Misc Items, a stored item with something of its own that its line doesn't say
 	-- (T.item.state below): this, then that of the one a click gives back
 	next_out = "Next Retrieved:",
 	-- (and the lines under a tooltip's first, above: the materials an item holds, or what it
@@ -260,7 +260,7 @@ T.item = {
 	-- when there are several: "Emerald Tablet of Thoth" is "Emerald Tablet - Thoth", "Book of
 	-- the Key" is "Book - The Key".
 	skip = "of",
-	-- What a stored item has of its own, on the Retrieve Misc Items page (T.panel.next_out).
+	-- What a stored item has of its own, on the Manage Misc Items page (T.panel.next_out).
 	-- The crystal key's is its description in the game, the game's own words for how far it
 	-- has come ("The key remembers two songs.").
 	state = {

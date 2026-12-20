@@ -24,7 +24,7 @@ end
 --               the new container filling up with what is picked (asked for in play: one
 --               page for all of it; up to 1.0.0 there were two, "Mix Potions" for a flask
 --               of the liquids and gases and "Mix Powders" for a pouch of the powders)
---   retrieve    "Retrieve Misc Items": the stored items that aren't flasks or pouches; a
+--   retrieve    "Manage Misc Items": the stored items that aren't flasks or pouches; a
 --               click on one puts it in the inventory
 -- The three that put items in the inventory also show what it holds, and store it (asked
 -- for in play: the panel covers the game's inventory, and a page of its own for storing
