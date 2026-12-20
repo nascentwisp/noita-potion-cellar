@@ -55,7 +55,8 @@ The list has every liquid, powder and gas in the game, the solids and fires that
 inside a flask can make of them, the six kinds of empty container, and the game's items.
 
 - A substance's number is how much the cellar has, as a percentage of a full Potion, a
-  powder's too (a full pouch of sand is 150%). An item's or an empty container's is how
+  powder's too (a full pouch of sand is 150%). Its picture is as full as that container
+  would be: a pouch looks full only at 150%. An item's or an empty container's is how
   many: "x 2". What you have none of is faded.
 - "Show Unowned" unticked lists only what the cellar has.
 - "Filter By Type" chooses which kinds are listed: Gas, Fire, Liquid, Powder, Solid, Item
@@ -86,13 +87,13 @@ that the name doesn't have.
 ## Containers
 
 The cellar keeps count of six kinds of empty container, by the game's own names: the Potion,
-the Powder pouch, and the game's rarer flasks, the Alchemist's Flask, the Jar, the Kaljapullo
+the Powder pouch, and the game's rarer flasks, the Alchemist Potion, the Jar, the Kaljapullo
 (the beer bottle) and the Cocktail. Storing a filled one of any kind adds an empty one.
 Browse Collection lists them as "Empty Potion" and so on.
 
-- The Alchemist's Flask holds half of what a Potion does, the Cocktail 40%, and
+- The Alchemist Potion holds half of what a Potion does, the Cocktail 40%, and
   the Powder pouch half as much again, 150%.
-  The game makes an alchemist's flask holding twice what it shows as full; all of it is
+  The game makes an Alchemist Potion holding twice what it shows as full; all of it is
   added to the cellar when it is stored, and a new one takes only what a full one holds.
 - Nothing reacts inside a Cocktail, a Kaljapullo or a Powder pouch, and their tooltips say so. In the other flasks the game runs
   its reactions as it does in any flask.
@@ -116,7 +117,7 @@ keeps its own boxes.
   only when there is no flask of any kind.
 - The list's percentages are always of a Potion, whichever container is chosen; the
   button's percentage and the picture are of the chosen one. So half a flask of water fills
-  an Alchemist's Flask, and a Powder pouch takes 150%.
+  an Alchemist Potion, and a Powder pouch takes 150%.
 - The Mix button makes the new container and uses up one empty one and what you chose. It
   goes into the selected item slot, or the first free one, and into your hand.
 - With nothing chosen the button gives you an empty container back.

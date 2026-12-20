@@ -98,7 +98,7 @@ PC.set_page("view"); step(2)
 
 -- In the list ------------------------------------------------------------------------------------
 check(#store_buttons() == 0 and not drawn("text", "Containers:"), "(the Browse Collection page: no Store buttons, no containers)")
-check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Empty Alchemist'.., x 0, Empty Cocktail, x 0, Empty Jar, x 0, Empty Kaljapullo, x 0, Empty Potion, x 0, Empty Powder pouch, x 0, Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
+check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Empty Alchemist .., x 0, Empty Cocktail, x 0, Empty Jar, x 0, Empty Kaljapullo, x 0, Empty Potion, x 0, Empty Powder pouch, x 0, Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
   "the Browse Collection page lists them by name among the substances (and the six empty containers, under Misc too, none of them here), a capital on each word, the two alike as one line: " .. listed())
 local function all_texts(s) local o = {}; for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == s then o[#o + 1] = w end end; return o end
 local name, count = drawn("text", "Kiuaskivi"), drawn("text", "x 2")

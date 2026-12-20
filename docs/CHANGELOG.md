@@ -10,10 +10,12 @@ Not released yet.
   container, and the Powder pouch is one of the containers to choose from.
 - Every percentage is of a Potion now, a powder's too: a full pouch of sand is 150%.
 - A slider's whole line stands for what the chosen container holds.
+- A powder's pouch in the list looks full only at 150%, what a Powder pouch holds.
 - The containers have the game's own names: the Potion (was Potion Flask), the Powder pouch,
-  the Kaljapullo (was Beer Bottle) and the Cocktail (was Cocktail Flask).
+  the Kaljapullo (was Beer Bottle) and the Cocktail (was Cocktail Flask); the alchemist's
+  is the Alchemist Potion (was Alchemist's Flask).
 - On Mix Potions the Kaljapullo and the Powder pouch are drawn as tall as the Potion, and
-  the flasks are in the order Potion, Powder pouch, Alchemist's Flask, Jar, Kaljapullo,
+  the flasks are in the order Potion, Powder pouch, Alchemist Potion, Jar, Kaljapullo,
   Cocktail.
 - The Powder pouch's and the Kaljapullo's tooltips say that nothing reacts inside them, as
   the Cocktail's does: the game runs no reactions in either.

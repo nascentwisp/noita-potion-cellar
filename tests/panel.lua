@@ -159,7 +159,7 @@ mouse_at_ui(at[3] + 20, at[4] + 3); mouse_point = { at[3] + 20, at[4] + 3 }; ste
 -- (the grey Store buttons above the list each have theirs, saying why they are grey, and the
 -- containers theirs, their names: tests/store.lua)
 local tips = 0
-for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") and not ({ ["Potion"] = true, ["Powder pouch"] = true, ["Jar"] = true, ["Kaljapullo"] = true, ["Alchemist's Flask"] = true, ["Cocktail"] = true })[w[2]] then tips = tips + 1 end end
+for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not w[2]:find("^You have no ") and not ({ ["Potion"] = true, ["Powder pouch"] = true, ["Jar"] = true, ["Kaljapullo"] = true, ["Alchemist Potion"] = true, ["Cocktail"] = true })[w[2]] then tips = tips + 1 end end
 check(tips == 0, "the mouse on a line: no tooltip")
 mouse_at_ui(20, 300); mouse_point = nil; step(2)
 

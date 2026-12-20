@@ -141,7 +141,7 @@ local function mix_button()
 end
 -- (the tooltips of the picture and the buttons: not the containers' own, their names, nor
 -- the Store buttons')
-local OTHERS = { ["Potion"] = true, ["Powder pouch"] = true, ["Jar"] = true, ["Kaljapullo"] = true, ["Alchemist's Flask"] = true, ["Cocktail"] = true }
+local OTHERS = { ["Potion"] = true, ["Powder pouch"] = true, ["Jar"] = true, ["Kaljapullo"] = true, ["Alchemist Potion"] = true, ["Cocktail"] = true }
 for _, why in pairs(PC.text.store) do OTHERS[why] = true end
 local function tips() local t = {}; for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not OTHERS[w[2]] then t[#t + 1] = w[2] .. (w[3] ~= "" and (": " .. w[3]:gsub("\n", ", ")) or "") end end; return t end
 local function press_at(x, y)

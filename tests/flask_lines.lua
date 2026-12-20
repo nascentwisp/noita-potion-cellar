@@ -16,7 +16,7 @@ local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPo
 local function mouse_at(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
 local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
 -- (each with "Empty" before its name: asked for in play)
-local NAMES = { "Empty Potion", "Empty Powder pouch", "Empty Jar", "Empty Kaljapullo", "Empty Alchemist's Flask", "Empty Cocktail" }
+local NAMES = { "Empty Potion", "Empty Powder pouch", "Empty Jar", "Empty Kaljapullo", "Empty Alchemist Potion", "Empty Cocktail" }
 -- the containers' lines drawn, as the list is read (across, then down): "name x n" and, when
 -- the name is grey, "#grey"
 local function lines()
@@ -42,7 +42,7 @@ screen_ui = { 640, 480 }
 tap(KEY_CELLAR)
 step(3)
 check(PC.page() == "view", "(Browse Collection)")
-check(lines() == "Empty Alchemist'.. x 0#grey, Empty Cocktail x 0#grey, Empty Jar x 0#grey, Empty Kaljapullo x 0#grey, Empty Potion x 2, Empty Powder pouch x 1",
+check(lines() == "Empty Alchemist .. x 0#grey, Empty Cocktail x 0#grey, Empty Jar x 0#grey, Empty Kaljapullo x 0#grey, Empty Potion x 2, Empty Powder pouch x 1",
   "every kind, by name among the other lines: the two the cellar has white with their numbers, the others grey, x 0: " .. lines())
 -- (their pictures' IDs: PC.widgets.ID.LINE_CONTAINER and on, two for each, in the grid's order)
 local function picture(n) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.LINE_CONTAINER + 2 * (n - 1) then return w end end end

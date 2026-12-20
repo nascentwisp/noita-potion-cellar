@@ -129,7 +129,7 @@ T.panel = {
 		pouch = "Powder pouch",
 		jar = "Jar",
 		bottle = "Kaljapullo",
-		alchemist = "Alchemist's Flask",
+		alchemist = "Alchemist Potion",
 		cocktail = "Cocktail",
 	},
 	container_holds = "Holds {percent}% of a Potion",
@@ -215,7 +215,7 @@ T.mix = {
 	retrieve_pouch = "Retrieve Empty Powder pouch",
 	retrieve_jar = "Retrieve Empty Jar",
 	retrieve_bottle = "Retrieve Empty Kaljapullo",
-	retrieve_alchemist = "Retrieve Empty Alchemist's Flask",
+	retrieve_alchemist = "Retrieve Empty Alchemist Potion",
 	retrieve_cocktail = "Retrieve Empty Cocktail",
 	-- the button under it, which un-picks everything
 	reset = "Reset Mixture",
@@ -333,7 +333,7 @@ T.message = {
 	stored_pouch = "pouch stored",
 	stored_jar = "jar stored",
 	stored_bottle = "kaljapullo stored",
-	stored_alchemist = "alchemist's flask stored",
+	stored_alchemist = "alchemist potion stored",
 	stored_cocktail = "cocktail stored",
 	stored_item = "{name} stored",
 	-- the Mix button
@@ -341,7 +341,7 @@ T.message = {
 	made_pouch = "pouch made",
 	made_jar = "jar made",
 	made_bottle = "kaljapullo made",
-	made_alchemist = "alchemist's flask made",
+	made_alchemist = "alchemist potion made",
 	made_cocktail = "cocktail made",
 	-- a click on an item of the Retrieve page
 	retrieved = "{name} retrieved",

@@ -124,8 +124,8 @@ local function tip_of(n)
 end
 local tips = {}
 for n = 1, #store_containers() do tips[n] = tip_of(n) end
-check(not drawn("text", "Alchemist's Flask") and not drawn("text", "Jar") and not drawn("text", "Kaljapullo"), "no name beside a picture (asked for in play): it is in the tooltip")
-check(table.concat(tips, ", ") == "Potion / Selected, Powder pouch / Holds 150% of a Potion / Materials inside do not react / Click to use, Alchemist's Flask / Holds 50% of a Potion / The cellar has none, Jar / Holds 100% of a Potion / The cellar has none, Kaljapullo / Holds 100% of a Potion / Materials inside do not react / The cellar has none, Cocktail / Holds 40% of a Potion / Materials inside do not react / The cellar has none",
+check(not drawn("text", "Alchemist Potion") and not drawn("text", "Jar") and not drawn("text", "Kaljapullo"), "no name beside a picture (asked for in play): it is in the tooltip")
+check(table.concat(tips, ", ") == "Potion / Selected, Powder pouch / Holds 150% of a Potion / Materials inside do not react / Click to use, Alchemist Potion / Holds 50% of a Potion / The cellar has none, Jar / Holds 100% of a Potion / The cellar has none, Kaljapullo / Holds 100% of a Potion / Materials inside do not react / The cellar has none, Cocktail / Holds 40% of a Potion / Materials inside do not react / The cellar has none",
   "each has a tooltip (asked for in play): its name, what it holds (asked for in play: the jar's and the beer bottle's too, not the flask's), for the cocktail, the pouch and the beer bottle that the game runs no reactions in them (asked for in play; the bottle's file, beer_bottle.xml, has no do_reactions), and whether a click chooses it: " .. table.concat(tips, ", "))
 check(not tip_game and tip_top >= 7 and tip_above,
   "the mod's own tooltip, right above the container's own cell (asked for in play: the second row's read as the first row's from above the first row), so all of it is on the screen (seen in play: the game's own went down from the cell, the cocktail's off the screen's bottom): the highest line at " .. tip_top)
@@ -230,7 +230,7 @@ check(globals["potion_cellar_picked"] == "water=300;oil=200", "and saved so: " .
 check(line_number("Water") == "350<-30>%" and line_number("Oil") == "120<-20>%", "the list's numbers are still of a flask, whatever the new one is made in (asked for in play): water 350%, 30 of it picked; oil 120%, 20: " .. line_number("Water") .. ", " .. line_number("Oil"))
 check(mix_percent() == "100%", "and half a flask's worth fills this one: the Mix button says 100% (asked for in play)")
 local new_tip = new_flask_tip()
-check(new_tip == "Alchemist's Flask 100% Full / Contains: / Water 60% / Oil 40%", "the new flask's tooltip: of what it holds, as the Mix button (asked for in play): " .. tostring(new_tip))
+check(new_tip == "Alchemist Potion 100% Full / Contains: / Water 60% / Oil 40%", "the new flask's tooltip: of what it holds, as the Mix button (asked for in play): " .. tostring(new_tip))
 check(PC.pick_max(PC.substance_of("oil")) == 200, "no more can be picked than it holds")
 -- (nothing picked: the Mix button says an empty one of it comes out, on as many lines as it
 -- takes: the stand-in's letters are 5 wide)
@@ -243,14 +243,14 @@ local function button_lines()
   for _, w in ipairs(gui_log) do if w[1] == "text" and top and w[3] > top[3] and w[3] < top[3] + 100 and w[4] > top[4] and w[4] < bottom[4] then t[#t + 1] = w[2] end end
   return table.concat(t, " / ")
 end
-check(button_lines() == "Retrieve Empty / Alchemist's / Flask", "nothing picked: the button reads Retrieve Empty Alchemist's Flask (asked for in play): " .. button_lines())
+check(button_lines() == "Retrieve Empty / Alchemist / Potion", "nothing picked: the button reads Retrieve Empty Alchemist Potion (asked for in play): " .. button_lines())
 PC.set_picked(PC.substance_of("water"), 300); PC.set_picked(PC.substance_of("oil"), 200); step(2)
 check(button_lines() == "Mix New Potion / 100%", "picked again: Mix New Potion and how full: " .. button_lines())
 printed = {}
 press_at(arrow_at())
 local made = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(entities_loaded[#entities_loaded] == "mods/potion_cellar/files/entities/alchemist_empty.xml" and item(made).ui_sprite == "data/ui_gfx/items/potion_alchemist.png", "a press on the Mix button: the mod's empty alchemist's flask is made")
-check(contents(made) == "oil=200;water=300" and PC.empties.alchemist == 0 and printed[#printed] == "Potion Cellar: alchemist's flask made", "holding the 500 picked, with its message: " .. contents(made))
+check(contents(made) == "oil=200;water=300" and PC.empties.alchemist == 0 and printed[#printed] == "Potion Cellar: alchemist potion made", "holding the 500 picked, with its message: " .. contents(made))
 step(2)
 check(PC.container() == "bottle" and select(2, large()) == "bottle_outline" and mix_percent() == "50%" and PC.picked.oil == 200,
   "none left: the next container the cellar has, from it and round (asked for in play), the beer bottle (the jar has none), chosen, what is picked kept (it holds a flask's 1000): " .. tostring(mix_percent()))
@@ -356,7 +356,7 @@ end
 local notch_tip = image(PC.widgets.ID.MIX_ARROW + 3)
 check(notch_ok and notch_tip[3] == a.x + a.point and notch_tip[4] == a.y + 2 * a.point and not image(PC.widgets.ID.MIX_ARROW + 200 + 4 * a.point + 2),
   "its back arrow-shaped too, the same arrow (asked for in play): a notch " .. a.point .. " columns deep")
--- (as tall as the label that takes the most lines needs: three, "Retrieve Empty", "Alchemist's", "Flask")
+-- (as tall as the label that takes the most lines needs: three, "Retrieve Empty", "Alchemist", "Potion")
 check(a.h == 3 * 6 + 2 * 4 + 2 * 4 and a.h < PART_H, "smaller than the part (asked for in play): as tall as its longest label needs")
 check(a.x + (a.w + a.point) / 2 == 320 or a.x + (a.w + a.point) / 2 == 319.5, "its middle at the screen's middle (asked for in play): " .. a.x + (a.w + a.point) / 2)
 -- (a slot's column: as wide as its title, here 50, its box in its middle)

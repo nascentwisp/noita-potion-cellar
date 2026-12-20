@@ -720,7 +720,10 @@ function List.draw(gui, player, rows, area, focus)
 					local id = W.ID.LINE_ICON + IDS * cell.n
 					W.image(gui, id, cx, y, OUTLINE[cell.icon], owned and 1 or UNOWNED_ALPHA, area.z, OUTLINE_TINT)
 					if owned then
-						local at = fill_row(infinite and 1 or cell.percent / 100)
+						-- (as full as the container drawn would be, a pouch by what a pouch holds:
+						-- asked for in play, full only at 150%; the number beside it is of a Potion)
+						local holds = PC.CAPACITY[cell.icon == "pouch" and "pouch" or "flask"]
+						local at = fill_row(infinite and 1 or PC.amount(cell.s) / holds)
 						local t = cell.tint or W.WHITE
 						W.image(gui, id + 1, cx, y, cut(cell.icon, at, "top"), 1, area.z, GLASS)
 						W.image(gui, id + 2, cx, y, cut(cell.icon, at, "fill"), 1, area.z, { t[1] * DIMMED, t[2] * DIMMED, t[3] * DIMMED })

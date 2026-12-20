@@ -296,8 +296,8 @@ check(empties_drawn():find("^potion x 2#ffd966, pouch") ~= nil and empties_drawn
 check(drawn("text", "100%") and pictures("Oil").fill[2] == GFX .. "fill/flask_03_fill.png" and pictures("Oil").top[2] == GFX .. "fill/flask_03_top.png",
   "a full flask's worth: 100%, the colour from row 3, the rim above it grey")
 -- (1307 is 130.7 hundredths of a flask's 1000: 131; 30 is 3)
-check(drawn("text", "131%") and not drawn("text", "88%") and pictures("Sand").fill[2] == GFX .. "fill/pouch_03_fill.png" and pictures("Sand").top[2] == GFX .. "fill/pouch_03_top.png",
-  "a powder is counted of a flask's 1000 too (asked for in play: one measure): 131%, its pouch drawn full, as a flask's worth or more is")
+check(drawn("text", "131%") and not drawn("text", "88%") and pictures("Sand").fill[2] == GFX .. "fill/pouch_04_fill.png" and pictures("Sand").top[2] == GFX .. "fill/pouch_04_top.png",
+  "a powder is counted of a flask's 1000 too (asked for in play: one measure): 131%, its pouch drawn as full as a pouch, which holds 1500, would be: not yet full (asked for in play; tests/pouch_fill.lua)")
 check(hex(pictures("Sand").fill.color) == "a19163", "in the colour of the picture sand is drawn with, at 0.85")
 check(drawn("text", "3%") and pictures("Bone Dust").fill[2] == GFX .. "fill/pouch_13_fill.png" and hex(pictures("Bone Dust").fill.color) == "d9d9d9",
   "a little of something: its number rounded up, and the lowest row still in its colour (none known here: the picture's own)")

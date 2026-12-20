@@ -24,7 +24,7 @@ local function numbers()
   return table.concat(parts, " ") .. " Mix " .. tostring(button)
 end
 -- (the new flask's: not the containers' own, nor the Store buttons')
-local OTHERS = { ["Potion"] = true, ["Powder pouch"] = true, ["Jar"] = true, ["Kaljapullo"] = true, ["Alchemist's Flask"] = true, ["Cocktail"] = true }
+local OTHERS = { ["Potion"] = true, ["Powder pouch"] = true, ["Jar"] = true, ["Kaljapullo"] = true, ["Alchemist Potion"] = true, ["Cocktail"] = true }
 for _, why in pairs(PC.text.store) do OTHERS[why] = true end
 local function tip() for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not OTHERS[w[2]] then return (w[3]:gsub("\n", ", ")) end end end
 local function substance(id)
