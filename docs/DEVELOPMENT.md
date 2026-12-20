@@ -182,6 +182,15 @@ Rules:
   `GamePickUpInventoryItem`.
 - The held item is changed only by setting `Inventory2Component.mActiveItem` and
   `mForceRefresh`, never `mActualActiveItem`.
+- Seen in play: told to hold an item given back, the game names it in both fields and can
+  leave every part of it tagged `enabled_in_hand` off, so the hand looks empty (items kept
+  since before the game was started; one the game had taken in hand itself since, by a
+  turn of the wheel, and a flask just made, were switched on in the frame they were named).
+  So once the game names the item, `show_in_hand` (files/items.lua) switches the parts
+  itself when any for the hand is off: on what is tagged for the hand, off what is tagged
+  only for the world or the inventory, leaving a part the game also switches by another tag
+  (`item_identified` and the like). Why the game leaves them isn't known.
+  tests/hand_shown.lua.
 - Each number shown is rounded up on its own, as the game's: the picked numbers aren't made
   to add up (tests/picked_numbers.lua).
 - The list's numbers are of a flask whatever container is chosen; only the Mix button's
@@ -326,5 +335,8 @@ Behaviour stays on this list until it has been seen working in the game.
   360 units.
 - [ ] `dev/use_copy.ps1 -Sync` and `-Restore`.
 - [ ] A run saved by 1.0.0 with a mixture on each of its two Mix pages: read as one.
+- [ ] An item given back that the game names as held without showing it: shown in the hand
+  (the log then has "the mod switched its parts for the hand"), and working there as usual
+  (thrown, put away by the wheel, stored again).
 - [ ] The camera staying on the player when the inventory is opened from the cellar; the
   camera with a gamepad.

@@ -584,6 +584,34 @@ local function hand_parts(e)
 	end
 	return on .. " of " .. all
 end
+-- An item the game names as the one held is shown in the hand. Seen in play: for an item given
+-- back the game names it, and leaves every part tagged for the hand off, so the hand looks
+-- empty (items kept since before the game was started; not one the game had taken in hand
+-- itself since, by a turn of the wheel, nor a flask just made). The game switches the parts
+-- in the frame it names the item, so parts still off then are ones it left: the mod switches
+-- them as the game has an item in the hand, on what is tagged for the hand, off what is tagged
+-- only for the world or the inventory. A part the game also switches by another of its tags
+-- (an item identified or not, locked or not, in a wand) is left to the game.
+local OTHER_SWITCH = { "item_identified", "item_unidentified", "item_locked", "item_unlocked", "not_enabled_in_wand" }
+local function show_in_hand(e)
+	local hand, away, on = {}, {}, 0
+	for _, c in ipairs(EntityGetAllComponents(e) or {}) do
+		local other = false
+		for _, tag in ipairs(OTHER_SWITCH) do other = other or ComponentHasTag(c, tag) end
+		if not other then
+			if ComponentHasTag(c, "enabled_in_hand") then
+				hand[#hand + 1] = c
+				if ComponentGetIsEnabled(c) then on = on + 1 end
+			elseif ComponentHasTag(c, "enabled_in_world") or ComponentHasTag(c, "enabled_in_inventory") then
+				away[#away + 1] = c
+			end
+		end
+	end
+	if on == #hand then return end
+	for _, c in ipairs(away) do EntitySetComponentIsEnabled(e, c, false) end
+	for _, c in ipairs(hand) do EntitySetComponentIsEnabled(e, c, true) end
+	PC.log("item " .. e .. ": the game named it as held with " .. on .. " of " .. #hand .. " in-hand parts on: the mod switched its parts for the hand")
+end
 local function watch_hand(inv2)
 	local w = watching
 	if not w then return end
@@ -610,6 +638,7 @@ function PC.equip_pending(player)
 	end
 	if PC.button_held() then return end
 	if ComponentGetValue2(inv2, "mActualActiveItem") == e and ComponentGetValue2(inv2, "mActiveItem") == e then
+		show_in_hand(e)
 		PC.log("item " .. e .. " taken in hand (in-hand parts on: " .. hand_parts(e) .. ", after " .. q.tries .. " tellings)")
 		equipping = nil
 		watching = { entity = e, since = PC.frame }
