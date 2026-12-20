@@ -8,7 +8,7 @@
 --   * anywhere in the line's cell, up to the grid's lines, so that there is no place between
 --     two cells with no tooltip (asked for in play);
 --   * on the Manage Misc Items page, a stored item with something of its own that its line
---     doesn't say: its name, then "Next Retrieved:" and that of the one a click gives back (a
+--     doesn't say: its name, then "Current State:" and that of the one a click gives back (a
 --     runestone on or off, how often an orb was kicked, the crystal key's description, what a
 --     kept flask holds). With everything unlimited, what a new one from the game's file has.
 dofile("tests/support/stubs.lua")
@@ -152,7 +152,7 @@ check(tip_on("Water") == "Water|(water)" and tip_on("Water - Temp") == "Water - 
   "Merge Visual Variants unticked: the lines are each one thing: a material's with its id, an item's with its file")
 PC.set_box("merge_display", true); step(2)
 
--- Next Retrieved ---------------------------------------------------------------------------------
+-- Current State ---------------------------------------------------------------------------------
 local function runestone(active)
   local e = make_item("$item_runestone_slow", { sprite = "data/ui_gfx/items/runestone_slow.png" })
   add_comp(e, "LuaComponent", { script_kick = RUNE_KICK })
@@ -177,7 +177,7 @@ store_all()
 check(EntityGetParent(flask) == holder() and EntityGetParent(key) == holder(), "(the key, the flask and the stone are kept)")
 step(2)
 check(tip_on("Runestone Of Weight") == "Runestone Of Weight|(runestone_slow)",
-  "on the Browse Cellar page a kept item has no Next Retrieved, only its file: " .. tostring(tip_on("Runestone Of Weight")))
+  "on the Browse Cellar page a kept item has no Current State, only its file: " .. tostring(tip_on("Runestone Of Weight")))
 -- (and a kept one from a file of that name in another folder: the name once)
 local stone2 = make_item("$item_moon", { sprite = "data/ui_gfx/items/moon.png", file = "mods/another/files/moon_of_another_mod.xml" })
 step(); store_all(); step(2)
@@ -186,24 +186,24 @@ check(tip_on("Kuu") == "Kuu|(moon, moon_of_another_mod)",
 check(tip_on("Potion") == nil, "a kept item made from no file (here a flask of another look the stand-in makes so): none, its name being whole")
 
 click = { match = "( ) Manage Misc Items" }; step(3); click = nil
-check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Next Retrieved:\n" .. I .. "Inactive",
-  "the runestones: their name, then Next Retrieved: and the state of the one a click gives back, the last one kept (off)")
+check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Current State:\n" .. I .. "Inactive",
+  "the runestones: their name, then Current State: and the state of the one a click gives back, the last one kept (off)")
 local w = drawn("text", "Runestone Of Weight")
 mouse_at(w[3] + 2, w[4] + 3); step()
 mouse_down = true; step(); mouse_down = false; step()
 mouse_at(20, 470); step()
 check(carried(off) and not carried(on), "(a click gives back that one)")
-check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Next Retrieved:\n" .. I .. "Active", "then the one left: on")
-check(tip_on("Shiny Orb") == "Shiny Orb|Next Retrieved:\n" .. I .. "Kicked 3 Times", "the shiny orb: how often it has been kicked")
-check(tip_on("Crystal Key") == "Crystal Key|Next Retrieved:\n" .. I .. "The key remembers two songs.", "the crystal key: its description, the game's own words")
-check(tip_on("Potion") == "Potion|Next Retrieved:\n" .. I .. "Fire 50%", "a kept flask: what it holds, of what it can hold")
+check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Current State:\n" .. I .. "Active", "then the one left: on")
+check(tip_on("Shiny Orb") == "Shiny Orb|Current State:\n" .. I .. "Kicked 3 Times", "the shiny orb: how often it has been kicked")
+check(tip_on("Crystal Key") == "Crystal Key|Current State:\n" .. I .. "The key remembers two songs.", "the crystal key: its description, the game's own words")
+check(tip_on("Potion") == "Potion|Current State:\n" .. I .. "Fire 50%", "a kept flask: what it holds, of what it can hold")
 check(tip_on("Kuu") == nil, "an item with nothing of its own has none")
 
 -- with everything unlimited, a new one is given: what a new one has
 PC.INFINITE_SETTING = true -- (switched off in the mod: tests/infinite_off.lua)
 settings["potion_cellar.infinite"] = true; step(2)
-check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Next Retrieved:\n" .. I .. "Inactive", "Infinite Cellar: a runestone as the game's file makes it, off")
-check(tip_on("Shiny Orb") == "Shiny Orb|Next Retrieved:\n" .. I .. "Never Kicked" and tip_on("Crystal Key") == "Crystal Key|Next Retrieved:\n" .. I .. "The key is voiceless.",
+check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Current State:\n" .. I .. "Inactive", "Infinite Cellar: a runestone as the game's file makes it, off")
+check(tip_on("Shiny Orb") == "Shiny Orb|Current State:\n" .. I .. "Never Kicked" and tip_on("Crystal Key") == "Crystal Key|Current State:\n" .. I .. "The key is voiceless.",
   "an orb never kicked, the key with its first description")
-check(tip_on("Potion") == "Potion|Next Retrieved:\n" .. I .. "Fire 50%", "a kept item the game has no file for is still given back itself: what it holds")
+check(tip_on("Potion") == "Potion|Current State:\n" .. I .. "Fire 50%", "a kept item the game has no file for is still given back itself: what it holds")
 settings["potion_cellar.infinite"] = false; step(2)

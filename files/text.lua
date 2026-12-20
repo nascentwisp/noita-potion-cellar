@@ -174,7 +174,7 @@ T.panel = {
 	member_file = "{name} ({file})",
 	-- Manage Misc Items, a stored item with something of its own that its line doesn't say
 	-- (T.item.state below): this, then that of the one a click gives back
-	next_out = "Next Retrieved:",
+	next_out = "Current State:",
 	-- (and the lines under a tooltip's first, above: the materials an item holds, or what it
 	-- has of its own, T.item.state below)
 	tip_indent = "    ",
