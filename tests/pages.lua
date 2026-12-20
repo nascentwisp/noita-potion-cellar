@@ -149,7 +149,12 @@ local at, in_order = 0, true
 for _, id in ipairs({ "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }) do
   local found = menu:find('id = "' .. id .. '"', 1, true)
   if not found or found < at then in_order = false else at = found end
-  if not menu:find('name = "' .. PC.text.name[id] .. '"', 1, true) then in_order = false end
+  -- (a type box's name begins with the menu's own word, SHOW, as the mod's with {show})
+  local name = PC.text.name[id]
+  local rest = name:sub(1, #PC.text.name.show + 1) == PC.text.name.show .. " " and name:sub(#PC.text.name.show + 2)
+  local written = id:find("^show_") and id ~= "show_unowned" and ('name = SHOW .. " ' .. tostring(rest) .. '"') or ('name = "' .. name .. '"')
+  if not menu:find(written, 1, true) then in_order = false end
 end
 check(in_order and menu:find('id = "page"', 1, true), "the settings menu has the eight boxes, in the panel's order and by its names, and keeps the page")
+check(menu:find('local SHOW = "' .. PC.text.name.show .. '"', 1, true) ~= nil, "and the menu's word before the type boxes' names is the mod's {show}")
 io.write("\nall checks passed\n")

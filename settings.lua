@@ -11,29 +11,31 @@ local VERSION = "1.0.1"
 local mod_id = "potion_cellar"
 
 -- The menu's text: each setting's name and its tooltip.
+-- The word before the type boxes' names, as files/text.lua's {show}: "Show Gases"
+local SHOW = "Show"
 local T = {
 	show_gases = {
-		name = "Show Gases",
+		name = SHOW .. " Gases",
 		tip = "List the gases. A flask holds a gas as it holds a liquid.",
 	},
 	show_fire = {
-		name = "Show Fire",
+		name = SHOW .. " Fire",
 		tip = "List the fires and sparks. Only reactions inside a flask make them.",
 	},
 	show_liquids = {
-		name = "Show Liquids",
+		name = SHOW .. " Liquids",
 		tip = "List the liquids.",
 	},
 	show_solids = {
-		name = "Show Powders",
+		name = SHOW .. " Powders",
 		tip = "List the powders: what a pouch can hold.",
 	},
 	show_static = {
-		name = "Show Solids",
+		name = SHOW .. " Solids",
 		tip = "List the solids, such as rock. Only reactions inside a flask make them.",
 	},
 	show_misc = {
-		name = "Show Items",
+		name = SHOW .. " Items",
 		tip = "List the stored items that aren't flasks or pouches, and the empty containers.",
 	},
 	show_unowned = {

@@ -11,19 +11,22 @@ POTION_CELLAR_TEXT = T
 -- is listed have a short label in the panel (T.panel.show_box). (settings.lua has the same
 -- names in its own text.)
 T.name = {
+	-- the word {show} stands for in the names below (and in any other piece of this file):
+	-- "{show} Gases" is "Show Gases" (settings.lua has the same word in its own text, SHOW)
+	show = "Show",
 	-- lists the gases (they have a flask for their picture too)
-	show_gases = "Show Gases",
+	show_gases = "{show} Gases",
 	-- lists the fires, which only reactions inside a flask make
-	show_fire = "Show Fire",
+	show_fire = "{show} Fire",
 	-- lists the liquids
-	show_liquids = "Show Liquids",
+	show_liquids = "{show} Liquids",
 	-- lists the powders: what has a pouch
-	show_solids = "Show Powders",
+	show_solids = "{show} Powders",
 	-- lists the solids: what only reactions inside a flask make (rock, from lava and water)
-	show_static = "Show Solids",
+	show_static = "{show} Solids",
 	-- lists the stored items that aren't flasks or pouches, and on Browse Collection the empty
 	-- containers too
-	show_misc = "Show Items",
+	show_misc = "{show} Items",
 	-- lists the substances you have none of too, faded
 	show_unowned = "Show Unowned",
 	-- one line for the things that are the same thing and only look or read different: the
