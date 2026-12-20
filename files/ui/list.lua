@@ -165,12 +165,12 @@ W.ID.GRID_ROW = 8000      -- + 1..: the line under that row
 
 -- A line's tooltip, while the mouse is on the line (its picture and its name's room, in the
 -- list's view): the whole name, and under it (each asked for in play):
---   * on the Browse Cellar page, a substance's line: the game's id of its material (so that
+--   * on the Browse Collection page, a substance's line: the game's id of its material (so that
 --     it can be looked up; a line that is several as one: each of them with its id, under
 --     "Includes:");
---   * a line that is several things as one (Merge Visual Variants: only the Browse Cellar page
+--   * a line that is several things as one (Merge Visual Variants: only the Browse Collection page
 --     merges): "Includes:" and each of them, by name;
---   * on the Manage Misc Items page, a stored item with something of its own that the line
+--   * on the Manage Items page, a stored item with something of its own that the line
 --     doesn't say (PC.retrieve_state: a runestone on or off, what a kept flask holds, ...):
 --     that of the one a click gives back.
 -- Without either, only while the name is cut short. It is the mod's own tooltip
@@ -190,7 +190,7 @@ local function includes(name, members)
 	if not members or #members == 0 or (#members == 1 and members[1] == name) then return nil end
 	return under(PC.text.panel.includes, members)
 end
--- (a substance's line on Browse Cellar: its material's id, or its members with theirs)
+-- (a substance's line on Browse Collection: its material's id, or its members with theirs)
 local function with_ids(name, s)
 	local T = PC.text.panel
 	local members = s.members
@@ -201,7 +201,7 @@ local function with_ids(name, s)
 	for i, member in ipairs(members) do lines[i] = PC.fill(T.member_id, { name = member, id = s.member_ids[i] }) end
 	return under(T.includes, lines)
 end
--- (an item's line on Browse Cellar: its files' names, or its members with theirs; a file's
+-- (an item's line on Browse Collection: its files' names, or its members with theirs; a file's
 -- name without its folders and extension, each name once)
 local function file_names(files)
 	local names, seen = {}, {}
@@ -489,9 +489,9 @@ function List.draw_changed(gui, x, y, parts, z)
 	end
 end
 -- What the list says with no line (asked for in play). That all items are hidden (on another
--- page than Browse Cellar: all materials or misc items), only when some are: on the Browse Cellar page with "Show Unowned" ticked (its boxes or the filter
+-- page than Browse Collection: all materials or misc items), only when some are: on the Browse Collection page with "Show Unowned" ticked (its boxes or the filter
 -- box's text leave nothing of all there is), and on any page while the cellar holds something
--- of what the page is for (Browse Cellar: anything; the Mix page: any material;
+-- of what the page is for (Browse Collection: anything; the Mix page: any material;
 -- Retrieve: the misc items), which the boxes or the text then leave out. Otherwise what the
 -- cellar has none of, by the page: what a page lists by itself is no filter here.
 local TYPE_BOXES = { "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }

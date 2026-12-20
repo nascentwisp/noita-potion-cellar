@@ -1,10 +1,10 @@
--- The panel as the mod opens it, on its Browse Cellar page: drawn only while the cellar is open,
+-- The panel as the mod opens it, on its Browse Collection page: drawn only while the cellar is open,
 -- in its usual place, with the mod's title, the filter box, the boxes and the game's substances
 -- by name; the filter box's text leaving the ones it names; that it doesn't collapse or hide
 -- its options; and what the mod keeps under its own name. (The pages: tests/pages.lua.)
 dofile("tests/support/stubs.lua")
 load_mod()
--- (a panel 40 shorter than the tests' usual one, for six lines in view: the Browse Cellar page
+-- (a panel 40 shorter than the tests' usual one, for six lines in view: the Browse Collection page
 -- has nothing of its own above the boxes)
 PC.panel_parts.usual.h = 227
 print = function() end
@@ -35,7 +35,7 @@ check(p.z == -1100 + 30, "its layer is in front of the game's own tooltips, a wa
 check(drawn("text", "POTION CELLAR"), "its title")
 check(drawn("text", "Filter By Name..."), "its filter box, empty")
 
--- The boxes, all ticked to begin with, on the Browse Cellar page, in the order asked for in
+-- The boxes, all ticked to begin with, on the Browse Collection page, in the order asked for in
 -- play: first "Display Options:", with "Show Unowned" (what there is none of is listed too) and "Merge
 -- Visual Variants" (one line of the things that only look or read different); then "Filter By
 -- Type:" (it was "Show:"), with "Gas", "Fire", "Liquid", "Powder", "Solid" (the names asked for

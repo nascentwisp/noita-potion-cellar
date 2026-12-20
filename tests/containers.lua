@@ -289,7 +289,7 @@ check(globals["potion_cellar_empties"] == "2,1,0,0,0,1", "saved: the cocktail le
 PC.empties.alchemist = 1; PC.choose_container("alchemist"); step(2)
 PC.set_page("view"); PC.set_box("show_unowned", false); step(3)
 check(PC.amounts.water == 2600 and PC.amounts.oil == 199 and drawn("text", "260%") and drawn("text", "20%") and not drawn("text", "520%"),
-  "the Browse Cellar page with the alchemist's flask chosen on Mix Potions: the substances' numbers are of a flask (water 2600: 260%, oil 199: 20%)")
+  "the Browse Collection page with the alchemist's flask chosen on Mix Potions: the substances' numbers are of a flask (water 2600: 260%, oil 199: 20%)")
 check(PC.MEASURE == 1000 and PC.percent_of(1500) == 150, "(every number is of a flask: what a pouch holds is 150%)")
 
 -- The row (asked for in play) ----------------------------------------------------------------------
@@ -381,7 +381,7 @@ for _, w in ipairs(gui_log) do if w[1] == "panel" then panel_at = w end end
 local b = store_buttons()
 local left, right = b[1].x - panel_at[2], panel_at[2] + panel_at[4] - (b[4].x + 50)
 check(b[1].y == slots[1].y and math.abs(left - right) <= 1 and #store_containers() == 0,
-  "Manage Misc Items: the slots alone, as high as on the Mix page, in the middle across (asked for in play): " .. left .. " left, " .. right .. " right")
+  "Manage Items: the slots alone, as high as on the Mix page, in the middle across (asked for in play): " .. left .. " left, " .. right .. " right")
 PC.set_page("mix"); PC.panel_parts.usual.x, PC.panel_parts.usual.w = 103, 420; step(3)
 found, a, slots = store_containers(), arrow(), store_buttons()
 check(in_grid(found) and a.y + a.h <= found[1].picture[4] - HEADING + PART_H and slots[1].y >= found[1].picture[4] - HEADING + GRID_H,

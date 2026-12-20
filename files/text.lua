@@ -7,7 +7,7 @@ local T = {}
 POTION_CELLAR_TEXT = T
 
 -- Names used in several places: a piece can have one in braces. These are the boxes of the
--- Browse Cellar page (the mod settings of the same names are in settings.lua).
+-- Browse Collection page (the mod settings of the same names are in settings.lua).
 T.name = {
 	-- lists the gases (they have a flask for their picture too)
 	show_gases = "Show Gases",
@@ -32,9 +32,9 @@ T.name = {
 -- The panel's pages: their names in its title bar choose one, and each changes all the rest
 -- of the panel.
 T.page = {
-	view = "Browse Cellar",
+	view = "Browse Collection",
 	mix = "Mix Potions",
-	retrieve = "Manage Misc Items",
+	retrieve = "Manage Items",
 }
 
 -- The panel.
@@ -47,7 +47,7 @@ T.panel = {
 	page_other = "( ) {page}",
 	-- the filter box while it is empty
 	filter_empty = "Filter By Name...",
-	-- Browse Cellar, the second line of boxes: this label, then the six boxes that say what is
+	-- Browse Collection, the second line of boxes: this label, then the six boxes that say what is
 	-- listed, each with its short name here: "Filter By Type: [x] Gas  [x] Fire  [x] Liquid
 	-- [x] Powder  [x] Solid  [x] Misc" (their messages and settings have the whole names, T.name
 	-- above)
@@ -61,21 +61,21 @@ T.panel = {
 		show_misc = "Misc",
 	},
 	-- in place of the list, on every page, when nothing is left to list and something is
-	-- hidden: the Browse Cellar page's boxes or the filter box's text leave out what the page
-	-- would list (Browse Cellar; Mix Potions; Manage Misc Items)
+	-- hidden: the Browse Collection page's boxes or the filter box's text leave out what the page
+	-- would list (Browse Collection; Mix Potions; Manage Items)
 	list_hidden = {
 		view = "All Items Hidden",
 		mix = "All Potions Hidden",
 		retrieve = "All Misc Items Hidden",
 	},
-	-- and when nothing is hidden: the cellar holds nothing the page lists (Browse Cellar with
-	-- "Show Unowned" unticked; Mix Potions; Manage Misc Items)
+	-- and when nothing is hidden: the cellar holds nothing the page lists (Browse Collection with
+	-- "Show Unowned" unticked; Mix Potions; Manage Items)
 	list_none = {
 		view = "No Items In The Cellar",
 		mix = "No Potions In The Cellar",
 		retrieve = "No Misc Items In The Cellar",
 	},
-	-- Mix Potions and Manage Misc Items, in the row under the list: a button for each of the
+	-- Mix Potions and Manage Items, in the row under the list: a button for each of the
 	-- inventory's four slots for items, drawn as the game's item slot, with its item's picture
 	-- in it and under it this, and while the mouse is on it the next one inside its box, over
 	-- the picture, both in yellow (a click stores the item); for a slot with nothing in it, the
@@ -99,12 +99,12 @@ T.panel = {
 	-- buttons, how many more empty containers storing would give ("x 3+1") and how much more of
 	-- each substance and item that is listed ("66+40%", "x 2+1"); on Mix Potions, how much is
 	-- picked of each substance for the new one ("66-50%"), and while the mouse is on the Mix
-	-- button, the container it takes ("x 3-1"); on Manage Misc Items, while the
+	-- button, the container it takes ("x 3-1"); on Manage Items, while the
 	-- mouse is on an item's line, the one a click gives back ("x 2-1"). With "Infinite Cellar"
 	-- on too: "x ∞-1"
 	added = "+{n}",
 	taken = "-{n}",
-	-- Browse Cellar, the first line of boxes: this label, then the two boxes that say how
+	-- Browse Collection, the first line of boxes: this label, then the two boxes that say how
 	-- things are listed: "Display Options: [x] Show Unowned  [x] Merge Visual Variants"
 	options = "Display Options:",
 	-- Mix Potions, at the left of that row: how many empty containers the cellar has: each
@@ -159,10 +159,10 @@ T.panel = {
 	-- A line's tooltip, the mouse on its picture or its name: its whole name first (while the
 	-- name is cut short), and under it, on these lines' own lines, what follows, each line of
 	-- it after tip_indent:
-	-- Browse Cellar, a line that is several things as one (with Merge Visual Variants ticked):
+	-- Browse Collection, a line that is several things as one (with Merge Visual Variants ticked):
 	-- this, then each of them ("Sand", "Sand - Surface", "Blue Sand", ...)
 	includes = "Includes:",
-	-- Browse Cellar, a substance's line (always, not only while its name is cut short): under
+	-- Browse Collection, a substance's line (always, not only while its name is cut short): under
 	-- its name the game's id of its material; and for a line that is several as one, each of
 	-- them under "Includes:" with its id
 	line_id = "({id})",
@@ -172,7 +172,7 @@ T.panel = {
 	-- files' ({file}: several joined with ", ", where several files give the line)
 	line_file = "({file})",
 	member_file = "{name} ({file})",
-	-- Manage Misc Items, a stored item with something of its own that its line doesn't say
+	-- Manage Items, a stored item with something of its own that its line doesn't say
 	-- (T.item.state below): this, then that of the one a click gives back
 	next_out = "Current State:",
 	-- (and the lines under a tooltip's first, above: the materials an item holds, or what it
@@ -260,7 +260,7 @@ T.item = {
 	-- when there are several: "Emerald Tablet of Thoth" is "Emerald Tablet - Thoth", "Book of
 	-- the Key" is "Book - The Key".
 	skip = "of",
-	-- What a stored item has of its own, on the Manage Misc Items page (T.panel.next_out).
+	-- What a stored item has of its own, on the Manage Items page (T.panel.next_out).
 	-- The crystal key's is its description in the game, the game's own words for how far it
 	-- has come ("The key remembers two songs.").
 	state = {

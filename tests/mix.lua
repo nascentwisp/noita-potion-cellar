@@ -150,7 +150,7 @@ local function press_at(x, y)
 end
 
 -- The page ---------------------------------------------------------------------------------------
-check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) Browse Cellar") and not drawn("button", "( ) Store Items") and not drawn("button", "( ) Mix Powders") and not drawn("button", "( ) Mix Potions") and drawn("button", "( ) Manage Misc Items"),
+check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) Browse Collection") and not drawn("button", "( ) Store Items") and not drawn("button", "( ) Mix Powders") and not drawn("button", "( ) Mix Potions") and drawn("button", "( ) Manage Items"),
   "the pages' names, Mix Potions the one shown (one Mix page: asked for in play; no Store Items page: storing is on this one)")
 local function empties_drawn() return select(2, store_containers()) end
 local G = "#999999 faded"
@@ -448,12 +448,12 @@ check(PC.picked.water_temp == 400 and PC.picked.water == 100 and PC.picked.oil =
   "a press on the grid's line above a cell, or left of it, takes that cell's slider: " .. tostring(PC.picked.water_temp) .. ", " .. tostring(PC.picked.water))
 PC.reset_picked(); PC.save_cellar(); step(2)
 
--- The Browse Cellar page has no sliders ------------------------------------------------------------
+-- The Browse Collection page has no sliders ------------------------------------------------------------
 PC.set_page("view"); step(2)
 -- (the bars' IDs are among the lines' pictures', from 3000; the list's grid lines' are from 7900)
 local sliders = 0
 for _, w in ipairs(gui_log) do if w[1] == "image" and w[2] == "data/debug/whitebox.png" and w[6] >= 3000 and w[6] < 7900 then sliders = sliders + 1 end end
-check(line("Water") and sliders == 0, "on the Browse Cellar page a line has no bar")
+check(line("Water") and sliders == 0, "on the Browse Collection page a line has no bar")
 drag("Water", 0.1, 0.5)
 check(PC.picked_total() == 0 and PC.widgets.grabbed() == nil, "and a drag on it picks nothing")
 

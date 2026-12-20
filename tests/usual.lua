@@ -1,6 +1,6 @@
 -- How the panel is until a setting is changed: the settings in use in play when they were
 -- made the usual ones (asked for in play): the panel 10 in from each of the screen's edges,
--- every one of the Browse Cellar page's boxes ticked. The panel is fixed (asked
+-- every one of the Browse Collection page's boxes ticked. The panel is fixed (asked
 -- for in play): not moved, resized or collapsed, its title bar with no buttons but the
 -- pages' names and the count, and its filter box and boxes always shown. The other tests
 -- run in a small panel of their own with every box ticked (the stand-in's load_mod).
@@ -75,7 +75,7 @@ check(p[2] == 10 and p[3] == 10 and p[4] == 620 and p[5] == 340, "unset again: 1
 -- names on its line (all on one line on the game's screen), and the count at its right end.
 p = panel()
 local W = PC.widgets
-local title, view = drawn("text", "POTION CELLAR"), drawn("button", "(x) Browse Cellar")
+local title, view = drawn("text", "POTION CELLAR"), drawn("button", "(x) Browse Collection")
 local count
 for _, w in ipairs(gui_log) do if w[1] == "text" and w[2]:match("^%d+ Items Displayed$") then count = w end end
 local bar, buttons
@@ -84,7 +84,7 @@ for _, w in ipairs(gui_log) do
   if w[1] == "image" and (w[6] == W.ID.ARROW or w[6] == W.ID.OPTIONS) then buttons = w end
 end
 check(bar and not buttons and title[3] == p[2] + 3 and title[4] + W.TEXT_TOP == p[3] - 1 + 4, "its title bar, its title in it, and no buttons on it")
-check(view[4] == title[4] and drawn("button", "( ) Manage Misc Items")[4] == title[4], "the pages' names on the title's line")
+check(view[4] == title[4] and drawn("button", "( ) Manage Items")[4] == title[4], "the pages' names on the title's line")
 -- (the stand-in's letters are 5 wide; the right end is 3 inside the area)
 check(count and count[4] == title[4] and count[3] + 5 * #count[2] == p[2] + p[4] - 3, "the count on it too, at its right end: " .. tostring(count and count[3]))
 check(not PC.panel_collapsed() and PC.show_options() and drawn("text", "Filter By Name...") and drawn("button", "[x] Liquid"),

@@ -15,8 +15,9 @@ Not released yet.
   Bottle, Cocktail Flask.
 - The Powder Pouch's tooltip says that nothing reacts inside it, as the Cocktail Flask's does.
 - The Jar's and the Beer Bottle's tooltips say how much they hold, as the others' do.
-- Retrieve Misc Items is called Manage Misc Items, and a kept item's tooltip says "Current
-  State:" where it said "Next Retrieved:".
+- The pages are Mix Potions, Manage Items (was Retrieve Misc Items) and Browse Collection
+  (was Browse Cellar), in that order. A kept item's tooltip says "Current State:" where it
+  said "Next Retrieved:".
 
 ## 1.0.0
 

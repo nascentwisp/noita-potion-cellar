@@ -1,9 +1,9 @@
 -- What the list says with no line (asked for in play). "All Items Hidden" (on another page
--- than Browse Cellar: all potions, all powders, all misc items) only when something is hidden: on the Browse Cellar page with "Show Unowned" ticked (the boxes or the filter
+-- than Browse Collection: all potions, all powders, all misc items) only when something is hidden: on the Browse Collection page with "Show Unowned" ticked (the boxes or the filter
 -- box's text leave nothing of all there is), or with it unticked while the cellar holds
 -- something they leave out; on another page, while the cellar holds something the page lists
 -- and the filter box's text leaves none of it. Otherwise the list says what the cellar has
--- none of: items (Browse Cellar), potions, powders, misc items. What a page lists by itself
+-- none of: items (Browse Collection), potions, powders, misc items. What a page lists by itself
 -- (a Mix page: the potions or the powders; Retrieve: the misc items) is no filter for this.
 -- (The materials are this test's own.)
 dofile("tests/support/stubs.lua")
@@ -44,7 +44,7 @@ tap(KEY_CELLAR)
 step(3)
 
 -- The cellar holds nothing --------------------------------------------------------------------
-check(says() == "", "Browse Cellar, Show Unowned ticked: everything is listed, faded: " .. says())
+check(says() == "", "Browse Collection, Show Unowned ticked: everything is listed, faded: " .. says())
 filter("zzz")
 check(says() == HIDDEN, "the filter box's text leaving none, Show Unowned ticked: hidden: " .. says())
 filter("")
@@ -60,12 +60,12 @@ filter("")
 page("mix")
 check(says() == NONE.mix, "Mix Potions: no materials: " .. says())
 page("retrieve")
-check(says() == NONE.retrieve, "Manage Misc Items: no misc items: " .. says())
+check(says() == NONE.retrieve, "Manage Items: no misc items: " .. says())
 
 -- Some sand ---------------------------------------------------------------------------------------
 PC.add_amount("sand", 300)
 page("view")
-check(says() == "", "(some sand: Browse Cellar lists it)")
+check(says() == "", "(some sand: Browse Collection lists it)")
 PC.set_box("show_solids", false); step(2)
 check(says() == HIDDEN, "its box unticked, Show Unowned unticked: the cellar holds something, hidden: " .. says())
 PC.set_box("show_solids", true); filter("zzz")

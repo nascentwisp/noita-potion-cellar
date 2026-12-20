@@ -1,5 +1,5 @@
 -- A line's tooltip, beyond the whole name of a name cut short (each asked for in play):
---   * on the Browse Cellar page, every substance's line: its name, then the game's id of its
+--   * on the Browse Collection page, every substance's line: its name, then the game's id of its
 --     material in brackets ("(water_ice)"), so that it can be looked up;
 --   * there, every item's line: its name, then the name of the game's file it is made from,
 --     without its folders and extension, in brackets ("(moon)"), and a kept item's own file;
@@ -7,7 +7,7 @@
 --     "Includes:" and each of them on a line of its own, indented, with its id or file;
 --   * anywhere in the line's cell, up to the grid's lines, so that there is no place between
 --     two cells with no tooltip (asked for in play);
---   * on the Manage Misc Items page, a stored item with something of its own that its line
+--   * on the Manage Items page, a stored item with something of its own that its line
 --     doesn't say: its name, then "Current State:" and that of the one a click gives back (a
 --     runestone on or off, how often an orb was kicked, the crystal key's description, what a
 --     kept flask holds). With everything unlimited, what a new one from the game's file has.
@@ -177,7 +177,7 @@ store_all()
 check(EntityGetParent(flask) == holder() and EntityGetParent(key) == holder(), "(the key, the flask and the stone are kept)")
 step(2)
 check(tip_on("Runestone Of Weight") == "Runestone Of Weight|(runestone_slow)",
-  "on the Browse Cellar page a kept item has no Current State, only its file: " .. tostring(tip_on("Runestone Of Weight")))
+  "on the Browse Collection page a kept item has no Current State, only its file: " .. tostring(tip_on("Runestone Of Weight")))
 -- (and a kept one from a file of that name in another folder: the name once)
 local stone2 = make_item("$item_moon", { sprite = "data/ui_gfx/items/moon.png", file = "mods/another/files/moon_of_another_mod.xml" })
 step(); store_all(); step(2)
@@ -185,7 +185,7 @@ check(tip_on("Kuu") == "Kuu|(moon, moon_of_another_mod)",
   "one kept from another file than the game's for its line: both on one line, the game's first (seen in play: Notes On Grand Alchemy, five of the game's files, had five lines): " .. tostring(tip_on("Kuu")))
 check(tip_on("Potion") == nil, "a kept item made from no file (here a flask of another look the stand-in makes so): none, its name being whole")
 
-click = { match = "( ) Manage Misc Items" }; step(3); click = nil
+click = { match = "( ) Manage Items" }; step(3); click = nil
 check(tip_on("Runestone Of Weight") == "Runestone Of Weight|Current State:\n" .. I .. "Inactive",
   "the runestones: their name, then Current State: and the state of the one a click gives back, the last one kept (off)")
 local w = drawn("text", "Runestone Of Weight")

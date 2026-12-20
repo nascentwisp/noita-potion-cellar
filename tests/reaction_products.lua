@@ -135,7 +135,7 @@ check(PC.amounts.rock_static == 200 and PC.amounts.fire == 5, "(stored again)")
 -- A material nothing here gave ---------------------------------------------------------------------------
 local odd = make_container("flask", { water = 100, goo = 50 })
 step(2)
-check(not PC.substance_of("goo"), "(nothing reads what is carried on the Browse Cellar page)")
+check(not PC.substance_of("goo"), "(nothing reads what is carried on the Browse Collection page)")
 PC.set_page("retrieve"); step(3)
 check(PC.substance_of("goo") and PC.substance_of("goo").name == "Mystery Goo" and PC.substance_of("goo").kind == "solid" and log():find("a material the list hadn't, given a line: goo", 1, true),
   "a carried flask holding a material neither the lists nor the reactions gave, once its Store button is drawn: the material has a line from then on, and the log says so")

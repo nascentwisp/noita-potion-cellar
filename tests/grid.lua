@@ -43,7 +43,7 @@ local function hex(c) return c and string.format("%02x%02x%02x", math.floor(c[1]
 local function wide(w) PC.panel_parts.usual.w = w; step(3) end
 
 globals["potion_cellar_amounts"] = "m03=500;m12=1000"
--- (a panel 50 shorter than the tests' usual one, for six lines in view: the Browse Cellar page
+-- (a panel 50 shorter than the tests' usual one, for six lines in view: the Browse Collection page
 -- has nothing of its own above the boxes, and the title bar's count is on its pages' second
 -- line)
 PC.panel_parts.usual.h = 217
@@ -111,5 +111,5 @@ PC.set_page("retrieve"); step(3)
 check(#columns() == 0 and #rows() == 0, "the Retrieve page, nothing stored: no line to mark")
 PC.panel_parts.usual.h = 217
 PC.set_page("view"); step(3)
-check(#columns() == 1 and #rows() == 6, "the Browse Cellar page again: the grid")
+check(#columns() == 1 and #rows() == 6, "the Browse Collection page again: the grid")
 io.write("\nall checks passed\n")

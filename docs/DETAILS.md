@@ -5,9 +5,9 @@ something goes wrong. The short version is the [README](../README.md); how the c
 [DEVELOPMENT.md](DEVELOPMENT.md); what changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 Contents: [The idea](#the-idea) · [Opening the cellar](#opening-the-cellar) ·
-[Storing items](#storing-items) · [Browse Cellar](#browse-cellar) · [Names](#names) ·
+[Storing items](#storing-items) · [Browse Collection](#browse-collection) · [Names](#names) ·
 [Containers](#containers) · [Mix Potions](#mix-potions) ·
-[Manage Misc Items](#manage-misc-items) · [Keyboard shortcuts](#keyboard-shortcuts) ·
+[Manage Items](#manage-items) · [Keyboard shortcuts](#keyboard-shortcuts) ·
 [Messages](#messages) · [Settings](#settings) · [Saving](#saving) · [Other mods](#other-mods) ·
 [Troubleshooting](#troubleshooting) · [Reporting a problem](#reporting-a-problem)
 
@@ -30,12 +30,12 @@ of whatever you choose. Any other item you carry can be stored whole and taken b
   cellar.
 - The key also closes the cellar while the filter box has the keyboard, unless the key is one
   the box types (a letter you set as the key).
-- The title bar holds the three pages, Browse Cellar, Mix Potions and Manage Misc Items,
+- The title bar holds the three pages, Mix Potions, Manage Items and Browse Collection,
   and how many items the list is showing. Click a page's name to go to it.
 
 ## Storing items
 
-Mix Potions and Manage Misc Items show your four item slots under the list.
+Mix Potions and Manage Items show your four item slots under the list.
 
 - A slot with an item reads "Item Slot". Rest the cursor on it to see what the item is and
   what it holds; click to store it.
@@ -49,7 +49,7 @@ Mix Potions and Manage Misc Items show your four item slots under the list.
   mimic, and an item another mod is still handling.
 - An empty slot can be clicked to select it: the next item you mix or retrieve goes there.
 
-## Browse Cellar
+## Browse Collection
 
 The list has every liquid, powder and gas in the game, the solids and fires that reactions
 inside a flask can make of them, and the game's items.
@@ -129,7 +129,7 @@ In the game a flask takes up only liquids and a pouch only powders, and neither 
 fire, but a container mixed here can hold any of them. A pouch pours a gas or a solid as it
 would a liquid, and nothing reacts inside one.
 
-## Manage Misc Items
+## Manage Items
 
 Lists the stored items that aren't flasks or pouches. Click one to take it back: it goes into
 the selected item slot, or the first free one, and into your hand. Items of one name and
@@ -146,7 +146,7 @@ back to tilde).
 - Previous Page, Next Page
 - Filter By Name: puts the cursor in the filter box
 - Mix New Potion, Reset Mixture: on Mix Potions
-- One for each of Browse Cellar's options
+- One for each of Browse Collection's options
 
 The shortcuts act only while the cellar is open, and not while the filter box has the
 keyboard: a key is typed there. Previous Page and Next Page go round from the last page to
@@ -160,7 +160,7 @@ ticked or unticked, an item stored, a container made, an item retrieved.
 ## Settings
 
 - **Show Unowned, Merge Visual Variants, Show Gases, Show Fire, Show Liquids, Show Powders,
-  Show Solids, Show Misc Items**: Browse Cellar's options. Ticking one in the panel changes
+  Show Solids, Show Misc Items**: Browse Collection's options. Ticking one in the panel changes
   the setting, and the other way round. All are ticked to begin with.
 - **Panel Padding**: the space around and between the things in the panel.
 - **Screen Edge Padding**: the space between the panel and the screen's edges. At 0 the panel

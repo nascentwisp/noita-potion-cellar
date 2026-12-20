@@ -1,6 +1,6 @@
 -- Potion Cellar: what the inventory holds, and storing it, on the pages that put items in it
 -- (asked for in play: the panel covers the game's inventory, so these pages show it; a page
--- of its own for storing wasn't needed then): Mix Potions, Manage Misc Items.
+-- of its own for storing wasn't needed then): Mix Potions, Manage Items.
 -- Their row under the list (the panel's bottom part is the mod's own: files/ui/pages.lua) has
 -- this part (PC.carry), under the heading "ITEMS" (asked for in play: as the inventory has
 -- over its own slots):
@@ -26,7 +26,7 @@
 --                             one kind of mark for both, as the containers' outlines are; the
 --                             game's own picture for a slot under the mouse is of another
 --                             shape), with the edge's dark marks kept (asked for in play). The slots are in the
---                             middle of their row on Manage Misc Items (asked for in play).
+--                             middle of their row on Manage Items (asked for in play).
 --                             (A button that stored every item was taken out, asked for in
 --                             play.)
 -- On the Mix page the part also draws, where the page puts it (files/ui/mix.lua: at the row's
@@ -502,7 +502,7 @@ function Carry.draw(gui, player, x, y, w, more)
 	end
 end
 
--- The Manage Misc Items page's lines: the slots alone, in the middle of the part across
+-- The Manage Items page's lines: the slots alone, in the middle of the part across
 -- (asked for in play) and as high as they are on the Mix page (PC.part_layout:
 -- files/ui/mix.lua), the part as tall as it is there. While the mouse is on a line of the list, its item's picture
 -- is in the slot it would go in, faded (the list is drawn before this: it is the line it was

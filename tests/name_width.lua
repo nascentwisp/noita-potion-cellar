@@ -3,7 +3,7 @@
 -- Column Width: tests/columns.lua). Every line has its number after its name (0% for a substance there is
 -- none of: asked for in play), which takes its width and the padding from the name's room. A
 -- line whose name is cut short has a tooltip while the mouse is on it, the whole name; a
--- line whose name is whole has none, but on the Browse Cellar page, where every substance's
+-- line whose name is whole has none, but on the Browse Collection page, where every substance's
 -- line has one, for the game's id under the name (asked for in play: tests/line_tips.lua).
 dofile("tests/support/stubs.lua")
 local NAMES = { "Unstable Teleportatium", "Unstable Teleportat", "Water", "Oil" }
@@ -42,7 +42,7 @@ check(tips() == "", "the mouse off the list: no line has a tooltip")
 mouse_on(cut_name())
 check(tips() == "Unstable Teleportatium", "the mouse on a line whose name is cut: a tooltip, the whole name: " .. tips())
 mouse_on(drawn("text", "Unstable Teleportat"))
-check(tips() == "Unstable Teleportat" and own_tip().lines[1] == "(m2)", "on a line whose name is whole, on Browse Cellar: its name too, for the game's id under it: " .. tips())
+check(tips() == "Unstable Teleportat" and own_tip().lines[1] == "(m2)", "on a line whose name is whole, on Browse Collection: its name too, for the game's id under it: " .. tips())
 mouse_on(drawn("text", "Water"))
 check(tips() == "Water" and own_tip().lines[1] == "(m3)", "and on a short one")
 

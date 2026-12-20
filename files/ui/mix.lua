@@ -13,7 +13,7 @@
 -- Flask", or of the container chosen, on as many lines as it takes: asked for in play); then
 -- what the inventory holds and storing it (files/ui/store.lua: PC.carry). Each is in the
 -- middle of the part's height, the arrow's middle at the screen's middle (asked for in
--- play); laid out by PC.part_layout, below, as on Manage Misc Items (which has the slots
+-- play); laid out by PC.part_layout, below, as on Manage Items (which has the slots
 -- alone).
 -- While the mouse is on the Mix button and it can be made, the container it is
 -- made in has "-1" in red in its number (with everything unlimited too: asked for in play),

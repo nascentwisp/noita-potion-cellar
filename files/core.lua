@@ -17,26 +17,29 @@ function PC.set_filter(text)
 	PC.filter_text = text or ""
 end
 
--- The panel's pages (asked for in play: the first thing in the panel chooses one, and each
--- changes all the rest of it):
---   view        "Browse Cellar": the boxes, and the list of everything
+-- The panel's pages, in their order (asked for in play: the first thing in the panel chooses
+-- one, and each changes all the rest of it; Mix Potions first):
 --   mix         "Mix Potions": what there is of every material, each line a slider, and
 --               the new container filling up with what is picked (asked for in play: one
 --               page for all of it; up to 1.0.0 there were two, "Mix Potions" for a flask
 --               of the liquids and gases and "Mix Powders" for a pouch of the powders)
---   retrieve    "Manage Misc Items": the stored items that aren't flasks or pouches; a
+--   retrieve    "Manage Items": the stored items that aren't flasks or pouches; a
 --               click on one puts it in the inventory
+--   view        "Browse Collection": the boxes, and the list of everything
 -- The three that put items in the inventory also show what it holds, and store it (asked
 -- for in play: the panel covers the game's inventory, and a page of its own for storing
 -- wasn't needed then): in a row under the list, a button for each of the inventory's four
 -- item slots (files/ui/store.lua), and on the Mix page how many empty containers the cellar has
 -- and the new container (files/ui/mix.lua). A Store Items page of its own was there before: a
--- page setting that names it shows Browse Cellar; one that names either of the two Mix pages
+-- page setting that names it shows Browse Collection; one that names either of the two Mix pages
 -- there were shows Mix Potions.
 -- Which one is shown is a mod setting (hidden: it has no line in the menu), so it is kept. A
 -- click on another page is taken at the start of the next frame (PC.page_frame), so that a
 -- frame's drawing is all of one page.
-PC.PAGES = { "view", "mix", "retrieve" }
+PC.PAGES = { "mix", "retrieve", "view" }
+-- The page shown until another is chosen: Browse Collection (settings.lua's default for the
+-- setting, the same), whatever the order.
+PC.PAGE_USUAL = "view"
 local PAGE_WAS = { mix_flask = "mix", mix_pouch = "mix" }
 function PC.page()
 	local now = PC.setting("page")
@@ -44,7 +47,7 @@ function PC.page()
 	for _, page in ipairs(PC.PAGES) do
 		if page == now then return page end
 	end
-	return PC.PAGES[1]
+	return PC.PAGE_USUAL
 end
 function PC.set_page(page) PC.next_page = page end
 function PC.page_frame()
@@ -56,7 +59,7 @@ function PC.page_frame()
 	PC.message(PC.fill(PC.text.message.page, { page = PC.text.page[page] }))
 end
 
--- The Browse Cellar page's boxes, each a mod setting of the same name (settings.lua), ticked
+-- The Browse Collection page's boxes, each a mod setting of the same name (settings.lua), ticked
 -- or not as PC.BOX_USUAL has it until it is changed: "Show Gases", "Show Fire" (right after the gases: asked for in play),
 -- "Show Liquids", "Show Powders" (the powders: what has a pouch; its setting is show_solids), "Show Solids"
 -- (Fire and Solids: what only a flask's reactions make; the settings show_fire and show_static) and "Show Misc Items"
@@ -78,7 +81,7 @@ function PC.set_box(id, on)
 	PC.message(PC.fill(on and PC.text.message.ticked or PC.text.message.unticked, { box = PC.text.name[id] }))
 end
 
--- What the page shown lists, in the boxes' terms: on the Browse Cellar page, as its boxes say.
+-- What the page shown lists, in the boxes' terms: on the Browse Collection page, as its boxes say.
 -- The Mix page lists as if "Show Unowned" and the Merge box were unticked, with every kind of
 -- material (asked for in play); pick is then true: its lines are sliders. The Retrieve page
 -- lists the misc items only.

@@ -46,9 +46,9 @@ local function cover()
   return false
 end
 PC.set_page("view"); step(2)
-check(cover(), "Browse Cellar: the top part solid, the list scrolling under it")
+check(cover(), "Browse Collection: the top part solid, the list scrolling under it")
 PC.set_page("mix"); step(2)
 check(cover(), "a Mix page has its list, and the cover")
 PC.set_page("retrieve"); step(2)
-check(cover(), "Manage Misc Items too")
+check(cover(), "Manage Items too")
 io.write("all checks passed\n")

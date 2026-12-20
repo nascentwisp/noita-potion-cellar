@@ -49,15 +49,15 @@ press(KEY_CELLAR)
 check(PC.cellar_open, "none set: the tilde key again")
 
 -- Pages ----------------------------------------------------------------------------------------
-check(PC.page() == "view", "(Browse Cellar)")
+check(PC.page() == "view", "(Browse Collection)")
 press(KEY_G)
 check(PC.page() == "view", "a key with no shortcut does nothing")
 settings["potion_cellar.key_page_next"], settings["potion_cellar.key_page_prev"] = tostring(KEY_G), tostring(KEY_H)
-press(KEY_G); check(PC.page() == "mix", "Next Page: Mix Potions")
-press(KEY_G); check(PC.page() == "retrieve", "then Manage Misc Items")
-press(KEY_G); check(PC.page() == "view", "and round to Browse Cellar")
-press(KEY_H); check(PC.page() == "retrieve", "Previous Page: round the other way")
-press(KEY_H); check(PC.page() == "mix", "and back")
+press(KEY_G); check(PC.page() == "mix", "Next Page, from the last page round to the first: Mix Potions")
+press(KEY_G); check(PC.page() == "retrieve", "then Manage Items")
+press(KEY_G); check(PC.page() == "view", "then Browse Collection")
+press(KEY_H); check(PC.page() == "retrieve", "Previous Page: Manage Items")
+press(KEY_H); check(PC.page() == "mix", "and Mix Potions")
 
 -- Not while a mouse button is held, nor with the cellar closed ----------------------------------
 mouse_down = true; step()
@@ -85,7 +85,7 @@ check(PC.empties.flask == 0 and printed[#printed] ~= nil and #printed > before a
 PC.set_page("view"); step(2)
 local empties = PC.empties.flask
 press(KEY_J)
-check(PC.empties.flask == empties, "not on Browse Cellar: nothing to mix there")
+check(PC.empties.flask == empties, "not on Browse Collection: nothing to mix there")
 
 -- The boxes ------------------------------------------------------------------------------------
 settings["potion_cellar.key_show_gases"] = tostring(KEY_L)

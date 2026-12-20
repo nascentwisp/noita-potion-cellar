@@ -157,10 +157,10 @@ check(globals["potion_cellar_amounts"] == "oil=1400;water=500" and globals["poti
 step(2)
 check(after("Oil") == INF_PERCENT and empties_drawn():find("^potion x " .. INF), "the panel still reads the sign")
 
--- Manage Misc Items: given new ------------------------------------------------------------------------
+-- Manage Items: given new ------------------------------------------------------------------------
 PC.set_page("retrieve"); step(3)
 check(after("Kiuaskivi") == INF_TIMES and after("Stone Tablet - Vol. II") == INF_TIMES and drawn("text", "Odd Thing") and after("Odd Thing") == "x 1",
-  "Manage Misc Items: the game's items, each with the sign; an item the game's files here don't have is as it is, the one that is kept")
+  "Manage Items: the game's items, each with the sign; an item the game's files here don't have is as it is, the one that is kept")
 printed = {}
 press_on("Kiuaskivi")
 local brimstone = newest()

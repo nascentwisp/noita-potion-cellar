@@ -1,11 +1,11 @@
 -- Items that are neither the game's plain flask nor its pouch (asked for in play: storing is
--- for all items, and the Manage Misc Items page gives one back on a click). The pages that
+-- for all items, and the Manage Items page gives one back on a click). The pages that
 -- put items in the inventory have a large button for each of the inventory's four item slots,
 -- with its item's picture (tests/store.lua).
 -- Such an item is kept whole: the entity itself is moved from the inventory to a child of the
 -- player made for the kept ones, nothing of it changed, and moved back the same way. The one
 -- in the player's hand is put away by the game first. They are listed by name, with their
--- inventory picture and how many, among the substances on the Browse Cellar page while "Show
+-- inventory picture and how many, among the substances on the Browse Collection page while "Show
 -- misc items" is ticked, and alone on the Retrieve page. A wand, an item another mod still
 -- manages and the Sampo are never taken.
 dofile("tests/support/stubs.lua")
@@ -97,9 +97,9 @@ check(holders == 1 and #ents[holder()].comps == 0, "one child of the player hold
 PC.set_page("view"); step(2)
 
 -- In the list ------------------------------------------------------------------------------------
-check(#store_buttons() == 0 and not drawn("text", "Containers:"), "(the Browse Cellar page: no Store buttons, no containers)")
+check(#store_buttons() == 0 and not drawn("text", "Containers:"), "(the Browse Collection page: no Store buttons, no containers)")
 check(listed() == "Bone Dust, Chilly Water, Emerald Tablet, Exceedingly Unsta.., Greed Cursed Liquid, Gunpowder, Gunpowder - Explo.., Healium, Kiuaskivi, Oil, Sand, Teleportatium, Water, Water - Temp, Whiskey",
-  "the Browse Cellar page lists them by name among the substances, a capital on each word, the two alike as one line: " .. listed())
+  "the Browse Collection page lists them by name among the substances, a capital on each word, the two alike as one line: " .. listed())
 local function all_texts(s) local o = {}; for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == s then o[#o + 1] = w end end; return o end
 local name, count = drawn("text", "Kiuaskivi"), drawn("text", "x 2")
 check(hex(name.color) == "ffffff" and count and count[4] == name[4] and count[3] + 15 == name[3] - 20 + 130 and #all_texts("x 1") == 1, "white, with how many at the cell's right end (the cell is 130 wide here, from its picture's left): x 2, and x 1 on the one tablet's line")
@@ -119,7 +119,7 @@ PC.set_filter(""); PC.set_box("show_unowned", true); step(2)
 -- a press on an item's line here does nothing
 name = drawn("text", "Kiuaskivi")
 press_at(name[3] + 5, name[4] + 3)
-check(kept(stone1) and kept(stone2), "on the Browse Cellar page a press on an item's line does nothing")
+check(kept(stone1) and kept(stone2), "on the Browse Collection page a press on an item's line does nothing")
 PC.set_page("mix"); step(3)
 check(listed() == "No Potions In The Cellar", "the Mix page lists no item (and the cellar has no material: the list says so): " .. listed())
 PC.set_page("retrieve"); step(3)
@@ -181,12 +181,12 @@ check(kept(mine) and carried(sampo) and carried(theirs) and carried(WAND), "each
 EntityKill(theirs); end_of_frame()
 hold(WAND); step(2)
 
--- Manage Misc Items ----------------------------------------------------------------------------
+-- Manage Items ----------------------------------------------------------------------------
 -- (taller still: the page has the Store buttons above its list, which on this narrow panel take
 -- two lines)
 screen_ui = { 640, 800 }
 PC.panel_parts.usual.h = 755
-click = { match = "( ) Manage Misc Items" }; step(3); click = nil
+click = { match = "( ) Manage Items" }; step(3); click = nil
 -- (a name on the list's layer: a carried item's name is on its Store button too)
 local function in_list(text)
   for _, w in ipairs(gui_log) do if w[1] == "text" and w[2] == text and w.z and w.z > -1100 then return w end end

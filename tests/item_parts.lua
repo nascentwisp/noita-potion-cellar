@@ -76,7 +76,7 @@ check(listed(1) == "Book - Notes On Grand Alchemy, Book - Notes On Grand Alchemy
   "stored: the one from the third file is the third line, white, its text whatever it is now; one from another file is the name alone: " .. listed(1))
 check(listed(0.6) == "Book - Notes On Grand Alchemy 1, Book - Notes On Grand Alchemy 2, Book - The Key, Kuu", "the other parts still faded: " .. listed(0.6))
 -- given back by its own line
-click = { match = "( ) Manage Misc Items" }; step(3); click = nil
+click = { match = "( ) Manage Items" }; step(3); click = nil
 local w = drawn("text", "Book - Notes On Grand Alchemy 3")
 mouse_at(w[3] + 2, w[4] + 3); step()
 mouse_down = true; step(); mouse_down = false; step()

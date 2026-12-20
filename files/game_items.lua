@@ -1,7 +1,7 @@
 -- Potion Cellar: the game's own items that a player carries and that are neither flasks,
 -- pouches nor wands, as the list shows them: what each is called and its picture in the
 -- inventory. They are for the list's faded lines: with "Show Misc Items" and "Show Unowned"
--- ticked, the Browse Cellar page has a line for each one there is none of (asked for in play).
+-- ticked, the Browse Collection page has a line for each one there is none of (asked for in play).
 -- What is here: PC.known_items(), PC.item_key (what makes two items one line), and
 -- PC.item_state (what a stored item has of its own that its line doesn't say).
 --
@@ -324,7 +324,7 @@ function PC.item_give(key)
 	return gives[key]
 end
 
--- What a stored item has of its own that its line doesn't say: for the Manage Misc Items
+-- What a stored item has of its own that its line doesn't say: for the Manage Items
 -- page's tooltip, of the one a click gives back (asked for in play: copies of an item are one
 -- line, and can differ). Read in the game's files (the build of 2025-02-27):
 --   * a runestone is on or off: its variable "active", switched by a kick

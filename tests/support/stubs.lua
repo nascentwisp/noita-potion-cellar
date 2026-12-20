@@ -560,7 +560,7 @@ function ModTextFileGetContent(path) return MATERIAL_FILES[path] or GAME_FILES[p
 -- tests read where the panel is right after it opens); tests/open_key.lua puts the game's
 -- pace back to check the panel's appearing.
 -- The tests' panel: narrow, with two columns of the list, at 103,30, and every box of the
--- Browse Cellar page ticked, so that the tests read every kind of line in a panel small enough
+-- Browse Collection page ticked, so that the tests read every kind of line in a panel small enough
 -- to count in. The panel is fixed, so its place and size are given in the mod's table for
 -- them (the kit's usual: x, y, w, h); a test changes them there. The mod's own place, size
 -- and boxes are other ones (over the screen, the liquids alone): load_mod(true) leaves them,
@@ -583,7 +583,7 @@ function own_tip()
   return { title = texts[1][2], lines = lines, texts = texts, box = box }
 end
 -- The Store buttons (files/ui/store.lua: on the pages that put items in the inventory, Mix
--- Materials, Manage Misc Items): the one whose title is that text
+-- Materials, Manage Items): the one whose title is that text
 -- ("Item Slot", "Empty Slot"; its lines read as one, a space between two;
 -- n: the nth of that title), as drawn this frame: { x, y, w, h, title (its first line's text
 -- widget), text (the whole title), lines (its lines' widgets), edge (the colour of its top
@@ -704,7 +704,7 @@ function store_button(title, n)
   end
   return nil
 end
--- A press on that button (on the page shown if it has them, else on Manage Misc Items, then
+-- A press on that button (on the page shown if it has them, else on Manage Items, then
 -- back to the one shown before unless stay, by the setting: no message of a page selected), the frames
 -- run as the tests run them: the mouse put on
 -- it, pressed, let go, and moved off.
@@ -722,7 +722,7 @@ function press_store(title, stay, n)
   mouse_to(1, screen_ui[2] - 1); run()
   if not HAS_STORE[was] and not stay then settings["potion_cellar.page"] = was; run(2) end
 end
--- The mouse on that button, and left there (Manage Misc Items shown, if the page shown
+-- The mouse on that button, and left there (Manage Items shown, if the page shown
 -- has no Store buttons).
 -- The mod's own tooltip drawn this frame (files/ui/tooltip.lua: its lines at the game's
 -- tooltips' layer), its lines joined with " / ", each without the spaces it begins with.
