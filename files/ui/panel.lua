@@ -50,8 +50,9 @@ end
 -- The Browse Collection page's boxes, in the order asked for in play: how things are listed, then
 -- what is listed, then the filter box:
 --   Display Options: [x] Show Unowned  [x] Merge Visual Variants
---   Filter By Type: [x] Item  [x] Solid  [x] Powder  [x] Liquid  [x] Fire  [x] Gas
--- (the type boxes from Item and Solid to Gas: asked for in play, the other way round)
+--   Filter By Type: [x] Item  [x] Liquid  [x] Powder  [x] Gas  [x] Solid  [x] Fire
+-- (the type boxes' order chosen in play: Liquid and Powder, what is taken up from the world,
+-- before Gas, Solid and Fire, what only a flask's reactions make)
 --   Filter By Name...
 -- Each group of boxes shares a line, going on on the next line where the panel's width
 -- hasn't room (the kit's groups of boxes, each with its label).
@@ -61,11 +62,11 @@ local VIEW_BOXES = {
 	a_box(W.ID.SHOW_UNOWNED, "show_unowned", "how", function() return PC.infinite() end),
 	a_box(W.ID.MERGE_DISPLAY, "merge_display", "how"),
 	a_box(W.ID.SHOW_MISC, "show_misc", "what"),
-	a_box(W.ID.SHOW_STATIC, "show_static", "what"),
-	a_box(W.ID.SHOW_SOLIDS, "show_solids", "what"),
 	a_box(W.ID.SHOW_LIQUIDS, "show_liquids", "what"),
-	a_box(W.ID.SHOW_FIRE, "show_fire", "what"),
+	a_box(W.ID.SHOW_SOLIDS, "show_solids", "what"),
 	a_box(W.ID.SHOW_GASES, "show_gases", "what"),
+	a_box(W.ID.SHOW_STATIC, "show_static", "what"),
+	a_box(W.ID.SHOW_FIRE, "show_fire", "what"),
 }
 VIEW_BOXES[1].label = PC.text.panel.options
 VIEW_BOXES[3].label = PC.text.panel.show
@@ -74,11 +75,11 @@ VIEW_BOXES[3].label = PC.text.panel.show
 -- without Misc (asked for in play), boxes of its own kept apart from Browse Collection's (also
 -- asked for in play: PC.MIX_BOXES, files/core.lua); Manage Items none.
 local MIX_BOXES = {
-	a_box(W.ID.MIX_STATIC, "show_static", "what", nil, "mix_show_static"),
-	a_box(W.ID.MIX_SOLIDS, "show_solids", "what", nil, "mix_show_solids"),
 	a_box(W.ID.MIX_LIQUIDS, "show_liquids", "what", nil, "mix_show_liquids"),
-	a_box(W.ID.MIX_FIRE, "show_fire", "what", nil, "mix_show_fire"),
+	a_box(W.ID.MIX_SOLIDS, "show_solids", "what", nil, "mix_show_solids"),
 	a_box(W.ID.MIX_GASES, "show_gases", "what", nil, "mix_show_gases"),
+	a_box(W.ID.MIX_STATIC, "show_static", "what", nil, "mix_show_static"),
+	a_box(W.ID.MIX_FIRE, "show_fire", "what", nil, "mix_show_fire"),
 }
 MIX_BOXES[1].label = PC.text.panel.show_mix
 local boxes = {}

@@ -10,6 +10,8 @@ Not released yet.
   inventory open: it settles on the player and stays there.
 - Browse Collection no longer lists three gases that nothing in the game can put in a
   flask: Unicorn Farts and two of the smokes.
+- The type boxes are in the order Liquid, Powder, Gas, Solid, Fire on both pages, after Item
+  on Browse Collection.
 - An item taken back out of the Cellar is shown in your hand. One kept since before the
   game was last started was held but not shown: the hand looked empty.
 

@@ -38,27 +38,27 @@ check(drawn("text", "Filter By Name..."), "its filter box, empty")
 -- The boxes, all ticked to begin with, on the Browse Collection page, in the order asked for in
 -- play: first "Display Options:", with "Show Unowned" (what there is none of is listed too) and "Merge
 -- Visual Variants" (one line of the things that only look or read different); then "Filter By
--- Type:" (it was "Show:"), with "Gas", "Fire", "Liquid", "Powder", "Solid" (the names asked for
--- in play; they were "Gases", "Liquids", "Powders", "Solids"; Fire and Solid are what only a
--- flask's reactions make: tests/reaction_products.lua; unticked here, as they begin) and "Misc"
--- (the stored items that are neither a flask nor a pouch), each box's short name after the
--- label; then the filter box.
+-- Type:" (it was "Show:"), with "Item" (the stored items that are neither a flask nor a
+-- pouch), then "Liquid" and "Powder", what is taken up from the world, before "Gas", "Solid"
+-- and "Fire", what only a flask's reactions make (the order asked for in play, as the names
+-- were; Solid and Fire unticked here, as they begin: tests/reaction_products.lua), each
+-- box's short name after the label; then the filter box.
 -- Twice the padding between two boxes, a group going on on the next line, under its first box,
 -- where the panel's width hasn't room.
-local boxes, last, in_order = { "Show Unowned", "Merge Visual Variants", "Item", "Solid", "Powder", "Liquid", "Fire", "Gas" }, nil, true
+local boxes, last, in_order = { "Show Unowned", "Merge Visual Variants", "Item", "Liquid", "Powder", "Gas", "Solid", "Fire" }, nil, true
 local function box(name) return drawn("button", "[x] " .. name) or drawn("button", "[ ] " .. name) end
 for _, name in ipairs(boxes) do
   local w = drawn("button", ((name == "Solid" or name == "Fire") and "[ ] " or "[x] ") .. name)
   if not w or (last and (w[4] < last[4] or (w[4] == last[4] and w[3] <= last[3]))) then in_order = false end
   last = w
 end
-check(in_order, "the eight boxes, in their order (the type boxes the other way round: asked for in play), read across and then down: ticked, but Solids and Fire")
+check(in_order, "the eight boxes, in their order (Item, Liquid, Powder, Gas, Solid, Fire: asked for in play), read across and then down: ticked, but Solids and Fire")
 -- (the stand-in's letters are 5 wide: "Display Options:" is 80, then the padding, 4; its
 -- boxes are 80 and 125, 8 between them: the second doesn't fit beside the first in the usual
 -- panel's 264. "Filter By Type:" is 75 (a label about as wide: asked for in play, so that the
--- two lines' boxes begin about level); the first three of its boxes, Item, Solid and Powder,
--- are 40, 45 and 50; the fourth, Liquid, 50, doesn't fit with them, and begins the next line,
--- with Fire and Gas, 40 and 35, after it)
+-- two lines' boxes begin about level); the first three of its boxes, Item, Liquid and Powder,
+-- are 40, 50 and 50; the fourth, Gas, 35, doesn't fit with them, and begins the next line,
+-- with Solid and Fire, 45 and 40, after it)
 local gases, liquids, solids, misc, unowned, merge = box("Gas"), box("Liquid"), box("Powder"), box("Item"), box("Show Unowned"), box("Merge Visual Variants")
 local rock, fire = box("Solid"), box("Fire")
 local options, show = drawn("text", "Display Options:"), drawn("text", "Filter By Type:")
@@ -68,11 +68,11 @@ check(merge[4] == unowned[4] + 10 and merge[3] == unowned[3], "Merge Visual Vari
 check(show and show[4] == merge[4] + 10 and show[3] == options[3] and misc[4] == show[4] and misc[3] == show[3] + 75 + 4 and math.abs(show.color[1] - 0.8) < 0.001,
   "the next line: the label Filter By Type: before the first box, the padding between them")
 check(not drawn("button", "[x] Show Gases") and not drawn("text", "[x] Show Gases"), "the boxes after it are their short names, with no Show before them")
-check(rock[4] == misc[4] and solids[4] == misc[4] and rock[3] == misc[3] + 40 + 8 and solids[3] == rock[3] + 45 + 8,
-  "the usual width: the first three of its boxes on one line, Item, Solid, Powder (the other way round from Gas: asked for in play), twice the padding between two")
-check(liquids[4] == misc[4] + 10 and liquids[3] == misc[3], "the fourth, which doesn't fit there, on the next line, under the first box")
-check(fire[4] == liquids[4] and fire[3] == liquids[3] + 50 + 8 and gases[4] == liquids[4] and gases[3] == fire[3] + 40 + 8, "the fifth and the sixth after it on that line, Fire right before Gas")
-check(drawn("text", "Filter By Name...")[4] > gases[4], "the filter box under them")
+check(liquids[4] == misc[4] and solids[4] == misc[4] and liquids[3] == misc[3] + 40 + 8 and solids[3] == liquids[3] + 50 + 8,
+  "the usual width: the first three of its boxes on one line, Item, Liquid, Powder, twice the padding between two")
+check(gases[4] == misc[4] + 10 and gases[3] == misc[3], "the fourth, Gas, which doesn't fit there, on the next line, under the first box")
+check(rock[4] == gases[4] and rock[3] == gases[3] + 35 + 8 and fire[4] == gases[4] and fire[3] == rock[3] + 45 + 8, "the fifth and the sixth after it on that line, Solid right before Fire")
+check(drawn("text", "Filter By Name...")[4] > fire[4], "the filter box under them")
 PC.panel_parts.usual.w = 480; step(3)
 gases, misc, unowned, merge = box("Gas"), box("Item"), box("Show Unowned"), box("Merge Visual Variants")
 check(misc[4] == gases[4] and box("Solid")[4] == gases[4] and misc[4] == unowned[4] + 10 and merge[4] == unowned[4] and merge[3] == unowned[3] + 80 + 8, "a wider panel: the two options on one line, and the label's six boxes on the next")

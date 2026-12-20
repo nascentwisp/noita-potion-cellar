@@ -60,8 +60,8 @@ T.panel = {
 	-- the filter box while it is empty
 	filter_empty = "Filter By Name...",
 	-- Browse Collection, the second line of boxes: this label, then the six boxes that say what is
-	-- listed, each with its short name here: "Filter By Type: [x] Item  [x] Solid  [x] Powder
-	-- [x] Liquid  [x] Fire  [x] Gas" (their messages have the whole names, T.name above)
+	-- listed, each with its short name here: "Filter By Type: [x] Item  [x] Liquid  [x] Powder
+	-- [x] Gas  [x] Solid  [x] Fire" (their messages have the whole names, T.name above)
 	show = "Filter By Type:",
 	-- the same line's label on the Mix Potions page, which has those boxes without Item
 	show_mix = "Filter By State:",

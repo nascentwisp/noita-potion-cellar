@@ -39,7 +39,7 @@ globals["potion_cellar_empties"] = "2,1"
 tap(KEY_CELLAR)
 step(2)
 
-check(boxes() == "[x] Solid, [x] Powder, [x] Liquid, [x] Fire, [x] Gas", "Mix Potions: the five type boxes, from Solid to Gas (asked for in play), no Item, no Display Options: " .. boxes())
+check(boxes() == "[x] Liquid, [x] Powder, [x] Gas, [x] Solid, [x] Fire", "Mix Potions: the five type boxes, Liquid and Powder before Gas, Solid and Fire (asked for in play), no Item, no Display Options: " .. boxes())
 check(drawn("text", "Filter By State:") and not drawn("text", "Filter By Type:") and not drawn("text", PC.text.panel.options), "with the line's label, Filter By State: (asked for in play: Filter By Type: on Browse Collection alone), and not Display Options:")
 check(owned_line("Water") and owned_line("Oil") and owned_line("Sand"), "all ticked: every material there is some of")
 
