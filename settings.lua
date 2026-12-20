@@ -85,8 +85,8 @@ T.key = {
 	page_prev = { name = "Previous Page", tip = "Switches to the previous page of the panel" },
 	page_next = { name = "Next Page", tip = "Switches to the next page of the panel" },
 	search = { name = "Filter By Name", tip = "Focuses the 'Filter By Name' bar" },
-	mix = { name = "Mix New Container", tip = "Mixes a new container on the Mix Materials page" },
-	reset = { name = "Reset Mixture", tip = "Resets the mixture on the Mix Materials page" },
+	mix = { name = "Mix New Potion", tip = "Mixes a new potion on the Mix Potions page" },
+	reset = { name = "Reset Mixture", tip = "Resets the mixture on the Mix Potions page" },
 }
 for _, box in ipairs({ "show_unowned", "merge_display", "show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc" }) do
 	T.key[box] = { name = T[box].name, tip = "Triggers '" .. T[box].name .. "' setting above" }

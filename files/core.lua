@@ -20,7 +20,7 @@ end
 -- The panel's pages (asked for in play: the first thing in the panel chooses one, and each
 -- changes all the rest of it):
 --   view        "Browse Cellar": the boxes, and the list of everything
---   mix         "Mix Materials": what there is of every material, each line a slider, and
+--   mix         "Mix Potions": what there is of every material, each line a slider, and
 --               the new container filling up with what is picked (asked for in play: one
 --               page for all of it; up to 1.0.0 there were two, "Mix Potions" for a flask
 --               of the liquids and gases and "Mix Powders" for a pouch of the powders)
@@ -32,7 +32,7 @@ end
 -- item slots (files/ui/store.lua), and on the Mix page how many empty containers the cellar has
 -- and the new container (files/ui/mix.lua). A Store Items page of its own was there before: a
 -- page setting that names it shows Browse Cellar; one that names either of the two Mix pages
--- there were shows Mix Materials.
+-- there were shows Mix Potions.
 -- Which one is shown is a mod setting (hidden: it has no line in the menu), so it is kept. A
 -- click on another page is taken at the start of the next frame (PC.page_frame), so that a
 -- frame's drawing is all of one page.

@@ -305,8 +305,8 @@ Behaviour stays on this list until it has been seen working in the game.
 - [ ] Screen Edge Padding well above its usual value; a screen of another size than 640 by
   360 units.
 - [ ] `dev/use_copy.ps1 -Sync` and `-Restore`.
-- [ ] Mix Materials, the one Mix page: the pouch chosen among the containers, a slider's
+- [ ] Mix Potions, the one Mix page: the pouch chosen among the containers, a slider's
   track as what the chosen container holds, every number of a flask.
-- [ ] A powder mixed into a flask, and a liquid, a gas, a solid or a fire mixed into a Powder
-  Pouch: what the game does with one held, thrown, poured and stored again.
+- [ ] A powder mixed into a flask: what the game does with one held, thrown, poured and
+  stored again. A Powder Pouch of a liquid, a gas, a solid or a fire stored again.
 - [ ] A run saved by 1.0.0 with a mixture on each of its two Mix pages: read as one.

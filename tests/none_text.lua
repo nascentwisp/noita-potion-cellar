@@ -21,8 +21,8 @@ PC.text.substance.word = {}
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local HIDDEN = "All Items Hidden"
-local HIDDEN_ON = { mix = "All Materials Hidden", retrieve = "All Misc Items Hidden" }
-local NONE = { view = "No Items In The Cellar", mix = "No Materials In The Cellar", retrieve = "No Misc Items In The Cellar" }
+local HIDDEN_ON = { mix = "All Potions Hidden", retrieve = "All Misc Items Hidden" }
+local NONE = { view = "No Items In The Cellar", mix = "No Potions In The Cellar", retrieve = "No Misc Items In The Cellar" }
 -- which of them the list says
 local function says()
   local found = {}
@@ -58,7 +58,7 @@ filter("zzz")
 check(says() == NONE.view, "and the same with text in the filter box (nothing is there to hide): " .. says())
 filter("")
 page("mix")
-check(says() == NONE.mix, "Mix Materials: no materials: " .. says())
+check(says() == NONE.mix, "Mix Potions: no materials: " .. says())
 page("retrieve")
 check(says() == NONE.retrieve, "Retrieve Misc Items: no misc items: " .. says())
 
@@ -74,16 +74,16 @@ filter("")
 page("retrieve")
 check(says() == NONE.retrieve, "Retrieve with only a powder: no misc items (what the page lists is no filter): " .. says())
 page("mix")
-check(says() == "", "(Mix Materials lists the sand)")
+check(says() == "", "(Mix Potions lists the sand)")
 filter("zzz")
-check(says() == HIDDEN_ON.mix, "Mix Materials, the filter box's text leaving the sand out: all materials hidden: " .. says())
+check(says() == HIDDEN_ON.mix, "Mix Potions, the filter box's text leaving the sand out: all materials hidden: " .. says())
 filter("")
 
 -- Some oil, and a misc item ---------------------------------------------------------------------------
 PC.add_amount("oil", 200)
-check((function() step(2); return says() end)() == "", "(some oil: Mix Materials lists it)")
+check((function() step(2); return says() end)() == "", "(some oil: Mix Potions lists it)")
 filter("zzz")
-check(says() == HIDDEN_ON.mix, "Mix Materials, the text leaving both out: all materials hidden: " .. says())
+check(says() == HIDDEN_ON.mix, "Mix Potions, the text leaving both out: all materials hidden: " .. says())
 page("retrieve")
 check(says() == NONE.retrieve, "Retrieve with no item kept: no misc items, whatever the text: " .. says())
 filter("")

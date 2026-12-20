@@ -4,7 +4,7 @@
 -- powders and gases, by the game's files: the solids, as rock, under the box "Solid", and
 -- the fires under "Fire", both unticked to begin with. They are substances as the others
 -- are: stored from a flask, told apart with the dash, the ones alike as one line, and picked
--- on Mix Materials. A material that neither the
+-- on Mix Potions. A material that neither the
 -- game's lists nor the reactions give gets a line once a carried flask is read holding it (a
 -- page with the Store buttons, or a store), so no flask of the game's own look is kept whole
 -- for what it holds.
@@ -119,9 +119,9 @@ store_all()
 check(not EntityGetIsAlive(flask) and PC.amounts.rock_static == 200 and PC.amounts.lava == 300 and PC.amounts.fire == 5 and PC.empties.flask == 2,
   "a flask holding rock and fire is poured in as any other: what it held in the amounts, and an empty flask more")
 
--- Picked on Mix Materials --------------------------------------------------------------------------------
+-- Picked on Mix Potions --------------------------------------------------------------------------------
 PC.set_page("mix"); step(3)
-check(has("Rock") and has("Fire") and has("Lava") and not has("Ice"), "Mix Materials: the solids and fires there is some of, with the liquids and gases, whatever the boxes say: " .. lines())
+check(has("Rock") and has("Fire") and has("Lava") and not has("Ice"), "Mix Potions: the solids and fires there is some of, with the liquids and gases, whatever the boxes say: " .. lines())
 PC.set_picked(PC.substance_of("rock_static"), 200); PC.set_picked(PC.substance_of("fire"), 5)
 local before = #ents[INV_QUICK].children
 PC.make(PLAYER); step(2)

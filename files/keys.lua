@@ -13,7 +13,7 @@ PC.SHORTCUTS = {
 	"open",                                    -- open or close the cellar
 	"page_prev", "page_next",                  -- the panel's pages, round from the last to the first
 	"search",                                  -- the filter box
-	"mix", "reset",                            -- on the Mix page: Mix New Container, Reset Mixture
+	"mix", "reset",                            -- on the Mix page: Mix New Potion, Reset Mixture
 	"show_unowned", "merge_display",           -- the Browse Cellar page's boxes
 	"show_gases", "show_fire", "show_liquids", "show_solids", "show_static", "show_misc",
 }

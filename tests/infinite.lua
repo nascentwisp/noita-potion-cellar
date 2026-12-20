@@ -103,7 +103,7 @@ settings["potion_cellar.infinite"] = true
 step(2)
 local H = "#cccccc faded"
 check(empties_drawn() == "potion x " .. INF .. "#ffd966, jar x " .. INF .. H .. ", bottle x " .. INF .. H .. ", potion_alchemist x " .. INF .. H .. ", potion x " .. INF .. H .. ", pouch x " .. INF .. H,
-  "on: every container's number is the sign; none dimmed more than one a click would choose on Mix Materials is: " .. empties_drawn())
+  "on: every container's number is the sign; none dimmed more than one a click would choose on Mix Potions is: " .. empties_drawn())
 local INF_PERCENT, INF_TIMES = INF .. "%", "x " .. INF
 check(after("Water") == INF_PERCENT and after("Oil") == INF_PERCENT and after("Sand") == INF_PERCENT, "every substance has the sign as its percentage after its name, not how full it is: " .. tostring(after("Water")))
 check(hex(drawn("text", "Oil").color) == "ffffff" and hex(drawn("text", "Sand").color) == "ffffff", "the ones the cellar really has none of are white as the others")
@@ -121,9 +121,9 @@ check(select(2, store_containers()):find("^potion x " .. INF .. "<%+1>#ffd966, j
 mouse_at_ui(20, 300); PC.set_page("view"); step(2)
 EntityKill(spare); end_of_frame(); step(2)
 
--- Mix Materials: made of nothing the cellar holds ------------------------------------------------------
+-- Mix Potions: made of nothing the cellar holds ------------------------------------------------------
 PC.set_page("mix"); step(3)
-check(after("Oil") == INF_PERCENT and after("Water") == INF_PERCENT and after("Sand") == INF_PERCENT, "Mix Materials: every material has a line, the powders too")
+check(after("Oil") == INF_PERCENT and after("Water") == INF_PERCENT and after("Sand") == INF_PERCENT, "Mix Potions: every material has a line, the powders too")
 local oil, water = PC.substance_of("oil"), PC.substance_of("water")
 check(PC.pick_max(oil) == 1000, "as much of one as a flask holds can be picked, of what the cellar has none of too")
 PC.set_picked(oil, 700); step(2)
@@ -133,7 +133,7 @@ check(select(2, store_containers()):find("^potion x " .. INF .. "<%-1>#ffd966, j
 printed = {}
 press_at(arrow_at())
 local flask = newest()
-check(carried(flask) and contents(flask) == "oil=700" and printed[#printed] == "Potion Cellar: flask made", "a press on the Mix button: a flask of it is made: " .. contents(flask))
+check(carried(flask) and contents(flask) == "oil=700" and printed[#printed] == "Potion Cellar: potion made", "a press on the Mix button: a flask of it is made: " .. contents(flask))
 check(PC.amounts.oil == nil and PC.amounts.water == 500 and PC.empties.flask == 1, "nothing is taken from the cellar: neither the oil nor the empty flask")
 check(globals["potion_cellar_amounts"] == "water=500" and globals["potion_cellar_empties"] == "1,0", "and the run's values are as they were: " .. globals["potion_cellar_amounts"] .. " / " .. globals["potion_cellar_empties"])
 check(PC.picked.oil == 700, "what is picked stays picked")

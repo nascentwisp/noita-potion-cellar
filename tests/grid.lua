@@ -104,7 +104,7 @@ settings["potion_cellar.panel_pad"] = "4"; step(3)
 -- (taller than the screen: they have the containers and the Store buttons above their list)
 PC.panel_parts.usual.h = 600
 PC.set_page("mix"); step(3)
-check(liquid(3) and liquid(12) and #columns() == 1 and #rows() == 0, "the Mix Materials page, its two lines side by side: the line between the two columns")
+check(liquid(3) and liquid(12) and #columns() == 1 and #rows() == 0, "the Mix Potions page, its two lines side by side: the line between the two columns")
 PC.amounts.m07 = 300; step(2)
 check(#columns() == 1 and #rows() == 1, "a third line there: a line under the first row too")
 PC.set_page("retrieve"); step(3)

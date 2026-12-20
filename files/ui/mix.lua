@@ -1,6 +1,6 @@
--- Potion Cellar: the Mix Materials page's lines under the list, in this order (asked for in play):
+-- Potion Cellar: the Mix Potions page's lines under the list, in this order (asked for in play):
 --   CONTAINERS                                                         ITEMS
---   (flask) x 3  (jar) x 0  (bottle) x 1  (the new        [Mix New Container\  [slot] [slot] [slot] [slot]
+--   (flask) x 3  (jar) x 0  (bottle) x 1  (the new        [Mix New Potion\  [slot] [slot] [slot] [slot]
 --   (...)        (...)      (pouch) x 1    one, large)    [      61%       /  Item   Empty  Empty  Empty
 --                                         [Reset Mixture]                    Slot   Slot   Slot   Slot
 -- How many empty ones the cellar has of each container (PC.carry draws them there), a press
@@ -31,7 +31,7 @@
 -- button or the slots): "Potion Flask 100% Full", "Contains:" and what goes in, bottom layer
 -- first; with nothing picked "Potion Flask" and "Empty".
 -- While it can't be made the button is grey: with no empty container of any kind it reads
--- "Mix New Container" alone, with the mod's tooltip above it, "No Empty Containers" (asked
+-- "Mix New Potion" alone, with the mod's tooltip above it, "No Empty Containers" (asked
 -- for in play), and the picture is faded and empty; with no free item slot it
 -- says so itself, "No Free Item Slots", with no tooltip. A press that has just greyed it out
 -- shows no tooltip until the mouse has moved off it (PC.ui.mix_clicked), as a Store button.
@@ -120,7 +120,7 @@ local function label_lines(gui, text, width)
 	return lines
 end
 
--- The Mix button's body: as wide as the widest of "Mix New Container", "100%" and "Reset
+-- The Mix button's body: as wide as the widest of "Mix New Potion", "100%" and "Reset
 -- Mixture" and four times the padding; as tall as the label that takes the most lines needs,
 -- the padding between them and above and below (asked for in play: smaller than the part).
 local function body_size(gui)

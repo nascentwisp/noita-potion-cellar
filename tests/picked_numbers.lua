@@ -18,7 +18,7 @@ local function numbers()
   local parts, button = {}, nil
   for i, w in ipairs(gui_log) do
     if w[1] == "text" and w[2]:find("^%-%d+$") and w.color[1] == 1 and w.color[2] < 0.5 then parts[#parts + 1] = gui_log[i - 1][2] .. w[2] .. gui_log[i + 1][2] end
-    if w[1] == "text" and w[2] == "Mix New Container" then button = gui_log[i + 1][2] end
+    if w[1] == "text" and w[2] == "Mix New Potion" then button = gui_log[i + 1][2] end
   end
   table.sort(parts)
   return table.concat(parts, " ") .. " Mix " .. tostring(button)

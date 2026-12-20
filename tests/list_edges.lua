@@ -44,7 +44,7 @@ check(name and area.bottom - 5 - name[4] > 100, "(the list is much shorter than 
 local before = PC.picked.water
 mouse_at_ui(name[3] + 30, area.bottom - 5); step(2)
 mouse_down = true; step()
-check(PC.picked.water == before and not PC.widgets.grabbed("pick"), "Mix Materials, a press far under the last line: no bar is moved: " .. tostring(before) .. " then " .. tostring(PC.picked.water))
+check(PC.picked.water == before and not PC.widgets.grabbed("pick"), "Mix Potions, a press far under the last line: no bar is moved: " .. tostring(before) .. " then " .. tostring(PC.picked.water))
 mouse_down = false; step(2)
 mouse_at_ui(name[3] + 30, name[4] + 3); step(2)
 mouse_down = true; step()

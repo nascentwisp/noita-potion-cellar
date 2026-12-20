@@ -1,4 +1,4 @@
--- The Mix Materials page (asked for in play: one page, where there were Mix Potions and Mix
+-- The Mix Potions page (asked for in play: one page, where there were Mix Potions and Mix
 -- Powders): the list has every material there is some of, the powders with the liquids and
 -- gases, each on its own line, and a line is a slider (the whole cell), for how much of it
 -- goes into one new container, the flask or another chosen in the containers' grid, the pouch
@@ -24,10 +24,10 @@ MATERIAL_FILES["data/materials.xml"] = [[
 load_mod()
 print = function() end
 PC.text.substance.word = {}
--- (the Mix button's label as wide as the game's font has it, 70, measured in the game: the
--- stand-in's letters would make it 85, and the button wider than it is)
+-- (the Mix button's label as wide as the game's font has it, 57, measured in the game: the
+-- stand-in's letters would make it 70, and the button wider than it is)
 local measure_text = GuiGetTextDimensions
-function GuiGetTextDimensions(g, s, ...) if s == "Mix New Container" then return 70, 9 end return measure_text(g, s, ...) end
+function GuiGetTextDimensions(g, s, ...) if s == "Mix New Potion" then return 57, 9 end return measure_text(g, s, ...) end
 local function check(cond, msg) if not cond then error("FAIL: " .. msg, 2) end io.write("ok  ", msg, "\n") end
 local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPostUpdate(); end_of_frame() end end
 local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
@@ -131,12 +131,12 @@ end
 -- the mouse is (asked for in play: always lit).
 local function shade(rgb) local k = 0.85; return hex({ rgb[1] * k, rgb[2] * k, rgb[3] * k }) end
 local WATER, OIL, GLASS = { 0x37 / 255, 0x62 / 255, 0x59 / 255 }, { 0x3b / 255, 0x3b / 255, 0x3c / 255 }, { 1, 1, 1 }
--- The Mix button: its two lines of text ("Mix New Container" and how full; with nothing picked
--- "Retrieve Empty" and "Potion Flask"; with no empty one "Mix New Container" alone; with no free item
+-- The Mix button: its two lines of text ("Mix New Potion" and how full; with nothing picked
+-- "Retrieve Empty" and "Potion Flask"; with no empty one "Mix New Potion" alone; with no free item
 -- slot "No Free" and "Item Slots"; the stand-in's letters being 5 wide).
 local function mix_button()
   local name, percent
-  for i, w in ipairs(gui_log) do if w[1] == "text" and (w[2] == "Mix New Container" or w[2] == "Retrieve Empty" or w[2] == "No Empty" or w[2] == "No Free") then name, percent = w, gui_log[i + 1] end end
+  for i, w in ipairs(gui_log) do if w[1] == "text" and (w[2] == "Mix New Potion" or w[2] == "Retrieve Empty" or w[2] == "No Empty" or w[2] == "No Free") then name, percent = w, gui_log[i + 1] end end
   return name, percent
 end
 -- (the tooltips of the picture and the buttons: not the containers' own, their names, nor
@@ -150,8 +150,8 @@ local function press_at(x, y)
 end
 
 -- The page ---------------------------------------------------------------------------------------
-check(drawn("button", "(x) Mix Materials") and drawn("button", "( ) Browse Cellar") and not drawn("button", "( ) Store Items") and not drawn("button", "( ) Mix Powders") and not drawn("button", "( ) Mix Potions") and drawn("button", "( ) Retrieve Misc Items"),
-  "the pages' names, Mix Materials the one shown (one Mix page: asked for in play; no Store Items page: storing is on this one)")
+check(drawn("button", "(x) Mix Potions") and drawn("button", "( ) Browse Cellar") and not drawn("button", "( ) Store Items") and not drawn("button", "( ) Mix Powders") and not drawn("button", "( ) Mix Potions") and drawn("button", "( ) Retrieve Misc Items"),
+  "the pages' names, Mix Potions the one shown (one Mix page: asked for in play; no Store Items page: storing is on this one)")
 local function empties_drawn() return select(2, store_containers()) end
 local G = "#999999 faded"
 check(empties_drawn() == "potion x 2#ffd966, jar x 0" .. G .. ", bottle x 0" .. G .. ", potion_alchemist x 0" .. G .. ", potion x 0" .. G .. ", pouch x 1#cccccc faded",
@@ -302,7 +302,7 @@ check(entities_loaded[#entities_loaded] == "data/entities/items/pickup/potion_em
 check(contents(flask) == "oil=700;water=300", "holding what was picked: " .. contents(flask))
 check(PC.amounts.water == 358 and PC.amounts.oil == 300 and PC.empties.flask == 1, "the cellar has that much less, and one empty flask fewer")
 check(globals["potion_cellar_amounts"] == "bone=30;oil=300;sand=1307;water=358;water_temp=500" and globals["potion_cellar_empties"] == "1,1", "saved with the run")
-check(printed[#printed] == "Potion Cellar: flask made", "with a message: " .. tostring(printed[#printed]))
+check(printed[#printed] == "Potion Cellar: potion made", "with a message: " .. tostring(printed[#printed]))
 mouse_at(20, 300); step(2)
 check(PC.picked.water == 300 and PC.picked.oil == 300 and line_number("Water") == "36<-30>%" and line_number("Oil") == "30<-30>%" and select(2, mix_button())[2] == "60%",
   "what was picked stays picked, as far as there is still that much: the oil's 70 is now 30")
@@ -390,7 +390,7 @@ local empty = ents[INV_QUICK].children[#ents[INV_QUICK].children]
 check(empty ~= pouch and carried(empty) and contents(empty) == "" and PC.empties.flask == 0, "Mix with nothing picked: an empty flask, out of the cellar")
 mouse_at(20, 300); step(2)
 local grey = mix_button()
-check(grey[2] == "Mix New Container" and hex(grey.color) == "999999" and not drawn("text", "No Empty"), "no empty container of any kind left: grey, reading Mix New Container alone (asked for in play)")
+check(grey[2] == "Mix New Potion" and hex(grey.color) == "999999" and not drawn("text", "No Empty"), "no empty container of any kind left: grey, reading Mix New Potion alone (asked for in play)")
 outline, rows = picture("flask")
 check(outline[5] == 0.3 and rows[1].alpha == 0.3 and layers_drawn("flask") == shade(GLASS) .. "@0-100", "and the picture is faded and empty: " .. layers_drawn("flask"))
 mouse_at(grey[3] + 2, grey[4] + 3); step(2)
@@ -399,7 +399,7 @@ for _, w in ipairs(gui_log) do if w[1] == "text" and w.z == -10100 then why_bott
 check(#tips() == 0 and mod_tip() == "No Empty Containers" and why_bottom <= box_edge(ARROW + 1)[4] - 10,
   "the mouse on it: the mod's tooltip above the button says why (asked for in play), and nothing of the new flask")
 PC.set_picked(of("Water"), 100); step(2)
-check(mix_button()[2] == "Mix New Container" and not drawn("text", "10%"), "and with something picked, still Mix New Container alone, with no number")
+check(mix_button()[2] == "Mix New Potion" and not drawn("text", "10%"), "and with something picked, still Mix New Potion alone, with no number")
 PC.reset_picked(); mouse_at(20, 300); step(2)
 
 -- No free slot ---------------------------------------------------------------------------------

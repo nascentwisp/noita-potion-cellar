@@ -50,7 +50,7 @@ local function panel() for _, w in ipairs(gui_log) do if w[1] == "panel" then re
 local function right_end() return panel()[2] + panel()[4] - 3 end
 local c = count()
 check(c and c[2] == "60 Items Displayed", "the Browse Cellar page: how many lines the list has: " .. tostring(c and c[2]))
-check(name("Mix Materials")[4] == name("Browse Cellar")[4] and name("Retrieve Misc Items")[4] == name("Browse Cellar")[4] + 10, "(the pages' names are on two lines here)")
+check(name("Mix Potions")[4] == name("Browse Cellar")[4] and name("Retrieve Misc Items")[4] == name("Browse Cellar")[4] + 10, "(the pages' names are on two lines here)")
 check(c[4] == name("Retrieve Misc Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(), "neither of the names' lines has room for it: on a line of its own under them, its end at the right end")
 check(name("Browse Cellar")[3] == drawn("text", "POTION CELLAR")[3] + 65 + 8 and name("Browse Cellar")[4] == drawn("text", "POTION CELLAR")[4] and drawn("text", "Display Options:")[4] > c[4] + 10,
   "the names and the count in the title bar, right of the title, the page's boxes under them")
@@ -84,7 +84,7 @@ check(name("Retrieve Misc Items")[4] == name("Browse Cellar")[4] and c[4] == nam
 -- count: it has a line of its own under them
 PC.panel_parts.usual.w = 151; step(3)
 c = count()
-check(name("Mix Materials")[4] == name("Browse Cellar")[4] + 10 and name("Retrieve Misc Items")[4] == name("Browse Cellar")[4] + 20 and c[4] == name("Retrieve Misc Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(),
+check(name("Mix Potions")[4] == name("Browse Cellar")[4] + 10 and name("Retrieve Misc Items")[4] == name("Browse Cellar")[4] + 20 and c[4] == name("Retrieve Misc Items")[4] + 10 and c[3] + 5 * #c[2] == right_end(),
   "a narrow panel: the names one to a line, the count under them, at its right end")
 PC.panel_parts.usual.w = nil; step(3)
 local numbered = false
@@ -109,7 +109,7 @@ PC.set_box("show_unowned", true); step(2)
 -- The other pages have it too, in the same place.
 PC.set_page("mix"); step(3)
 c = count()
-check(c and c[2] == "3 Items Displayed" and c[4] == name("Browse Cellar")[4] and c[3] + 5 * #c[2] == right_end(), "the Mix Materials page (wider: its row under the list needs it): its three lines, the count on the names' line, at its right end")
+check(c and c[2] == "3 Items Displayed" and c[4] == name("Browse Cellar")[4] and c[3] + 5 * #c[2] == right_end(), "the Mix Potions page (wider: its row under the list needs it): its three lines, the count on the names' line, at its right end")
 PC.set_page("retrieve"); step(3)
 check(count() and count()[2] == "0 Items Displayed" and count()[4] == name("Browse Cellar")[4], "the Retrieve page, nothing stored: " .. tostring(count() and count()[2]))
 io.write("\nall checks passed\n")

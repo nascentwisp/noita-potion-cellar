@@ -1,5 +1,5 @@
 -- Storing a flask or a pouch (asked for in play), on the pages that put items in the inventory
--- (Mix Materials, Retrieve Misc Items): in the row under the list, a large button
+-- (Mix Potions, Retrieve Misc Items): in the row under the list, a large button
 -- for each of the inventory's four slots for items, with its item's picture and "Item Slot"
 -- (and no button that stores every item: asked for in play); a press takes that item into the cellar: what each holds is added to the amounts and the flask or pouch
 -- itself to the empty ones, with nothing of it reaching the world. (Any other item is kept
@@ -88,7 +88,7 @@ for _, page in ipairs({ "mix", "retrieve" }) do
   check(at == (page == "retrieve" and slots_at:match(",(.*)") or slots_at), "the first slot's button as high on Retrieve as on the Mix page: " .. first.x .. "," .. first.y)
 end
 -- the empty ones: each container's picture and number (store_containers: "potion x 2, ..."),
--- as Mix Materials has them
+-- as Mix Potions has them
 local function empties_drawn()
   local was = PC.page()
   PC.set_page("mix"); step(2)
@@ -116,7 +116,7 @@ local G = "#999999 faded"
 -- (none of the flask either: it isn't gold, chosen, as a new mixture can't be made in it; asked
 -- for in play)
 check(empties_drawn() == "potion x 0" .. G .. ", jar x 0" .. G .. ", bottle x 0" .. G .. ", potion_alchemist x 0" .. G .. ", potion x 0" .. G .. ", pouch x 0" .. G,
-  "Mix Materials: a flask with its number, then the game's other flasks (tests/containers.lua), then the pouch; none of each: " .. empties_drawn())
+  "Mix Potions: a flask with its number, then the game's other flasks (tests/containers.lua), then the pouch; none of each: " .. empties_drawn())
 PC.set_page("mix"); step(2)
 check(not drawn("text", "Containers:"), "no label before the containers (asked for in play)")
 local box_bottom = store_buttons()[1].y + 50

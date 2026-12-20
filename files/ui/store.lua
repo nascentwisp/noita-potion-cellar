@@ -1,6 +1,6 @@
 -- Potion Cellar: what the inventory holds, and storing it, on the pages that put items in it
 -- (asked for in play: the panel covers the game's inventory, so these pages show it; a page
--- of its own for storing wasn't needed then): Mix Materials, Retrieve Misc Items.
+-- of its own for storing wasn't needed then): Mix Potions, Retrieve Misc Items.
 -- Their row under the list (the panel's bottom part is the mod's own: files/ui/pages.lua) has
 -- this part (PC.carry), under the heading "ITEMS" (asked for in play: as the inventory has
 -- over its own slots):

@@ -6,7 +6,7 @@
 -- A flask or a pouch that is stored is taken whole: what it holds is added to the amounts, and
 -- the flask or pouch itself is one more of the empty ones.
 -- To take some out again, the player picks how much of each substance goes into one new
--- container, by dragging on a substance's line on the Mix Materials page: PC.picked. It is
+-- container, by dragging on a substance's line on the Mix Potions page: PC.picked. It is
 -- one mixture of any of the materials, for whatever container is chosen (asked for in play:
 -- there was one for a new flask, of the liquids and gases, and one for a new pouch, of the
 -- powders, each on a page of its own). What is picked stays as it is after a container is

@@ -1,7 +1,7 @@
 -- The game's jar (asked for in play). A jar is the game's flask with another glass, picture
 -- and name: a container. So a stored jar is poured into the cellar as a flask is, and is one
 -- more empty jar, kept with the empty flasks and pouches. The cellar says nothing of jars
--- while it has none. While it has one, the Mix Materials page has it beside the flask: a press
+-- while it has none. While it has one, the Mix Potions page has it beside the flask: a press
 -- on it chooses it, and the new mixture is then made in a jar, not in a flask.
 dofile("tests/support/stubs.lua")
 -- (each material has a density of its own, so that none is the same stuff as another by
@@ -61,14 +61,14 @@ step(2)
 -- No jar: a grey 0 -------------------------------------------------------------------------------
 -- (every container is there, also the ones there is none of: asked for in play. After the
 -- jars the beer bottles, the alchemist's flasks and the cocktails: tests/containers.lua. Each
--- with its name, on Mix Materials: store_containers; the one a new mixture is made in gold,
+-- with its name, on Mix Potions: store_containers; the one a new mixture is made in gold,
 -- the others a click would choose half dimmed; the pouch, of which the cellar has one, last)
 local function cells() return select(2, store_containers()) end
 -- (a container's cell: where to put the mouse on it, its picture's middle)
 local function cell_at(n) local p = store_containers()[n].picture; return p[3] + 16, p[4] + 16 end
 local GOLD, HALF = "#ffd966", "#cccccc faded"
 local REST = ", bottle x 0#" .. GREY .. " faded, potion_alchemist x 0#" .. GREY .. " faded, potion x 0#" .. GREY .. " faded, pouch x 1" .. HALF
-check(cells() == "potion x 2" .. GOLD .. ", jar x 0#" .. GREY .. " faded" .. REST, "Mix Materials, no jar in the cellar: the flasks, and the jars with a grey x 0: " .. cells())
+check(cells() == "potion x 2" .. GOLD .. ", jar x 0#" .. GREY .. " faded" .. REST, "Mix Potions, no jar in the cellar: the flasks, and the jars with a grey x 0: " .. cells())
 check(PC.empties.jar == 0, "(a run saved before there were jars has none)")
 
 -- A jar stored -------------------------------------------------------------------------------------
@@ -97,9 +97,9 @@ step(2); store_all()
 check(not EntityGetIsAlive(odd) and PC.empties.jar == 3 and PC.amounts.fire == 5, "a jar holding a material none of the game's lists gives: poured in, as such a flask is")
 PC.empties.jar, PC.amounts.fire = 2, nil
 
--- The Mix Materials page ---------------------------------------------------------------------------
+-- The Mix Potions page ---------------------------------------------------------------------------
 PC.set_page("mix"); step(3)
-check(cells() == "potion x 3" .. GOLD .. ", jar x 2" .. HALF .. REST, "Mix Materials: the containers; the flask is what a new mixture is made in, the jars half dimmed: " .. cells())
+check(cells() == "potion x 3" .. GOLD .. ", jar x 2" .. HALF .. REST, "Mix Potions: the containers; the flask is what a new mixture is made in, the jars half dimmed: " .. cells())
 local outline, whose, rows_of, rows = large()
 check(whose == "flask_outline" and rows_of == "flask", "the large picture is the flask")
 PC.set_picked(PC.substance_of("water"), 300); step(2)

@@ -6,7 +6,7 @@ something goes wrong. The short version is the [README](../README.md); how the c
 
 Contents: [The idea](#the-idea) · [Opening the cellar](#opening-the-cellar) ·
 [Storing items](#storing-items) · [Browse Cellar](#browse-cellar) · [Names](#names) ·
-[Containers](#containers) · [Mix Materials](#mix-materials) ·
+[Containers](#containers) · [Mix Potions](#mix-potions) ·
 [Retrieve Misc Items](#retrieve-misc-items) · [Keyboard shortcuts](#keyboard-shortcuts) ·
 [Messages](#messages) · [Settings](#settings) · [Saving](#saving) · [Other mods](#other-mods) ·
 [Troubleshooting](#troubleshooting) · [Reporting a problem](#reporting-a-problem)
@@ -30,12 +30,12 @@ of whatever you choose. Any other item you carry can be stored whole and taken b
   cellar.
 - The key also closes the cellar while the filter box has the keyboard, unless the key is one
   the box types (a letter you set as the key).
-- The title bar holds the three pages, Browse Cellar, Mix Materials and Retrieve Misc Items,
+- The title bar holds the three pages, Browse Cellar, Mix Potions and Retrieve Misc Items,
   and how many items the list is showing. Click a page's name to go to it.
 
 ## Storing items
 
-Mix Materials and Retrieve Misc Items show your four item slots under the list.
+Mix Potions and Retrieve Misc Items show your four item slots under the list.
 
 - A slot with an item reads "Item Slot". Rest the cursor on it to see what the item is and
   what it holds; click to store it.
@@ -95,7 +95,7 @@ Flask. Storing a filled one of any kind adds an empty one.
 - Nothing reacts inside a Cocktail Flask or a Powder Pouch, and their tooltips say so. In the other flasks the game runs
   its reactions as it does in any flask.
 
-## Mix Materials
+## Mix Potions
 
 Lists every material the cellar has: liquids, gases, powders, solids and fires. It has the
 filter box.
@@ -126,7 +126,8 @@ filter box.
 The mod gives no warning of a mixture that reacts badly. Some explode in the flask.
 
 In the game a flask takes up only liquids and a pouch only powders, and neither a solid or a
-fire, but a container mixed here can hold any of them.
+fire, but a container mixed here can hold any of them. A pouch pours a gas or a solid as it
+would a liquid, and nothing reacts inside one.
 
 ## Retrieve Misc Items
 
@@ -144,7 +145,7 @@ back to tilde).
 - Open Or Close The Cellar
 - Previous Page, Next Page
 - Filter By Name: puts the cursor in the filter box
-- Mix New Container, Reset Mixture: on Mix Materials
+- Mix New Potion, Reset Mixture: on Mix Potions
 - One for each of Browse Cellar's options
 
 The shortcuts act only while the cellar is open, and not while the filter box has the
