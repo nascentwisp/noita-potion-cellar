@@ -15,14 +15,16 @@ local function step(n) for _ = 1, n or 1 do frame_num = frame_num + 1; OnWorldPo
 -- (the mouse at a place in the panel's units, the screen taller than the game's here)
 local function mouse_at(x, y) mouse_at_ui(x, y * 360 / screen_ui[2]) end
 local function drawn(kind, key) for _, w in ipairs(gui_log) do if w[1] == kind and w[2] == key then return w end end end
-local NAMES = { "Potion Flask", "Powder Pouch", "Jar", "Beer Bottle", "Alchemist's Flask", "Cocktail Flask" }
+-- (each with "Empty" before its name: asked for in play)
+local NAMES = { "Empty Potion", "Empty Powder pouch", "Empty Jar", "Empty Kaljapullo", "Empty Alchemist's Flask", "Empty Cocktail" }
 -- the containers' lines drawn, as the list is read (across, then down): "name x n" and, when
 -- the name is grey, "#grey"
 local function lines()
   local t = {}
   for _, w in ipairs(gui_log) do
     if w[1] == "text" and w.z and w.z > -1100 then
-      for _, n in ipairs(NAMES) do if w[2] == n then t[#t + 1] = w end end
+      -- (a name cut short, ".." at its end, counts: the longest is wider than a narrow column)
+      for _, n in ipairs(NAMES) do if w[2] == n or (w[2]:sub(-2) == ".." and n:sub(1, #w[2] - 2) == w[2]:sub(1, -3)) then t[#t + 1] = w end end
     end
   end
   table.sort(t, function(a, b) if a[4] ~= b[4] then return a[4] < b[4] end return a[3] < b[3] end)
@@ -40,7 +42,7 @@ screen_ui = { 640, 480 }
 tap(KEY_CELLAR)
 step(3)
 check(PC.page() == "view", "(Browse Collection)")
-check(lines() == "Alchemist's Flask x 0#grey, Beer Bottle x 0#grey, Cocktail Flask x 0#grey, Jar x 0#grey, Potion Flask x 2, Powder Pouch x 1",
+check(lines() == "Empty Alchemist'.. x 0#grey, Empty Cocktail x 0#grey, Empty Jar x 0#grey, Empty Kaljapullo x 0#grey, Empty Potion x 2, Empty Powder pouch x 1",
   "every kind, by name among the other lines: the two the cellar has white with their numbers, the others grey, x 0: " .. lines())
 -- (their pictures' IDs: PC.widgets.ID.LINE_CONTAINER and on, two for each, in the grid's order)
 local function picture(n) for _, w in ipairs(gui_log) do if w[1] == "image" and w[6] == PC.widgets.ID.LINE_CONTAINER + 2 * (n - 1) then return w end end end
@@ -48,21 +50,23 @@ local outline, pouch = picture(4), picture(2)
 check(outline and outline[2]:find("jar_outline", 1, true) and outline[5] < 1 and pouch and pouch[2]:find("pouch_outline", 1, true) and pouch[5] == 1 and (pouch.sx or 1) == 1, "each with its empty picture at the list's size, faded for the jar the cellar has none of")
 
 -- the tooltip: the name and the game's file
-local jar = drawn("text", "Jar")
+local jar = drawn("text", "Empty Jar")
 mouse_at(jar[3] + 2, jar[4] + 3); step(2)
 local tip = own_tip()
-check(tip and tip.title == "Jar" and #tip.lines == 1 and tip.lines[1] == "(jar)", "the mouse on it: its name and its file in the game: " .. tostring(tip and tip.lines[1]))
-local bottle = drawn("text", "Beer Bottle")
+check(tip and tip.title == "Empty Jar" and #tip.lines == 1 and tip.lines[1] == "(jar)", "the mouse on it: its name and its file in the game: " .. tostring(tip and tip.lines[1]))
+local bottle = drawn("text", "Empty Kaljapullo")
 mouse_at(bottle[3] + 2, bottle[4] + 3); step(2)
 check(own_tip() and own_tip().lines[1] == "(beer_bottle)", "the beer bottle's: " .. tostring(own_tip() and own_tip().lines[1]))
 mouse_at(1, 479); step(2)
 
 -- "Show Unowned" unticked: the ones the cellar has
 PC.set_box("show_unowned", false); step(2)
-check(lines() == "Potion Flask x 2, Powder Pouch x 1", "Show Unowned unticked: only the ones the cellar has: " .. lines())
+check(lines() == "Empty Potion x 2, Empty Powder pouch x 1", "Show Unowned unticked: only the ones the cellar has: " .. lines())
 -- the filter box's text
 PC.set_filter("pouch"); step(2)
-check(lines() == "Powder Pouch x 1", "the filter box's text is looked for in their names: " .. lines())
+check(lines() == "Empty Powder pouch x 1", "the filter box's text is looked for in their names: " .. lines())
+PC.set_filter("empty"); step(2)
+check(lines() == "Empty Potion x 2, Empty Powder pouch x 1", "the word Empty too: " .. lines())
 PC.set_filter(""); step(2)
 -- "Show Misc Items" unticked: none
 PC.set_box("show_misc", false); step(2)
@@ -90,5 +94,5 @@ PC.INFINITE_SETTING = true; settings["potion_cellar.infinite"] = true; step(2)
 -- short: the pictures say which are there)
 local all_whole = true
 for n = 1, 6 do all_whole = all_whole and picture(n) ~= nil and picture(n)[5] == 1 end
-check(all_whole and lines():find("Beer Bottle x ∞, Cocktail Flask x ∞, Jar x ∞, Potion Flask x ∞, Powder Pouch x ∞", 1, true),
+check(all_whole and lines():find("Empty Cocktail x ∞, Empty Jar x ∞, Empty Kaljapullo x ∞, Empty Potion x ∞, Empty Powder p.. x ∞", 1, true),
   "Infinite Cellar: every kind, not faded, with the sign: " .. lines())

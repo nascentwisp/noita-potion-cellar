@@ -54,12 +54,12 @@ Mix Potions and Manage Items show your four item slots under the list.
 The list has every liquid, powder and gas in the game, the solids and fires that reactions
 inside a flask can make of them, the six kinds of empty container, and the game's items.
 
-- A substance's number is how much the cellar has, as a percentage of a full Potion Flask, a
+- A substance's number is how much the cellar has, as a percentage of a full Potion, a
   powder's too (a full pouch of sand is 150%). An item's or an empty container's is how
   many: "x 2". What you have none of is faded.
 - "Show Unowned" unticked lists only what the cellar has.
 - "Filter By Type" chooses which kinds are listed: Gas, Fire, Liquid, Powder, Solid, Misc
-  (the stored items, and the empty containers, the Powder Pouch among them).
+  (the stored items, and the empty containers, the Powder pouch among them).
 - The filter box lists only what has its text in its name.
 - "Merge Visual Variants" lists the things that behave exactly alike, and only look or read
   different, as one line. The line's tooltip lists what it includes.
@@ -85,15 +85,16 @@ that the name doesn't have.
 
 ## Containers
 
-The cellar keeps count of six kinds of empty container: the Potion Flask, the Powder Pouch,
-and the game's rarer flasks, the Alchemist's Flask, the Jar, the Beer Bottle and the Cocktail
-Flask. Storing a filled one of any kind adds an empty one.
+The cellar keeps count of six kinds of empty container, by the game's own names: the Potion,
+the Powder pouch, and the game's rarer flasks, the Alchemist's Flask, the Jar, the Kaljapullo
+(the beer bottle) and the Cocktail. Storing a filled one of any kind adds an empty one.
+Browse Collection lists them as "Empty Potion" and so on.
 
-- The Alchemist's Flask holds half of what a Potion Flask does, the Cocktail Flask 40%, and
-  the Powder Pouch half as much again, 150%.
+- The Alchemist's Flask holds half of what a Potion does, the Cocktail 40%, and
+  the Powder pouch half as much again, 150%.
   The game makes an alchemist's flask holding twice what it shows as full; all of it is
   added to the cellar when it is stored, and a new one takes only what a full one holds.
-- Nothing reacts inside a Cocktail Flask, a Beer Bottle or a Powder Pouch, and their tooltips say so. In the other flasks the game runs
+- Nothing reacts inside a Cocktail, a Kaljapullo or a Powder pouch, and their tooltips say so. In the other flasks the game runs
   its reactions as it does in any flask.
 
 ## Mix Potions
@@ -107,15 +108,15 @@ keeps its own boxes.
   sliders share its room.
 - The large picture shows the mixture exactly, in layers in the order you added them. Its
   tooltip lists what it contains. "Reset Mixture" empties it.
-- FLASKS shows the empty containers the cellar has, the Powder Pouch among them; click one
+- FLASKS shows the empty containers the cellar has, the Powder pouch among them; click one
   to choose which kind is filled. Any material can go into any of them: a powder into a flask, a liquid into a
-  Powder Pouch. Choosing a smaller one cuts the mixture to what it holds, the last added
+  Powder pouch. Choosing a smaller one cuts the mixture to what it holds, the last added
   first.
-- When the chosen kind runs out, the next kind there is one of is chosen, the Powder Pouch
+- When the chosen kind runs out, the next kind there is one of is chosen, the Powder pouch
   only when there is no flask of any kind.
-- The list's percentages are always of a Potion Flask, whichever container is chosen; the
+- The list's percentages are always of a Potion, whichever container is chosen; the
   button's percentage and the picture are of the chosen one. So half a flask of water fills
-  an Alchemist's Flask, and a Powder Pouch takes 150%.
+  an Alchemist's Flask, and a Powder pouch takes 150%.
 - The Mix button makes the new container and uses up one empty one and what you chose. It
   goes into the selected item slot, or the first free one, and into your hand.
 - With nothing chosen the button gives you an empty container back.

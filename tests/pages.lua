@@ -108,7 +108,7 @@ check(not above_options, "no line above the options")
 click = { match = "( ) Mix Potions" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "mix" and printed[#printed] == "Potion Cellar: Mix Potions selected", "Mix Potions: " .. tostring(printed[#printed]))
 check(names():find("(x) Mix Potions", 1, true) and hex(drawn("button", "(x) Mix Potions").color) == "ffffff", "the mark has moved")
-check(boxes() == 5 and #store_buttons() == 4 and #store_containers() == 6 and drawn("text", "Retrieve Empty") and drawn("text", "Oil") and drawn("text", "Water") and drawn("text", "Sand") and not drawn("text", "Whiskey") and not drawn("text", "Bone Dust"),
+check(boxes() == 5 and #store_buttons() == 4 and #store_containers() == 6 and drawn("text", "Empty Potion") and drawn("text", "Oil") and drawn("text", "Water") and drawn("text", "Sand") and not drawn("text", "Whiskey") and not drawn("text", "Bone Dust"),
   "Mix Potions: the five type boxes (tests/mix_types.lua), the six containers, the Store buttons and the Mix button, and every material there is some of, the powders with the liquids (asked for in play)")
 check(slots_place() == slots_at and store_containers()[1].picture[3] < store_buttons()[1].x,
   "the Store buttons as high as on the Retrieve page (asked for in play), the containers left of them (the panel as wide as the screen)")
@@ -123,7 +123,7 @@ click = { match = "( ) Manage Items" }; step(3); click = nil
 check(settings["potion_cellar.page"] == "retrieve" and PC.filter_text == "sa" and printed[#printed] == "Potion Cellar: Manage Items selected",
   "Manage Items, the filter box's text still there: " .. tostring(printed[#printed]))
 PC.set_filter(""); step(2)
-check(boxes() == 0 and #store_buttons() == 4 and not drawn("text", "Mix New Potion") and not drawn("text", "Retrieve Empty") and not drawn("text", "Sand") and not drawn("text", "Oil"),
+check(boxes() == 0 and #store_buttons() == 4 and not drawn("text", "Mix New Potion") and not drawn("text", "Empty Potion") and not drawn("text", "Sand") and not drawn("text", "Oil"),
   "no Mix button, no boxes, no substance")
 PC.panel_parts.usual.h = nil; step(2)
 
@@ -133,11 +133,11 @@ tap(KEY_CELLAR); step(3)
 check(drawn("button", "(x) Manage Items") and drawn("text", "No Misc Items In The Cellar"), "the cellar closed and opened: the same page")
 check(drawn("text", "Filter By Name..."), "the filter box on the Retrieve page too")
 PC.set_page("mix"); step(2)
-check(drawn("text", "Retrieve Empty") and #store_containers() > 0 and drawn("text", "Filter By Name..."), "and on the Mix page, with its container and button")
+check(drawn("text", "Empty Potion") and #store_containers() > 0 and drawn("text", "Filter By Name..."), "and on the Mix page, with its container and button")
 -- (up to 1.0.0 there were two Mix pages, Mix Potions and Mix Powders)
 settings["potion_cellar.page"] = "retrieve"; step(3)
 settings["potion_cellar.page"] = "mix_pouch"; step(3)
-check(PC.page() == "mix" and drawn("button", "(x) Mix Potions") and drawn("text", "Retrieve Empty"), "one of the two Mix pages there were, in the setting: Mix Potions")
+check(PC.page() == "mix" and drawn("button", "(x) Mix Potions") and drawn("text", "Empty Potion"), "one of the two Mix pages there were, in the setting: Mix Potions")
 settings["potion_cellar.page"] = "mix_flask"; step(3)
 check(PC.page() == "mix" and drawn("button", "(x) Mix Potions"), "and the other")
 settings["potion_cellar.page"] = "cupboard"; step(3)

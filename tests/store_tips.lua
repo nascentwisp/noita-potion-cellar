@@ -1,7 +1,7 @@
 -- A Store button with an item in its slot says "Item Slot", on one line at the game's size
 -- (asked for in play: the item's name had three lines kept for it, too much room under the
 -- buttons), and the buttons' row is as tall whatever the slots hold. What the item is and
--- holds is in the button's tooltip (asked for in play): a flask or a pouch "Potion Flask
+-- holds is in the button's tooltip (asked for in play): a flask or a pouch "Potion
 -- 66% Full", "Contains:" and a line for each material, the most first; an empty one its name
 -- and "Empty"; any other item the name the game gives it.
 dofile("tests/support/stubs.lua")
@@ -36,7 +36,7 @@ local b = store_buttons()[1]
 check(b.text == "Item Slot" and #b.lines == 1, "the button says Item Slot: " .. b.text)
 check(places() == before, "the containers and the list under the buttons where they were: " .. places() .. " for " .. before)
 hover_store("Store Exceedingly Unstable Teleportatium+Teleportatium+Greed Cursed Liquid Potion (100% Full)")
-check(tip_lines() == "Potion Flask 100% Full / Contains: /     Exceedingly Unstable Teleportatium 40% /     Teleportatium 30% /     Greed Cursed Liquid 30%",
+check(tip_lines() == "Potion 100% Full / Contains: /     Exceedingly Unstable Teleportatium 40% /     Teleportatium 30% /     Greed Cursed Liquid 30%",
   "its tooltip: the container and how full, Contains:, then the materials, the most first: " .. tip_lines())
 mouse_at_ui(20, 300); step(2)
 
@@ -45,7 +45,7 @@ EntityKill(potion); end_of_frame()
 local empty = make_container("flask", {})
 step(2)
 hover_store("Store Empty Potion")
-check(tip_lines() == "Potion Flask /     Empty", "an empty flask: its name, and Empty: " .. tip_lines())
+check(tip_lines() == "Potion /     Empty", "an empty flask: its name, and Empty: " .. tip_lines())
 mouse_at_ui(20, 300); step(2)
 EntityKill(empty); end_of_frame()
 
@@ -55,13 +55,13 @@ EntityKill(empty); end_of_frame()
 local cocktail = make_container("flask", { water = 400, oil = 1 }, { name = "$item_cocktail", no_tag = true, ui_name = "$item_cocktail", holds = 401 })
 step(2)
 hover_item(cocktail)
-check(tip_lines() == "Cocktail Flask 100% Full / Contains: /     Water 100% /     Oil 1%", "a cocktail of 400 water and 1 oil, of its 401: 1% of oil, not 0%: " .. tip_lines())
+check(tip_lines() == "Cocktail 100% Full / Contains: /     Water 100% /     Oil 1%", "a cocktail of 400 water and 1 oil, of its 401: 1% of oil, not 0%: " .. tip_lines())
 mouse_at_ui(20, 300); step(2)
 EntityKill(cocktail); end_of_frame()
 local pouch = make_container("pouch", { sand = 1307, bone = 31 })
 step(2)
 hover_item(pouch)
-check(tip_lines() == "Powder Pouch 90% Full / Contains: /     Sand 88% /     Bone Dust 3%", "a pouch: each of its materials rounded up too: " .. tip_lines())
+check(tip_lines() == "Powder pouch 90% Full / Contains: /     Sand 88% /     Bone Dust 3%", "a pouch: each of its materials rounded up too: " .. tip_lines())
 mouse_at_ui(20, 300); step(2)
 EntityKill(pouch); end_of_frame()
 

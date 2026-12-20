@@ -232,17 +232,17 @@ local function tip_lines()
   for _, w in ipairs(gui_log) do if w[1] == "text" and w.z == -10100 then t[#t + 1] = w[2] end end
   return table.concat(t, " / ")
 end
-check(tip_lines() == "Potion Flask 66% Full / Contains: /     Water 66%", "and a tooltip (asked for in play): the container and how full, Contains:, then each material it holds and how full of it: " .. tip_lines())
+check(tip_lines() == "Potion 66% Full / Contains: /     Water 66%", "and a tooltip (asked for in play): the container and how full, Contains:, then each material it holds and how full of it: " .. tip_lines())
 -- (above the slot, asked for in play: every text of it, as the game reports a line 11 tall,
 -- over the slot's top; in the middle of it across, at least as far as its title is)
 local slot_b, tip_top, tip_bottom, tip_x = store_button("Store Water Potion (66% Full)"), nil, -1e9, nil
 for _, w in ipairs(gui_log) do if w[1] == "text" and w.z == -10100 then tip_bottom = math.max(tip_bottom, w[4] + 11); tip_x = tip_x or w[3] end end
--- (its widest line the first, 21 letters of 5; the slot's column 50 wide, as its box is)
-local tip_middle, column_middle = tip_x + 5 * 21 / 2, slot_b.x + 25
+-- (its widest line the first, "Potion 66% Full", 15 letters of 5; the slot's column 50 wide, as its box is)
+local tip_middle, column_middle = tip_x + 5 * 15 / 2, slot_b.x + 25
 check(tip_bottom <= slot_b.y - 10 and math.abs(tip_middle - column_middle) <= 1,
   "the tooltip above the slot, in the middle of its column: " .. tip_bottom .. " for " .. slot_b.y .. ", " .. tip_middle .. " for " .. column_middle)
 hover_store("Store Sand+Bone Dust Pouch (90% Full)")
-check(tip_lines() == "Powder Pouch 90% Full / Contains: /     Sand 88% /     Bone Dust 2%", "the pouch's, the most first, each number rounded up (1307 of 1500 is 88%): " .. tip_lines())
+check(tip_lines() == "Powder pouch 90% Full / Contains: /     Sand 88% /     Bone Dust 2%", "the pouch's, the most first, each number rounded up (1307 of 1500 is 88%): " .. tip_lines())
 mouse_at_ui(20, 300); step(2)
 check(not select(2, store_containers()):find("<", 1, true) and tip_lines() == "" and not drawn("text", "Store"), "and none of it once the mouse has left it, the word Store neither")
 hover_store("Store Sand+Bone Dust Pouch (90% Full)")
@@ -257,7 +257,7 @@ check(not EntityGetIsAlive(water) and EntityGetIsAlive(oil) and EntityGetIsAlive
 check(world_spills == 0 and world_shards == 0 and world_bursts == 0, "nothing of it reached the world: no spill, no shards, no burst")
 check(PC.amounts.water == 658 and PC.empties.flask == 1 and PC.empties.pouch == 0, "the cellar has what it held, and one more empty flask")
 check(globals["potion_cellar_amounts"] == "water=658" and globals["potion_cellar_empties"] == "1,0", "saved with the run")
-check(printed[#printed] == "Potion Cellar: flask stored" and comps[inv2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again")
+check(printed[#printed] == "Potion Cellar: potion stored" and comps[inv2].f.mForceRefresh == true, "with a message, and the inventory told to draw itself again")
 check(empties_drawn():find("^potion x 1#ffd966, pouch") ~= nil and empties_drawn():find("pouch x 0", 1, true), "the panel counts the empty flask: " .. empties_drawn())
 PC.set_page("retrieve"); step(2)
 check(titles():find("^Selected Empty Slot, Store Oil Potion") ~= nil, "its slot is empty now, the first empty one: " .. titles())
@@ -290,7 +290,7 @@ check(not EntityGetIsAlive(oil) and not EntityGetIsAlive(sand) and world_spills 
 check(PC.amounts.oil == 1000 and PC.amounts.sand == 1307 and PC.amounts.bone == 30 and PC.amounts.water == 658, "each material of each is added, a pouch's two as well")
 check(PC.empties.flask == 2 and PC.empties.pouch == 1 and globals["potion_cellar_empties"] == "2,1" and globals["potion_cellar_amounts"] == "bone=30;oil=1000;sand=1307;water=658",
   "the flask and the pouch are counted, and all of it saved: " .. tostring(globals["potion_cellar_amounts"]))
-check(printed[#printed - 1] == "Potion Cellar: flask stored" and printed[#printed] == "Potion Cellar: pouch stored", "each with its message: " .. tostring(printed[#printed]))
+check(printed[#printed - 1] == "Potion Cellar: potion stored" and printed[#printed] == "Potion Cellar: pouch stored", "each with its message: " .. tostring(printed[#printed]))
 step()
 check(empties_drawn():find("^potion x 2#ffd966, pouch") ~= nil and empties_drawn():find("pouch x 1#cccccc faded") ~= nil, "the panel counts them (the pouch one a click would choose): " .. empties_drawn())
 check(drawn("text", "100%") and pictures("Oil").fill[2] == GFX .. "fill/flask_03_fill.png" and pictures("Oil").top[2] == GFX .. "fill/flask_03_top.png",
@@ -314,7 +314,7 @@ for _, w in ipairs(gui_log) do if w[1] == "text" and w.color and w.color[1] == 1
 -- (as the list is read: across a line, then the next)
 table.sort(names, function(a, b) if a[4] ~= b[4] then return a[4] < b[4] end return a[3] < b[3] end)
 for i, w in ipairs(names) do names[i] = w[2] end
-check(settings["potion_cellar.show_unowned"] == false and table.concat(names, ", ") == "Bone Dust, Oil, Potion Flask, Powder Pouch, Sand, Water" and not drawn("text", "Whiskey"),
+check(settings["potion_cellar.show_unowned"] == false and table.concat(names, ", ") == "Bone Dust, Empty Potion, Empty Powder pouch, Oil, Sand, Water" and not drawn("text", "Whiskey"),
   "unticked: only what the cellar has some of (the empty flask and pouch among them): " .. table.concat(names, ", "))
 PC.set_filter("zzz"); step()
 check(drawn("text", "All Items Hidden"), "the filter box's text leaving none of them: the list says all are hidden")

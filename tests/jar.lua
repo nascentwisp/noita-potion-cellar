@@ -83,7 +83,7 @@ check(not EntityGetIsAlive(jar) and not EntityGetIsAlive(potion), "stored: the j
 check(PC.amounts.oil == 1250 and PC.amounts.water == 758, "what it held is added to the amounts")
 check(PC.empties.jar == 1 and PC.empties.flask == 3, "and it is one more empty jar, not one more empty flask")
 check(globals["potion_cellar_empties"] == "3,1,1", "saved with the run, after the flasks and the pouches: " .. tostring(globals["potion_cellar_empties"]))
-check(printed[#printed - 1] == "Potion Cellar: jar stored" and printed[#printed] == "Potion Cellar: flask stored", "(each with its message)")
+check(printed[#printed - 1] == "Potion Cellar: jar stored" and printed[#printed] == "Potion Cellar: potion stored", "(each with its message)")
 step(2)
 check(cells() == "potion x 3" .. GOLD .. MID .. ", jar x 1" .. HALF .. REST, "the count has the jars now, after the flasks, with the jar's picture: " .. cells())
 local held_jar = make_container("flask", {}, { sprite = "data/ui_gfx/items/jar.png", ui_name = "$item_jar_with_material" })

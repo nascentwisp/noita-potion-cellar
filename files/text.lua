@@ -121,14 +121,16 @@ T.panel = {
 	-- ({percent}: of a flask's hundred). The names are also in the Mix button and in the
 	-- tooltips below
 	container = {
-		flask = "Potion Flask",
-		pouch = "Powder Pouch",
+		-- (the game's own names, asked for in play: its English text has the beer bottle by
+		-- its Finnish name, Kaljapullo; the pouch with a small second word, as the game has it)
+		flask = "Potion",
+		pouch = "Powder pouch",
 		jar = "Jar",
-		bottle = "Beer Bottle",
+		bottle = "Kaljapullo",
 		alchemist = "Alchemist's Flask",
-		cocktail = "Cocktail Flask",
+		cocktail = "Cocktail",
 	},
-	container_holds = "Holds {percent}% of a Potion Flask",
+	container_holds = "Holds {percent}% of a Potion",
 	-- and after that, in the tooltip of a container the game runs no reactions in (the cocktail
 	-- flask and the powder pouch: what is mixed in one stays as it is)
 	container_no_reactions = "Materials inside do not react",
@@ -173,6 +175,9 @@ T.panel = {
 	-- folders and extension, and for a line that is several as one each of them with its
 	-- files' ({file}: several joined with ", ", where several files give the line)
 	line_file = "({file})",
+	-- Browse Collection, an empty container's line: its name (T.panel.container below) with
+	-- "Empty" before it, "Empty Potion"
+	empty_line = "Empty {name}",
 	member_file = "{name} ({file})",
 	-- Manage Items, a stored item with something of its own that its line doesn't say
 	-- (T.item.state below): this, then that of the one a click gives back
@@ -204,12 +209,12 @@ T.mix = {
 	-- the big button while nothing is picked, in place of those two lines (on as many lines as
 	-- it takes in the button): an empty one of the container it is made in comes out, by the
 	-- container's name
-	retrieve_flask = "Retrieve Empty Potion Flask",
-	retrieve_pouch = "Retrieve Empty Powder Pouch",
+	retrieve_flask = "Retrieve Empty Potion",
+	retrieve_pouch = "Retrieve Empty Powder pouch",
 	retrieve_jar = "Retrieve Empty Jar",
-	retrieve_bottle = "Retrieve Empty Beer Bottle",
+	retrieve_bottle = "Retrieve Empty Kaljapullo",
 	retrieve_alchemist = "Retrieve Empty Alchemist's Flask",
-	retrieve_cocktail = "Retrieve Empty Cocktail Flask",
+	retrieve_cocktail = "Retrieve Empty Cocktail",
 	-- the button under it, which un-picks everything
 	reset = "Reset Mixture",
 	-- the tooltip of the new container's picture, above it, as a filled item slot's
@@ -322,20 +327,20 @@ T.message = {
 	-- a click on another page, {page} its name: "Mix Potions selected"
 	page = "{page} selected",
 	-- a Store button: one flask, one pouch, one other item ({name}: what it is called)
-	stored_flask = "flask stored",
+	stored_flask = "potion stored",
 	stored_pouch = "pouch stored",
 	stored_jar = "jar stored",
-	stored_bottle = "beer bottle stored",
+	stored_bottle = "kaljapullo stored",
 	stored_alchemist = "alchemist's flask stored",
-	stored_cocktail = "cocktail flask stored",
+	stored_cocktail = "cocktail stored",
 	stored_item = "{name} stored",
 	-- the Mix button
 	made_flask = "potion made",
 	made_pouch = "pouch made",
 	made_jar = "jar made",
-	made_bottle = "beer bottle made",
+	made_bottle = "kaljapullo made",
 	made_alchemist = "alchemist's flask made",
-	made_cocktail = "cocktail flask made",
+	made_cocktail = "cocktail made",
 	-- a click on an item of the Retrieve page
 	retrieved = "{name} retrieved",
 }

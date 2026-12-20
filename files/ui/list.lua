@@ -350,7 +350,8 @@ local function containers_listed()
 	for i, kind in ipairs(PC.MIX_CONTAINERS) do
 		local count = PC.empties[kind] or 0
 		local owned = infinite or count > 0
-		local name = PC.text.panel.container[kind]
+		-- ("Empty" before its name: asked for in play, as a sign of what the line is)
+		local name = PC.fill(PC.text.panel.empty_line, { name = PC.text.panel.container[kind] })
 		local lower = string.lower(name)
 		if (owned or view.show_unowned) and (filter == "" or string.find(lower, filter, 1, true)) then
 			found[#found + 1] = { key = "container " .. kind, lower = lower, name = name, container = kind, count = count, owned = owned, n = i }

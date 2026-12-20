@@ -24,7 +24,7 @@ local function numbers()
   return table.concat(parts, " ") .. " Mix " .. tostring(button)
 end
 -- (the new flask's: not the containers' own, nor the Store buttons')
-local OTHERS = { ["Potion Flask"] = true, ["Powder Pouch"] = true, ["Jar"] = true, ["Beer Bottle"] = true, ["Alchemist's Flask"] = true, ["Cocktail Flask"] = true }
+local OTHERS = { ["Potion"] = true, ["Powder pouch"] = true, ["Jar"] = true, ["Kaljapullo"] = true, ["Alchemist's Flask"] = true, ["Cocktail"] = true }
 for _, why in pairs(PC.text.store) do OTHERS[why] = true end
 local function tip() for _, w in ipairs(gui_log) do if w[1] == "tooltip" and not OTHERS[w[2]] then return (w[3]:gsub("\n", ", ")) end end end
 local function substance(id)
@@ -47,7 +47,7 @@ step(2)
 pick("alcohol", 609); pick("oil", 1000)
 check(PC.picked.alcohol == 609 and PC.picked.oil == 391, "(all 609 of the one picked, and 391 of the other: one flask's 1000)")
 check(numbers() == "61-61% 66-40% Mix 100%", "they read 61 and 40, each rounded up, beside the button's 100: " .. numbers())
-check(new_flask_tip() == "Potion Flask 100% Full / Contains: / Whiskey 61% / Oil 40%", "and so does the new flask's tooltip: " .. tostring(new_flask_tip()))
+check(new_flask_tip() == "Potion 100% Full / Contains: / Whiskey 61% / Oil 40%", "and so does the new flask's tooltip: " .. tostring(new_flask_tip()))
 
 -- A whole number of hundredths is shown as it is.
 PC.reset_picked(); pick("water_temp", 600); pick("oil", 391)
@@ -64,5 +64,5 @@ pick("sand", 658); pick("bone", 301)
 check(numbers() == "31-31% 66-66% Mix 64%", "a pouch of 658 and 301 (959 of 1500: 64): the lines read 66 and 31, of a flask: " .. numbers())
 pick("oil", 658)
 check(PC.picked.oil == 541 and numbers() == "31-31% 66-55% 66-66% Mix 100%", "and a liquid with them, as much as the pouch still holds (541: 55): " .. numbers())
-check(new_flask_tip() == "Powder Pouch 100% Full / Contains: / Sand 44% / Bone Dust 21% / Oil 37%", "the new pouch's tooltip, of what it holds: " .. tostring(new_flask_tip()))
+check(new_flask_tip() == "Powder pouch 100% Full / Contains: / Sand 44% / Bone Dust 21% / Oil 37%", "the new pouch's tooltip, of what it holds: " .. tostring(new_flask_tip()))
 io.write("\nall checks passed\n")
